@@ -1,0 +1,23 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+group = 'dev.tln'
+version = '0.0.1-bootstrap'
+base { archivesName = 'tln-combat-ci-bootstrap' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.265'
+    mods {
+        tln_combat_ci {
+            sourceSet sourceSets.main
+        }
+    }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+tasks.named('jar') {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
