@@ -1,0 +1,80 @@
+name: NeoForge 1.21.1 CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'neoforge/**'
+      - 'kubejs/**'
+      - 'tests/**'
+      - '.github/workflows/neoforge-ci.yml'
+  pull_request:
+    paths:
+      - 'neoforge/**'
+      - 'kubejs/**'
+      - 'tests/**'
+      - '.github/workflows/neoforge-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neoforge-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check available policy scripts
+        run: |
+          find kubejs -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+          node tests/check_policy_core.js
+          node tests/check_tactics.js
+          node tests/check_safety.js
+
+  neoforge-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Download dependencies and compile
+        run: gradle -p neoforge --no-daemon --stacktrace clean build
+      - name: Validate bootstrap JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          jarfile="neoforge/build/libs/tln-combat-ci-bootstrap-0.0.1-bootstrap.jar"
+          test -s "$jarfile"
+          jar tf "$jarfile" > jar-contents.txt
+          grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
+          grep -Fx 'dev/tln/ci/CombatBootstrap.class' jar-contents.txt
+          sha256sum "$jarfile" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Upload compiled build probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: tln-neoforge-bootstrap-${{ github.sha }}
+          path: |
+            neoforge/build/libs/tln-combat-ci-bootstrap-0.0.1-bootstrap.jar
+            SHA256SUMS.txt
+            jar-contents.txt
+          if-no-files-found: error
+          retention-days: 14
