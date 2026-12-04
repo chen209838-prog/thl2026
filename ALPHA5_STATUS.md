@@ -1,0 +1,7 @@
+# alpha.5 — tactical execution and phase rotation
+
+Remote contains the new independent policy `kubejs/startup_scripts/03_tln_combat_tactics.js` and `tests/check_tactics.js`. Run `node tests/check_tactics.js` after checkout. Full integrated server script, integration regression tests, and history are in the alpha.5 Git bundle and development ZIP; this remote is not yet a complete installable project. No CI or game runtime verification is claimed for the remote.
+
+Local integration: 40-tick tactical movement pacing, suppressive-unit lateral movement, faction-scoped target marks, phase/distance-based Boss utility skill rotation, support effect target selection, exclusion of world bosses from witch healing, and pending-skill cleanup. No base attribute or existing dependency version changes. Elder extra abilities remain disabled. No firearm noise or reload listeners. Node static and mock regression tests passed locally; actual NeoForge runtime, deep AI compatibility and full role/Boss implementations remain release blockers.
+
+References: https://github.com/Insane96/EnhancedAI/tree/1.21.1 ; https://github.com/Flemmli97/ImprovedMobs/tree/1.21 ; https://github.com/loathbred/intelligentmobs ; https://modrinth.com/mod/warband . Public documentation consulted for design patterns; no external source code copied or dependency imported. Warband targets Fabric 26.x; IntelligentMobs targets Forge 1.12.2. Neither is a direct dependency.
