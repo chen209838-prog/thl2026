@@ -1,0 +1,18 @@
+{
+  "base": "TLN_0.5.3-rc38_Combat-Intelligence-alpha2_TEST.mrpack",
+  "output": "TLN_0.5.3-rc38_Combat-Intelligence-alpha3_TEST.mrpack",
+  "changed": [
+    "modrinth.index.json",
+    "overrides/kubejs/server_scripts/46_tln_combat_intelligence.js",
+    "overrides/kubejs/startup_scripts/01_tln_combat_roles.js"
+  ],
+  "entries": 796,
+  "unchanged_entries": 793,
+  "crc": "pass",
+  "manifest_mod_files": "unchanged",
+  "registry": "pass",
+  "node_syntax": "pass",
+  "mock_scheduler": "pass",
+  "game_runtime": "not_run",
+  "sha256": "1e2ffc7e85a5573665e46141a59203547756c06487b04e6e52d0b5aa95cdd8f8"
+}

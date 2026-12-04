@@ -1,0 +1,25 @@
+name: Static and mocked AI checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and mock regression tests
+        run: |
+          node --check kubejs/startup_scripts/01_tln_combat_roles.js
+          node --check kubejs/startup_scripts/02_tln_combat_policy.js
+          node --check kubejs/startup_scripts/03_tln_combat_tactics.js
+          node --check kubejs/startup_scripts/04_tln_combat_safety.js
+          node --check kubejs/server_scripts/46_tln_combat_intelligence.js
+          node tests/check_registry.js
+          node tests/check_scheduler.js
+          node tests/check_policy.js
+          node tests/check_policy_core.js
+          node tests/check_tactics.js
+          node tests/check_safety.js

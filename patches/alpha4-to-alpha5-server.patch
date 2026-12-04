@@ -1,0 +1,112 @@
+diff --git a/kubejs/server_scripts/46_tln_combat_intelligence.js b/kubejs/server_scripts/46_tln_combat_intelligence.js
+index 46311d0..a9e00dc 100644
+--- a/kubejs/server_scripts/46_tln_combat_intelligence.js
++++ b/kubejs/server_scripts/46_tln_combat_intelligence.js
+@@ -1,8 +1,8 @@
+-// TLN Combat Intelligence alpha.4. Experimental KubeJS module; no base attribute writes.
++// TLN Combat Intelligence alpha.5. Experimental KubeJS module; no base attribute writes.
+ ;(() => {
+-  var C=global.tlnCombatConfig, Policy=global.tlnCombatPolicy
++  var C=global.tlnCombatConfig, Policy=global.tlnCombatPolicy, Tactical=global.tlnCombatTactics
+   if(!C)return
+-  if(!Policy){console.error('[TLN-CI alpha4] missing startup policy; restart with both startup scripts');return}
++  if(!Policy||!Tactical){console.error('[TLN-CI alpha5] missing startup policy; restart with all startup scripts');return}
+   if(!C.enabled){var stale=[];NativeEvents.onEvent(Java.loadClass('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent'),e=>{if(!e.getLevel().isClientSide()&&e.getEntity().getTags().contains('tln_ci_banner_display'))stale.push(e.getEntity())});ServerEvents.tick(e=>{stale.splice(0,64).forEach(x=>{if(!x.isRemoved())x.discard()})});return}
+   var Reg=Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+   var RL=Java.loadClass('net.minecraft.resources.ResourceLocation')
+@@ -30,7 +30,7 @@
+   var quality=[[80,18,2],[65,30,5],[45,40,15],[25,45,30],[10,40,50]]
+   var mats=[['wooden','stone','iron'],['stone','iron','diamond'],['iron','diamond','netherite']]
+   var armorMats=[['leather','chainmail','iron'],['chainmail','iron','diamond'],['iron','diamond','netherite']]
+-  function warn(where,e){if(errors++<30)console.error('[TLN-CI alpha4] '+where+': '+e)}
++  function warn(where,e){if(errors++<30)console.error('[TLN-CI alpha5] '+where+': '+e)}
+   function id(m){return String(Reg.ENTITY_TYPE.getKey(m.getEntityType()))}
+   function key(m){try{return String(m.getUUID())}catch(e){return String(m.getUuid())}}
+   function levelOf(m){try{return m.level()}catch(e){return m.level}}
+@@ -122,7 +122,7 @@
+     if(t.addEffect(new Effect(Effects.MOVEMENT_SLOWDOWN,40,0,false,true,true))){p.putLong(P+'skill_next',now+240);v.putLong(P+'control_until',now+100)}
+   }
+   function medic(m){var now=Number(levelOf(m).getGameTime()),p=pd(m);if(now<p.getLong(P+'skill_next'))return;var best=null,ratio=1
+-    neighbors(m,8,x=>{if(x===m||!valid(x)||!same(m,x)||!allied(m,x)||m.distanceToSqr(x)>64||!m.hasLineOfSight(x))return;var q=x.getHealth()/x.getMaxHealth();if(q<ratio&&q<.75){best=x;ratio=q}})
++    neighbors(m,8,x=>{if(x===m||!valid(x)||bossImmune(x)||!same(m,x)||!allied(m,x)||m.distanceToSqr(x)>64||!m.hasLineOfSight(x))return;var q=x.getHealth()/x.getMaxHealth();if(q<ratio&&q<.75){best=x;ratio=q}})
+     if(best){best.heal(2.0);p.putLong(P+'skill_next',now+240)}
+   }
+   // alpha.3: utility skills; no new damage, attribute or spawn multiplier writes.
+@@ -167,7 +167,7 @@
+     if(n==='cover')return dist>25&&dist<=256?n:null
+     return null
+   }
+-  function support(m,r){if(!ready(m,'support_next'))return;var ally=bestAlly(m,8,x=>!!target(x)&&!bossImmune(x));if(!ally)return;if(r.profile==='ward'){if(ally.hasEffect(Effects.ABSORPTION))return;ally.addEffect(new Effect(Effects.ABSORPTION,60,0,false,true,true))}else{var fx=Effects.FIRE_RESISTANCE;if(ally.hasEffect(fx))return;ally.addEffect(new Effect(fx,100,0,false,true,true))}cd(m,'support_next',300);tell(m,Particles.ENCHANT)}
++  function support(m,r){if(!ready(m,'support_next'))return;var ward=r.profile==='ward',fx=ward?Effects.ABSORPTION:Effects.FIRE_RESISTANCE;var ally=bestAlly(m,8,x=>!!target(x)&&!bossImmune(x)&&!x.hasEffect(fx));if(!ally)return;if(ally.addEffect(new Effect(fx,ward?60:100,0,false,true,true))){cd(m,'support_next',300);tell(m,Particles.ENCHANT)}}
+   function addZone(m,t,n){if(!C.zones||zones.length>=C.maxZones)return;zones.push({m:m,t:t,n:n,x:t.getX(),y:t.getY(),z:t.getZ(),end:tick+80});tell(t,Particles.POOF)}
+   function zoneTick(){if(tick%10!==0)return;zones=zones.filter(z=>{if(tick>=z.end||!valid(z.m)||!z.t.isAlive()||!same(z.m,z.t))return false;try{var l=levelOf(z.m);l.sendParticles(Particles.POOF,z.x,z.y+.2,z.z,10,1.5,.2,1.5,.01);var pool=[z.t];neighbors(z.m,14,x=>{var v=target(x);if(allied(z.m,x)&&v&&!pool.some(p=>key(p)===key(v)))pool.push(v)});var count=0;pool.forEach(t=>{if(count>=C.maxZoneTargets||!opponent(z.m,t,true)||bossImmune(t)||!ready(t,'control_until'))return;var dx=t.getX()-z.x,dy=t.getY()-z.y,dz=t.getZ()-z.z;if(dx*dx+dy*dy+dz*dz>9)return;var fx=z.n==='poison_zone'||z.n==='mist_zone'?Effects.WEAKNESS:Effects.MOVEMENT_SLOWDOWN;if(t.addEffect(new Effect(fx,30,0,false,true,true))){cd(t,'control_until',100);count++}});return true}catch(e){warn('zone',e);return false}})}
+   function powerCreeper(m){if(m.isPowered()||m.isIgnited()||m.getSwellDir()>0)return false;var n=new Nbt();m.addAdditionalSaveData(n);n.putBoolean('powered',true);m.readAdditionalSaveData(n);return m.isPowered()}
+@@ -177,7 +177,7 @@
+     if(n==='charge_power'){powerCreeper(m);return}
+     if(n==='teleport_flank'&&C.experimentalMobility){var x=t.getX()-3,z=t.getZ()+((seq++%2===0)?3:-3),y=t.getY();if(levelOf(m).hasChunkAt(Pos.containing(x,y,z)))m.randomTeleport(x,y,z,true);return}
+     if(n.indexOf('_zone')>=0){addZone(m,t,n);return}
+-    if(n==='mark'){pd(t).putLong(P+'marked_until',clock(t)+100);neighbors(m,12,x=>{if(allied(m,x)&&target(x)&&key(target(x))===key(t))pd(x).putLong(P+'rally_until',clock(x)+100)});return}
++    if(n==='mark'){pd(t).putLong(P+'marked_until',clock(t)+100);pd(t).putString(P+'marked_faction',faction(m));neighbors(m,12,x=>{if(allied(m,x)&&target(x)&&key(target(x))===key(t))pd(x).putLong(P+'rally_until',clock(x)+100)});return}
+     if(n==='dust_advance'){step(m,t,3,false,0);tell(m,Particles.POOF);return}
+     if(n.indexOf('water_')===0||n.indexOf('air_')===0){specialMove(m,t,n);return}
+     if(n==='slow'||n==='weakness'){debuff(m,t,n==='slow'?Effects.MOVEMENT_SLOWDOWN:Effects.WEAKNESS,40);return}
+@@ -190,17 +190,12 @@
+     if(n==='rally'){neighbors(m,16,x=>{var v=target(x);if(allied(m,x)&&v&&key(v)===key(t))pd(x).putLong(P+'rally_until',clock(x)+80)});return}
+     if(n==='repel'&&dist<=64&&debuff(m,t,Effects.MOVEMENT_SLOWDOWN,30)){var dx=m.getX()-t.getX(),dz=m.getZ()-t.getZ();if(dx*dx+dz*dz>.01&&!t.isPassenger())t.knockback(.45,dx,dz)}
+   }
+-  function skillTick(){guardTick();active.forEach((a,k)=>{try{if(!valid(a.m)||!current(a.m,a.t,true)||tick>a.expires){active.delete(k);return}if(tick>=a.due){active.delete(k);executeSkill(a)}}catch(e){active.delete(k);warn('skill '+a.name,e)}})}
++  function skillTick(){guardTick();if(!C.skills&&!C.bossSkills){active.clear();return}active.forEach((a,k)=>{try{if(!valid(a.m)||!current(a.m,a.t,true)||tick>a.expires){active.delete(k);return}if(tick>=a.due){active.delete(k);executeSkill(a)}}catch(e){active.delete(k);warn('skill '+a.name,e)}})}
+   function suggestSkill(m,r){if(!C.skills||!ready(m,'alpha2_skill')||active.has(key(m)))return;var t=target(m);if(!t||!current(m,t,true))return;var n=skillFor(m,r,t);if(n)begin(m,t,n,20,200)}
+   // Boss abilities are additive utility, never cancel or replace native animations/attack state.
+   function bossSkill(m,phase){if(!C.bossSkills||phase<2||!ready(m,'alpha2_skill'))return;var t=target(m);if(!t||!current(m,t,true))return;var i=id(m),dist=m.distanceToSqr(t),n=null
+-    if(i==='mutantmonsters:mutant_zombie'){if(phase>=4&&dist<=64)n='void_zone';else if(phase>=3&&dist<=64)n='repel';else n='rally'}
+-    else if(i==='mutantmonsters:mutant_skeleton'){if(phase>=4&&dist<=100)n='frost_zone';else if(phase>=3&&dist<=144)n='mark';else n='rally'}
+-    // Warden remains sound-driven; only operate on current native target in sight.
+-    else if(i==='minecraft:warden'&&phase>=3&&dist<=64)n='repel'
+-    // Elder Guardian native attacks remain in Boss AI Tweaks; optional utility only.
+-    else if(i==='minecraft:elder_guardian'&&C.elderRally)n=phase>=3&&dist<=100?'void_zone':'rally'
+-    if(n)begin(m,t,n,30,300)
++    n=Tactical.nextSkill(Tactical.bossOptions(i,phase,dist,C.zones,C.elderRally),pd(m).getString(P+'boss_last_skill'))
++    if(n&&begin(m,t,n,30,300))pd(m).putString(P+'boss_last_skill',n)
+   }
+   // Interrupt our pending skills on successful incoming damage; do not cancel original event.
+   try{var DamagePost=Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingDamageEvent$Post');NativeEvents.onEvent(DamagePost,e=>{try{var m=e.getEntity();if(active.has(key(m))&&e.getNewDamage()>0)active.delete(key(m))}catch(err){warn('interrupt',err)}})}catch(err){warn('interrupt hook',err)}
+@@ -211,10 +206,14 @@
+   function rebuildRoster(){roster=new Map();M.forEach(m=>{if(!valid(m))return;var k=pd(m).getString(P+'leader');if(k&&k!==key(m)){var a=roster.get(k)||[];a.push(pd(m).getString(P+'role'));roster.set(k,a)}})}
+   function leaderOf(m,d){var p=pd(m),k=p.getString(P+'leader');if(k===key(m))return null;if(k&&knownDead(m,k)){p.putString(P+'leader','');k=''}var leader=M.get(k);if(k)return valid(leader)&&same(m,leader)&&allied(m,leader)?leader:null;if(!d.leader||m.getTags().contains('tln_ci_captain'))return null;leader=bestAlly(m,24,x=>id(x)===id(m)&&x.getTags().contains('tln_ci_captain')&&Policy.vacant(readSlots(m),key(x),p.getString(P+'role'))&&(roster.get(key(x))||[]).indexOf(p.getString(P+'role'))<0);if(leader){k=key(leader);if(!reserveSlot(m,k,p.getString(P+'role'),d))return null;p.putString(P+'leader',k);var members=roster.get(k)||[];members.push(p.getString(P+'role'));roster.set(k,members)}return leader}
+   function formation(m,r,d,leader){if(!C.formation||!leader||m.isPassenger()||m.isVehicle()||m.isLeashed&&m.isLeashed())return false;var i=id(m);if(i==='minecraft:shulker'||i==='minecraft:breeze'||i==='minecraft:creeper')return false;var yaw=leader.getYRot()*Math.PI/180,fx=-Math.sin(yaw),fz=Math.cos(yaw),slot=d.roles.findIndex(x=>x.id===r.id)-1,front=r.tactic==='assault'||r.tactic==='breach',back=r.tactic==='sniper'||r.tactic==='suppress'||r.tactic==='ranged_control',f=front?3:back?-3:r.tactic==='guard'?-.5:0,side=(slot%2===0?1:-1)*(r.tactic==='guard'?1.6:3),x=leader.getX()+fx*f+fz*side,y=leader.getY(),z=leader.getZ()+fz*f-fx*side;if(d.water)y+=(slot%3-1)*1.5;var l=levelOf(m),pos=Pos.containing(x,y,z);if(!l.hasChunkAt(pos))return false;if(d.water&&!l.getBlockState(pos).getFluidState().is(FluidTags.WATER))return false;var dist=m.distanceToSqr(leader);if(dist>1024||dist<4)return false;return m.getNavigation().moveTo(x,y,z,1.0)}
+-  function combatTactics(m,r,t,leader){var i=id(m);if(!t||!current(m,t,true))return;var dist=m.distanceToSqr(t);if(dist<9||dist>256)return;var ally=bestAlly(m,12,x=>{var v=target(x),rr=role(x);return v&&rr&&key(v)===key(t)&&Policy.compatible(r.tactic,rr.tactic)});if(!ally&&ready(m,'rally_until'))return;if(r.tactic==='guard'&&leader&&m.distanceToSqr(leader)>36)m.getNavigation().moveTo(leader,1.0);else if(r.tactic==='flank'||r.tactic==='control')step(m,t,2,false,(seq++%2===0?1:-1)*3);else if(r.tactic==='sniper'&&dist<64)step(m,t,3,true,0);else if(r.tactic==='assault'&&ally)step(m,t,3,false,0)}
++  function combatTactics(m,r,t,leader){if(!t||!current(m,t,true)||!ready(m,'tactical_move')||m.isPassenger()||m.isVehicle())return;
++    var ally=bestAlly(m,12,x=>{var v=target(x),rr=role(x);return v&&rr&&key(v)===key(t)&&Policy.compatible(r.tactic,rr.tactic)});
++    var plan=Tactical.movement({uuid:key(m),tactic:r.tactic,distance:m.distanceToSqr(t),partner:!!ally,rallied:!ready(m,'rally_until'),marked:!ready(t,'marked_until')&&pd(t).getString(P+'marked_faction')===faction(m),leaderDistance:leader?m.distanceToSqr(leader):0});
++    if(!plan)return;cd(m,'tactical_move',40);if(plan.kind==='guard'&&leader)m.getNavigation().moveTo(leader,1.0);else if(plan.kind==='step')step(m,t,plan.distance,plan.away,plan.side)
++  }
+   function tryMount(m,r){if(r.profile!=='mount'||!ready(m,'mount_next')||m.isVehicle()||m.isPassenger()||!target(m))return;var t=target(m),a=bestAlly(m,5,x=>{var k=id(x),rr=role(x),v=target(x);return rr&&v&&key(v)===key(t)&&['minecraft:skeleton','minecraft:stray','minecraft:bogged','minecraft:zombie','minecraft:husk'].indexOf(k)>=0&&!x.isPassenger()&&!x.isVehicle()&&!x.isLeashed()});if(!a)return;cd(m,'mount_next',400);a.startRiding(m,false)}
+     function shareTarget(m,d,leader){if(!C.shareTargets||!leader||d.neutral||target(m)||m.isPassenger()||['minecraft:piglin','minecraft:piglin_brute','minecraft:hoglin','minecraft:zoglin','minecraft:enderman','minecraft:vex','minecraft:shulker','minecraft:breeze'].indexOf(id(m))>=0)return null;var t=target(leader);if(!t||m.distanceToSqr(t)>256||!opponent(m,t,true))return null;if(d.water&&!t.isInWater())return null;m.setTarget(t);return target(m)}
+-  function tactic(m){if(!valid(m)||!pd(m).getBoolean(P+'initialized'))return;var p=pd(m),r=role(m),d=C.roles[id(m)];if(!d)return;equipmentAudit(m);if(!r||!C.tactics)return;var t=target(m),leader=leaderOf(m,d);if(r.tactic==='medic')medic(m);if(C.support&&r.tactic==='support')support(m,r);if(C.experimentalMobility)tryMount(m,r);suggestSkill(m,r);if(active.has(key(m))||guarding.has(key(m)))return;
++  function tactic(m){if(!valid(m)||!pd(m).getBoolean(P+'initialized'))return;var p=pd(m),r=role(m),d=C.roles[id(m)];if(!d)return;equipmentAudit(m);if(!r||!C.tactics)return;var t=target(m),leader=leaderOf(m,d);if(r.tactic==='medic')medic(m);if(C.support&&(r.tactic==='support'||r.profile==='ward'))support(m,r);if(C.experimentalMobility)tryMount(m,r);suggestSkill(m,r);if(active.has(key(m))||guarding.has(key(m)))return;
+     if(!t){t=shareTarget(m,d,leader);if(!t){if(leader)formation(m,r,d,leader);return}}
+     // Native brain controllers and special movement retain control, unless optional adapter is explicitly enabled.
+     if(d.neutral||air.indexOf(id(m))>=0||id(m)==='minecraft:enderman')return
+@@ -230,7 +229,7 @@
+   // Stage cap audit only on newly tracked mobs (including ordinary). Never recreate lost items or add drops.
+   function cappedItem(raw,stageAtSpawn){if(raw==='minecraft:trident'&&stageAtSpawn===0)return 'iron_sword';var match=/^minecraft:(netherite|diamond|golden)_(sword|axe|pickaxe|shovel|hoe|helmet|chestplate|leggings|boots)$/.exec(raw);if(!match)return null;var limit=match[1]==='netherite'?2:1;if(limit<=stageAtSpawn)return null;return (stageAtSpawn===0?'iron':'diamond')+'_'+match[2]}
+   function equipmentAudit(m){if(!C.equipment||!C.equipmentAudit)return;var r=role(m);if((!r&&!pd(m).getBoolean(P+'ordinary'))||!ready(m,'equip_audit'))return;cd(m,'equip_audit',200);var p=pd(m),stageAtSpawn=Math.max(0,Math.min(2,p.getInt(P+'stage')));var all=[Slots.MAINHAND,Slots.OFFHAND].concat(arm);
+-    for(var i=0;i<all.length;i++){var st=m.getItemBySlot(all[i]);if(st.isEmpty())continue;var raw=String(Reg.ITEM.getKey(st.getItem())),next=cappedItem(raw,stageAtSpawn);if(!next)continue;var replacement=item(next);if(st.isDamageableItem()&&replacement.isDamageableItem()){var ratio=st.getDamageValue()/Math.max(1,st.getMaxDamage());replacement.setDamageValue(Math.min(replacement.getMaxDamage()-1,Math.floor(ratio*replacement.getMaxDamage())))}m.setItemSlot(all[i],replacement);m.setDropChance(all[i],0.0);console.info('[TLN-CI alpha4] stage cap corrected '+raw+' -> '+next)}
++    for(var i=0;i<all.length;i++){var st=m.getItemBySlot(all[i]);if(st.isEmpty())continue;var raw=String(Reg.ITEM.getKey(st.getItem())),next=cappedItem(raw,stageAtSpawn);if(!next)continue;var replacement=item(next);if(st.isDamageableItem()&&replacement.isDamageableItem()){var ratio=st.getDamageValue()/Math.max(1,st.getMaxDamage());replacement.setDamageValue(Math.min(replacement.getMaxDamage()-1,Math.floor(ratio*replacement.getMaxDamage())))}m.setItemSlot(all[i],replacement);m.setDropChance(all[i],0.0);console.info('[TLN-CI alpha5] stage cap corrected '+raw+' -> '+next)}
+   }
+   // Do not reparent when a bound captain is merely unloaded. Record actual death on loaded members.
+   // EntityLeaveLevelEvent distinguishes killed removal from chunk unload in the core leave handler.
+@@ -246,10 +245,10 @@
+   function snowTick(){if(!C.mutantSnowSupport)return;snow.forEach(m=>{try{if(!valid(m)||!ready(m,'snow_support'))return;var t=target(m);if(!t||!current(m,t,true)||m.distanceToSqr(t)>100||String(t.getEntityType().getCategory())!=='MONSTER'&&String(t.getEntityType().getCategory()).toUpperCase()!=='MONSTER')return;if(bossImmune(t)){tell(m,Particles.SNOWFLAKE);cd(m,'snow_support',200);return}if(debuff(m,t,Effects.MOVEMENT_SLOWDOWN,40)){tell(m,Particles.SNOWFLAKE);cd(m,'snow_support',200)}}catch(e){warn('mutant snow',e)}})}
+   function updateStage(server){var data=server.persistentData;stage=Math.max(0,Math.min(2,data.getInt(P+'world_stage')));var it=server.getPlayerList().getPlayers().iterator();while(it.hasNext()){var p=it.next(),d=dim(levelOf(p));if(d==='minecraft:the_end')stage=2;else if(d==='minecraft:the_nether')stage=Math.max(1,stage)}data.putInt(P+'world_stage',stage)}
+   var cursor=0
+-  ServerEvents.tick(e=>{tick++;if(tick%10===0){rebuildGrid();rebuildRoster();zoneTick();snowTick()}if(tick%5===0)bannerTick();if(C.skills||C.bossSkills)skillTick();if(tick%20===1){try{updateStage(e.server)}catch(err){warn('stage',err)}}
++  ServerEvents.tick(e=>{tick++;if(tick%10===0){rebuildGrid();rebuildRoster();zoneTick();snowTick()}if(tick%5===0)bannerTick();skillTick();if(tick%20===1){try{updateStage(e.server)}catch(err){warn('stage',err)}}
+     var budget=C.squadSpawnPerTick,rest=[];for(var i=0;i<queue.length;i++){var q=queue[i];if(q.due>tick||budget<=0){rest.push(q);continue}pendingKeys.delete(q.k);try{init(q.m)}catch(err){try{pd(q.m).putBoolean(P+'failed',true)}catch(ignore){}warn('init',err)}finally{budget--}}queue=rest
+     if(tick%10===0){var keys=Array.from(M.keys());for(var j=0;j<Math.min(C.maxManagedPerTick,keys.length);j++){var k=keys[(cursor+j)%keys.length],m=M.get(k);try{if(!valid(m))M.delete(k);else if(!pd(m).getBoolean(P+'initialized')&&!pd(m).getBoolean(P+'failed'))enqueue(m);else tactic(m)}catch(err){warn('tactics',err)}}cursor=keys.length?(cursor+C.maxManagedPerTick)%keys.length:0}
+     if(C.bossMonitor&&tick%20===0)B.forEach(b=>{try{boss(b,e.server)}catch(err){warn('boss',err)}})
+   })
+-  console.info('[TLN-CI alpha4] loaded persistent squad slots, conversion maps and tactical policy; runtime validation required')
++  console.info('[TLN-CI alpha5] loaded tactical pacing, mark utilization and boss skill rotation; runtime validation required')
+ })()

@@ -1,0 +1,8 @@
+*.mrpack
+*.jar
+*.zip
+*.log
+.gradle/
+build/
+run/
+node_modules/

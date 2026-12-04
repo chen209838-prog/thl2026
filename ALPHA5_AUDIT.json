@@ -1,0 +1,16 @@
+{
+  "base": "TLN_0.5.3-rc38_Combat-Intelligence-alpha4_TEST.mrpack",
+  "output": "TLN_0.5.3-rc38_Combat-Intelligence-alpha5_TEST.mrpack",
+  "unchanged": 795,
+  "changed": [
+    "modrinth.index.json",
+    "overrides/kubejs/server_scripts/46_tln_combat_intelligence.js"
+  ],
+  "added": [
+    "overrides/kubejs/startup_scripts/03_tln_combat_tactics.js"
+  ],
+  "sha256": "f5cb32be491d53fdc64aa98c9ba504b404700c0e2feab22b297031f78ea31457",
+  "game_runtime_tested": false,
+  "node_test_files_passed": 5,
+  "git_patch_replay_byte_equal": true
+}
