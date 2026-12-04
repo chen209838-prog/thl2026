@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+require('../kubejs/startup_scripts/02_tln_combat_policy.js');
+const P=global.tlnCombatPolicy;
+class Tag {constructor(){this.d=new Map()}contains(k){return this.d.has(k)}size(){return this.d.size}getCompound(k){return this.d.get(k)||new Tag()}getString(k){return this.d.get(k)||''}put(k,v){this.d.set(k,v)}putString(k,v){this.d.set(k,v)}remove(k){this.d.delete(k)}}
+const data=new Tag(),roles=['assault','control','guard','breach'];
+assert.equal(P.vacant(data,'legacy','guard'),false);
+assert.equal(P.open(data,'captain',1,new Tag()),true);
+assert.equal(P.open(data,'other',1,new Tag()),false);
+assert.equal(P.claim(data,'captain','guard','member',roles),true);
+assert.equal(P.claim(data,'captain','guard','duplicate',roles),false);
+assert.equal(P.claim(data,'captain','control','member',roles),false);
+assert.equal(P.release(data,'captain','guard','duplicate'),false);
+assert.equal(P.transfer(data,'captain','guard','member','converted',roles),true);
+assert.equal(P.release(data,'captain','guard','member'),false);
+assert.equal(P.release(data,'captain','guard','converted'),true);
+assert.equal(P.vacant(data,'captain','guard'),true);
+P.close(data,'captain');assert.equal(P.open(data,'other',1,new Tag()),true);
+const dest={roles:['captain','revenge','blood','guard','hunter'].map(id=>({id}))};
+assert.equal(P.conversion('minecraft:piglin','minecraft:zombified_piglin','crossbow',dest).id,'hunter');
+assert.equal(P.conversion('minecraft:piglin_brute','minecraft:zombified_piglin','breaker',dest).id,'blood');
+assert.equal(P.compatible('assault','suppress'),true);
+assert.equal(P.compatible('sniper','breach'),false);
+console.log('PASS: alpha.4 standalone slot, conversion and synergy policy. Mock only.');
