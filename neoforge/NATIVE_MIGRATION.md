@@ -1,0 +1,7 @@
+# Native Java foundation alpha.1 (experimental)
+
+Source of truth: alpha.6 role data imported into roles.json without altering weights or profiles. 29 species, 146 roles. Native saved-data stage and squad ledger, entity NBT and stage cap/quality policy implemented. Two required GameTests cover registry/gear policy and entity/ledger NBT round-trip. No live equipment mutation, squad spawning, Goal replacement, skill or Boss migration yet.
+
+Default is inert. Standalone lab runtime can be enabled by JVM property -Dtln.ci.nativeLab=true; installing KubeJS blocks native hooks even with the property. No changes to existing KubeJS. Lab join handler only assigns metadata to newly spawned eligible species, never existing loaded entities; world stage advances on player dimension presence. Overworld tier defaults to 1 in lab until actual coordinate rules are ported. Nether/End use prior biome table. World progression is provisional as in alpha.6; no live upgrade of old gear. No firearm sound/reload hooks, no attribute multiplier edits.
+
+The saved ledger is tested as a data component only: actual spawn, conversion and death hooks are future work. Do not replace the KubeJS module with this JAR. CI success is only the tested foundation, not final release. Next: port coordinate region function, role equipment plans, guarded native spawn/squad execution and Goal ownership, then real compatibility tests.

@@ -61,11 +61,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jarfile="neoforge/build/libs/tln-combat-ci-bootstrap-0.0.1-bootstrap.jar"
+          jarfile="neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.1.jar"
           test -s "$jarfile"
           jar tf "$jarfile" > jar-contents.txt
           grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
           grep -Fx 'dev/tln/ci/CombatBootstrap.class' jar-contents.txt
+          grep -Fx 'tln_combat_ci/roles.json' jar-contents.txt
           sha256sum "$jarfile" > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Run real headless NeoForge GameTests
@@ -75,12 +76,14 @@ jobs:
           gradle -p neoforge --no-daemon --stacktrace runGameTestServer 2>&1 | tee gametest-output.log
           grep -F 'TLN_GAMETEST_PASS entityPersistence' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS combatTarget' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeRegistry' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativePersistence' gametest-output.log
       - name: Upload compiled build probe
         uses: actions/upload-artifact@v4
         with:
           name: tln-neoforge-bootstrap-${{ github.sha }}
           path: |
-            neoforge/build/libs/tln-combat-ci-bootstrap-0.0.1-bootstrap.jar
+            neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.1.jar
             SHA256SUMS.txt
             jar-contents.txt
           if-no-files-found: error
