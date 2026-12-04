@@ -45,7 +45,7 @@ public final class RoleRegistry {
                     total += w;
                     values.add(new Role(id, r.get("name").getAsString(), r.get("tactic").getAsString(), r.get("main").getAsString(), r.get("off").getAsString(), r.get("armor").getAsString(), r.get("profile").getAsString(), w));
                 }
-                String leader = data.get("leader").getAsString();
+                String leader = data.get("leader").isJsonNull() ? "" : data.get("leader").getAsString();
                 if (total > 100 || (!leader.isEmpty() && !ids.contains(leader))) throw new IllegalArgumentException("Invalid species " + entry.getKey());
                 species.put(entry.getKey(), new Species(entry.getKey(), leader, data.get("water").getAsBoolean(), data.get("neutral").getAsBoolean(), List.copyOf(values)));
             }
