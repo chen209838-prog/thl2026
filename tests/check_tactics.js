@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+require('../kubejs/startup_scripts/03_tln_combat_tactics.js');
+const T=global.tlnCombatTactics;
+const base={uuid:'a',distance:100,tactic:'suppress',partner:true};
+assert.deepEqual(T.movement(base),{kind:'step',distance:0,away:false,side:-2});
+assert.equal(T.movement({...base,partner:false}),null);
+assert.equal(T.movement({...base,partner:false,marked:true,tactic:'flank'}).side,-3);
+assert.equal(T.movement({...base,distance:1}),null);
+assert.equal(T.movement({...base,tactic:'guard',leaderDistance:100}).kind,'guard');
+const b=T.bossOptions('mutantmonsters:mutant_zombie',4,25,true,false);
+assert.deepEqual(b,['repel','void_zone','rally']);
+assert.equal(T.nextSkill(b,''),'repel');assert.equal(T.nextSkill(b,'repel'),'void_zone');assert.equal(T.nextSkill(b,'rally'),'repel');
+assert.deepEqual(T.bossOptions('minecraft:elder_guardian',4,25,true,false),[]);
+assert.deepEqual(T.bossOptions('minecraft:warden',2,25,true,false),[]);
+assert.deepEqual(T.bossOptions('minecraft:warden',4,25,false,false),['repel']);
+assert.deepEqual(T.bossOptions('minecraft:warden',4,400,true,false),[]);
+assert.equal(T.nextSkill([],''),null);
+console.log('PASS alpha.5: role movement, stable flank, mark gating, and boss rotation policy (mock only)');
