@@ -68,6 +68,13 @@ jobs:
           grep -Fx 'dev/tln/ci/CombatBootstrap.class' jar-contents.txt
           sha256sum "$jarfile" > SHA256SUMS.txt
           cat SHA256SUMS.txt
+      - name: Run real headless NeoForge GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle -p neoforge --no-daemon --stacktrace runGameTestServer 2>&1 | tee gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS entityPersistence' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS combatTarget' gametest-output.log
       - name: Upload compiled build probe
         uses: actions/upload-artifact@v4
         with:
@@ -77,4 +84,16 @@ jobs:
             SHA256SUMS.txt
             jar-contents.txt
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload GameTest logs even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tln-gametest-logs-${{ github.sha }}
+          path: |
+            gametest-output.log
+            neoforge/run-gametest/logs/
+            neoforge/run-gametest/crash-reports/
+          if-no-files-found: warn
           retention-days: 14
