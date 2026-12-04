@@ -8,6 +8,13 @@ base { archivesName = 'tln-combat-ci-bootstrap' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = '21.1.265'
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run-gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'tln_combat_ci'
+        }
+    }
     mods {
         tln_combat_ci {
             sourceSet sourceSets.main
@@ -21,3 +28,16 @@ tasks.named('jar') {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
+
+ // Deterministic gzip NBT template: 5x3x5 stone floor, air above, no entities.
+def smokeResources = layout.buildDirectory.dir('generated/smokeResources')
+def generateSmokeStructure = tasks.register('generateSmokeStructure') {
+    outputs.dir(smokeResources)
+    doLast {
+        def target = smokeResources.get().file('data/tln_combat_ci/structure/smoke.nbt').asFile
+        target.parentFile.mkdirs()
+        target.bytes = java.util.Base64.getDecoder().decode('H4sIAAAAAAAC/43WwUpDMRCF4ZkzU+2tSN/HdXeCS/exRLjY3luarHx6baEKYumfTQhzQs7iW2RlFvawKb281mMb58ls3QbLNn7WsNPQbHHZB7s/lF3tva6+j1pavpR9tfV+nOr2WN77U+vzVO0yePwdlPFog9297ebtRzvdfh4sDnO7vPGzwhatl17Ph/8zDjICmQCZvJHxP539SsZBRiATIJM3MgKdBToLdBborBudHdhwYMOBDQc2HNhwYMOBDQc2HNhwYMOBDQc2HNhwYMOBDQEbAjYEbAjYELAhYEPAhoANARsCNgRsCNgQsCFgQ8BGABsBbASwEcBGABsBbASwEcBGABsBbASwEcBGABsBbASwkcBGAhsJbCSwkcBGAhsJbCSwkcBGAhsJbCSwkcBGAht5xcayTn3sYz3/Tc2+AGFBhX8XCwAA')
+    }
+}
+sourceSets.main.resources.srcDir(smokeResources)
+tasks.named('processResources') { dependsOn(generateSmokeStructure) }
