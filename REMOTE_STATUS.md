@@ -1,9 +1,17 @@
-# Remote import status — alpha.4
+# Remote source and cloud build status
 
-本仓库已实际包含 alpha.4 独立小队策略源码 `kubejs/startup_scripts/02_tln_combat_policy.js`、独立模拟测试 `tests/check_policy_core.js` 和针对 alpha.3 的服务端集成脚本 `tools/apply_alpha4_server.py`。三份文件的 Git blob SHA 已与本地文件核对一致。
+## Source import (alpha.6)
+Commit 138492f3466491646015afc1b3c154a1c12caecd imports all 27 files from the local alpha.6 snapshot, verified against exact Git blob hashes. All 14 remote-only files at the prior main commit were preserved. The current complete KubeJS source, all six regression scripts, changelogs and release gate are now available on main. Prior status documents and README sections that describe missing source imports are historical.
 
-独立测试可运行 `node tests/check_policy_core.js`。完整本地 alpha.4 已通过 Node 静态和模拟回归检查，尚未执行 NeoForge 游戏运行。远程并不包含全部旧版源码，不能直接作为完整整合包或独立模组安装。
+The original alpha.1–alpha.6 commit history and tags remain in the Git bundle; the snapshot import does not reconstruct those historical commits or tags. No force push is required.
 
-完整本地历史交付物为 `TLN-Combat-Intelligence-alpha4.bundle`，包含 alpha.1–alpha.4 标签与 main。要保留双方历史，可在具备网络和账户授权的电脑上克隆 bundle，将 origin 指向本仓库，执行 `git fetch origin`、`git merge origin/main --allow-unrelated-histories --no-edit`，检查后 `git push -u origin main` 与 `git push origin --tags`。不要 force push。
+## Verified CI
+- Minecraft 1.21.1, NeoForge 21.1.265, Java 21, Gradle 9.2.1, ModDevGradle 2.0.149.
+- Build probe #1: https://github.com/chen209838-prog/thl2026/actions/runs/47439414297 — success.
+- Headless GameTest #4: https://github.com/chen209838-prog/thl2026/actions/runs/47445302397 — success, including dependency resolution, compilation, two required GameTests and log artifacts.
+- Complete source snapshot static/mock suite: https://github.com/chen209838-prog/thl2026/actions/runs/47445719866 — success.
+- Complete source snapshot NeoForge build/test: https://github.com/chen209838-prog/thl2026/actions/runs/47445719879 — check live status on Actions.
 
-保持取消枪声感知和换弹事件的范围决定。世界 Boss 完整技能、职业技能完整覆盖、突变雪傀儡机制、深层模组兼容和 NeoForge 实机验收均未完成。
+The Java JAR is a build/API probe, not the complete combat mod. GameTests verify entity NBT/equipment restoration and target assignment/clear, not the full KubeJS or modpack AI. Full pack dependencies, compatibility, real role behavior, Boss gameplay, client rendering, multiplayer and performance remain release gates. Follow RELEASE_GATE.md; keep firearm sound/reload mechanics excluded. No change to existing base attributes or damage multipliers.
+
+Use `gradle -p neoforge clean build` and `gradle -p neoforge runGameTestServer` with JDK 21 and Gradle 9.2.1 locally, or Actions in GitHub. Full source can now be checked out from main.
