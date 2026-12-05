@@ -1,0 +1,100 @@
+package dev.tln.ci;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import java.util.EnumSet;
+
+/** Only idle movement and visible target sharing, scoped to a verified same-species squad. */
+public final class SquadGoals {
+    private SquadGoals(){}
+    static Mob leader(Mob member,CombatWorldData data,RoleRegistry.Species species){
+        if(!NativeSquads.supports(species.id())||species.neutral()||!(member.level() instanceof ServerLevel level))return null;
+        var state=MobState.read(member.getPersistentData()).orElse(null);
+        if(state==null||!state.extra()||!state.species().equals(species.id())||state.leader().isEmpty())return null;
+        var id=state.leader().get();
+        if(!data.hasSquad(id)||!data.owns(id,state.role(),member.getUUID()))return null;
+        if(!(level.getEntity(id) instanceof Mob captain)||captain==member||!captain.isAlive()||member.getType()!=captain.getType()||member.distanceToSqr(captain)>48*48)return null;
+        var cs=MobState.read(captain.getPersistentData()).orElse(null);
+        return cs!=null&&!cs.extra()&&cs.species().equals(species.id())&&cs.role().equals(species.leader())&&captain.getPersistentData().getBoolean(NativeSquads.LIVE)?captain:null;
+    }
+    static Vec3 offset(String tactic,float yaw){
+        double side=0,forward=0;
+        switch(tactic){
+            case "assault" -> forward=3;
+            case "breach" -> {side=-2;forward=2;}
+            case "guard" -> {side=-2;forward=-1;}
+            case "control","flank" -> {side=3;forward=1;}
+            case "sniper" -> forward=-4;
+            case "suppress","ranged_control" -> {side=2;forward=-3;}
+            default -> {side=2;forward=-2;}
+        }
+        double a=Math.toRadians(yaw),sin=Math.sin(a),cos=Math.cos(a);
+        return new Vec3(cos*side-sin*forward,0,sin*side+cos*forward);
+    }
+    public static void install(Mob mob,CombatWorldData data,RoleRegistry.Species species){
+        var s=MobState.read(mob.getPersistentData()).orElse(null);
+        if(s==null||!s.extra()||!NativeSquads.supports(species.id())||species.neutral())return;
+        if(mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof Follow))
+            mob.goalSelector.addGoal(6,new Follow(mob,data,species));
+        if(mob.targetSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof ShareTarget))
+            mob.targetSelector.addGoal(4,new ShareTarget(mob,data,species));
+    }
+    static final class Follow extends Goal{
+        private final Mob mob;private final CombatWorldData data;private final RoleRegistry.Species species;
+        private Vec3 destination;private int nextCheck,nextPath;private boolean moving;
+        Follow(Mob mob,CombatWorldData data,RoleRegistry.Species species){this.mob=mob;this.data=data;this.species=species;setFlags(EnumSet.of(Flag.MOVE));}
+        private Vec3 destination(){
+            if(mob.getTarget()!=null||mob.isPassenger()||mob.isInWater())return null;
+            var captain=leader(mob,data,species);if(captain==null||captain.isInWater())return null;
+            var state=MobState.read(mob.getPersistentData()).orElseThrow();
+            var role=species.role(state.role()).orElse(null);if(role==null)return null;
+            var at=captain.position().add(offset(role.tactic(),captain.getYRot()));
+            var level=(ServerLevel)mob.level();
+            for(int dy:new int[]{0,-1,1}){
+                var p=BlockPos.containing(at.x,at.y+dy,at.z);
+                if(NativeSquads.withinRegion(level,p)&&NativeSquads.safeGround(level,p))return Vec3.atBottomCenterOf(p);
+            }
+            return null;
+        }
+        @Override public boolean canUse(){
+            if(mob.tickCount<nextCheck)return false;nextCheck=mob.tickCount+20;
+            destination=destination();return destination!=null&&mob.distanceToSqr(destination)>9;
+        }
+        @Override public void start(){moving=false;repath();}
+        private void repath(){
+            nextPath=mob.tickCount+40;
+            moving=destination!=null&&mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1.0);
+        }
+        @Override public boolean canContinueToUse(){
+            return moving&&mob.getTarget()==null&&leader(mob,data,species)!=null&&!mob.getNavigation().isDone()&&destination!=null&&mob.distanceToSqr(destination)>2.25;
+        }
+        @Override public void tick(){
+            if(mob.tickCount>=nextPath){destination=destination();repath();}
+        }
+        @Override public void stop(){if(moving)mob.getNavigation().stop();moving=false;destination=null;}
+    }
+    static final class ShareTarget extends Goal{
+        private final Mob mob;private final CombatWorldData data;private final RoleRegistry.Species species;
+        private int nextCheck;private LivingEntity selected;
+        ShareTarget(Mob mob,CombatWorldData data,RoleRegistry.Species species){this.mob=mob;this.data=data;this.species=species;setFlags(EnumSet.of(Flag.TARGET));}
+        private LivingEntity candidate(){
+            if(mob.getTarget()!=null)return null;
+            var captain=leader(mob,data,species);if(captain==null)return null;
+            var t=captain.getTarget();
+            if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||mob.isAlliedTo(t)||!mob.canAttack(t)||mob.distanceToSqr(t)>16*16||!mob.getSensing().hasLineOfSight(t))return null;
+            if(t instanceof Player p&&(p.isCreative()||p.isSpectator()))return null;
+            var state=MobState.read(t.getPersistentData()).orElse(null);
+            if(state!=null&&state.leader().filter(captain.getUUID()::equals).isPresent())return null;
+            return t;
+        }
+        @Override public boolean canUse(){if(mob.tickCount<nextCheck)return false;nextCheck=mob.tickCount+20;selected=candidate();return selected!=null;}
+        @Override public void start(){var now=candidate();if(now!=null&&now==selected)mob.setTarget(now);}
+        @Override public boolean canContinueToUse(){return false;}
+        @Override public void stop(){selected=null;}
+    }
+}

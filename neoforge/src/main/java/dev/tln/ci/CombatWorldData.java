@@ -12,18 +12,22 @@ public final class CombatWorldData extends SavedData {
     private static final Factory<CombatWorldData> FACTORY=new Factory<>(CombatWorldData::new,CombatWorldData::load,null);
     private int stage;
     private CompoundTag squads=new CompoundTag();
+    private CompoundTag retired=new CompoundTag();
     public static CombatWorldData get(MinecraftServer server){return server.overworld().getDataStorage().computeIfAbsent(FACTORY,"tln_ci_native");}
     public int stage(){return stage;}
     public void advance(int next){int n=Math.max(stage,EquipmentPolicy.stage(next));if(n!=stage){stage=n;setDirty();}}
-    public boolean hasSquad(UUID captain){return squads.contains(captain.toString());}
+    public boolean hasSquad(UUID captain){return squads.contains(captain.toString())&&!retired.getBoolean(captain.toString());}
+    public boolean owns(UUID captain,String role,UUID member){var s=squads.getCompound(captain.toString());return s.hasUUID(role)&&s.getUUID(role).equals(member);}
+    // Keep surviving extra members charged against the global budget after captain death.
+    public void retire(UUID captain){String k=captain.toString();if(!squads.contains(k))return;if(squads.getCompound(k).isEmpty()){close(captain);return;}retired.putBoolean(k,true);setDirty();}
     public int memberCount(){int total=0;for(String key:squads.getAllKeys())total+=squads.getCompound(key).size();return total;}
     public boolean open(UUID captain){
-        String key=captain.toString();if(squads.contains(key))return true;
+        String key=captain.toString();if(squads.contains(key))return !retired.getBoolean(key);
         if(squads.size()>=MAX_SQUADS)return false;squads.put(key,new CompoundTag());setDirty();return true;
     }
     public boolean claim(UUID captain,String role,UUID member,Set<String> allowed){
         String key=captain.toString();
-        if(!squads.contains(key)||captain.equals(member)||!allowed.contains(role))return false;
+        if(!hasSquad(captain)||captain.equals(member)||!allowed.contains(role))return false;
         var s=squads.getCompound(key);
         if(s.contains(role))return s.hasUUID(role)&&s.getUUID(role).equals(member);
         for(String r:s.getAllKeys())if(s.hasUUID(r)&&s.getUUID(r).equals(member))return false;
@@ -32,10 +36,10 @@ public final class CombatWorldData extends SavedData {
     public boolean release(UUID captain,String role,UUID member){
         String key=captain.toString();if(!squads.contains(key))return false;
         var s=squads.getCompound(key);if(!s.hasUUID(role)||!s.getUUID(role).equals(member))return false;
-        s.remove(role);squads.put(key,s);setDirty();return true;
+        s.remove(role);if(s.isEmpty()&&retired.getBoolean(key)){close(captain);}else{squads.put(key,s);setDirty();}return true;
     }
-    public boolean vacant(UUID captain,String role){String k=captain.toString();return squads.contains(k)&&!squads.getCompound(k).contains(role);}
-    public void close(UUID captain){if(squads.contains(captain.toString())){squads.remove(captain.toString());setDirty();}}
-    public static CombatWorldData load(CompoundTag n,HolderLookup.Provider ignored){var d=new CombatWorldData();d.stage=EquipmentPolicy.stage(n.getInt("stage"));d.squads=n.getCompound("squads").copy();return d;}
-    @Override public CompoundTag save(CompoundTag n,HolderLookup.Provider ignored){n.putInt("stage",stage);n.put("squads",squads.copy());return n;}
+    public boolean vacant(UUID captain,String role){String k=captain.toString();return hasSquad(captain)&&!squads.getCompound(k).contains(role);}
+    public void close(UUID captain){if(squads.contains(captain.toString())){squads.remove(captain.toString());retired.remove(captain.toString());setDirty();}}
+    public static CombatWorldData load(CompoundTag n,HolderLookup.Provider ignored){var d=new CombatWorldData();d.stage=EquipmentPolicy.stage(n.getInt("stage"));d.squads=n.getCompound("squads").copy();d.retired=n.getCompound("retired").copy();return d;}
+    @Override public CompoundTag save(CompoundTag n,HolderLookup.Provider ignored){n.putInt("stage",stage);n.put("squads",squads.copy());n.put("retired",retired.copy());return n;}
 }

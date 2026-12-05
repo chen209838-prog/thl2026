@@ -36,6 +36,7 @@ public final class NativeRoleHooks {
         if(existing.isPresent()){
             var s=existing.get();
             // Only explicitly scheduled, unprocessed native spawns may resume after unload.
+            if(s.extra())registry.species(s.species()).ifPresent(species->SquadGoals.install(mob,CombatWorldData.get(level.getServer()),species));
             if(n.getBoolean("tln_ci_native_pending")&&!s.extra())enqueue(mob);
             return;
         }
@@ -60,7 +61,7 @@ public final class NativeRoleHooks {
         MobState.read(mob.getPersistentData()).ifPresent(s->{
             var data=CombatWorldData.get(level.getServer());
             if(s.extra()&&s.leader().isPresent())data.release(s.leader().get(),s.role(),mob.getUUID());
-            else if(mob.getPersistentData().getBoolean(NativeSquads.LIVE))data.close(mob.getUUID());
+            else if(mob.getPersistentData().getBoolean(NativeSquads.LIVE))data.retire(mob.getUUID());
         });
     }
     private void tick(ServerTickEvent.Post event){
