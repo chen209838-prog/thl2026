@@ -28,7 +28,7 @@ public final class NativeSkills {
     private static final Set<String> RAID=Set.of("minecraft:pillager","minecraft:vindicator","minecraft:evoker","minecraft:vex","minecraft:ravager");
     private static final Set<String> ZONES=Set.of("poison_zone","mist_zone","sand_zone","fire_zone","web_zone","frost_zone","void_zone");
     private static final Set<String> SUPPORT=Set.of("medic","support","ward");
-    private record Cast(Mob source,LivingEntity target,String profile,int due){}
+    private record Cast(Mob source,LivingEntity target,String profile,int due,boolean boss){}
     private record Zone(Mob source,LivingEntity target,String profile,Vec3 center,int expires){}
     private final Map<UUID,Cast> casts=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
@@ -37,6 +37,7 @@ public final class NativeSkills {
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
+        if(profile.equals("bone_shield"))return 256;
         if(NativeMobility.special(profile))return 256;
         if(ZONES.contains(profile))return 100;
         if(SUPPORT.contains(profile))return 64;
@@ -44,7 +45,7 @@ public final class NativeSkills {
     }
     private static String faction(LivingEntity e){
         String id=id(e);
-        if(UNDEAD.contains(id))return "overworld_hostile";
+        if(UNDEAD.contains(id)||id.equals(NativeBosses.MUTANT_ZOMBIE)||id.equals(NativeBosses.MUTANT_SKELETON))return "overworld_hostile";
         if(RAID.contains(id))return "raid";
         if(id.equals("minecraft:witch")){
             // Raid witches must not heal the opposing undead faction.
@@ -92,6 +93,7 @@ public final class NativeSkills {
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(source.getTarget()!=target||!enemy(source,target))return false;
         if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
+        if(profile.equals("bone_shield"))return id(source).equals(NativeBosses.MUTANT_SKELETON)&&NativeProjectileDefense.charges(source)==0;
         if(NativeTactics.command(profile))return true;
         if(NativeTactics.movement(profile))return NativeTactics.eligible(source,target,profile);
         if(NativeMobility.special(profile))return NativeMobility.eligible(source,target,profile);
@@ -118,9 +120,16 @@ public final class NativeSkills {
     boolean begin(Mob source,LivingEntity target,String profile,int tick){
         if(casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||source.level().getGameTime()<source.getPersistentData().getLong(NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NEXT,source.level().getGameTime()+200);
-        casts.put(source.getUUID(),new Cast(source,target,profile,tick+20));
+        casts.put(source.getUUID(),new Cast(source,target,profile,tick+20,false));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
         return true;
+    }
+    boolean beginBoss(Mob source,LivingEntity target,String profile,int tick){
+        if(!NativeBosses.enabled()||!NativeBosses.recognized(id(source))||casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||
+            source.level().getGameTime()<source.getPersistentData().getLong(NativeBosses.NEXT)||!eligible(source,target,profile))return false;
+        source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+300);
+        casts.put(source.getUUID(),new Cast(source,target,profile,tick+30,true));
+        particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);return true;
     }
     public void interrupt(LivingEntity e){casts.remove(e.getUUID());}
     public void leave(LivingEntity e){
@@ -140,7 +149,7 @@ public final class NativeSkills {
         var it=casts.values().iterator();
         while(it.hasNext()){
             var c=it.next();
-            if(!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();continue;}
+            if(c.boss()&&!NativeBosses.enabled()||!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();continue;}
             if(tick<c.due())continue;
             it.remove();
             try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}
@@ -184,6 +193,7 @@ public final class NativeSkills {
         if(NativeTactics.movement(profile)){NativeTactics.request(m,t,profile);return;}
         if(NativeMobility.special(profile)){NativeMobility.request(m,t,profile);return;}
         switch(profile){
+            case "bone_shield"->NativeProjectileDefense.raise(m);
             case "medic"->t.heal(2);
             case "support"->t.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,100,0),m);
             case "ward"->t.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,100,0),m);

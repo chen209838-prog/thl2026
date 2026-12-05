@@ -1,0 +1,62 @@
+package dev.tln.ci;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import java.util.*;
+import java.util.function.Predicate;
+
+/** Vanilla arrows only: no firearm-specific event, projectile type or listener. */
+public final class NativeProjectileDefense {
+    static final String BONE_COUNT="tln_ci_native_bone_count",BONE_UNTIL="tln_ci_native_bone_until",SNOW_NEXT="tln_ci_native_snow_next";
+    static final String SNOW="mutantmonsters:mutant_snow_golem";
+    private static final Set<String> FRIENDLY=Set.of("minecraft:player","minecraft:villager","minecraft:iron_golem","minecraft:snow_golem",SNOW);
+    private NativeProjectileDefense(){}
+    static int charges(CompoundTag n,long now){return now<n.getLong(BONE_UNTIL)?Math.clamp(n.getInt(BONE_COUNT),0,3):0;}
+    static int charges(LivingEntity e){return charges(e.getPersistentData(),e.level().getGameTime());}
+    static boolean raise(Mob mob){
+        if(!NativeBosses.MUTANT_SKELETON.equals(NativeBosses.id(mob))||charges(mob)>0)return false;
+        var n=mob.getPersistentData();n.putInt(BONE_COUNT,3);n.putLong(BONE_UNTIL,mob.level().getGameTime()+160);
+        tell(mob,false);return true;
+    }
+    static boolean consume(CompoundTag n,long now){
+        int count=charges(n,now);if(count==0)return false;n.putInt(BONE_COUNT,count-1);return true;
+    }
+    static boolean arrow(String id){return id.equals("minecraft:arrow")||id.equals("minecraft:spectral_arrow");}
+    static void impact(ProjectileImpactEvent event){impactChecked(event,m->NativeBosses.id(m).equals(SNOW));}
+    // Test seam substitutes the missing mod's entity type only. All owner/target/range/cooldown checks remain active.
+    static void impactChecked(ProjectileImpactEvent event,Predicate<Mob> protectorType){
+        if(event.isCanceled())return;
+        Projectile projectile=event.getProjectile();
+        if(projectile.isRemoved()||!(projectile.level() instanceof ServerLevel level)||!(event.getRayTraceResult() instanceof EntityHitResult hit)||
+            !(hit.getEntity() instanceof LivingEntity victim)||!(projectile.getOwner() instanceof LivingEntity owner)||
+            !victim.isAlive()||!owner.isAlive()||victim.level()!=level||owner.level()!=level)return;
+        String projectileId=BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).toString();
+        if(NativeBosses.enabled()&&victim instanceof Mob boss&&NativeBosses.MUTANT_SKELETON.equals(NativeBosses.id(boss))&&charges(boss)>0){
+            if(projectileId.equals("minecraft:snowball")&&owner instanceof Mob snow&&protectorType.test(snow)&&snow.getTarget()==boss&&NativeSkills.enemy(snow,boss)){
+                boss.getPersistentData().putInt(BONE_COUNT,0);tell(boss,false);return;
+            }
+            if(arrow(projectileId)&&boss.getTarget()==owner&&NativeSkills.enemy(boss,owner)&&consume(boss.getPersistentData(),level.getGameTime())){
+                event.setCanceled(true);projectile.discard();tell(boss,false);return;
+            }
+        }
+        if(!arrow(projectileId)||!FRIENDLY.contains(NativeBosses.id(victim))||!(owner instanceof Mob hostile)||
+            hostile.getTarget()!=victim||!NativeSkills.enemy(hostile,victim))return;
+        var protector=level.getEntitiesOfClass(Mob.class,victim.getBoundingBox().inflate(6),m->
+            protectorType.test(m)&&m.isAlive()&&m.distanceToSqr(victim)<=36&&m.getTarget()==hostile&&
+            level.getGameTime()>=m.getPersistentData().getLong(SNOW_NEXT)&&NativeSkills.enemy(m,hostile)&&m.getSensing().hasLineOfSight(victim))
+            .stream().min(Comparator.comparingDouble(m->m.distanceToSqr(victim))).orElse(null);
+        if(protector==null)return;
+        event.setCanceled(true);projectile.discard();
+        protector.getPersistentData().putLong(SNOW_NEXT,level.getGameTime()+80);tell(protector,true);
+    }
+    private static void tell(LivingEntity entity,boolean snow){
+        if(entity.level() instanceof ServerLevel level)level.sendParticles(snow?ParticleTypes.SNOWFLAKE:ParticleTypes.POOF,entity.getX(),entity.getY()+entity.getBbHeight()*.65,entity.getZ(),12,.5,.35,.5,.02);
+    }
+}

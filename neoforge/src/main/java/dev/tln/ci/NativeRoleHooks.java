@@ -9,6 +9,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
@@ -27,6 +28,7 @@ public final class NativeRoleHooks {
     private final Map<UUID,Removal> removals=new LinkedHashMap<>();
     private int auditTick=-1,audits;
     private final NativeSkills skills=new NativeSkills();
+    private final NativeBosses bosses=new NativeBosses();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(!Boolean.getBoolean("tln.ci.nativeLab")||ModList.get().isLoaded("kubejs"))return false;
@@ -39,6 +41,7 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::stopped);
         NeoForge.EVENT_BUS.addListener(hooks::damage);
         NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
+        NeoForge.EVENT_BUS.addListener(hooks::projectile);
         return true;
     }
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
@@ -70,7 +73,7 @@ public final class NativeRoleHooks {
     }
     private void leave(EntityLeaveLevelEvent event){
         if(!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof Mob mob))return;
-        pending.remove(mob.getUUID());skills.leave(mob);
+        pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);
         var reason=mob.getRemovalReason();
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
         // Conversion Post can occur after DISCARDED. Defer release until the server tick
@@ -99,11 +102,15 @@ public final class NativeRoleHooks {
         MobState.read(n).ifPresent(s->{audits++;NativeEquipment.enforceCap(mob,s.stage());});
     }
     private void damage(LivingDamageEvent.Post event){if(event.getNewDamage()>0&&event.getEntity().level() instanceof ServerLevel)skills.interrupt(event.getEntity());}
+    private void projectile(ProjectileImpactEvent event){NativeProjectileDefense.impact(event);}
     private void skillCandidate(EntityTickEvent.Post event){
-        if(event.getEntity() instanceof Mob mob&&mob.level() instanceof ServerLevel level&&mob.getPersistentData().contains(MobState.KEY))skills.consider(mob,registry,level.getServer().getTickCount());
+        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
+        int tick=level.getServer().getTickCount();
+        if(mob.getPersistentData().contains(MobState.KEY))skills.consider(mob,registry,tick);
+        if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
     private void stopped(ServerStoppedEvent event){
-        skills.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
+        skills.clear();bosses.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);

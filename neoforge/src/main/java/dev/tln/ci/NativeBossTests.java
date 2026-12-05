@@ -1,0 +1,57 @@
+package dev.tln.ci;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.slf4j.Logger;
+import java.util.List;
+
+@GameTestHolder(CombatBootstrap.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class NativeBossTests {
+    private static final Logger LOGGER=LogUtils.getLogger();
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeBossPhases(GameTestHelper h){
+        var boss=h.spawnWithNoFreeWill(EntityType.WARDEN,new BlockPos(2,1,2));
+        float max=boss.getMaxHealth();boss.setHealth(max);
+        h.assertTrue(NativeBosses.updatePhase(boss)==1,"initial phase");
+        boss.setHealth(max*.75f);h.assertTrue(NativeBosses.updatePhase(boss)==2,"75 percent");
+        boss.setHealth(max*.5f);h.assertTrue(NativeBosses.updatePhase(boss)==3,"50 percent");
+        boss.setHealth(max*.25f);h.assertTrue(NativeBosses.updatePhase(boss)==4,"25 percent");
+        boss.setHealth(max);h.assertTrue(NativeBosses.updatePhase(boss)==4&&boss.getMaxHealth()==max,"monotonic phase; no base stat changes");
+        var list=NativeBosses.options(NativeBosses.MUTANT_SKELETON,4,25,false,false);
+        h.assertTrue(list.contains("bone_shield")&&NativeBosses.rotate(list,"mark").equals("frost_zone"),"rotation");
+        h.assertTrue(!NativeBosses.options(NativeBosses.MUTANT_SKELETON,4,25,false,true).contains("bone_shield"),"no stacking bone shield");
+        h.assertTrue(NativeBosses.options(NativeBosses.ELDER,4,25,false,false).isEmpty(),"elder native AI default");
+        h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,4,400,false,false).isEmpty(),"range limit");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeProjectileDefense(GameTestHelper h){
+        var n=new CompoundTag();n.putInt(NativeProjectileDefense.BONE_COUNT,3);n.putLong(NativeProjectileDefense.BONE_UNTIL,160);
+        h.assertTrue(NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&!NativeProjectileDefense.consume(n,0),"three charges only");
+        n.putInt(NativeProjectileDefense.BONE_COUNT,3);h.assertTrue(NativeProjectileDefense.charges(n,160)==0,"shield expiry");
+        h.assertTrue(!NativeProjectileDefense.arrow("minecraft:trident")&&!NativeProjectileDefense.arrow("mod:bullet"),"excluded projectiles");
+        var hostile=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,1));
+        var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
+        var protector=h.spawnWithNoFreeWill(EntityType.SNOW_GOLEM,new BlockPos(3,1,3));
+        hostile.setTarget(victim);protector.setTarget(hostile);
+        var arrow=EntityType.ARROW.create(h.getLevel());h.assertTrue(arrow!=null,"arrow create");arrow.setOwner(hostile);
+        var event=new ProjectileImpactEvent(arrow,new EntityHitResult(victim));
+        NativeProjectileDefense.impactChecked(event,m->m==protector);
+        h.assertTrue(event.isCanceled()&&arrow.isRemoved(),"hostile arrow interception");
+        var second=EntityType.ARROW.create(h.getLevel());second.setOwner(hostile);
+        var repeat=new ProjectileImpactEvent(second,new EntityHitResult(victim));
+        NativeProjectileDefense.impactChecked(repeat,m->m==protector);
+        h.assertTrue(!repeat.isCanceled()&&!second.isRemoved(),"interception cooldown");
+        second.discard();
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeProjectileDefense");
+    }
+}
