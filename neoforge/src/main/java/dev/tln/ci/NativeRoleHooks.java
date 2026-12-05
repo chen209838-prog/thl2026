@@ -12,6 +12,7 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.server.MinecraftServer;
 import java.util.*;
@@ -25,6 +26,7 @@ public final class NativeRoleHooks {
     private record Removal(MinecraftServer server,UUID member,MobState state,String slot,boolean captain){}
     private final Map<UUID,Removal> removals=new LinkedHashMap<>();
     private int auditTick=-1,audits;
+    private final NativeSkills skills=new NativeSkills();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(!Boolean.getBoolean("tln.ci.nativeLab")||ModList.get().isLoaded("kubejs"))return false;
@@ -35,6 +37,8 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::convert);
         NeoForge.EVENT_BUS.addListener(hooks::audit);
         NeoForge.EVENT_BUS.addListener(hooks::stopped);
+        NeoForge.EVENT_BUS.addListener(hooks::damage);
+        NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
         return true;
     }
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
@@ -44,6 +48,7 @@ public final class NativeRoleHooks {
         if(n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary"))return;
         var existing=MobState.read(n);
         if(existing.isPresent()){
+            skills.recoverGuard(mob);
             var s=existing.get();
             // Only explicitly scheduled, unprocessed native spawns may resume after unload.
             if(s.extra())registry.species(s.species()).ifPresent(species->SquadGoals.install(mob,CombatWorldData.get(level.getServer()),species));
@@ -65,7 +70,7 @@ public final class NativeRoleHooks {
     }
     private void leave(EntityLeaveLevelEvent event){
         if(!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof Mob mob))return;
-        pending.remove(mob.getUUID());
+        pending.remove(mob.getUUID());skills.leave(mob);
         var reason=mob.getRemovalReason();
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
         // Conversion Post can occur after DISCARDED. Defer release until the server tick
@@ -78,6 +83,7 @@ public final class NativeRoleHooks {
     }
     private void convert(LivingConversionEvent.Post event){
         if(!(event.getEntity() instanceof Mob old)||!(event.getOutcome() instanceof Mob next)||!(old.level() instanceof ServerLevel level))return;
+        skills.leave(old);
         if(NativeConversion.inherit(old,next,registry,CombatWorldData.get(level.getServer())))pending.remove(next.getUUID());
         pending.remove(old.getUUID());
     }
@@ -92,11 +98,16 @@ public final class NativeRoleHooks {
         if(!n.getBoolean(NativeEquipment.DONE)||audits>=24)return;
         MobState.read(n).ifPresent(s->{audits++;NativeEquipment.enforceCap(mob,s.stage());});
     }
+    private void damage(LivingDamageEvent.Post event){if(event.getNewDamage()>0&&event.getEntity().level() instanceof ServerLevel)skills.interrupt(event.getEntity());}
+    private void skillCandidate(EntityTickEvent.Post event){
+        if(event.getEntity() instanceof Mob mob&&mob.level() instanceof ServerLevel level&&mob.getPersistentData().contains(MobState.KEY))skills.consider(mob,registry,level.getServer().getTickCount());
+    }
     private void stopped(ServerStoppedEvent event){
-        pending.clear();removals.clear();auditTick=-1;audits=0;
+        skills.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);
+        skills.tick(server.getTickCount());
         var removed=removals.values().iterator();while(removed.hasNext()){
             var r=removed.next();if(r.server()!=server)continue;removed.remove();
             if(r.captain())data.retire(r.member());

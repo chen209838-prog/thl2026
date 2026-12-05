@@ -1,0 +1,5 @@
+# Native alpha.5 — first bounded skill engine
+
+alpha.4 build #10 passed all eight required GameTests, including squad assembly. https://github.com/chen209838-prog/thl2026/actions/runs/47463174984
+
+New: 20-tick telegraph, 200-tick cooldown, target/range/LOS revalidation during cast and on release, interrupt on successful incoming damage, max 64 active casts, 8 starts per tick, 32 active zones, 64 shields. Per-target 100-tick control immunity, Boss immunity, faction/neutrality gating, no base attributes edited. Shield cleanup on leave/reload, target-only 80-tick zones with 10-tick sampling; poison, blindness, fire, weakness and slow effects. Friendly medic, fire-resistance and absorption support. No gun/reload sensing. Native engine remains opt-in and blocked by KubeJS. New required real entity GameTests call the engine directly; not yet full event integration. See NATIVE_SKILL_COVERAGE.md for explicit per-role status. Default current native attack Goal ownership retained. No claims of complete unique skills, no final release.

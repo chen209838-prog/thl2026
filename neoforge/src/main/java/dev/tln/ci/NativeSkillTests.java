@@ -1,0 +1,67 @@
+package dev.tln.ci;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.slf4j.Logger;
+
+@GameTestHolder(CombatBootstrap.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class NativeSkillTests {
+    private static final Logger LOGGER=LogUtils.getLogger();
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeSkillCasting(GameTestHelper h){
+        var mob=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(1,1,1));
+        var target=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
+        var ally=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(3,1,3));
+        var engine=new NativeSkills();
+        mob.setTarget(ally);
+        h.assertTrue(!engine.begin(mob,ally,"pull",0),"no friendly attack");
+        mob.setTarget(target);
+        h.assertTrue(engine.begin(mob,target,"pull",0),"cast queued");
+        engine.tick(19);h.assertTrue(!target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),"no early release");
+        engine.interrupt(mob);engine.tick(20);
+        h.assertTrue(!target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),"interrupted cast");
+        mob.getPersistentData().remove(NativeSkills.NEXT);
+        h.assertTrue(engine.begin(mob,target,"pull",30),"second cast");
+        target.setPos(target.getX()+20,target.getY(),target.getZ());
+        engine.tick(50);h.assertTrue(!target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),"range rechecked");
+        var pos=h.absolutePos(new BlockPos(3,1,1));
+        target.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
+        mob.getPersistentData().remove(NativeSkills.NEXT);
+        h.assertTrue(engine.begin(mob,target,"pull",60),"valid pull");engine.tick(80);
+        h.assertTrue(target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),"pull executed");
+        mob.getPersistentData().remove(NativeSkills.NEXT);
+        h.assertTrue(!engine.begin(mob,target,"repel",81),"shared control cooldown");
+        mob.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
+        h.assertTrue(engine.begin(mob,target,"shield",90),"shield not blocked by target control immunity");engine.tick(110);
+        h.assertTrue(mob.isUsingItem(),"shield raised");engine.leave(mob);h.assertTrue(!mob.isUsingItem(),"shield cleanup");
+        engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeSkillZoneAndSupport(GameTestHelper h){
+        var mob=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(1,1,1));
+        var target=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
+        var ally=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(1,1,3));
+        var witch=h.spawnWithNoFreeWill(EntityType.WITCH,new BlockPos(3,1,3));
+        var engine=new NativeSkills();
+        mob.setTarget(target);
+        h.assertTrue(engine.begin(mob,target,"poison_zone",0),"zone cast");engine.tick(20);
+        h.assertTrue(target.hasEffect(MobEffects.POISON)&&!ally.hasEffect(MobEffects.POISON),"target only zone");
+        ally.setHealth(5);
+        h.assertTrue(engine.begin(witch,ally,"medic",30),"medic cast");engine.tick(50);
+        h.assertTrue(ally.getHealth()==7,"heal 2");
+        witch.getPersistentData().remove(NativeSkills.NEXT);
+        h.assertTrue(engine.begin(witch,ally,"support",60),"support cast");engine.tick(80);
+        h.assertTrue(ally.hasEffect(MobEffects.FIRE_RESISTANCE),"fire resistance");
+        engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillZoneAndSupport");
+    }
+}

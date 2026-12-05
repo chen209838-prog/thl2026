@@ -1,0 +1,204 @@
+package dev.tln.ci;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import java.util.*;
+
+/** Bounded experimental utility skill engine. Native attacks and base attributes stay untouched. */
+public final class NativeSkills {
+    private static final Logger LOGGER=LogUtils.getLogger();
+    static final String NEXT="tln_ci_native_skill_next", CONTROL="tln_ci_native_control_until", GUARD="tln_ci_native_guard_until";
+    private static final int MAX_CASTS=64,MAX_ZONES=32,MAX_STARTS_PER_TICK=8,MAX_GUARDS=64;
+    private static final Set<String> BOSSES=Set.of("minecraft:warden","minecraft:elder_guardian","minecraft:wither","minecraft:ender_dragon","mutantmonsters:mutant_zombie","mutantmonsters:mutant_skeleton");
+    private static final Set<String> UNDEAD=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:spider","minecraft:cave_spider","minecraft:creeper");
+    private static final Set<String> RAID=Set.of("minecraft:pillager","minecraft:vindicator","minecraft:evoker","minecraft:vex","minecraft:ravager");
+    private static final Set<String> ZONES=Set.of("poison_zone","mist_zone","sand_zone","fire_zone","web_zone","frost_zone","void_zone");
+    private static final Set<String> SUPPORT=Set.of("medic","support","ward");
+    private record Cast(Mob source,LivingEntity target,String profile,int due){}
+    private record Zone(Mob source,LivingEntity target,String profile,Vec3 center,int expires){}
+    private final Map<UUID,Cast> casts=new LinkedHashMap<>();
+    private final List<Zone> zones=new ArrayList<>();
+    private final Map<UUID,Mob> guards=new LinkedHashMap<>();
+    private int startTick=Integer.MIN_VALUE, starts;
+    private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
+    public static boolean supports(String profile){return range(profile)>=0;}
+    static double range(String profile){
+        if(ZONES.contains(profile))return 100;
+        if(SUPPORT.contains(profile))return 64;
+        return switch(profile){case "pull"->16;case "shield"->100;case "weakness","repel","protect"->64;case "shock"->36;default->-1;};
+    }
+    private static String faction(LivingEntity e){
+        String id=id(e);
+        if(UNDEAD.contains(id))return "overworld_hostile";
+        if(RAID.contains(id))return "raid";
+        if(id.equals("minecraft:witch")){
+            // Raid witches must not heal the opposing undead faction.
+            if(e instanceof net.minecraft.world.entity.raid.Raider r&&r.hasActiveRaid())return "raid";
+            return "overworld_hostile";
+        }
+        if(id.equals("minecraft:piglin")||id.equals("minecraft:piglin_brute"))return "piglin";
+        if(id.equals("minecraft:wither_skeleton")||id.equals("minecraft:blaze"))return "nether_undead";
+        if(id.equals("minecraft:guardian")||id.equals("minecraft:elder_guardian"))return "temple";
+        return id;
+    }
+    static boolean allied(LivingEntity a,LivingEntity b){
+        if(a==b||a.isAlliedTo(b)||b.isAlliedTo(a))return true;
+        if(id(a).equals("minecraft:zoglin")||id(b).equals("minecraft:zoglin")){
+            var x=MobState.read(a.getPersistentData()).flatMap(MobState::leader);
+            var y=MobState.read(b.getPersistentData()).flatMap(MobState::leader);
+            return id(a).equals(id(b))&&x.isPresent()&&x.equals(y);
+        }
+        return faction(a).equals(faction(b));
+    }
+    private static boolean valid(Mob source,LivingEntity target){
+        return source.isAlive()&&!source.isRemoved()&&source.level() instanceof ServerLevel&&target!=null&&target.isAlive()&&!target.isRemoved()&&target.level()==source.level()&&source!=target;
+    }
+    private static boolean enemy(Mob source,LivingEntity target){
+        return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()))&&source.getSensing().hasLineOfSight(target);
+    }
+    private static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
+    private static void protectControl(LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+100);}
+    private static boolean effect(Mob source,LivingEntity target,Holder<MobEffect> effect,int ticks){
+        if(!enemy(source,target)||controlled(target))return false;
+        boolean ok=target.addEffect(new MobEffectInstance(effect,ticks,0,false,true,true),source);
+        if(ok)protectControl(target);return ok;
+    }
+    private static boolean supportTarget(Mob source,LivingEntity target,String profile){
+        if(!valid(source,target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
+        return switch(profile){
+            case "medic"->target.getHealth()<target.getMaxHealth()*.75;
+            case "support"->!target.hasEffect(MobEffects.FIRE_RESISTANCE);
+            case "ward"->!target.hasEffect(MobEffects.ABSORPTION);
+            default->false;
+        };
+    }
+    private static boolean eligible(Mob source,LivingEntity target,String profile){
+        if(!valid(source,target)||range(profile)<0||source.distanceToSqr(target)>range(profile))return false;
+        if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
+        if(source.getTarget()!=target||!enemy(source,target))return false;
+        if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
+        return !controlled(target);
+    }
+    private LivingEntity select(Mob mob,String profile){
+        if(!SUPPORT.contains(profile))return mob.getTarget();
+        var level=(ServerLevel)mob.level();
+        return level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(8),x->mob.distanceToSqr(x)<=64&&supportTarget(mob,x,profile)).stream()
+            .min(Comparator.comparingDouble(x->profile.equals("medic")?x.getHealth()/x.getMaxHealth():mob.distanceToSqr(x))).orElse(null);
+    }
+    public void consider(Mob mob,RoleRegistry registry,int tick){
+        if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),20)!=0)return;
+        if(startTick!=tick){startTick=tick;starts=0;}
+        if(starts>=MAX_STARTS_PER_TICK||casts.size()>=MAX_CASTS)return;
+        var n=mob.getPersistentData();
+        if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary")||mob.level().getGameTime()<n.getLong(NEXT))return;
+        var state=MobState.read(n).orElse(null);if(state==null||!state.species().equals(id(mob)))return;
+        var role=registry.species(state.species()).flatMap(s->s.role(state.role())).orElse(null);
+        if(role==null||!supports(role.profile()))return;
+        if(begin(mob,select(mob,role.profile()),role.profile(),tick))starts++;
+    }
+    // The clock argument is server tick, injectable for deterministic GameTest.
+    boolean begin(Mob source,LivingEntity target,String profile,int tick){
+        if(casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||source.level().getGameTime()<source.getPersistentData().getLong(NEXT)||!eligible(source,target,profile))return false;
+        source.getPersistentData().putLong(NEXT,source.level().getGameTime()+200);
+        casts.put(source.getUUID(),new Cast(source,target,profile,tick+20));
+        particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
+        return true;
+    }
+    public void interrupt(LivingEntity e){casts.remove(e.getUUID());}
+    public void leave(LivingEntity e){
+        interrupt(e);zones.removeIf(z->z.source()==e||z.target()==e);
+        Mob guard=guards.remove(e.getUUID());if(guard!=null)releaseGuard(guard);
+    }
+    public void clear(){
+        guards.values().forEach(NativeSkills::releaseGuard);
+        guards.clear();casts.clear();zones.clear();starts=0;startTick=Integer.MIN_VALUE;
+    }
+    private static void releaseGuard(Mob mob){
+        if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();
+        mob.getPersistentData().remove(GUARD);
+    }
+    public void recoverGuard(Mob mob){if(mob.getPersistentData().getLong(GUARD)>0)releaseGuard(mob);}
+    public void tick(int tick){
+        var it=casts.values().iterator();
+        while(it.hasNext()){
+            var c=it.next();
+            if(!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();continue;}
+            if(tick<c.due())continue;
+            it.remove();
+            try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}
+        }
+        var g=guards.values().iterator();
+        while(g.hasNext()){
+            var m=g.next();
+            if(!m.isAlive()||m.isRemoved()||m.level().getGameTime()>=m.getPersistentData().getLong(GUARD)||!m.getOffhandItem().is(Items.SHIELD)){
+                releaseGuard(m);g.remove();
+            }
+        }
+        if(tick%10!=0)return;
+        var zi=zones.iterator();
+        while(zi.hasNext()){
+            var z=zi.next();
+            if(tick>=z.expires()||!valid(z.source(),z.target())||z.source().getTarget()!=z.target()){zi.remove();continue;}
+            var level=(ServerLevel)z.source().level();
+            if(!level.hasChunkAt(BlockPos.containing(z.center()))){zi.remove();continue;}
+            particles(z.source(),z.center().add(0,.2,0),false);
+            // Initial migration deliberately affects the original target only, not unrelated nearby players.
+            var target=z.target();
+            if(target.position().distanceToSqr(z.center())>9||!enemy(z.source(),target)||controlled(target))continue;
+            if(z.profile().equals("fire_zone")){
+                if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(30);protectControl(target);}
+            }else{
+                Holder<MobEffect> fx=switch(z.profile()){
+                    case "poison_zone"->MobEffects.POISON;case "sand_zone"->MobEffects.BLINDNESS;case "mist_zone"->MobEffects.WEAKNESS;default->MobEffects.MOVEMENT_SLOWDOWN;
+                };
+                effect(z.source(),target,fx,30);
+            }
+        }
+    }
+    private void execute(Cast c,int tick){
+        var m=c.source();var t=c.target();String profile=c.profile();
+        particles(m,m.position().add(0,m.getBbHeight()*.65,0),false);
+        if(ZONES.contains(profile)){
+            if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,t.position(),tick+80));
+            return;
+        }
+        switch(profile){
+            case "medic"->t.heal(2);
+            case "support"->t.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,100,0),m);
+            case "ward"->t.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,100,0),m);
+            case "weakness"->effect(m,t,MobEffects.WEAKNESS,40);
+            case "pull","repel","protect","shock"->{
+                boolean pull=profile.equals("pull");
+                if(effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,pull?40:30)&&!t.isPassenger()){
+                    double dx=t.getX()-m.getX(),dz=t.getZ()-m.getZ();
+                    if(dx*dx+dz*dz>.01)t.knockback(pull?.35:.45,pull?dx:-dx,pull?dz:-dz);
+                }
+            }
+            case "shield"->{
+                if(guards.size()>=MAX_GUARDS)return;
+                m.getLookControl().setLookAt(t);
+                m.startUsingItem(InteractionHand.OFF_HAND);
+                m.getPersistentData().putLong(GUARD,m.level().getGameTime()+20);
+                guards.put(m.getUUID(),m);
+            }
+            default->{}
+        }
+    }
+    private static void particles(Mob source,Vec3 pos,boolean cast){
+        if(source.level() instanceof ServerLevel level)level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,12,.5,.35,.5,.02);
+    }
+}
