@@ -9,13 +9,58 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.*;
+import java.lang.reflect.Field;
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
+import net.neoforged.fml.ModList;
 
 /** Monotonic phase overlay; does not replace native attacks, revival or base statistics. */
 public final class NativeBosses {
     static final String PHASE="tln_ci_native_boss_phase",LAST="tln_ci_native_boss_last",NEXT="tln_ci_native_boss_next";
     static final String MUTANT_ZOMBIE="mutantmonsters:mutant_zombie",MUTANT_SKELETON="mutantmonsters:mutant_skeleton";
     static final String WARDEN="minecraft:warden",ELDER="minecraft:elder_guardian";
+    private static final Logger LOGGER=LogUtils.getLogger();
+    private static final int TOTAL_PHASES=4;
+    private static final Map<String,String> TITLES=Map.of(MUTANT_ZOMBIE,"尸骸暴君",MUTANT_SKELETON,"白骨君王",WARDEN,"深渊守望者",ELDER,"深海君主");
     private final Map<UUID,ServerBossEvent> bars=new HashMap<>();
+    private static boolean elderLookupWarned;
+    // Boss AI Tweaks 1.0.3 injects this precise field into ElderGuardian.
+    // Mixin may prefix the field name; match only this suffix and ServerBossEvent type.
+    private static final ClassValue<Optional<Field>> ELDER_FIELD=new ClassValue<>(){
+        @Override protected Optional<Field> computeValue(Class<?> type){
+            for(Class<?> cls=type;cls!=null;cls=cls.getSuperclass())for(var f:cls.getDeclaredFields()){
+                if(f.getName().endsWith("boss_ai_tweaks$bossBar")&&ServerBossEvent.class.isAssignableFrom(f.getType())){
+                    try{if(f.trySetAccessible())return Optional.of(f);}catch(RuntimeException ignored){}
+                }
+            }
+            return Optional.empty();
+        }
+    };
+    /** Optional bridge usable by the existing KubeJS script without activating native combat. */
+    public static ServerBossEvent existingElderBar(Mob mob){
+        if(!ELDER.equals(id(mob)))return null;
+        try{
+            var field=ELDER_FIELD.get(mob.getClass()).orElse(null);
+            if(field!=null&&field.get(mob) instanceof ServerBossEvent bar)return bar;
+        }catch(ReflectiveOperationException|RuntimeException e){
+            if(!elderLookupWarned){elderLookupWarned=true;LOGGER.warn("TLN could not reuse Boss AI Tweaks elder bar: {}",e.toString());}
+        }
+        return null;
+    }
+    static Component phaseTitle(String species,Component fallback,int phase){
+        var name=TITLES.containsKey(species)?Component.literal(TITLES.get(species)):fallback.copy();
+        return name.append(Component.literal(" · 阶段 "+Math.clamp(phase,1,TOTAL_PHASES)+"/"+TOTAL_PHASES));
+    }
+    static float progress(float health,float max){
+        return Float.isFinite(health)&&Float.isFinite(max)&&max>0?Math.clamp(health/max,0,1):0;
+    }
+    static void style(ServerBossEvent bar,Mob mob,int phase){
+        bar.setName(phaseTitle(id(mob),mob.getDisplayName(),phase));
+        bar.setProgress(progress(mob.getHealth(),mob.getMaxHealth()));
+        // Dragon-style continuous magenta bar (vanilla enum PINK), fixed for all phases.
+        bar.setColor(BossEvent.BossBarColor.PINK);
+        bar.setOverlay(BossEvent.BossBarOverlay.PROGRESS);
+    }
     private int startTick=Integer.MIN_VALUE,starts;
     static String id(LivingEntity m){return BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString();}
     static boolean recognized(String id){return Set.of(MUTANT_ZOMBIE,MUTANT_SKELETON,WARDEN,ELDER).contains(id);}
@@ -26,7 +71,7 @@ public final class NativeBosses {
     }
     static int updatePhase(Mob mob){
         var n=mob.getPersistentData();
-        int current=Math.max(Math.clamp(n.getInt(PHASE),1,4),phase(mob.getHealth()/Math.max(1,mob.getMaxHealth())));
+        int current=Math.max(Math.max(Math.clamp(n.getInt(PHASE),1,4),Math.clamp(n.getInt("tln_ci1_phase"),1,4)),phase(progress(mob.getHealth(),mob.getMaxHealth())));
         n.putInt(PHASE,current);return current;
     }
     static List<String> options(String id,int phase,double d,boolean elder,boolean shield){
@@ -69,12 +114,15 @@ public final class NativeBosses {
         return choices.isEmpty()?"":choices.get((choices.indexOf(last)+1)%choices.size());
     }
     void consider(Mob mob,NativeSkills skills,int tick){
-        if(!mob.isAlive()||!(mob.level() instanceof ServerLevel level)||Math.floorMod(tick+mob.getUUID().hashCode(),10)!=0)return;
+        if(!(mob.level() instanceof ServerLevel level)||mob.isRemoved())return;
         String id=id(mob);if(!recognized(id))return;
+        // Do not permanently unregister temporarily downed mutant zombies.
+        if(!mob.isAlive()){leave(mob);return;}
+        boolean due=Math.floorMod(tick+mob.getUUID().hashCode(),10)==0;
+        if(!due&&!id.equals(ELDER))return;
         int phase=updatePhase(mob);
-        // Elder retains the existing Boss AI Tweaks health bar; do not create a competing one.
-        if(!id.equals(ELDER))updateBar(mob,level,phase);
-        if(!enabled()||phase<2)return;
+        updateBar(mob,level,phase);
+        if(!due||!enabled()||phase<2)return;
         if(startTick!=tick){startTick=tick;starts=0;}
         if(starts>=2||level.getGameTime()<mob.getPersistentData().getLong(NEXT))return;
         var target=mob.getTarget();if(target==null||!NativeSkills.enemy(mob,target))return;
@@ -92,12 +140,18 @@ public final class NativeBosses {
         var bar=bars.get(mob.getUUID());
         if(bar==null){
             if(bars.size()>=32)return;
-            bar=new ServerBossEvent(mob.getDisplayName().copy(),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);
+            if(id(mob).equals(ELDER)){
+                bar=existingElderBar(mob);
+                if(bar==null&&ModList.get().isLoaded("boss_ai_tweaks")){
+                    if(!elderLookupWarned){elderLookupWarned=true;LOGGER.warn("TLN elder boss bar field not found; retaining original mod bar to prevent duplicates");}
+                    return;
+                }
+            }
+            if(bar==null)bar=new ServerBossEvent(phaseTitle(id(mob),mob.getDisplayName(),phase),BossEvent.BossBarColor.PINK,BossEvent.BossBarOverlay.PROGRESS);
             bars.put(mob.getUUID(),bar);
         }
-        bar.setName(mob.getDisplayName().copy().append(Component.literal(" · "+phase+"/4")));
-        bar.setProgress(Math.clamp(mob.getHealth()/Math.max(1,mob.getMaxHealth()),0,1));
-        bar.setColor(phase>=4?BossEvent.BossBarColor.RED:phase==3?BossEvent.BossBarColor.YELLOW:BossEvent.BossBarColor.PURPLE);
+        style(bar,mob,phase);
+        bar.setVisible(true);
         Set<ServerPlayer> nearby=new HashSet<>();
         for(var player:level.players())if(player.isAlive()&&!player.isSpectator()&&player.distanceToSqr(mob)<=48*48)nearby.add(player);
         for(var player:List.copyOf(bar.getPlayers()))if(!nearby.contains(player))bar.removePlayer(player);

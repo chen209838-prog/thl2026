@@ -247,14 +247,40 @@
   }
   // Do not reparent when a bound captain is merely unloaded. Record actual death on loaded members.
   // EntityLeaveLevelEvent distinguishes killed removal from chunk unload in the core leave handler.
-  var titles={'mutantmonsters:mutant_zombie':'尸骸暴君','mutantmonsters:mutant_skeleton':'白骨君王','minecraft:warden':'深渊守望者','minecraft:elder_guardian':'深海君主'}
-  function boss(b,server){var m=b.m;if(!valid(m)){if(b.bar)b.bar.removeAllPlayers();B.delete(key(m));return}var hp=Math.max(0,Math.min(1,m.getHealth()/m.getMaxHealth())),p=pd(m),phase=Math.max(p.getInt(P+'phase'),hp>.75?1:hp>.5?2:hp>.25?3:4);p.putInt(P+'phase',phase)
-    bossSkill(m,phase)
-    // Elder Guardian already has Boss AI Tweaks bar; do not make a second one.
-    if(id(m)==='minecraft:elder_guardian')return
-    if(!b.bar)b.bar=new BossBar(Text.literal(titles[id(m)]+' · 阶段 '+phase),Color.PURPLE,Overlay.PROGRESS)
-    b.bar.setName(Text.literal(titles[id(m)]+' · 阶段 '+phase));b.bar.setProgress(hp)
-    var it=server.getPlayerList().getPlayers().iterator();while(it.hasNext()){var player=it.next();if(same(m,player)&&m.distanceToSqr(player)<=4096)b.bar.addPlayer(player);else b.bar.removePlayer(player)}
+  // Presentation-only bridge: reuse the actual Boss AI Tweaks bar, never change entity custom name.
+  var NativeBossBridge=null,elderBarWarned=false
+  try{NativeBossBridge=Java.loadClass('dev.tln.ci.NativeBosses')}catch(ignore){}
+  function existingElderBar(m){
+    if(NativeBossBridge)try{var bar=NativeBossBridge.existingElderBar(m);if(bar)return bar}catch(ignore){}
+    try{
+      var cls=m.getClass()
+      while(cls){var fields=cls.getDeclaredFields();for(var i=0;i<fields.length;i++){
+        var f=fields[i];if(String(f.getName()).endsWith('boss_ai_tweaks$bossBar')&&String(f.getType().getName())==='net.minecraft.server.level.ServerBossEvent'){
+          if(f.trySetAccessible())return f.get(m)
+        }
+      }cls=cls.getSuperclass()}
+    }catch(ignore){}
+    return null
+  }
+  function boss(b,server,skillsDue){
+    var m=b.m
+    if(!m||m.isRemoved()||!m.isAddedToLevel()){if(b.bar)b.bar.removeAllPlayers();B.delete(key(m));return}
+    if(!m.isAlive()){if(b.bar)b.bar.removeAllPlayers();return} // preserve registration during mutant revival
+    var hp=Math.max(0,Math.min(1,m.getHealth()/Math.max(1,m.getMaxHealth()))),p=pd(m),phase=Tactical.bossPhase(hp,Math.max(p.getInt(P+'phase'),p.getInt('tln_ci_native_boss_phase')))
+    p.putInt(P+'phase',phase)
+    if(skillsDue)bossSkill(m,phase)
+    var elder=id(m)==='minecraft:elder_guardian',title=Text.literal(Tactical.bossTitle(id(m),phase))
+    if(!b.bar){
+      if(elder)b.bar=existingElderBar(m)
+      if(!b.bar&&elder&&Platform.isLoaded('boss_ai_tweaks')){
+        if(!elderBarWarned){elderBarWarned=true;warn('elder bar','existing Boss AI Tweaks bar unavailable; no duplicate created')}
+        return
+      }
+      if(!b.bar)b.bar=new BossBar(title,Color.PINK,Overlay.PROGRESS)
+    }
+    b.bar.setName(title);b.bar.setProgress(hp);b.bar.setColor(Color.PINK);b.bar.setOverlay(Overlay.PROGRESS);b.bar.setVisible(true)
+    var it=server.getPlayerList().getPlayers().iterator()
+    while(it.hasNext()){var player=it.next();if(player.isAlive()&&!player.isSpectator()&&same(m,player)&&m.distanceToSqr(player)<=4096)b.bar.addPlayer(player);else b.bar.removePlayer(player)}
   }
   function snowTick(){if(!C.mutantSnowSupport)return;snow.forEach(m=>{try{if(!valid(m)||!ready(m,'snow_support'))return;var t=target(m);if(!t||!current(m,t,true)||m.distanceToSqr(t)>100||String(t.getEntityType().getCategory())!=='MONSTER'&&String(t.getEntityType().getCategory()).toUpperCase()!=='MONSTER')return;if(bossImmune(t)){tell(m,Particles.SNOWFLAKE);cd(m,'snow_support',200);return}if(debuff(m,t,Effects.MOVEMENT_SLOWDOWN,40)){tell(m,Particles.SNOWFLAKE);cd(m,'snow_support',200)}}catch(e){warn('mutant snow',e)}})}
   function updateStage(server){var data=server.persistentData;stage=Math.max(0,Math.min(2,data.getInt(P+'world_stage')));var it=server.getPlayerList().getPlayers().iterator();while(it.hasNext()){var p=it.next(),d=dim(levelOf(p));if(d==='minecraft:the_end')stage=2;else if(d==='minecraft:the_nether')stage=Math.max(1,stage)}data.putInt(P+'world_stage',stage)}
@@ -262,7 +288,7 @@
   ServerEvents.tick(e=>{tick++;if(tick%10===0){rebuildGrid();rebuildRoster();zoneTick();snowTick()}if(tick%5===0)bannerTick();skillTick();if(tick%20===1){try{updateStage(e.server)}catch(err){warn('stage',err)}}
     var budget=C.squadSpawnPerTick,rest=[];for(var i=0;i<queue.length;i++){var q=queue[i];if(q.due>tick||budget<=0){rest.push(q);continue}pendingKeys.delete(q.k);try{init(q.m)}catch(err){try{pd(q.m).putBoolean(P+'failed',true)}catch(ignore){}warn('init',err)}finally{budget--}}queue=rest
     if(tick%10===0){var keys=Array.from(M.keys());for(var j=0;j<Math.min(C.maxManagedPerTick,keys.length);j++){var k=keys[(cursor+j)%keys.length],m=M.get(k);try{if(!valid(m))M.delete(k);else if(!pd(m).getBoolean(P+'initialized')&&!pd(m).getBoolean(P+'failed'))enqueue(m);else tactic(m)}catch(err){warn('tactics',err)}}cursor=keys.length?(cursor+C.maxManagedPerTick)%keys.length:0}
-    if(C.bossMonitor&&tick%20===0)B.forEach(b=>{try{boss(b,e.server)}catch(err){warn('boss',err)}})
+    if(C.bossMonitor)B.forEach(b=>{try{var due=tick%20===0;if(due||id(b.m)==='minecraft:elder_guardian')boss(b,e.server,due)}catch(err){warn('boss',err)}})
   })
   console.info('[TLN-CI alpha6] loaded bounded skills, water navigation and arrow protection; runtime validation required')
 })()

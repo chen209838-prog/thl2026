@@ -34,6 +34,26 @@ public final class NativeBossTests {
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeBossBar(GameTestHelper h){
+        var boss=h.spawnWithNoFreeWill(EntityType.WARDEN,new BlockPos(2,1,2));
+        var bar=new net.minecraft.server.level.ServerBossEvent(boss.getDisplayName(),net.minecraft.world.BossEvent.BossBarColor.RED,net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10);
+        float max=boss.getMaxHealth();
+        for(int phase=1;phase<=4;phase++){
+            boss.setHealth(max*(5-phase)/4f);
+            int actual=NativeBosses.updatePhase(boss);
+            NativeBosses.style(bar,boss,actual);
+            h.assertTrue(actual==phase&&bar.getName().getString().equals("深渊守望者 · 阶段 "+phase+"/4"),"correct stage label");
+            h.assertTrue(bar.getColor()==net.minecraft.world.BossEvent.BossBarColor.PINK&&bar.getOverlay()==net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS,"fixed dragon bar style");
+            h.assertTrue(Math.abs(bar.getProgress()-(5-phase)/4f)<.001,"actual health progress");
+        }
+        boss.setHealth(max);NativeBosses.style(bar,boss,NativeBosses.updatePhase(boss));
+        h.assertTrue(bar.getName().getString().endsWith("4/4")&&bar.getProgress()==1f,"healing preserves phase and updates HP");
+        h.assertTrue(NativeBosses.phaseTitle(NativeBosses.ELDER,boss.getDisplayName(),3).getString().equals("深海君主 · 阶段 3/4"),"elder label");
+        h.assertTrue(NativeBosses.phaseTitle(NativeBosses.MUTANT_ZOMBIE,boss.getDisplayName(),1).getString().equals("尸骸暴君 · 阶段 1/4"),"mutant zombie label");
+        h.assertTrue(NativeBosses.phaseTitle(NativeBosses.MUTANT_SKELETON,boss.getDisplayName(),4).getString().equals("白骨君王 · 阶段 4/4"),"mutant skeleton label");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossBar");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeProjectileDefense(GameTestHelper h){
         var n=new CompoundTag();n.putInt(NativeProjectileDefense.BONE_COUNT,3);n.putLong(NativeProjectileDefense.BONE_UNTIL,160);
         h.assertTrue(NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&!NativeProjectileDefense.consume(n,0),"three charges only");

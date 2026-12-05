@@ -36,5 +36,12 @@
     if(!options.length)return null
     var i=options.indexOf(last);return options[(i+1)%options.length]
   }
-  global.tlnCombatTactics={movement:movement,bossOptions:bossOptions,nextSkill:nextSkill}
+  var bossTitles={'mutantmonsters:mutant_zombie':'尸骸暴君','mutantmonsters:mutant_skeleton':'白骨君王','minecraft:warden':'深渊守望者','minecraft:elder_guardian':'深海君主'}
+  function bossPhase(hp,previous){
+    hp=isFinite(hp)?Math.max(0,Math.min(1,hp)):0
+    var now=hp>.75?1:hp>.5?2:hp>.25?3:4
+    return Math.max(now,Math.max(1,Math.min(4,Math.floor(Number(previous)||1))))
+  }
+  function bossTitle(id,phase){return (bossTitles[id]||id)+' · 阶段 '+Math.max(1,Math.min(4,Math.floor(Number(phase)||1)))+'/4'}
+  global.tlnCombatTactics={movement:movement,bossOptions:bossOptions,nextSkill:nextSkill,bossPhase:bossPhase,bossTitle:bossTitle}
 })()

@@ -16,3 +16,12 @@ assert.deepEqual(T.bossOptions('minecraft:warden',4,25,false,false),['repel']);
 assert.deepEqual(T.bossOptions('minecraft:warden',4,400,true,false),[]);
 assert.equal(T.nextSkill([],''),null);
 console.log('PASS alpha.5: role movement, stable flank, mark gating, and boss rotation policy (mock only)');
+
+for(const [hp,phase] of [[1,1],[.75001,1],[.75,2],[.5,3],[.25,4],[0,4]])assert.equal(T.bossPhase(hp,1),phase);
+assert.equal(T.bossPhase(1,4),4);
+assert.equal(T.bossPhase(.8,99),4);
+assert.equal(T.bossTitle('minecraft:warden',2),'深渊守望者 · 阶段 2/4');
+assert.equal(T.bossTitle('minecraft:elder_guardian',4),'深海君主 · 阶段 4/4');
+assert.equal(T.bossTitle('mutantmonsters:mutant_zombie',1),'尸骸暴君 · 阶段 1/4');
+assert.equal(T.bossTitle('mutantmonsters:mutant_skeleton',3),'白骨君王 · 阶段 3/4');
+console.log('PASS world boss bar stage labels and monotonic thresholds');

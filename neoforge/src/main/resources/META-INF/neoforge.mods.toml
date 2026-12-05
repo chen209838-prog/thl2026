@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="tln_combat_ci"
-version="0.1.0-native-alpha.13"
+version="0.1.0-native-alpha.14"
 displayName="TLN Combat CI - Native Foundation"
 description='''Experimental native role, equipment and limited land squad execution. Does not replace the alpha.6 combat scripts.'''
 [[dependencies.tln_combat_ci]]
