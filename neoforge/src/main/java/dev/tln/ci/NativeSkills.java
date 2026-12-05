@@ -37,6 +37,7 @@ public final class NativeSkills {
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
+        if(NativeMobility.special(profile))return 256;
         if(ZONES.contains(profile))return 100;
         if(SUPPORT.contains(profile))return 64;
         return switch(profile){case "pull"->16;case "shield"->100;case "weakness","repel","protect"->64;case "shock"->36;case "advance","dust_advance","breach"->100;case "retreat"->64;case "flank","decoy"->144;case "cover","rally","mark","chain_signal"->256;default->-1;};
@@ -93,6 +94,7 @@ public final class NativeSkills {
         if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
         if(NativeTactics.command(profile))return true;
         if(NativeTactics.movement(profile))return NativeTactics.eligible(source,target,profile);
+        if(NativeMobility.special(profile))return NativeMobility.eligible(source,target,profile);
         return !controlled(target);
     }
     private LivingEntity select(Mob mob,String profile){
@@ -180,6 +182,7 @@ public final class NativeSkills {
         }
         if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
         if(NativeTactics.movement(profile)){NativeTactics.request(m,t,profile);return;}
+        if(NativeMobility.special(profile)){NativeMobility.request(m,t,profile);return;}
         switch(profile){
             case "medic"->t.heal(2);
             case "support"->t.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,100,0),m);

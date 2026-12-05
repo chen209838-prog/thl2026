@@ -1,0 +1,105 @@
+package dev.tln.ci;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
+import java.util.*;
+import java.util.function.Predicate;
+
+/** Dedicated water and flight adapters. No teleport, chunk loading or attribute writes. */
+public final class NativeMobility {
+    private static final Set<String> WATER=Set.of("minecraft:drowned","minecraft:guardian");
+    private static final Set<String> AIR=Set.of("minecraft:blaze","minecraft:ghast","minecraft:vex");
+    private static final Set<String> WATER_PROFILES=Set.of("water_advance","water_cover","water_retreat","water_flank");
+    private static final Set<String> AIR_PROFILES=Set.of("air_flank","air_cover","air_retreat");
+    private NativeMobility(){}
+    static String id(Mob mob){return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();}
+    static boolean water(String id){return WATER.contains(id);}
+    static boolean air(String id){return AIR.contains(id);}
+    static boolean special(String profile){return WATER_PROFILES.contains(profile)||AIR_PROFILES.contains(profile);}
+    static boolean supports(String id,String profile){return water(id)&&WATER_PROFILES.contains(profile)||air(id)&&AIR_PROFILES.contains(profile);}
+    static boolean waterCell(ServerLevel level,BlockPos p){
+        if(level.isOutsideBuildHeight(p)||!level.hasChunkAt(p)||!level.getWorldBorder().isWithinBounds(p))return false;
+        var b=level.getBlockState(p);
+        return b.getFluidState().is(FluidTags.WATER)&&b.getCollisionShape(level,p).isEmpty();
+    }
+    static boolean airCell(ServerLevel level,BlockPos p){
+        return !level.isOutsideBuildHeight(p)&&level.hasChunkAt(p)&&level.getWorldBorder().isWithinBounds(p)&&level.getBlockState(p).isAir();
+    }
+    static boolean volume(Mob mob,Vec3 pos,boolean water){
+        if(!(mob.level() instanceof ServerLevel level))return false;
+        var box=mob.getBoundingBox().move(pos.subtract(mob.position()));
+        int minX=(int)Math.floor(box.minX),maxX=(int)Math.floor(box.maxX-1e-6);
+        int minY=(int)Math.floor(box.minY),maxY=(int)Math.floor(box.maxY-1e-6);
+        int minZ=(int)Math.floor(box.minZ),maxZ=(int)Math.floor(box.maxZ-1e-6);
+        // Check every intersected cell before querying collisions; no new chunk loads.
+        if((long)(maxX-minX+1)*(maxY-minY+1)*(maxZ-minZ+1)>216)return false;
+        for(int x=minX;x<=maxX;x++)for(int y=minY;y<=maxY;y++)for(int z=minZ;z<=maxZ;z++){
+            var p=new BlockPos(x,y,z);
+            if(water?!waterCell(level,p):!airCell(level,p))return false;
+        }
+        return level.noCollision(mob,box);
+    }
+    static boolean eligible(Mob mob,LivingEntity target,String profile){
+        if(!supports(id(mob),profile)||mob.isPassenger()||mob.isVehicle()||mob.getTarget()!=target||!NativeSkills.enemy(mob,target))return false;
+        if(water(id(mob)))return mob.isInWater()&&target.isInWater();
+        return !mob.isInWater();
+    }
+    static Vec3 vector(String profile,Vec3 delta,int side){
+        double len=delta.length(),horizontal=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(!special(profile)||len<.1)return null;
+        boolean retreat=profile.endsWith("retreat"),flank=profile.endsWith("flank"),cover=profile.endsWith("cover");
+        double forward=retreat?-2:flank?1:cover?0:2,lateral=flank||cover?2*side:0;
+        double vertical=cover?0:Math.max(-1,Math.min(1,delta.y/len*forward));
+        return new Vec3(delta.x/len*forward-(horizontal>.1?delta.z/horizontal*lateral:0),vertical,delta.z/len*forward+(horizontal>.1?delta.x/horizontal*lateral:0));
+    }
+    static Vec3 destination(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
+        if(!eligible(mob,target,profile))return null;
+        var offset=vector(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+        if(offset==null)return null;
+        var pos=mob.position().add(offset);
+        if(!region.test(BlockPos.containing(pos))||!volume(mob,pos,water(id(mob))))return null;
+        // Check intermediate volume to prevent flight requests through walls.
+        for(int i=1;i<4;i++)if(!volume(mob,mob.position().add(offset.scale(i/4.0)),water(id(mob))))return null;
+        return pos;
+    }
+    static boolean request(Mob mob,LivingEntity target,String profile){
+        if(!(mob.level() instanceof ServerLevel level))return false;
+        var pos=destination(mob,target,profile,p->NativeSquads.withinRegion(level,p));
+        if(pos==null)return false;
+        var previous=mob.goalSelector.getAvailableGoals().stream().map(g->g.getGoal()).filter(g->g instanceof SwimFly).map(g->(SwimFly)g).findFirst();
+        var goal=previous.orElseGet(()->{var g=new SwimFly(mob);mob.goalSelector.addGoal(3,g);return g;});
+        return goal.offer(target,profile,pos);
+    }
+    static final class SwimFly extends Goal{
+        private final Mob mob;private LivingEntity target;private String profile;private Vec3 pos;
+        private long expires;private boolean moving;
+        SwimFly(Mob mob){this.mob=mob;setFlags(EnumSet.of(Flag.MOVE));}
+        boolean offer(LivingEntity target,String profile,Vec3 pos){
+            if(moving||this.target!=null&&mob.level().getGameTime()<expires)return false;
+            this.target=target;this.profile=profile;this.pos=pos;expires=mob.level().getGameTime()+20;return true;
+        }
+        private boolean valid(){
+            return target!=null&&pos!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&mob.distanceToSqr(target)<=256&&mob.distanceToSqr(pos)>.5&&volume(mob,pos,water(id(mob)));
+        }
+        @Override public boolean canUse(){return valid();}
+        @Override public void start(){
+            if(!valid())return;
+            if(water(id(mob)))moving=mob.getNavigation().moveTo(pos.x,pos.y,pos.z,1);
+            else{mob.getMoveControl().setWantedPosition(pos.x,pos.y,pos.z,1);moving=true;}
+        }
+        @Override public boolean canContinueToUse(){return moving&&valid()&&(!water(id(mob))||!mob.getNavigation().isDone());}
+        @Override public void stop(){
+            if(moving){
+                if(water(id(mob)))mob.getNavigation().stop();
+                else mob.getMoveControl().setWantedPosition(mob.getX(),mob.getY(),mob.getZ(),0);
+            }
+            moving=false;target=null;pos=null;profile=null;
+        }
+    }
+}

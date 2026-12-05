@@ -49,12 +49,19 @@ public final class SquadGoals {
         private Vec3 destination;private int nextCheck,nextPath;private boolean moving;
         Follow(Mob mob,CombatWorldData data,RoleRegistry.Species species){this.mob=mob;this.data=data;this.species=species;setFlags(EnumSet.of(Flag.MOVE));}
         private Vec3 destination(){
-            if(mob.getTarget()!=null||mob.isPassenger()||mob.isInWater())return null;
-            var captain=leader(mob,data,species);if(captain==null||captain.isInWater())return null;
+            if(mob.getTarget()!=null||mob.isPassenger()||mob.isVehicle())return null;
+            var captain=leader(mob,data,species);if(captain==null)return null;
+            boolean water=NativeMobility.water(species.id());
+            if(water?(!mob.isInWater()||!captain.isInWater()):(mob.isInWater()||captain.isInWater()))return null;
             var state=MobState.read(mob.getPersistentData()).orElseThrow();
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
             var at=captain.position().add(offset(role.tactic(),captain.getYRot()));
             var level=(ServerLevel)mob.level();
+            if(water){
+                int slot=species.slots().indexOf(state.role());
+                var v=at.add(0,(slot%3-1)*1.5,0);
+                return NativeSquads.withinRegion(level,BlockPos.containing(v))&&NativeMobility.volume(mob,v,true)?v:null;
+            }
             for(int dy:new int[]{0,-1,1}){
                 var p=BlockPos.containing(at.x,at.y+dy,at.z);
                 if(NativeSquads.withinRegion(level,p)&&NativeSquads.safeGround(level,p))return Vec3.atBottomCenterOf(p);
@@ -91,6 +98,7 @@ public final class SquadGoals {
             var t=captain.getTarget();
             if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||NativeSkills.allied(mob,t)||!mob.canAttack(t)||mob.distanceToSqr(t)>16*16||!mob.getSensing().hasLineOfSight(t))return null;
             if(t instanceof Player p&&(p.isCreative()||p.isSpectator()))return null;
+            if(NativeMobility.water(species.id())&&(!mob.isInWater()||!t.isInWater()))return null;
             var state=MobState.read(t.getPersistentData()).orElse(null);
             if(state!=null&&state.leader().filter(captain.getUUID()::equals).isPresent())return null;
             return t;

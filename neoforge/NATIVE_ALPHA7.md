@@ -1,0 +1,5 @@
+# Native alpha.7 — aquatic and aerial adapters
+
+alpha.6 build #12 passed all twelve required GameTests: https://github.com/chen209838-prog/thl2026/actions/runs/47466352162
+
+Drowned/guardian squad placement and follow/target sharing now have water-only gates. Spawn validation checks the entire bounding volume against loaded water cells, collision, height and world border; captain must be in water. Existing 64-seat budget and transaction rollback retained. New three-dimensional water and air skill requests for drowned, guardian, blaze, ghast and vex use MOVE Goal priority 3 and 20 tick duration. Water uses navigation; air uses existing MoveControl, no teleport or terrain edits. Intermediate volume checked before request; native higher priority AI can preempt. Shulker attachment and breeze trial spawners retain native behavior; no automatic extra squads. GameTests check actual medium/volume rejection and vectors, not live swimming, flight trajectory or aquatic spawn transaction. Additional integration tests required. Native lab remains disabled with KubeJS. No base attribute changes or firearm sound/reload hooks. Full release gates remain.

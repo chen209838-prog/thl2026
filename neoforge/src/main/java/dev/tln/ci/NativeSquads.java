@@ -22,7 +22,7 @@ public final class NativeSquads {
     public static final String ATTEMPTED="tln_ci_native_squad_attempted",LIVE="tln_ci_native_squad_live",ELIGIBLE="tln_ci_native_squad_eligible";
     private static final Logger LOGGER=LogUtils.getLogger();
     private NativeSquads(){}
-    public static boolean supports(String id){return LAND.contains(id);}
+    public static boolean supports(String id){return LAND.contains(id)||NativeMobility.water(id);}
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
     static String groundFailure(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
@@ -35,12 +35,20 @@ public final class NativeSquads {
         return "";
     }
     static boolean safeGround(ServerLevel level,BlockPos pos){return groundFailure(level,pos).isEmpty();}
+    static String placementFailure(Mob captain,BlockPos pos){
+        var level=(ServerLevel)captain.level();
+        if(NativeMobility.water(NativeMobility.id(captain))){
+            if(!captain.isInWater())return "captain outside water";
+            return NativeMobility.volume(captain,net.minecraft.world.phys.Vec3.atBottomCenterOf(pos),true)?"":"water volume";
+        }
+        return groundFailure(level,pos);
+    }
     private static List<BlockPos> spots(Mob captain,int count){
         var level=(ServerLevel)captain.level();var found=new ArrayList<BlockPos>();var rng=captain.getRandom();
         for(int i=0;i<96&&found.size()<count;i++){
             double a=rng.nextDouble()*Math.PI*2,d=2.5+rng.nextDouble()*5;
             var p=BlockPos.containing(captain.getX()+Math.cos(a)*d,captain.getY()+rng.nextInt(3)-1,captain.getZ()+Math.sin(a)*d);
-            if(withinRegion(level,p)&&safeGround(level,p)&&found.stream().noneMatch(q->Math.abs(q.getX()-p.getX())<2&&Math.abs(q.getZ()-p.getZ())<2))found.add(p);
+            if(withinRegion(level,p)&&placementFailure(captain,p).isEmpty()&&found.stream().noneMatch(q->Math.abs(q.getX()-p.getX())<2&&Math.abs(q.getZ()-p.getZ())<2))found.add(p);
         }
         return found;
     }
@@ -66,7 +74,7 @@ public final class NativeSquads {
         if(captain.getPersistentData().getBoolean(LIVE)||slots.isEmpty()||positions.size()!=slots.size()||new HashSet<>(positions).size()!=positions.size()||data.hasSquad(leader)||data.memberCount()+slots.size()>64)return false;
         for(var pos:positions){
             if(!region.test(pos))return false;
-            String failure=groundFailure(level,pos);
+            String failure=placementFailure(captain,pos);
             if(!failure.isEmpty()){LOGGER.debug("TLN squad ground rejected {}: {}",pos,failure);return false;}
         }
         if(!data.open(leader))return false;
@@ -82,7 +90,7 @@ public final class NativeSquads {
                 if(!data.claim(leader,role,member.getUUID(),Set.copyOf(slots)))throw new IllegalStateException("reservation");
                 EventHooks.finalizeMobSpawn(member,level,level.getCurrentDifficultyAt(p),MobSpawnType.MOB_SUMMONED,null);
                 if(member instanceof Zombie z)z.setBaby(false);
-                if(member.isSpawnCancelled()||!level.noCollision(member))throw new IllegalStateException("spawn cancelled");
+                if(member.isSpawnCancelled()||!level.noCollision(member)||NativeMobility.water(state.species())&&!NativeMobility.volume(member,member.position(),true))throw new IllegalStateException("spawn cancelled or invalid volume");
                 NativeEquipment.applyOnce(member,memberState,species);
                 if(!level.addFreshEntity(member))throw new IllegalStateException("join cancelled");
             }

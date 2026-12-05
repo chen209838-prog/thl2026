@@ -1,6 +1,6 @@
-# Native alpha.6 profile coverage
+# Native alpha.7 profile coverage
 
-98 / 146 registry roles are routed to implemented prototypes, including 26 command and 20 land movement entries. Not completed unique abilities; GameTests cover selected behaviors. Non-land movement, water/air, true fangs/decoys, special projectiles, mount, native creeper charging/siege/ambush, anchor and bosses remain pending.
+111 / 146 registry roles routed to implemented prototypes; 5 water and 8 air entries added. Not a count of completed unique abilities. True fangs/decoys, special projectiles, mount, creeper charging/siege/ambush, anchor, remaining land/brain adapters and bosses are pending.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -15,10 +15,10 @@
 | minecraft:husk | guard | shield | Utility prototype |
 | minecraft:husk | breach | breach | Land MOVE Goal prototype |
 | minecraft:drowned | captain | rally | Scoped command prototype |
-| minecraft:drowned | assault | water_advance | Not migrated |
+| minecraft:drowned | assault | water_advance | Water MOVE Goal prototype |
 | minecraft:drowned | control | pull | Utility prototype |
 | minecraft:drowned | guard | shield | Utility prototype |
-| minecraft:drowned | breach | water_cover | Not migrated |
+| minecraft:drowned | breach | water_cover | Water MOVE Goal prototype |
 | minecraft:zombie_villager | captain | rally | Scoped command prototype |
 | minecraft:zombie_villager | assault | advance | Land MOVE Goal prototype |
 | minecraft:zombie_villager | control | pull | Utility prototype |
@@ -80,11 +80,11 @@
 | minecraft:evoker | illusion | decoy | Not migrated |
 | minecraft:evoker | seal | web_zone | Utility prototype |
 | minecraft:evoker | ward | ward | Utility prototype |
-| minecraft:vex | assassin | air_flank | Not migrated |
+| minecraft:vex | assassin | air_flank | Air MOVE Goal prototype |
 | minecraft:vex | guard | protect | Utility prototype |
 | minecraft:vex | disrupt | weakness | Utility prototype |
 | minecraft:vex | decoy | decoy | Not migrated |
-| minecraft:vex | swarm | air_cover | Not migrated |
+| minecraft:vex | swarm | air_cover | Air MOVE Goal prototype |
 | minecraft:ravager | ram | advance | Not migrated |
 | minecraft:ravager | siege | breach | Not migrated |
 | minecraft:ravager | war | cover | Not migrated |
@@ -106,15 +106,15 @@
 | minecraft:wither_skeleton | soul | flank | Land MOVE Goal prototype |
 | minecraft:wither_skeleton | curse | weakness | Utility prototype |
 | minecraft:blaze | captain | rally | Scoped command prototype |
-| minecraft:blaze | cannon | air_retreat | Not migrated |
-| minecraft:blaze | barrage | air_cover | Not migrated |
+| minecraft:blaze | cannon | air_retreat | Air MOVE Goal prototype |
+| minecraft:blaze | barrage | air_cover | Air MOVE Goal prototype |
 | minecraft:blaze | burn | fire_zone | Utility prototype |
 | minecraft:blaze | shield | protect | Utility prototype |
-| minecraft:ghast | bombard | air_cover | Not migrated |
-| minecraft:ghast | sniper | air_retreat | Not migrated |
-| minecraft:ghast | wander | air_flank | Not migrated |
+| minecraft:ghast | bombard | air_cover | Air MOVE Goal prototype |
+| minecraft:ghast | sniper | air_retreat | Air MOVE Goal prototype |
+| minecraft:ghast | wander | air_flank | Air MOVE Goal prototype |
 | minecraft:ghast | blockade | fire_zone | Utility prototype |
-| minecraft:ghast | counter | air_retreat | Not migrated |
+| minecraft:ghast | counter | air_retreat | Air MOVE Goal prototype |
 | minecraft:hoglin | chief | rally | Scoped command prototype |
 | minecraft:hoglin | ram | advance | Not migrated |
 | minecraft:hoglin | rage | flank | Not migrated |
@@ -136,10 +136,10 @@
 | minecraft:zombified_piglin | guard | shield | Utility prototype |
 | minecraft:zombified_piglin | hunter | flank | Not migrated |
 | minecraft:guardian | captain | rally | Scoped command prototype |
-| minecraft:guardian | sniper | water_retreat | Not migrated |
-| minecraft:guardian | suppress | water_cover | Not migrated |
+| minecraft:guardian | sniper | water_retreat | Water MOVE Goal prototype |
+| minecraft:guardian | suppress | water_cover | Water MOVE Goal prototype |
 | minecraft:guardian | spike | protect | Utility prototype |
-| minecraft:guardian | hunter | water_flank | Not migrated |
+| minecraft:guardian | hunter | water_flank | Water MOVE Goal prototype |
 | minecraft:shulker | captain | rally | Scoped command prototype |
 | minecraft:shulker | tracker | mark | Scoped command prototype |
 | minecraft:shulker | blockade | void_zone | Utility prototype |
