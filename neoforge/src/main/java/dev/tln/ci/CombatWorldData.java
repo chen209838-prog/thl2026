@@ -15,6 +15,8 @@ public final class CombatWorldData extends SavedData {
     public static CombatWorldData get(MinecraftServer server){return server.overworld().getDataStorage().computeIfAbsent(FACTORY,"tln_ci_native");}
     public int stage(){return stage;}
     public void advance(int next){int n=Math.max(stage,EquipmentPolicy.stage(next));if(n!=stage){stage=n;setDirty();}}
+    public boolean hasSquad(UUID captain){return squads.contains(captain.toString());}
+    public int memberCount(){int total=0;for(String key:squads.getAllKeys())total+=squads.getCompound(key).size();return total;}
     public boolean open(UUID captain){
         String key=captain.toString();if(squads.contains(key))return true;
         if(squads.size()>=MAX_SQUADS)return false;squads.put(key,new CompoundTag());setDirty();return true;

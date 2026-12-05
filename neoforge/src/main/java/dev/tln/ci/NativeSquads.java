@@ -1,0 +1,74 @@
+package dev.tln.ci;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.EventHooks;
+import java.util.*;
+
+/** Experimental all-or-nothing land squad executor. Other species await adapters. */
+public final class NativeSquads {
+    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:skeleton","minecraft:stray","minecraft:bogged");
+    public static final String ATTEMPTED="tln_ci_native_squad_attempted",LIVE="tln_ci_native_squad_live",ELIGIBLE="tln_ci_native_squad_eligible";
+    private NativeSquads(){}
+    public static boolean supports(String id){return LAND.contains(id);}
+    private static boolean safe(ServerLevel level,BlockPos pos){
+        if(!level.hasChunkAt(pos)||!level.hasChunkAt(pos.below())||!level.hasChunkAt(pos.above())||!level.getWorldBorder().isWithinBounds(pos))return false;
+        if(level.dimension().equals(Level.OVERWORLD)&&RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)<0)return false;
+        return level.getBlockState(pos).isAir()&&level.getBlockState(pos.above()).isAir()&&level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP);
+    }
+    private static List<BlockPos> spots(Mob captain,int count){
+        var level=(ServerLevel)captain.level();var found=new ArrayList<BlockPos>();var rng=captain.getRandom();
+        for(int i=0;i<96&&found.size()<count;i++){
+            double a=rng.nextDouble()*Math.PI*2,d=2.5+rng.nextDouble()*5;
+            var p=BlockPos.containing(captain.getX()+Math.cos(a)*d,captain.getY()+rng.nextInt(3)-1,captain.getZ()+Math.sin(a)*d);
+            if(safe(level,p)&&found.stream().noneMatch(q->Math.abs(q.getX()-p.getX())<2&&Math.abs(q.getZ()-p.getZ())<2))found.add(p);
+        }
+        return found;
+    }
+    public static boolean attempt(Mob captain,MobState state,RoleRegistry.Species species,CombatWorldData data){
+        var n=captain.getPersistentData();
+        if(n.getBoolean(ATTEMPTED)||state.extra()||!state.role().equals(species.leader())||species.leader().isEmpty()||captain.isBaby())return false;
+        n.putBoolean(ATTEMPTED,true);
+        captain.addEffect(new MobEffectInstance(MobEffects.GLOWING,600,0,false,false));
+        if(!n.getBoolean(ELIGIBLE)||!supports(state.species()))return false;
+        var level=(ServerLevel)captain.level();
+        if(level.dimension().equals(Level.OVERWORLD)&&Math.floorMod(level.getDayTime(),24000)<12000)return false;
+        int nearby=level.getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(48),m->m!=captain&&m.getPersistentData().getBoolean(LIVE)).size();
+        if(nearby>=2)return false;
+        return assembleAt(captain,state,species,data,spots(captain,species.slots().size()));
+    }
+    static boolean assembleAt(Mob captain,MobState state,RoleRegistry.Species species,CombatWorldData data,List<BlockPos> positions){
+        if(!supports(state.species())||state.extra()||!state.role().equals(species.leader())||species.leader().isEmpty()||captain.isBaby())return false;
+        var level=(ServerLevel)captain.level();var slots=species.slots();UUID leader=captain.getUUID();
+        if(captain.getPersistentData().getBoolean(LIVE)||slots.isEmpty()||positions.size()!=slots.size()||new HashSet<>(positions).size()!=positions.size()||positions.stream().anyMatch(p->!safe(level,p))||data.hasSquad(leader)||data.memberCount()+slots.size()>64||!data.open(leader))return false;
+        var created=new ArrayList<Mob>();
+        try{
+            for(int i=0;i<slots.size();i++){
+                var e=captain.getType().create(level);if(!(e instanceof Mob member))throw new IllegalStateException("create");
+                created.add(member);var p=positions.get(i);
+                member.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,captain.getYRot(),0);
+                if(!level.noCollision(member))throw new IllegalStateException("collision");
+                var role=slots.get(i);var memberState=new MobState(state.species(),role,state.stage(),state.tier(),Optional.of(leader),true);
+                memberState.write(member.getPersistentData());
+                if(!data.claim(leader,role,member.getUUID(),Set.copyOf(slots)))throw new IllegalStateException("reservation");
+                EventHooks.finalizeMobSpawn(member,level,level.getCurrentDifficultyAt(p),MobSpawnType.MOB_SUMMONED,null);
+                if(member instanceof Zombie z)z.setBaby(false);
+                if(member.isSpawnCancelled()||!level.noCollision(member))throw new IllegalStateException("spawn cancelled");
+                NativeEquipment.applyOnce(member,memberState,species);
+                if(!level.addFreshEntity(member))throw new IllegalStateException("join cancelled");
+            }
+            new MobState(state.species(),state.role(),state.stage(),state.tier(),Optional.of(leader),false).write(captain.getPersistentData());
+            captain.getPersistentData().putBoolean(LIVE,true);return true;
+        }catch(RuntimeException e){
+            for(var m:created)if(!m.isRemoved())m.discard();
+            data.close(leader);return false;
+        }
+    }
+}
