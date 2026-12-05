@@ -18,6 +18,8 @@ import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.server.MinecraftServer;
@@ -52,6 +54,7 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::explosion);
         NeoForge.EVENT_BUS.addListener(hooks::incoming);
         NeoForge.EVENT_BUS.addListener(hooks::drops);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, hooks::death);
         NeoForge.EVENT_BUS.addListener(hooks::experience);
         return true;
     }
@@ -69,6 +72,8 @@ public final class NativeRoleHooks {
         if(NativeLegacyImport.blocked(n)){
             if(!Boolean.getBoolean("tln.ci.importLegacy")||!NativeLegacyImport.apply(mob,registry,CombatWorldData.get(level.getServer())))return;
         }
+        if(n.contains(NativeRecruitment.ORIGINAL_ROLE))
+            NativeRecruitment.reconcile(mob, CombatWorldData.get(level.getServer()));
         var existing=MobState.read(n);
         if(existing.isPresent()){
             skills.recoverGuard(mob);
@@ -132,6 +137,11 @@ public final class NativeRoleHooks {
         }
     }
     private void drops(LivingDropsEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.getDrops().clear();}
+    private void death(LivingDeathEvent event){
+        if(!event.isCanceled()&&event.getEntity() instanceof Mob mob&&mob.level() instanceof ServerLevel level
+                &&mob.getPersistentData().getBoolean(NativeSquads.LIVE))
+            CombatWorldData.get(level.getServer()).retire(mob.getUUID());
+    }
     private void experience(LivingExperienceDropEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.setDroppedExperience(0);}
     private void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
@@ -144,6 +154,16 @@ public final class NativeRoleHooks {
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         int tick=level.getServer().getTickCount();
         if(NativeIllusions.illusion(mob))return;
+        var tag=mob.getPersistentData();
+        boolean captain=tag.getBoolean(NativeSquads.LIVE);
+        if(mob.isAlive()&&(captain||tag.contains(NativeRecruitment.ORIGINAL_ROLE))
+                &&Math.floorMod(tick+mob.getUUID().hashCode(),40)==0){
+            var data=CombatWorldData.get(level.getServer());
+            NativeRecruitment.reconcile(mob,data);
+            if(captain&&!Boolean.getBoolean("tln.ci.importLegacy"))
+                MobState.read(tag).flatMap(s->registry.species(s.species()))
+                        .ifPresent(species->NativeRecruitment.fill(mob,species,data));
+        }
         if(Math.floorMod(tick+mob.getUUID().hashCode(),20)==0){NativeMutantCompat.identify(mob);NativeMutantCompat.lifecycle(mob);}
         if(mob.getPersistentData().contains(MobState.KEY)){
             skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);

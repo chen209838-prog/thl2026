@@ -27,9 +27,11 @@ public final class NativeConversion {
     }
     public static boolean inherit(Mob old,Mob next,RoleRegistry registry,CombatWorldData ledger){
         if(old==next||old.level()!=next.level())return false;
+        NativeRecruitment.restore(old,ledger);
         var previous=MobState.read(old.getPersistentData()).orElse(null);if(previous==null)return false;
         String nextId=BuiltInRegistries.ENTITY_TYPE.getKey(next.getType()).toString();
         var dest=registry.species(nextId);var n=next.getPersistentData();
+        n.remove(NativeRecruitment.ORIGINAL_ROLE);
         // Explicitly retire any captain's command; surviving member seats remain counted.
         if(old.getPersistentData().getBoolean(NativeSquads.LIVE))ledger.retire(old.getUUID());
         if(dest.isEmpty()){

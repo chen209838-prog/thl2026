@@ -17,7 +17,7 @@ public final class SquadGoals {
         var state=MobState.read(member.getPersistentData()).orElse(null);
         if(state==null||!state.extra()||!state.species().equals(species.id())||state.leader().isEmpty())return null;
         var id=state.leader().get();
-        if(!data.hasSquad(id)||!data.owns(id,state.role(),member.getUUID()))return null;
+        if(!data.hasSquad(id)||!data.owns(id,NativeConversion.budgetRole(member,state),member.getUUID()))return null;
         if(!(level.getEntity(id) instanceof Mob captain)||captain==member||!captain.isAlive()||member.getType()!=captain.getType()||member.distanceToSqr(captain)>48*48)return null;
         var cs=MobState.read(captain.getPersistentData()).orElse(null);
         return cs!=null&&!cs.extra()&&cs.species().equals(species.id())&&cs.role().equals(species.leader())&&captain.getPersistentData().getBoolean(NativeSquads.LIVE)?captain:null;
@@ -35,6 +35,12 @@ public final class SquadGoals {
         }
         double a=Math.toRadians(yaw),sin=Math.sin(a),cos=Math.cos(a);
         return new Vec3(cos*side-sin*forward,0,sin*side+cos*forward);
+    }
+    static Vec3 offset(String tactic,float yaw,String seat){
+        var position=offset(tactic,yaw);
+        if(!tactic.equals("guard")||!seat.endsWith("#2"))return position;
+        double angle=Math.toRadians(yaw);
+        return position.add(4*Math.cos(angle),0,4*Math.sin(angle));
     }
     public static void install(Mob mob,CombatWorldData data,RoleRegistry.Species species){
         var s=MobState.read(mob.getPersistentData()).orElse(null);
@@ -55,7 +61,8 @@ public final class SquadGoals {
             if(water?(!mob.isInWater()||!captain.isInWater()):(mob.isInWater()||captain.isInWater()))return null;
             var state=MobState.read(mob.getPersistentData()).orElseThrow();
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
-            var at=captain.position().add(offset(role.tactic(),captain.getYRot()));
+            var formation=offset(role.tactic(),captain.getYRot(),NativeConversion.budgetRole(mob,state));
+            var at=captain.position().add(formation);
             var level=(ServerLevel)mob.level();
             if(species.id().equals("minecraft:blaze")){
                 var v=at.add(0,(species.slots().indexOf(state.role())%3-1)*1.5,0);

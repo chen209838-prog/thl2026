@@ -38,7 +38,8 @@ public final class NativeBrainTactics {
         if(captain==null||target(captain)!=null||captain.isInWater())return;
         var s=MobState.read(mob.getPersistentData()).orElse(null);if(s==null)return;
         var role=species.role(s.role()).orElse(null);if(role==null)return;
-        var level=(ServerLevel)mob.level();var at=captain.position().add(SquadGoals.offset(role.tactic(),captain.getYRot()));
+        var level=(ServerLevel)mob.level();
+        var at=captain.position().add(SquadGoals.offset(role.tactic(),captain.getYRot(),NativeConversion.budgetRole(mob,s)));
         if(mob.distanceToSqr(at)<9)return;
         for(int dy:new int[]{0,-1,1}){
             var pos=BlockPos.containing(at.x,at.y+dy,at.z);

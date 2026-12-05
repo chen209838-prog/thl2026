@@ -44,7 +44,7 @@ public final class NativeExecutionTests {
         var state=new MobState("minecraft:zombie","captain",0,5,Optional.empty(),false);
         state.write(captain.getPersistentData());
         var ledger=new CombatWorldData();
-        var positions=List.of(h.absolutePos(new BlockPos(1,1,1)),h.absolutePos(new BlockPos(3,1,1)),h.absolutePos(new BlockPos(1,1,3)),h.absolutePos(new BlockPos(3,1,3)));
+        var positions=List.of(h.absolutePos(new BlockPos(1,1,1)),h.absolutePos(new BlockPos(3,1,1)),h.absolutePos(new BlockPos(1,1,3)),h.absolutePos(new BlockPos(3,1,3)),h.absolutePos(new BlockPos(1,1,2)));
         // Explicit deterministic ground independent of the original structure palette and edges.
         for(var pos:positions){
             h.getLevel().setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
@@ -62,15 +62,16 @@ public final class NativeExecutionTests {
         // GameTest places structures millions of blocks from origin. Only the TLN region predicate is substituted.
         h.assertTrue(NativeSquads.assembleChecked(captain,state,species,ledger,positions,p->true),"complete squad");
         var members=h.getLevel().getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(6),m->MobState.read(m.getPersistentData()).filter(s->s.extra()&&s.leader().filter(captain.getUUID()::equals).isPresent()).isPresent());
-        h.assertTrue(members.size()==4&&ledger.memberCount()==4,"four members");
+        h.assertTrue(members.size()==5&&ledger.memberCount()==5,"five members with two guards");
+        h.assertTrue(members.stream().filter(m->MobState.read(m.getPersistentData()).orElseThrow().role().equals("guard")).count()==2,"two guards");
         Set<String> roles=new HashSet<>();for(var m:members){var s=MobState.read(m.getPersistentData()).orElseThrow();roles.add(s.role());h.assertTrue(s.stage()==0&&s.tier()==5&&!m.isBaby(),"inherited state");}
         h.assertTrue(roles.equals(Set.copyOf(species.slots())),"one of each role");
-        h.assertTrue(!NativeSquads.assembleChecked(captain,state,species,ledger,positions,p->true)&&ledger.memberCount()==4,"no duplicate assembly");
+        h.assertTrue(!NativeSquads.assembleChecked(captain,state,species,ledger,positions,p->true)&&ledger.memberCount()==5,"no duplicate assembly");
         ledger.retire(captain.getUUID());
-        h.assertTrue(!ledger.hasSquad(captain.getUUID())&&ledger.memberCount()==4&&!ledger.open(captain.getUUID()),"retired seats remain reserved");
+        h.assertTrue(!ledger.hasSquad(captain.getUUID())&&ledger.memberCount()==5&&!ledger.open(captain.getUUID()),"retired seats remain reserved");
         var restored=CombatWorldData.load(ledger.save(new net.minecraft.nbt.CompoundTag(),h.getLevel().registryAccess()),h.getLevel().registryAccess());
-        h.assertTrue(!restored.hasSquad(captain.getUUID())&&restored.memberCount()==4,"retired ledger persists");
-        for(var m:members){var s=MobState.read(m.getPersistentData()).orElseThrow();h.assertTrue(restored.release(captain.getUUID(),s.role(),m.getUUID()),"retired member release");m.discard();}
+        h.assertTrue(!restored.hasSquad(captain.getUUID())&&restored.memberCount()==5,"retired ledger persists");
+        for(var m:members){var s=MobState.read(m.getPersistentData()).orElseThrow();h.assertTrue(restored.release(captain.getUUID(),NativeConversion.budgetRole(m,s),m.getUUID()),"retired member release");m.discard();}
         h.assertTrue(restored.memberCount()==0,"orphan budget cleared only on death");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquad");
     }

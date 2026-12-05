@@ -8,6 +8,7 @@ import java.util.*;
 
 /** World-global stage and persistent squad slot ownership; no chunk-load inference. */
 public final class CombatWorldData extends SavedData {
+    static final int MAX_MEMBERS=64;
     private static final int MAX_SQUADS=2048;
     private static final Factory<CombatWorldData> FACTORY=new Factory<>(CombatWorldData::new,CombatWorldData::load,null);
     private int stage;
@@ -23,7 +24,8 @@ public final class CombatWorldData extends SavedData {
     public int memberCount(){int total=0;for(String key:squads.getAllKeys())total+=squads.getCompound(key).size();return total;}
     public boolean open(UUID captain){
         String key=captain.toString();if(squads.contains(key))return !retired.getBoolean(key);
-        if(squads.size()>=MAX_SQUADS)return false;squads.put(key,new CompoundTag());setDirty();return true;
+        if(squads.size()>=MAX_SQUADS||registeredElsewhere(captain,captain))return false;
+        squads.put(key,new CompoundTag());setDirty();return true;
     }
     private boolean registeredElsewhere(UUID captain,UUID member){
         for(String key:squads.getAllKeys()){
@@ -37,12 +39,13 @@ public final class CombatWorldData extends SavedData {
         if(!hasSquad(captain)||captain.equals(member)||!allowed.contains(role)||registeredElsewhere(captain,member))return false;
         var s=squads.getCompound(key);
         if(s.contains(role))return s.hasUUID(role)&&s.getUUID(role).equals(member);
+        if(memberCount()>=MAX_MEMBERS||squads.contains(member.toString()))return false;
         for(String r:s.getAllKeys())if(s.hasUUID(r)&&s.getUUID(r).equals(member))return false;
         s.putUUID(role,member);squads.put(key,s);setDirty();return true;
     }
     /** Transfer an existing slot even after captain retirement; never create a new seat. */
     public boolean transfer(UUID captain,String role,UUID from,UUID to){
-        if(captain.equals(to)||!owns(captain,role,from)||registeredElsewhere(captain,to))return false;
+        if(captain.equals(to)||squads.contains(to.toString())||!owns(captain,role,from)||registeredElsewhere(captain,to))return false;
         String key=captain.toString();var s=squads.getCompound(key);
         for(String other:s.getAllKeys())if(!other.equals(role)&&s.hasUUID(other)&&s.getUUID(other).equals(to))return false;
         s.putUUID(role,to);squads.put(key,s);setDirty();return true;

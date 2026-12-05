@@ -18,6 +18,16 @@ public final class RoleRegistry {
             return Optional.empty();
         }
         public List<String> slots() { return roles.stream().map(Role::id).filter(r -> !r.equals(leader)).toList(); }
+        public Map<String, String> seats() {
+            Map<String, String> seats = new LinkedHashMap<>();
+            for (Role role : roles) {
+                if (role.id().equals(leader)) continue;
+                seats.put(role.id(), role.id());
+                if (role.tactic().equals("guard") && role.armor().equals("heavy") && role.off().equals("shield"))
+                    seats.put(role.id() + "#2", role.id());
+            }
+            return Collections.unmodifiableMap(seats);
+        }
     }
     private final Map<String, Species> species;
     private final Map<String, Integer> biomeTiers;

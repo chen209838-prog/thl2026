@@ -1,5 +1,13 @@
 # Native alpha.10 profile coverage
 
+## 原生指挥官战地征召
+
+| 行为 | 当前覆盖 |
+|---|---|
+| 指挥官补员 | 支持原生小队的物种按持久化职业空缺补员，优先已有同职业成员 |
+| 双重装近卫 | 重甲持盾近卫有两个独立席位，沿用同一职业和动作配置，在队长两侧列阵 |
+| 临时改职 | 保留原装备与出生阶段。格挡仍要求实体已有盾牌。指挥官退役或成员转化后恢复原职业 |
+
 146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, three creeper roles share two movement primitives, decoys are visual/retreat only, shulker anchor closes peek without custom relocation, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
