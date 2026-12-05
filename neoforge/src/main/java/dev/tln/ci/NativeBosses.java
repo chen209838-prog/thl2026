@@ -36,6 +36,7 @@ public final class NativeBosses {
             case MUTANT_ZOMBIE->{
                 if(phase>=2&&d<=16)choices.add("mutant_grab");
                 if(phase>=3&&d<=100)choices.add("mutant_guard_call");
+                if(phase>=4&&d<=64)choices.add("mutant_consume");
                 if(phase>=4&&d<=64)choices.add("repel");
                 choices.add("rally");
             }
@@ -43,6 +44,7 @@ public final class NativeBosses {
                 if(phase>=3&&d<=144)choices.add("mark");
                 if(phase>=4&&d<=100)choices.add("frost_zone");
                 if(phase>=3&&!shield)choices.add("bone_shield");
+                if(phase>=4&&d<=144)choices.add("boss_illusion");
                 choices.add("rally");
             }
             case WARDEN->{
@@ -54,6 +56,8 @@ public final class NativeBosses {
                 if(elder){
                     if(phase>=2&&d<=100)choices.add("elder_pressure");
                     if(phase>=3&&d<=100)choices.add("elder_reverse");
+                    if(phase>=4&&d<=144)choices.add("boss_illusion");
+                    if(phase>=4&&d<=100)choices.add("elder_cage");
                     choices.add("rally");
                 }
             }

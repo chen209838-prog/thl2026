@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jarfile="neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.11.jar"
+          jarfile="neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.12.jar"
           test -s "$jarfile"
           jar tf "$jarfile" > jar-contents.txt
           grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
@@ -97,7 +97,7 @@ jobs:
         with:
           name: tln-neoforge-bootstrap-${{ github.sha }}
           path: |
-            neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.11.jar
+            neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.12.jar
             SHA256SUMS.txt
             jar-contents.txt
           if-no-files-found: error

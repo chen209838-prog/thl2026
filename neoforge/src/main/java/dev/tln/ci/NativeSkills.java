@@ -33,10 +33,12 @@ public final class NativeSkills {
     private final Map<UUID,Cast> casts=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
     private final Map<UUID,Mob> guards=new LinkedHashMap<>();
+    final NativeIllusions illusions=new NativeIllusions();
     private int startTick=Integer.MIN_VALUE, starts;
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
+        if(profile.equals("boss_illusion"))return 144;
         if(NativeBossActions.range(profile)>=0)return NativeBossActions.range(profile);
         if(NativeDistinctActions.range(profile)>=0)return NativeDistinctActions.range(profile);
         if(NativeSpecialSkills.range(profile)>=0)return NativeSpecialSkills.range(profile);
@@ -70,7 +72,7 @@ public final class NativeSkills {
         return faction(a).equals(faction(b));
     }
     private static boolean valid(Mob source,LivingEntity target){
-        return source.isAlive()&&!source.isRemoved()&&source.level() instanceof ServerLevel&&target!=null&&target.isAlive()&&!target.isRemoved()&&target.level()==source.level()&&source!=target;
+        return !NativeIllusions.illusion(source)&&source.isAlive()&&!source.isRemoved()&&source.level() instanceof ServerLevel&&target!=null&&target.isAlive()&&!target.isRemoved()&&target.level()==source.level()&&source!=target;
     }
     static boolean enemy(Mob source,LivingEntity target){
         return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()))&&source.getSensing().hasLineOfSight(target);
@@ -78,7 +80,7 @@ public final class NativeSkills {
     private static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
     private static void protectControl(LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+100);}
     static boolean effect(Mob source,LivingEntity target,Holder<MobEffect> effect,int ticks){
-        if(!enemy(source,target)||controlled(target))return false;
+        if(!enemy(source,target)||controlled(target)||NativeIllusions.illusion(target))return false;
         boolean ok=target.addEffect(new MobEffectInstance(effect,ticks,0,false,true,true),source);
         if(ok)protectControl(target);return ok;
     }
@@ -95,6 +97,7 @@ public final class NativeSkills {
         if(!valid(source,target)||range(profile)<0||source.distanceToSqr(target)>range(profile))return false;
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
+        if(profile.equals("boss_illusion"))return NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)||NativeBosses.id(source).equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility");
         if(NativeBossActions.range(profile)>=0)return NativeBossActions.eligible(source,target,profile);
         if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
         if(profile.equals("bone_shield"))return id(source).equals(NativeBosses.MUTANT_SKELETON)&&NativeProjectileDefense.charges(source)==0;
@@ -145,7 +148,7 @@ public final class NativeSkills {
     }
     public void clear(){
         guards.values().forEach(NativeSkills::releaseGuard);
-        guards.clear();casts.clear();zones.clear();starts=0;startTick=Integer.MIN_VALUE;
+        guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;startTick=Integer.MIN_VALUE;
     }
     private static void releaseGuard(Mob mob){
         if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();
@@ -153,6 +156,7 @@ public final class NativeSkills {
     }
     public void recoverGuard(Mob mob){if(mob.getPersistentData().getLong(GUARD)>0)releaseGuard(mob);}
     public void tick(int tick){
+        illusions.tick();
         var it=casts.values().iterator();
         while(it.hasNext()){
             var c=it.next();
@@ -176,16 +180,22 @@ public final class NativeSkills {
             var level=(ServerLevel)z.source().level();
             if(!level.hasChunkAt(BlockPos.containing(z.center()))){zi.remove();continue;}
             particles(z.source(),z.center().add(0,.2,0),false);
-            // Initial migration deliberately affects the original target only, not unrelated nearby players.
-            var target=z.target();
-            if(target.position().distanceToSqr(z.center())>9||!enemy(z.source(),target)||controlled(target))continue;
-            if(z.profile().equals("fire_zone")){
-                if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(30);protectControl(target);}
-            }else{
-                Holder<MobEffect> fx=switch(z.profile()){
-                    case "poison_zone"->MobEffects.POISON;case "sand_zone"->MobEffects.BLINDNESS;case "mist_zone"->MobEffects.WEAKNESS;default->MobEffects.MOVEMENT_SLOWDOWN;
-                };
-                effect(z.source(),target,fx,30);
+            Set<LivingEntity> targets=new LinkedHashSet<>();targets.add(z.target());
+            for(var ally:level.getEntitiesOfClass(Mob.class,z.source().getBoundingBox().inflate(14),m->m.isAlive()&&NativeSkills.allied(z.source(),m))){
+                if(targets.size()>=4)break;
+                var enemy=NativeBrainTactics.target(ally);
+                if(enemy!=null&&enemy.position().distanceToSqr(z.center())<=9&&NativeSkills.enemy(ally,enemy))targets.add(enemy);
+            }
+            for(var target:targets){
+                if(target.position().distanceToSqr(z.center())>9||!enemy(z.source(),target)||controlled(target)||NativeIllusions.illusion(target))continue;
+                if(z.profile().equals("fire_zone")){
+                    if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(30);protectControl(target);}
+                }else{
+                    Holder<MobEffect> fx=switch(z.profile()){
+                        case "poison_zone"->MobEffects.POISON;case "sand_zone"->MobEffects.BLINDNESS;case "mist_zone"->MobEffects.WEAKNESS;default->MobEffects.MOVEMENT_SLOWDOWN;
+                    };
+                    effect(z.source(),target,fx,30);
+                }
             }
         }
     }
@@ -196,8 +206,10 @@ public final class NativeSkills {
             if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,t.position(),tick+80));
             return;
         }
+        if(profile.equals("boss_illusion")){illusions.create(m,t);return;}
         if(NativeBossActions.range(profile)>=0){NativeBossActions.execute(m,t,profile);return;}
         if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
+        if(profile.equals("decoy"))illusions.create(m,t);
         if(NativeDistinctActions.handles(id(m),profile)){NativeDistinctActions.execute(m,t,profile);return;}
         if(NativeBrainTactics.supports(id(m))&&NativeTactics.movement(profile)){NativeBrainTactics.request(m,t,profile);return;}
         if(NativeTactics.movement(profile)){NativeTactics.request(m,t,profile);return;}

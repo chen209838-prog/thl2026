@@ -57,8 +57,10 @@ public final class NativeDistinctActions {
         }
         if(mob instanceof Shulker){
             // Keep attachment and native relocation intact. Defensive peek is a distinct anchor response.
-            ((Shulker)mob).setRawPeekAmount(0);
-            return true;
+            Shulker shulker=(Shulker)mob;
+            shulker.setRawPeekAmount(0);
+            // Native relocation validates an attachment surface and world rules; never creates a new shulker.
+            return shulker.teleportSomewhere();
         }
         // Decoy particles only, no extra living entities, drops, or target replacement.
         level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),32,.6,.5,.6,.02);

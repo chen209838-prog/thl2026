@@ -39,12 +39,15 @@ public final class NativeProjectileDefense {
             !victim.isAlive()||!owner.isAlive()||victim.level()!=level||owner.level()!=level)return;
         String projectileId=BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).toString();
         if(NativeBosses.enabled()&&victim instanceof Mob boss&&NativeBosses.MUTANT_SKELETON.equals(NativeBosses.id(boss))&&charges(boss)>0){
-            if(projectileId.equals("minecraft:snowball")&&owner instanceof Mob snow&&protectorType.test(snow)&&snow.getTarget()==boss&&NativeSkills.enemy(snow,boss)){
+            if((projectileId.equals("minecraft:snowball")||projectileId.equals(NativeMutantCompat.ICE))&&owner instanceof Mob snow&&protectorType.test(snow)&&snow.getTarget()==boss&&NativeSkills.enemy(snow,boss)){
                 boss.getPersistentData().putInt(BONE_COUNT,0);tell(boss,false);return;
             }
             if(arrow(projectileId)&&boss.getTarget()==owner&&NativeSkills.enemy(boss,owner)&&consume(boss.getPersistentData(),level.getGameTime())){
                 event.setCanceled(true);projectile.discard();tell(boss,false);return;
             }
+        }
+        if(NativeBosses.enabled()&&arrow(projectileId)&&victim instanceof Mob zombie&&NativeMutantCompat.corpseShield(zombie,projectile,owner)){
+            event.setCanceled(true);projectile.discard();tell(zombie,false);return;
         }
         if(!arrow(projectileId)||!FRIENDLY.contains(NativeBosses.id(victim))||!(owner instanceof Mob hostile)||
             hostile.getTarget()!=victim||!NativeSkills.enemy(hostile,victim))return;

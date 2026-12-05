@@ -58,7 +58,7 @@ public final class NativeSpecialSkills {
     }
     static boolean mount(Mob spider,LivingEntity target){
         if(!(spider instanceof Spider)||!eligible(spider,target,"mount"))return false;
-        var rider=rider(spider,target);return rider!=null&&rider.startRiding(spider,false);
+        var rider=rider(spider,target);return rider!=null&&rider.startRiding(spider,true);
     }
     static boolean teleport(Mob mob,LivingEntity target,Predicate<BlockPos> region){
         if(!eligible(mob,target,"teleport_flank"))return false;

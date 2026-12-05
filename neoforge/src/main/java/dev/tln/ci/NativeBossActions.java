@@ -14,7 +14,8 @@ public final class NativeBossActions {
     private NativeBossActions(){}
     static double range(String profile){
         return switch(profile){
-            case "warden_darkness","warden_roar","elder_pressure","elder_reverse","mutant_guard_call"->100;
+            case "warden_darkness","warden_roar","elder_pressure","elder_reverse","elder_cage","mutant_guard_call"->100;
+            case "mutant_consume"->64;
             case "mutant_grab"->16;
             default->-1;
         };
@@ -24,8 +25,9 @@ public final class NativeBossActions {
         String id=NativeBosses.id(source);
         return switch(profile){
             case "warden_darkness","warden_roar"->id.equals(NativeBosses.WARDEN);
-            case "elder_pressure","elder_reverse"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility")&&source.isInWater()&&target.isInWater();
+            case "elder_pressure","elder_reverse","elder_cage"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility")&&source.isInWater()&&target.isInWater();
             case "mutant_grab","mutant_guard_call"->id.equals(NativeBosses.MUTANT_ZOMBIE);
+            case "mutant_consume"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!source.isOnFire()&&source.getHealth()<source.getMaxHealth()&&!NativeMutantCompat.minions(source,5).isEmpty();
             default->false;
         };
     }
@@ -40,6 +42,13 @@ public final class NativeBossActions {
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,40))return false;
                 if(!target.isPassenger())target.knockback(.45,source.getX()-target.getX(),source.getZ()-target.getZ());
                 level.sendParticles(ParticleTypes.SONIC_BOOM,source.getX(),source.getY()+source.getBbHeight()*.7,source.getZ(),1,0,0,0,0);
+                return true;
+            }
+            case "mutant_consume"->{return NativeMutantCompat.sacrifice(source);}
+            case "elder_cage"->{
+                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,60))return false;
+                // Particle pressure cage, no block placement or player teleport.
+                for(int i=0;i<12;i++){double angle=i*Math.PI/6;level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*2,target.getY()+.7,target.getZ()+Math.sin(angle)*2,4,0,.4,0,0);}
                 return true;
             }
             case "elder_pressure"->{

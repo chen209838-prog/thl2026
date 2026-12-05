@@ -16,6 +16,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.server.MinecraftServer;
 import java.util.*;
@@ -32,6 +35,7 @@ public final class NativeRoleHooks {
     private final NativeSkills skills=new NativeSkills();
     private final NativeBosses bosses=new NativeBosses();
     private final NativeBanners banners=new NativeBanners();
+    private final NativeMutantArrows mutantArrows=new NativeMutantArrows();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(!Boolean.getBoolean("tln.ci.nativeLab")||ModList.get().isLoaded("kubejs"))return false;
@@ -46,13 +50,21 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
         NeoForge.EVENT_BUS.addListener(hooks::projectile);
         NeoForge.EVENT_BUS.addListener(hooks::explosion);
+        NeoForge.EVENT_BUS.addListener(hooks::incoming);
+        NeoForge.EVENT_BUS.addListener(hooks::drops);
+        NeoForge.EVENT_BUS.addListener(hooks::experience);
         return true;
     }
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
     private void join(EntityJoinLevelEvent event){
         if(event.isCanceled()||!(event.getLevel() instanceof ServerLevel level))return;
         banners.join(event.getEntity());
+        skills.illusions.join(event.getEntity(),event.loadedFromDisk());
+        mutantArrows.join(event.getEntity());
         if(!(event.getEntity() instanceof Mob mob))return;
+        if(NativeIllusions.illusion(mob))return;
+        NativeMutantCompat.identify(mob);
+        if(NativeMutantCompat.noReward(mob))return;
         var n=mob.getPersistentData();
         if(n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary"))return;
         var existing=MobState.read(n);
@@ -78,7 +90,9 @@ public final class NativeRoleHooks {
         n.putBoolean("tln_ci_native_pending",true);enqueue(mob);
     }
     private void leave(EntityLeaveLevelEvent event){
-        if(!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof Mob mob))return;
+        if(!(event.getLevel() instanceof ServerLevel level))return;
+        skills.illusions.leave(event.getEntity());mutantArrows.leave(event.getEntity());
+        if(!(event.getEntity() instanceof Mob mob))return;
         pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);banners.leave(mob);
         var reason=mob.getRemovalReason();
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
@@ -107,6 +121,13 @@ public final class NativeRoleHooks {
         if(!n.getBoolean(NativeEquipment.DONE)||audits>=24)return;
         MobState.read(n).ifPresent(s->{audits++;NativeEquipment.enforceCap(mob,s.stage());});
     }
+    private void incoming(LivingIncomingDamageEvent event){
+        if(event.getEntity().level() instanceof ServerLevel&&event.getEntity() instanceof Mob mob&&NativeIllusions.illusion(mob)){
+            event.setCanceled(true);skills.illusions.hit(mob);
+        }
+    }
+    private void drops(LivingDropsEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.getDrops().clear();}
+    private void experience(LivingExperienceDropEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.setDroppedExperience(0);}
     private void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
         skills.interrupt(event.getEntity());
@@ -117,6 +138,8 @@ public final class NativeRoleHooks {
     private void skillCandidate(EntityTickEvent.Post event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         int tick=level.getServer().getTickCount();
+        if(NativeIllusions.illusion(mob))return;
+        if(Math.floorMod(tick+mob.getUUID().hashCode(),20)==0){NativeMutantCompat.identify(mob);NativeMutantCompat.lifecycle(mob);}
         if(mob.getPersistentData().contains(MobState.KEY)){
             skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);
             if(Math.floorMod(tick+mob.getUUID().hashCode(),40)==0&&NativeBrainTactics.supports(NativeBosses.id(mob)))
@@ -125,11 +148,11 @@ public final class NativeRoleHooks {
         if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
     private void stopped(ServerStoppedEvent event){
-        skills.clear();bosses.clear();banners.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
+        skills.clear();bosses.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);
-        skills.tick(server.getTickCount());banners.tick(server.getTickCount());
+        skills.tick(server.getTickCount());banners.tick(server.getTickCount());mutantArrows.tick();
         var removed=removals.values().iterator();while(removed.hasNext()){
             var r=removed.next();if(r.server()!=server)continue;removed.remove();
             if(r.captain())data.retire(r.member());

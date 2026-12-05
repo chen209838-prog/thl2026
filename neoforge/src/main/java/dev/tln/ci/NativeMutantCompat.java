@@ -1,0 +1,75 @@
+package dev.tln.ci;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import java.lang.reflect.Field;
+import java.util.*;
+import org.slf4j.Logger;
+
+/** Optional integration against the actual 1.21.1 Mutant Monsters registry and TrackSummonerGoal. */
+public final class NativeMutantCompat {
+    static final String MINION="tln_ci_native_mutant_summoner",NO_REWARD="tln_ci_native_no_reward",LIVES="tln_ci_native_last_lives",DOWN="tln_ci_native_downed";
+    static final String ARROW="mutantmonsters:mutant_arrow",ICE="mutantmonsters:throwable_block";
+    private static final String TRACK="fuzs.mutantmonsters.world.entity.ai.goal.TrackSummonerGoal";
+    private static final Logger LOGGER=LogUtils.getLogger();
+    private static boolean warned;
+    private NativeMutantCompat(){}
+    static void identify(Mob mob){
+        if(!Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager").contains(NativeBosses.id(mob))||mob.getPersistentData().hasUUID(MINION))return;
+        for(var wrapped:mob.goalSelector.getAvailableGoals()){
+            var goal=wrapped.getGoal();if(!goal.getClass().getName().equals(TRACK))continue;
+            try{
+                Field field=goal.getClass().getDeclaredField("mutantZombie");field.setAccessible(true);
+                if(field.get(goal) instanceof Mob owner&&NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(owner))){
+                    var n=mob.getPersistentData();n.putUUID(MINION,owner.getUUID());n.putBoolean(NO_REWARD,true);
+                    for(var slot:EquipmentSlot.values())mob.setDropChance(slot,0);
+                }
+            }catch(ReflectiveOperationException|RuntimeException e){if(!warned){warned=true;LOGGER.warn("TLN mutant summon hook unavailable: {}",e.toString());}}
+            return;
+        }
+    }
+    static boolean minion(Mob mob,Mob boss){
+        var n=mob.getPersistentData();
+        return mob.isAlive()&&n.hasUUID(MINION)&&n.getUUID(MINION).equals(boss.getUUID())&&mob.level()==boss.level();
+    }
+    static List<Mob> minions(Mob boss,double radius){
+        if(!(boss.level() instanceof ServerLevel level))return List.of();
+        return level.getEntitiesOfClass(Mob.class,boss.getBoundingBox().inflate(radius),m->minion(m,boss)&&boss.distanceToSqr(m)<=radius*radius);
+    }
+    static boolean noReward(Entity entity){return NativeIllusions.illusion(entity)||entity.getPersistentData().getBoolean(NO_REWARD);}
+    static void lifecycle(Mob boss){
+        if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!(boss.level() instanceof ServerLevel level))return;
+        // The upstream NBT contains Lives and VanishTime. Read-only; never write lives/death timers.
+        CompoundTag nativeData=new CompoundTag();boss.addAdditionalSaveData(nativeData);
+        if(!nativeData.contains("Lives"))return;
+        var n=boss.getPersistentData();int lives=nativeData.getInt("Lives");
+        if(!boss.isAlive()&&lives>0){
+            n.putBoolean(DOWN,true);
+            // Existing native summoner goal remains authoritative. Position nearby minions defensively.
+            for(var guard:minions(boss,8))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>9)guard.getNavigation().moveTo(boss,1);
+        }else if(boss.isAlive()&&n.getBoolean(DOWN)){
+            n.remove(DOWN);level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+1,boss.getZ(),24,.8,.8,.8,.03);
+        }
+        n.putInt(LIVES,lives);
+    }
+    static boolean sacrifice(Mob boss){
+        if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!boss.isAlive()||boss.isOnFire()||boss.getHealth()>=boss.getMaxHealth())return false;
+        var m=minions(boss,5).stream().min(Comparator.comparingDouble(x->x.distanceToSqr(boss))).orElse(null);
+        if(m==null)return false;
+        m.discard();boss.heal(2); // same amount as upstream periodic regeneration, never adds lives
+        return true;
+    }
+    static boolean corpseShield(Mob boss,Projectile p,LivingEntity owner){
+        if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||boss.getTarget()!=owner||!NativeSkills.enemy(boss,owner))return false;
+        var n=boss.getPersistentData();long now=boss.level().getGameTime();
+        if(now<n.getLong("tln_ci_native_corpse_shield_next"))return false;
+        var incoming=owner.position().subtract(boss.position()).normalize();
+        var shield=minions(boss,4).stream().filter(m->m.position().subtract(boss.position()).normalize().dot(incoming)>.5).min(Comparator.comparingDouble(m->m.distanceToSqr(boss))).orElse(null);
+        if(shield==null)return false;
+        shield.discard();n.putLong("tln_ci_native_corpse_shield_next",now+120);return true;
+    }
+}
