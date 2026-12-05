@@ -22,15 +22,25 @@ public final class NativeSpecialTests {
         var creeper=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(1,1,1));
         h.assertTrue(!creeper.isPowered()&&NativeSpecialSkills.power(creeper)&&creeper.isPowered(),"native charge");
         h.assertTrue(!NativeSpecialSkills.power(creeper),"no duplicate charge");
+        // Use interior, explicitly cleared ground and wait one tick for the entity section index.
+        for(int x=0;x<5;x++)for(int z=0;z<5;z++)for(int y=1;y<=2;y++)h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(x,y,z)),Blocks.AIR.defaultBlockState());
         var spider=h.spawnWithNoFreeWill(EntityType.SPIDER,new BlockPos(1,1,3));
         var rider=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(2,1,3));
         var target=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,3));
-        spider.setTarget(target);rider.setTarget(null);
-        h.assertTrue(!NativeSpecialSkills.mount(spider,target),"no unrelated rider");
-        rider.setTarget(target);
-        h.assertTrue(NativeSpecialSkills.mount(spider,target)&&rider.getVehicle()==spider,"existing allied rider");
-        h.assertTrue(!NativeSpecialSkills.mount(spider,target),"no second mount");
-        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeChargeAndMount");
+        h.runAfterDelay(2,()->{
+            spider.setTarget(target);rider.setTarget(null);
+            h.assertTrue(!NativeSpecialSkills.mount(spider,target),"no unrelated rider");
+            rider.setTarget(target);
+            h.assertTrue(NativeSkills.enemy(spider,target),"spider hostile target/LOS");
+            h.assertTrue(NativeSkills.enemy(rider,target),"rider hostile target/LOS");
+            h.assertTrue(NativeSkills.allied(spider,rider),"same faction");
+            h.assertTrue(spider.getSensing().hasLineOfSight(rider),"rider LOS");
+            h.assertTrue(NativeSpecialSkills.riderEligible(spider,rider,target),"rider eligibility: distance="+rider.distanceToSqr(spider)+" target="+(rider.getTarget()==target)+" alive="+rider.isAlive()+" baby="+rider.isBaby()+" water="+rider.isInWater()+" passenger="+rider.isPassenger());
+            h.assertTrue(NativeSpecialSkills.rider(spider,target)==rider,"candidate in entity index");
+            h.assertTrue(NativeSpecialSkills.mount(spider,target)&&rider.getVehicle()==spider,"native riding rejected");
+            h.assertTrue(!NativeSpecialSkills.mount(spider,target),"no second mount");
+            h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeChargeAndMount");
+        });
     }
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeFangsAndArrow(GameTestHelper h){

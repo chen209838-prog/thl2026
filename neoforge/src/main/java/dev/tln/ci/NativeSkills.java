@@ -85,7 +85,7 @@ public final class NativeSkills {
         if(ok)protectControl(target);return ok;
     }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
-        if(!valid(source,target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
+        if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
             case "medic"->target.getHealth()<target.getMaxHealth()*.75;
             case "support"->!target.hasEffect(MobEffects.FIRE_RESISTANCE);
@@ -120,7 +120,7 @@ public final class NativeSkills {
         if(startTick!=tick){startTick=tick;starts=0;}
         if(starts>=MAX_STARTS_PER_TICK||casts.size()>=MAX_CASTS)return;
         var n=mob.getPersistentData();
-        if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary")||mob.level().getGameTime()<n.getLong(NEXT))return;
+        if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||NativeLegacyImport.blocked(n)||mob.level().getGameTime()<n.getLong(NEXT))return;
         var state=MobState.read(n).orElse(null);if(state==null||!state.species().equals(id(mob)))return;
         var role=registry.species(state.species()).flatMap(s->s.role(state.role())).orElse(null);
         if(role==null||!supports(role.profile())||NativeTactics.movement(role.profile())&&!NativeTactics.supports(state.species(),role.profile())&&!NativeBrainTactics.supports(state.species())&&!NativeDistinctActions.handles(state.species(),role.profile()))return;

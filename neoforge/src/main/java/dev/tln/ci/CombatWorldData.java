@@ -25,9 +25,16 @@ public final class CombatWorldData extends SavedData {
         String key=captain.toString();if(squads.contains(key))return !retired.getBoolean(key);
         if(squads.size()>=MAX_SQUADS)return false;squads.put(key,new CompoundTag());setDirty();return true;
     }
+    private boolean registeredElsewhere(UUID captain,UUID member){
+        for(String key:squads.getAllKeys()){
+            if(key.equals(captain.toString()))continue;
+            var s=squads.getCompound(key);for(String slot:s.getAllKeys())if(s.hasUUID(slot)&&s.getUUID(slot).equals(member))return true;
+        }
+        return false;
+    }
     public boolean claim(UUID captain,String role,UUID member,Set<String> allowed){
         String key=captain.toString();
-        if(!hasSquad(captain)||captain.equals(member)||!allowed.contains(role))return false;
+        if(!hasSquad(captain)||captain.equals(member)||!allowed.contains(role)||registeredElsewhere(captain,member))return false;
         var s=squads.getCompound(key);
         if(s.contains(role))return s.hasUUID(role)&&s.getUUID(role).equals(member);
         for(String r:s.getAllKeys())if(s.hasUUID(r)&&s.getUUID(r).equals(member))return false;
@@ -35,7 +42,7 @@ public final class CombatWorldData extends SavedData {
     }
     /** Transfer an existing slot even after captain retirement; never create a new seat. */
     public boolean transfer(UUID captain,String role,UUID from,UUID to){
-        if(captain.equals(to)||!owns(captain,role,from))return false;
+        if(captain.equals(to)||!owns(captain,role,from)||registeredElsewhere(captain,to))return false;
         String key=captain.toString();var s=squads.getCompound(key);
         for(String other:s.getAllKeys())if(!other.equals(role)&&s.hasUUID(other)&&s.getUUID(other).equals(to))return false;
         s.putUUID(role,to);squads.put(key,s);setDirty();return true;

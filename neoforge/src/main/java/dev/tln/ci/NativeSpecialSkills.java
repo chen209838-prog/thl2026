@@ -48,12 +48,14 @@ public final class NativeSpecialSkills {
         n.putBoolean("powered",true);c.readAdditionalSaveData(n);
         return c.isPowered();
     }
-    private static Mob rider(Mob spider,LivingEntity target){
-        if(!(spider.level() instanceof ServerLevel level)||spider.isVehicle()||spider.isPassenger())return null;
-        return level.getEntitiesOfClass(Mob.class,spider.getBoundingBox().inflate(2.5),m->
-            m!=spider&&m.isAlive()&&!m.isBaby()&&!m.isPassenger()&&!m.isVehicle()&&!m.isInWater()&&
+    static boolean riderEligible(Mob spider,Mob m,LivingEntity target){
+        return m!=spider&&m.isAlive()&&!m.isBaby()&&!m.isPassenger()&&!m.isVehicle()&&!m.isInWater()&&
             RIDERS.contains(NativeBosses.id(m))&&m.distanceToSqr(spider)<=6.25&&m.getTarget()==target&&
-            NativeSkills.allied(spider,m)&&NativeSkills.enemy(m,target)&&spider.getSensing().hasLineOfSight(m))
+            NativeSkills.allied(spider,m)&&NativeSkills.enemy(m,target)&&spider.getSensing().hasLineOfSight(m);
+    }
+    static Mob rider(Mob spider,LivingEntity target){
+        if(!(spider.level() instanceof ServerLevel level)||spider.isVehicle()||spider.isPassenger())return null;
+        return level.getEntitiesOfClass(Mob.class,spider.getBoundingBox().inflate(2.5),m->riderEligible(spider,m,target))
             .stream().min(Comparator.comparingDouble(m->m.distanceToSqr(spider))).orElse(null);
     }
     static boolean mount(Mob spider,LivingEntity target){

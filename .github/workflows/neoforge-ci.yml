@@ -40,6 +40,7 @@ jobs:
           node tests/check_policy_core.js
           node tests/check_tactics.js
           node tests/check_safety.js
+          node tests/check_native_registry_parity.js
 
   neoforge-build:
     runs-on: ubuntu-24.04
@@ -61,7 +62,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jarfile="neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.12.jar"
+          jarfile="neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.13.jar"
           test -s "$jarfile"
           jar tf "$jarfile" > jar-contents.txt
           grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
@@ -92,12 +93,14 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeProjectileDefense' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeChargeAndMount' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeFangsAndArrow' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeLegacyImport' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeIllusionLifecycle' gametest-output.log
       - name: Upload compiled build probe
         uses: actions/upload-artifact@v4
         with:
           name: tln-neoforge-bootstrap-${{ github.sha }}
           path: |
-            neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.12.jar
+            neoforge/build/libs/tln-combat-ci-bootstrap-0.1.0-native-alpha.13.jar
             SHA256SUMS.txt
             jar-contents.txt
           if-no-files-found: error

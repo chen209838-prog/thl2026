@@ -58,6 +58,7 @@ public final class RoleRegistry {
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
     public Optional<Species> species(String id) { return Optional.ofNullable(species.get(id)); }
+    public Collection<Species> allSpecies(){return species.values();}
     public int speciesCount() { return species.size(); }
     public int roleCount() { return species.values().stream().mapToInt(s -> s.roles().size()).sum(); }
     public int biomeTier(String id) { return biomeTiers.getOrDefault(id,1); }

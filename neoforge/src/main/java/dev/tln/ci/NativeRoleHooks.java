@@ -66,7 +66,9 @@ public final class NativeRoleHooks {
         NativeMutantCompat.identify(mob);
         if(NativeMutantCompat.noReward(mob))return;
         var n=mob.getPersistentData();
-        if(n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary"))return;
+        if(NativeLegacyImport.blocked(n)){
+            if(!Boolean.getBoolean("tln.ci.importLegacy")||!NativeLegacyImport.apply(mob,registry,CombatWorldData.get(level.getServer())))return;
+        }
         var existing=MobState.read(n);
         if(existing.isPresent()){
             skills.recoverGuard(mob);
@@ -107,13 +109,16 @@ public final class NativeRoleHooks {
     private void convert(LivingConversionEvent.Post event){
         if(!(event.getEntity() instanceof Mob old)||!(event.getOutcome() instanceof Mob next)||!(old.level() instanceof ServerLevel level))return;
         skills.leave(old);banners.leave(old);
-        if(NativeConversion.inherit(old,next,registry,CombatWorldData.get(level.getServer())))pending.remove(next.getUUID());
+        if(NativeConversion.inherit(old,next,registry,CombatWorldData.get(level.getServer()))){
+            if(old.getPersistentData().getBoolean(NativeLegacyImport.IMPORTED))next.getPersistentData().putBoolean(NativeLegacyImport.IMPORTED,true);
+            pending.remove(next.getUUID());
+        }
         pending.remove(old.getUUID());
     }
     private void audit(EntityTickEvent.Post event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level)||!mob.isAlive())return;
         var n=mob.getPersistentData();
-        if(!n.contains(MobState.KEY)||n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary"))return;
+        if(!n.contains(MobState.KEY)||NativeLegacyImport.blocked(n))return;
         int tick=level.getServer().getTickCount();
         if(Math.floorMod(tick+mob.getUUID().hashCode(),200)!=0)return;
         if(auditTick!=tick){auditTick=tick;audits=0;}
@@ -167,7 +172,8 @@ public final class NativeRoleHooks {
         if(!mob.isAlive()||!(mob.level() instanceof ServerLevel level)||level.getServer()!=server||!mob.isAddedToLevel())return;
         var n=mob.getPersistentData();n.putBoolean("tln_ci_native_pending",false);
         MobState.read(n).ifPresent(s->registry.species(s.species()).ifPresent(species->{
-            NativeEquipment.applyOnce(mob,s,species);NativeSquads.attempt(mob,s,species,data);
+            NativeEquipment.applyOnce(mob,s,species);
+            if(!Boolean.getBoolean("tln.ci.importLegacy"))NativeSquads.attempt(mob,s,species,data);
         }));
     }
 }

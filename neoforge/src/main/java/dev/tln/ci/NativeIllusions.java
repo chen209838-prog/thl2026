@@ -46,7 +46,7 @@ public final class NativeIllusions {
             var n=m.getPersistentData();n.putUUID(OWNER,source.getUUID());n.putLong(UNTIL,level.getGameTime()+100);
             m.setNoAi(true);m.setSilent(true);m.setNoGravity(air||water);m.setCanPickUpLoot(false);
             // Empty entity, no finalizeSpawn or copied source NBT. Actual model, not a second combatant.
-            for(var slot:EquipmentSlot.values()){m.setItemSlot(slot,net.minecraft.world.item.ItemStack.EMPTY);m.setDropChance(slot,0);}
+            for(var slot:List.of(EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND,EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET)){m.setItemSlot(slot,net.minecraft.world.item.ItemStack.EMPTY);m.setDropChance(slot,0);}
             if(level.addFreshEntity(m)){active.put(m.getUUID(),m);count++;}
         }
         return count>0;
