@@ -37,7 +37,7 @@ public final class NativeBanners {
         if(entity instanceof Display.ItemDisplay&&entity.getPersistentData().hasUUID(OWNER)&&!creating.contains(entity.getUUID()))stale.add(entity);
     }
     void consider(Mob mob,RoleRegistry registry,int tick){
-        if(tick%20!=Math.floorMod(mob.getUUID().hashCode(),20)||flags.size()>=64||flags.containsKey(mob.getUUID())||!mob.isAlive()||!captain(mob,registry)||!mob.getPersistentData().getBoolean(NativeEquipment.DONE)||!(mob.level() instanceof ServerLevel level))return;
+        if(Math.floorMod(tick,20)!=Math.floorMod(mob.getUUID().hashCode(),20)||flags.size()>=64||flags.containsKey(mob.getUUID())||!mob.isAlive()||!captain(mob,registry)||!mob.getPersistentData().getBoolean(NativeEquipment.DONE)||!(mob.level() instanceof ServerLevel level))return;
         var display=EntityType.ITEM_DISPLAY.create(level);if(display==null)return;
         try{
             var n=new CompoundTag();var item=new CompoundTag();item.putString("id","minecraft:"+COLORS.getOrDefault(NativeBosses.id(mob),"gray")+"_banner");item.putInt("count",1);
@@ -58,7 +58,7 @@ public final class NativeBanners {
         var it=flags.values().iterator();
         while(it.hasNext()){
             var f=it.next();var m=f.captain();var d=f.display();
-            if(!m.isAlive()||m.isRemoved()||d.isRemoved()||m.level()!=d.level()||!(m.level() instanceof ServerLevel level)||!level.hasChunkAt(m.blockPosition())){
+            if(!m.isAlive()||m.isRemoved()||!captain(m,CombatBootstrap.ROLES)||d.isRemoved()||m.level()!=d.level()||!(m.level() instanceof ServerLevel level)||!level.hasChunkAt(m.blockPosition())){
                 it.remove();if(!d.isRemoved())d.discard();continue;
             }
             pose(m,d);

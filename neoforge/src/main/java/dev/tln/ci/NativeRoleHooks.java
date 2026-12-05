@@ -117,7 +117,11 @@ public final class NativeRoleHooks {
     private void skillCandidate(EntityTickEvent.Post event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         int tick=level.getServer().getTickCount();
-        if(mob.getPersistentData().contains(MobState.KEY)){skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);}
+        if(mob.getPersistentData().contains(MobState.KEY)){
+            skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);
+            if(Math.floorMod(tick+mob.getUUID().hashCode(),40)==0&&NativeBrainTactics.supports(NativeBosses.id(mob)))
+                MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
+        }
         if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
     private void stopped(ServerStoppedEvent event){

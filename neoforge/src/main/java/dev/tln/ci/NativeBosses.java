@@ -34,8 +34,9 @@ public final class NativeBosses {
         List<String> choices=new ArrayList<>();
         switch(id){
             case MUTANT_ZOMBIE->{
-                if(phase>=3&&d<=64)choices.add("repel");
-                if(phase>=4&&d<=100)choices.add("void_zone");
+                if(phase>=2&&d<=16)choices.add("mutant_grab");
+                if(phase>=3&&d<=100)choices.add("mutant_guard_call");
+                if(phase>=4&&d<=64)choices.add("repel");
                 choices.add("rally");
             }
             case MUTANT_SKELETON->{
@@ -45,12 +46,14 @@ public final class NativeBosses {
                 choices.add("rally");
             }
             case WARDEN->{
-                if(phase>=3&&d<=64)choices.add("repel");
-                if(phase>=4&&d<=64)choices.add("void_zone");
+                if(phase>=2&&d<=100)choices.add("warden_darkness");
+                if(phase>=3&&d<=100)choices.add("warden_roar");
+                if(phase>=4&&d<=64)choices.add("repel");
             }
             case ELDER->{
                 if(elder){
-                    if(phase>=3&&d<=100)choices.add("void_zone");
+                    if(phase>=2&&d<=100)choices.add("elder_pressure");
+                    if(phase>=3&&d<=100)choices.add("elder_reverse");
                     choices.add("rally");
                 }
             }
@@ -73,9 +76,12 @@ public final class NativeBosses {
         var target=mob.getTarget();if(target==null||!NativeSkills.enemy(mob,target))return;
         boolean elder=Boolean.getBoolean("tln.ci.elderUtility");
         var choices=options(id,phase,mob.distanceToSqr(target),elder,NativeProjectileDefense.charges(mob)>0);
-        String skill=rotate(choices,mob.getPersistentData().getString(LAST));
-        if(!skill.isEmpty()&&skills.beginBoss(mob,target,skill,tick)){
-            mob.getPersistentData().putString(LAST,skill);starts++;
+        String skill=mob.getPersistentData().getString(LAST);
+        for(int i=0;i<choices.size();i++){
+            skill=rotate(choices,skill);
+            if(skills.beginBoss(mob,target,skill,tick)){
+                mob.getPersistentData().putString(LAST,skill);starts++;break;
+            }
         }
     }
     private void updateBar(Mob mob,ServerLevel level,int phase){

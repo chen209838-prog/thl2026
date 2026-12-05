@@ -37,6 +37,7 @@ public final class NativeSkills {
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
+        if(NativeBossActions.range(profile)>=0)return NativeBossActions.range(profile);
         if(NativeDistinctActions.range(profile)>=0)return NativeDistinctActions.range(profile);
         if(NativeSpecialSkills.range(profile)>=0)return NativeSpecialSkills.range(profile);
         if(profile.equals("bone_shield"))return 256;
@@ -94,6 +95,7 @@ public final class NativeSkills {
         if(!valid(source,target)||range(profile)<0||source.distanceToSqr(target)>range(profile))return false;
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
+        if(NativeBossActions.range(profile)>=0)return NativeBossActions.eligible(source,target,profile);
         if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
         if(profile.equals("bone_shield"))return id(source).equals(NativeBosses.MUTANT_SKELETON)&&NativeProjectileDefense.charges(source)==0;
         if(NativeTactics.command(profile))return true;
@@ -194,6 +196,7 @@ public final class NativeSkills {
             if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,t.position(),tick+80));
             return;
         }
+        if(NativeBossActions.range(profile)>=0){NativeBossActions.execute(m,t,profile);return;}
         if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
         if(NativeDistinctActions.handles(id(m),profile)){NativeDistinctActions.execute(m,t,profile);return;}
         if(NativeBrainTactics.supports(id(m))&&NativeTactics.movement(profile)){NativeBrainTactics.request(m,t,profile);return;}

@@ -38,7 +38,7 @@ public final class SquadGoals {
     }
     public static void install(Mob mob,CombatWorldData data,RoleRegistry.Species species){
         var s=MobState.read(mob.getPersistentData()).orElse(null);
-        if(s==null||!s.extra()||!NativeSquads.supports(species.id())||NativeBrainTactics.supports(species.id())||species.id().equals("minecraft:blaze"))return;
+        if(s==null||!s.extra()||!NativeSquads.supports(species.id())||NativeBrainTactics.supports(species.id()))return;
         if(mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof Follow))
             mob.goalSelector.addGoal(6,new Follow(mob,data,species));
         if(!species.neutral()&&mob.targetSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof ShareTarget))
@@ -57,6 +57,10 @@ public final class SquadGoals {
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
             var at=captain.position().add(offset(role.tactic(),captain.getYRot()));
             var level=(ServerLevel)mob.level();
+            if(species.id().equals("minecraft:blaze")){
+                var v=at.add(0,(species.slots().indexOf(state.role())%3-1)*1.5,0);
+                return NativeSquads.withinRegion(level,BlockPos.containing(v))&&NativeMobility.volume(mob,v,false)?v:null;
+            }
             if(water){
                 int slot=species.slots().indexOf(state.role());
                 var v=at.add(0,(slot%3-1)*1.5,0);
@@ -77,16 +81,17 @@ public final class SquadGoals {
             nextPath=mob.tickCount+40;
             if(destination==null){if(moving)mob.getNavigation().stop();moving=false;return;}
             boolean wasMoving=moving;
-            moving=mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1.0);
+            if(species.id().equals("minecraft:blaze")){mob.getMoveControl().setWantedPosition(destination.x,destination.y,destination.z,1);moving=true;}
+            else moving=mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1.0);
             if(!moving&&wasMoving)mob.getNavigation().stop();
         }
         @Override public boolean canContinueToUse(){
-            return moving&&mob.getTarget()==null&&leader(mob,data,species)!=null&&!mob.getNavigation().isDone()&&destination!=null&&mob.distanceToSqr(destination)>2.25;
+            return moving&&mob.getTarget()==null&&leader(mob,data,species)!=null&&(species.id().equals("minecraft:blaze")||!mob.getNavigation().isDone())&&destination!=null&&mob.distanceToSqr(destination)>2.25;
         }
         @Override public void tick(){
             if(mob.tickCount>=nextPath){destination=destination();repath();}
         }
-        @Override public void stop(){if(moving)mob.getNavigation().stop();moving=false;destination=null;}
+        @Override public void stop(){if(moving){if(species.id().equals("minecraft:blaze"))mob.getMoveControl().setWantedPosition(mob.getX(),mob.getY(),mob.getZ(),0);else mob.getNavigation().stop();}moving=false;destination=null;}
     }
     static final class ShareTarget extends Goal{
         private final Mob mob;private final CombatWorldData data;private final RoleRegistry.Species species;

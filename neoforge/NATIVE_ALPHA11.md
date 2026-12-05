@@ -1,0 +1,5 @@
+# Native alpha.11 — formation and distinct Boss actions
+
+Feature-first follow-up, no acceptance claimed. Added Brain idle squad formation through a vacant, expiring WALK_TARGET only (never adds anger/attack target), and blaze flight formation. Captain banners revalidate captain identity. Narrow access transformer for Shulker's native peek setter; uses native attachment instead of forced relocation. Boss-specific actions: Warden darkness/roar, mutant zombie close pull and existing-undead guard call, Elder water-only pressure/reverse flow (still disabled by default). No added HP/attack attributes, new minion drops, or forced player teleport. Elder native compatibility, mutant revival/minion sacrifice, true illusions, skeleton special arrow trajectories, shulker relocation, real boss combat and client rendering still incomplete. CI configured but intentionally not awaited this feature pass. 146/146 routing remains prototype coverage, not completion.
+
+API references: https://docs.neoforged.net/docs/1.21.1/advanced/accesstransformers/ and https://mappings.dev/1.21.1/net/minecraft/world/entity/ai/Brain.html
