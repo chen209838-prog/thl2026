@@ -89,7 +89,7 @@ public final class SquadGoals {
             if(mob.getTarget()!=null)return null;
             var captain=leader(mob,data,species);if(captain==null)return null;
             var t=captain.getTarget();
-            if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||mob.isAlliedTo(t)||!mob.canAttack(t)||mob.distanceToSqr(t)>16*16||!mob.getSensing().hasLineOfSight(t))return null;
+            if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||NativeSkills.allied(mob,t)||!mob.canAttack(t)||mob.distanceToSqr(t)>16*16||!mob.getSensing().hasLineOfSight(t))return null;
             if(t instanceof Player p&&(p.isCreative()||p.isSpectator()))return null;
             var state=MobState.read(t.getPersistentData()).orElse(null);
             if(state!=null&&state.leader().filter(captain.getUUID()::equals).isPresent())return null;

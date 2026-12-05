@@ -1,0 +1,103 @@
+package dev.tln.ci;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
+import java.util.*;
+import java.util.function.Predicate;
+
+/** Tactical requests are transient, bounded, and owned by a MOVE Goal. */
+public final class NativeTactics {
+    static final String ORDER_TARGET="tln_ci_native_order_target", ORDER_UNTIL="tln_ci_native_order_until";
+    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:pillager","minecraft:vindicator","minecraft:wither_skeleton");
+    private static final Set<String> MOVES=Set.of("advance","dust_advance","breach","retreat","flank","cover","decoy");
+    private NativeTactics(){}
+    static boolean movement(String profile){return MOVES.contains(profile);}
+    static boolean command(String profile){return profile.equals("rally")||profile.equals("mark")||profile.equals("chain_signal");}
+    static boolean canMove(Mob mob){
+        return LAND.contains(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString())&&!mob.isPassenger()&&!mob.isVehicle()&&!mob.isInWater();
+    }
+    static boolean supports(String species,String profile){return command(profile)||movement(profile)&&LAND.contains(species);}
+    static boolean ordered(Mob mob,LivingEntity target){
+        var n=mob.getPersistentData();
+        return n.hasUUID(ORDER_TARGET)&&n.getUUID(ORDER_TARGET).equals(target.getUUID())&&mob.level().getGameTime()<n.getLong(ORDER_UNTIL);
+    }
+    static int issue(Mob source,LivingEntity target,String profile){
+        if(!command(profile)||source.getTarget()!=target||!NativeSkills.enemy(source,target))return 0;
+        var level=(ServerLevel)source.level();double radius=profile.equals("rally")?16:12;
+        int count=0;
+        for(var ally:level.getEntitiesOfClass(Mob.class,source.getBoundingBox().inflate(radius),m->
+            m!=source&&m.isAlive()&&m.distanceToSqr(source)<=radius*radius&&m.getTarget()==target&&NativeSkills.allied(source,m)&&
+            m.getPersistentData().getBoolean(NativeEquipment.DONE)&&MobState.read(m.getPersistentData()).filter(s->!s.role().isEmpty()).isPresent())){
+            if(count>=8)break;
+            if(!NativeSkills.enemy(ally,target))continue;
+            var n=ally.getPersistentData();n.putUUID(ORDER_TARGET,target.getUUID());
+            n.putLong(ORDER_UNTIL,level.getGameTime()+(profile.equals("rally")?80:100));count++;
+        }
+        return count;
+    }
+    static boolean hasAssaultPartner(Mob mob,LivingEntity target){
+        if(ordered(mob,target))return true;
+        var level=(ServerLevel)mob.level();
+        return !level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(12),x->x!=mob&&x.isAlive()&&x.distanceToSqr(mob)<=144&&
+            x.getTarget()==target&&NativeSkills.allied(mob,x)&&MobState.read(x.getPersistentData()).flatMap(s->CombatBootstrap.ROLES.species(s.species()).flatMap(d->d.role(s.role()))).filter(r->r.tactic().equals("assault")).isPresent()).isEmpty();
+    }
+    static boolean eligible(Mob mob,LivingEntity target,String profile){
+        return movement(profile)&&canMove(mob)&&mob.getTarget()==target&&NativeSkills.enemy(mob,target)&&(!profile.equals("cover")||hasAssaultPartner(mob,target));
+    }
+    static Vec3 vector(String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(!movement(profile)||len<.1)return null;
+        double forward=switch(profile){case "retreat"->-3;case "decoy"->-2;case "cover"->0;case "flank"->2;default->3;};
+        double lateral=switch(profile){case "flank"->3*side;case "cover","decoy"->2*side;default->0;};
+        return new Vec3(delta.x/len*forward-delta.z/len*lateral,0,delta.z/len*forward+delta.x/len*lateral);
+    }
+    static Vec3 destination(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
+        if(!eligible(mob,target,profile))return null;
+        int side=(mob.getUUID().hashCode()&1)==0?1:-1;
+        var offset=vector(profile,target.position().subtract(mob.position()),side);if(offset==null)return null;
+        var level=(ServerLevel)mob.level();var at=mob.position().add(offset);
+        for(int dy:new int[]{0,-1,1}){
+            var pos=BlockPos.containing(at.x,at.y+dy,at.z);
+            if(!region.test(pos)||!NativeSquads.safeGround(level,pos))continue;
+            var v=Vec3.atBottomCenterOf(pos);
+            if(level.noCollision(mob,mob.getBoundingBox().move(v.subtract(mob.position()))))return v;
+        }
+        return null;
+    }
+    static boolean request(Mob mob,LivingEntity target,String profile){
+        if(!(mob.level() instanceof ServerLevel level))return false;
+        return requestChecked(mob,target,profile,p->NativeSquads.withinRegion(level,p));
+    }
+    static boolean requestChecked(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
+        var at=destination(mob,target,profile,region);
+        if(at==null)return false;
+        var existing=mob.goalSelector.getAvailableGoals().stream().map(g->g.getGoal()).filter(g->g instanceof Maneuver).map(g->(Maneuver)g).findFirst();
+        Maneuver goal=existing.orElseGet(()->{var g=new Maneuver(mob);mob.goalSelector.addGoal(3,g);return g;});
+        return goal.offer(target,at,profile);
+    }
+    static final class Maneuver extends Goal{
+        private final Mob mob;private LivingEntity target;private Vec3 destination;private String profile;
+        private long expires;private boolean moving;
+        Maneuver(Mob mob){this.mob=mob;setFlags(EnumSet.of(Flag.MOVE));}
+        boolean offer(LivingEntity t,Vec3 at,String skill){
+            if(moving||target!=null&&mob.level().getGameTime()<expires)return false;
+            target=t;destination=at;profile=skill;expires=mob.level().getGameTime()+30;return true;
+        }
+        private boolean valid(){
+            return target!=null&&destination!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&
+                mob.distanceToSqr(target)<=NativeSkills.range(profile)&&mob.distanceToSqr(destination)>1;
+        }
+        @Override public boolean canUse(){return valid();}
+        @Override public void start(){moving=valid()&&mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1);}
+        @Override public boolean canContinueToUse(){return moving&&valid()&&!mob.getNavigation().isDone();}
+        @Override public void stop(){
+            if(moving)mob.getNavigation().stop();
+            moving=false;target=null;destination=null;profile=null;
+        }
+    }
+}

@@ -1,0 +1,5 @@
+# Native alpha.6 — bounded tactical commands and MOVE Goal
+
+alpha.5 build #11 passed all ten required GameTests: https://github.com/chen209838-prog/thl2026/actions/runs/47463776822
+
+New: rally/mark/chain signal create short-lived target-specific orders only for existing same-faction managed mobs already fighting that exact target (max eight recipients). Orders enable cover; no new aggro or damage multiplier. Land advance/breach/dust/flank/retreat/cover/decoy request safe destinations with collision/loaded-chunk/region checks. MOVE Goal priority 3, max 30 ticks, no direct navigation takeover outside Goal arbitration. Existing higher-priority native goals may preempt these requests. Decoy is smoke/retreat prototype, breach does not break terrain, dust is a movement prototype. Neutral and water/flying species do not receive this land maneuver. Explicit tests exercise scoped orders, region refusal, safe destination and target loss, not a complete live navigation trajectory. KubeJS remains unchanged; native lab opt-in and blocked with KubeJS present. All exclusions retained. No production release.

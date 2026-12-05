@@ -39,7 +39,7 @@ public final class NativeSkills {
     static double range(String profile){
         if(ZONES.contains(profile))return 100;
         if(SUPPORT.contains(profile))return 64;
-        return switch(profile){case "pull"->16;case "shield"->100;case "weakness","repel","protect"->64;case "shock"->36;default->-1;};
+        return switch(profile){case "pull"->16;case "shield"->100;case "weakness","repel","protect"->64;case "shock"->36;case "advance","dust_advance","breach"->100;case "retreat"->64;case "flank","decoy"->144;case "cover","rally","mark","chain_signal"->256;default->-1;};
     }
     private static String faction(LivingEntity e){
         String id=id(e);
@@ -67,7 +67,7 @@ public final class NativeSkills {
     private static boolean valid(Mob source,LivingEntity target){
         return source.isAlive()&&!source.isRemoved()&&source.level() instanceof ServerLevel&&target!=null&&target.isAlive()&&!target.isRemoved()&&target.level()==source.level()&&source!=target;
     }
-    private static boolean enemy(Mob source,LivingEntity target){
+    static boolean enemy(Mob source,LivingEntity target){
         return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()))&&source.getSensing().hasLineOfSight(target);
     }
     private static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
@@ -91,6 +91,8 @@ public final class NativeSkills {
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(source.getTarget()!=target||!enemy(source,target))return false;
         if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
+        if(NativeTactics.command(profile))return true;
+        if(NativeTactics.movement(profile))return NativeTactics.eligible(source,target,profile);
         return !controlled(target);
     }
     private LivingEntity select(Mob mob,String profile){
@@ -107,7 +109,7 @@ public final class NativeSkills {
         if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary")||mob.level().getGameTime()<n.getLong(NEXT))return;
         var state=MobState.read(n).orElse(null);if(state==null||!state.species().equals(id(mob)))return;
         var role=registry.species(state.species()).flatMap(s->s.role(state.role())).orElse(null);
-        if(role==null||!supports(role.profile()))return;
+        if(role==null||!supports(role.profile())||NativeTactics.movement(role.profile())&&!NativeTactics.supports(state.species(),role.profile()))return;
         if(begin(mob,select(mob,role.profile()),role.profile(),tick))starts++;
     }
     // The clock argument is server tick, injectable for deterministic GameTest.
@@ -176,6 +178,8 @@ public final class NativeSkills {
             if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,t.position(),tick+80));
             return;
         }
+        if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
+        if(NativeTactics.movement(profile)){NativeTactics.request(m,t,profile);return;}
         switch(profile){
             case "medic"->t.heal(2);
             case "support"->t.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,100,0),m);
