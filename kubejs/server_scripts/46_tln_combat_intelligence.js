@@ -219,7 +219,26 @@
   }
   function tryMount(m,r){if(r.profile!=='mount'||!ready(m,'mount_next')||m.isVehicle()||m.isPassenger()||!target(m))return;var t=target(m),a=bestAlly(m,5,x=>{var k=id(x),rr=role(x),v=target(x);return rr&&v&&key(v)===key(t)&&['minecraft:skeleton','minecraft:stray','minecraft:bogged','minecraft:zombie','minecraft:husk'].indexOf(k)>=0&&!x.isPassenger()&&!x.isVehicle()&&!x.isLeashed()});if(!a)return;cd(m,'mount_next',400);a.startRiding(m,false)}
     function shareTarget(m,d,leader){if(!C.shareTargets||!leader||d.neutral||target(m)||m.isPassenger()||['minecraft:piglin','minecraft:piglin_brute','minecraft:hoglin','minecraft:zoglin','minecraft:enderman','minecraft:vex','minecraft:shulker','minecraft:breeze'].indexOf(id(m))>=0)return null;var t=target(leader);if(!t||m.distanceToSqr(t)>256||!opponent(m,t,true))return null;if(d.water&&!t.isInWater())return null;m.setTarget(t);return target(m)}
-  function tactic(m){if(!valid(m)||!pd(m).getBoolean(P+'initialized'))return;var p=pd(m),r=role(m),d=C.roles[id(m)];if(!d)return;equipmentAudit(m);if(!r||!C.tactics)return;var t=target(m),leader=leaderOf(m,d);if(r.tactic==='medic')medic(m);if(C.support&&(r.tactic==='support'||r.profile==='ward'))support(m,r);if(C.experimentalMobility)tryMount(m,r);suggestSkill(m,r);if(active.has(key(m))||guarding.has(key(m)))return;
+  // Loaded escort assignment only; never spawns entities or changes equipment.
+  // Existing permanent guard roles retain their squad membership.
+  function commanderEscort(m,r,d,leader){
+    if(!C.formation||!leader||r.tactic!=='guard'||d.neutral||d.water||air.indexOf(id(m))>=0||m.isPassenger()||m.isVehicle()||(m.isLeashed&&m.isLeashed()))return false;
+    if(!leader.getTags().contains('tln_ci_captain'))return false;
+    var lk=key(leader),guards=[];
+    neighbors(leader,24,x=>{var rr=role(x);if(valid(x)&&id(x)===id(leader)&&rr&&rr.tactic==='guard'&&pd(x).getString(P+'leader')===lk&&Math.abs(x.getY()-leader.getY())<=8)guards.push(key(x))});
+    guards.sort();var slot=guards.indexOf(key(m));if(slot<0||slot>=2)return false;
+    var t=target(m);
+    if(t&&t.distanceToSqr(leader)>36){m.setTarget(null);active.delete(key(m));}
+    if(t&&t.distanceToSqr(leader)<=36&&m.distanceToSqr(leader)<=16)return false;
+    if(!ready(m,'escort_move'))return true;
+    var a=leader.getYRot()*Math.PI/180,side=slot===0?-2.5:2.5;
+    var x=leader.getX()+Math.cos(a)*side,y=leader.getY(),z=leader.getZ()+Math.sin(a)*side;
+    var l=levelOf(m);if(!l.hasChunkAt(Pos.containing(x,y,z)))return false;
+    cd(m,'escort_move',10);
+    m.getNavigation().moveTo(x,y,z,1.1);
+    return true;
+  }
+  function tactic(m){if(!valid(m)||!pd(m).getBoolean(P+'initialized'))return;var p=pd(m),r=role(m),d=C.roles[id(m)];if(!d)return;equipmentAudit(m);if(!r||!C.tactics)return;var t=target(m),leader=leaderOf(m,d);if(commanderEscort(m,r,d,leader))return;if(r.tactic==='medic')medic(m);if(C.support&&(r.tactic==='support'||r.profile==='ward'))support(m,r);if(C.experimentalMobility)tryMount(m,r);suggestSkill(m,r);if(active.has(key(m))||guarding.has(key(m)))return;
     if(!t){t=shareTarget(m,d,leader);if(!t){if(leader)formation(m,r,d,leader);return}}
     // Native brain controllers and special movement retain control, unless optional adapter is explicitly enabled.
     if(d.neutral||air.indexOf(id(m))>=0||id(m)==='minecraft:enderman')return
