@@ -10,6 +10,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.minecraft.server.MinecraftServer;
 import java.util.*;
 
 /** Opt-in lab only, disabled when KubeJS is present. All writes run on server thread. */
@@ -18,6 +22,9 @@ public final class NativeRoleHooks {
     private static final Set<String> SQUAD_SPAWNS=Set.of("NATURAL","CHUNK_GENERATION","PATROL","STRUCTURE");
     private final RoleRegistry registry;
     private final Map<UUID,Mob> pending=new LinkedHashMap<>();
+    private record Removal(MinecraftServer server,UUID member,MobState state,String slot,boolean captain){}
+    private final Map<UUID,Removal> removals=new LinkedHashMap<>();
+    private int auditTick=-1,audits;
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(!Boolean.getBoolean("tln.ci.nativeLab")||ModList.get().isLoaded("kubejs"))return false;
@@ -25,6 +32,9 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::join);
         NeoForge.EVENT_BUS.addListener(hooks::leave);
         NeoForge.EVENT_BUS.addListener(hooks::tick);
+        NeoForge.EVENT_BUS.addListener(hooks::convert);
+        NeoForge.EVENT_BUS.addListener(hooks::audit);
+        NeoForge.EVENT_BUS.addListener(hooks::stopped);
         return true;
     }
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
@@ -40,7 +50,7 @@ public final class NativeRoleHooks {
             if(n.getBoolean("tln_ci_native_pending")&&!s.extra())enqueue(mob);
             return;
         }
-        if(event.loadedFromDisk()||mob.getSpawnType()==null)return;
+        if(event.loadedFromDisk()||mob.getSpawnType()==null||pending.size()>=512)return;
         String reason=mob.getSpawnType().name(),id=BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
         if(!SPAWNS.contains(reason)&&!(reason.equals("MOB_SUMMONED")&&id.equals("minecraft:vex")))return;
         var species=registry.species(id);if(species.isEmpty())return;
@@ -58,14 +68,40 @@ public final class NativeRoleHooks {
         pending.remove(mob.getUUID());
         var reason=mob.getRemovalReason();
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
+        // Conversion Post can occur after DISCARDED. Defer release until the server tick
+        // so a replacement can atomically take the old seat. Only counted members/captains queue.
         MobState.read(mob.getPersistentData()).ifPresent(s->{
-            var data=CombatWorldData.get(level.getServer());
-            if(s.extra()&&s.leader().isPresent())data.release(s.leader().get(),s.role(),mob.getUUID());
-            else if(mob.getPersistentData().getBoolean(NativeSquads.LIVE))data.retire(mob.getUUID());
+            boolean captain=mob.getPersistentData().getBoolean(NativeSquads.LIVE);
+            if(captain||s.extra()&&s.leader().isPresent())
+                removals.put(mob.getUUID(),new Removal(level.getServer(),mob.getUUID(),s,NativeConversion.budgetRole(mob,s),captain));
         });
+    }
+    private void convert(LivingConversionEvent.Post event){
+        if(!(event.getEntity() instanceof Mob old)||!(event.getOutcome() instanceof Mob next)||!(old.level() instanceof ServerLevel level))return;
+        if(NativeConversion.inherit(old,next,registry,CombatWorldData.get(level.getServer())))pending.remove(next.getUUID());
+        pending.remove(old.getUUID());
+    }
+    private void audit(EntityTickEvent.Post event){
+        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level)||!mob.isAlive())return;
+        var n=mob.getPersistentData();
+        if(!n.contains(MobState.KEY)||n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary"))return;
+        int tick=level.getServer().getTickCount();
+        if(Math.floorMod(tick+mob.getUUID().hashCode(),200)!=0)return;
+        if(auditTick!=tick){auditTick=tick;audits=0;}
+        if(n.getBoolean(NativeConversion.PENDING)){enqueue(mob);return;}
+        if(!n.getBoolean(NativeEquipment.DONE)||audits>=24)return;
+        MobState.read(n).ifPresent(s->{audits++;NativeEquipment.enforceCap(mob,s.stage());});
+    }
+    private void stopped(ServerStoppedEvent event){
+        pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);
+        var removed=removals.values().iterator();while(removed.hasNext()){
+            var r=removed.next();if(r.server()!=server)continue;removed.remove();
+            if(r.captain())data.retire(r.member());
+            else r.state().leader().ifPresent(id->data.release(id,r.slot(),r.member()));
+        }
         if(server.getTickCount()%20==0)for(var p:server.getPlayerList().getPlayers()){
             var d=p.level().dimension();if(d.equals(Level.END))data.advance(2);else if(d.equals(Level.NETHER))data.advance(1);
         }

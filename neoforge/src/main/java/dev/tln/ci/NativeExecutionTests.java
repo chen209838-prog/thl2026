@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
@@ -43,7 +44,19 @@ public final class NativeExecutionTests {
         var state=new MobState("minecraft:zombie","captain",0,5,Optional.empty(),false);
         state.write(captain.getPersistentData());
         var ledger=new CombatWorldData();
-        var positions=List.of(h.absolutePos(new BlockPos(0,1,0)),h.absolutePos(new BlockPos(4,1,0)),h.absolutePos(new BlockPos(0,1,4)),h.absolutePos(new BlockPos(4,1,4)));
+        var positions=List.of(h.absolutePos(new BlockPos(1,1,1)),h.absolutePos(new BlockPos(3,1,1)),h.absolutePos(new BlockPos(1,1,3)),h.absolutePos(new BlockPos(3,1,3)));
+        // Explicit deterministic ground independent of the original structure palette and edges.
+        for(var pos:positions){
+            h.getLevel().setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
+            h.getLevel().setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
+            h.getLevel().setBlockAndUpdate(pos.above(),Blocks.AIR.defaultBlockState());
+            String failure=NativeSquads.groundFailure(h.getLevel(),pos);
+            h.assertTrue(failure.isEmpty(),"physical placement "+pos+": "+failure);
+        }
+        var blocked=positions.getFirst();
+        h.getLevel().setBlockAndUpdate(blocked,Blocks.STONE.defaultBlockState());
+        h.assertTrue(!NativeSquads.assembleChecked(captain,state,species,ledger,positions,p->true)&&ledger.memberCount()==0,"blocked cell rejected");
+        h.getLevel().setBlockAndUpdate(blocked,Blocks.AIR.defaultBlockState());
         h.assertTrue(!NativeSquads.assembleAt(captain,state,species,ledger,positions.subList(0,3))&&ledger.memberCount()==0,"incomplete plan rejected");
         h.assertTrue(!NativeSquads.assembleChecked(captain,state,species,ledger,positions,p->false)&&ledger.memberCount()==0,"region denial");
         // GameTest places structures millions of blocks from origin. Only the TLN region predicate is substituted.

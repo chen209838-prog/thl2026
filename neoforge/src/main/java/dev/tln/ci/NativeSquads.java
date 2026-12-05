@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.event.EventHooks;
 import java.util.*;
 import java.util.function.Predicate;
@@ -17,16 +18,23 @@ import org.slf4j.Logger;
 
 /** Experimental all-or-nothing land squad executor. Other species await adapters. */
 public final class NativeSquads {
-    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:skeleton","minecraft:stray","minecraft:bogged");
+    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:wither_skeleton","minecraft:pillager");
     public static final String ATTEMPTED="tln_ci_native_squad_attempted",LIVE="tln_ci_native_squad_live",ELIGIBLE="tln_ci_native_squad_eligible";
     private static final Logger LOGGER=LogUtils.getLogger();
     private NativeSquads(){}
     public static boolean supports(String id){return LAND.contains(id);}
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
-    static boolean safeGround(ServerLevel level,BlockPos pos){
-        if(!level.hasChunkAt(pos)||!level.hasChunkAt(pos.below())||!level.hasChunkAt(pos.above())||!level.getWorldBorder().isWithinBounds(pos))return false;
-        return level.getBlockState(pos).isAir()&&level.getBlockState(pos.above()).isAir()&&level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP);
+    static String groundFailure(ServerLevel level,BlockPos pos){
+        if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
+        if(!level.hasChunkAt(pos)||!level.hasChunkAt(pos.below())||!level.hasChunkAt(pos.above()))return "unloaded";
+        if(!level.getWorldBorder().isWithinBounds(pos))return "world border";
+        if(!level.getBlockState(pos).isAir()||!level.getBlockState(pos.above()).isAir())return "not air";
+        var floor=level.getBlockState(pos.below());
+        if(!floor.getFluidState().isEmpty()||floor.is(Blocks.MAGMA_BLOCK)||floor.is(Blocks.CACTUS)||floor.is(Blocks.CAMPFIRE)||floor.is(Blocks.SOUL_CAMPFIRE)||floor.is(Blocks.WITHER_ROSE))return "hazardous floor";
+        if(!floor.isFaceSturdy(level,pos.below(),Direction.UP))return "unsupported floor";
+        return "";
     }
+    static boolean safeGround(ServerLevel level,BlockPos pos){return groundFailure(level,pos).isEmpty();}
     private static List<BlockPos> spots(Mob captain,int count){
         var level=(ServerLevel)captain.level();var found=new ArrayList<BlockPos>();var rng=captain.getRandom();
         for(int i=0;i<96&&found.size()<count;i++){
@@ -45,7 +53,7 @@ public final class NativeSquads {
         var level=(ServerLevel)captain.level();
         if(level.dimension().equals(Level.OVERWORLD)&&Math.floorMod(level.getDayTime(),24000)<12000)return false;
         int nearby=level.getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(48),m->m!=captain&&m.getPersistentData().getBoolean(LIVE)).size();
-        if(nearby>=1)return false; // cap includes the new captain
+        if(nearby>=2)return false; // two existing captains block a third
         return assembleAt(captain,state,species,data,spots(captain,species.slots().size()));
     }
     static boolean assembleAt(Mob captain,MobState state,RoleRegistry.Species species,CombatWorldData data,List<BlockPos> positions){
@@ -55,7 +63,13 @@ public final class NativeSquads {
     static boolean assembleChecked(Mob captain,MobState state,RoleRegistry.Species species,CombatWorldData data,List<BlockPos> positions,Predicate<BlockPos> region){
         if(!supports(state.species())||state.extra()||!state.role().equals(species.leader())||species.leader().isEmpty()||captain.isBaby())return false;
         var level=(ServerLevel)captain.level();var slots=species.slots();UUID leader=captain.getUUID();
-        if(captain.getPersistentData().getBoolean(LIVE)||slots.isEmpty()||positions.size()!=slots.size()||new HashSet<>(positions).size()!=positions.size()||positions.stream().anyMatch(p->!region.test(p)||!safeGround(level,p))||data.hasSquad(leader)||data.memberCount()+slots.size()>64||!data.open(leader))return false;
+        if(captain.getPersistentData().getBoolean(LIVE)||slots.isEmpty()||positions.size()!=slots.size()||new HashSet<>(positions).size()!=positions.size()||data.hasSquad(leader)||data.memberCount()+slots.size()>64)return false;
+        for(var pos:positions){
+            if(!region.test(pos))return false;
+            String failure=groundFailure(level,pos);
+            if(!failure.isEmpty()){LOGGER.debug("TLN squad ground rejected {}: {}",pos,failure);return false;}
+        }
+        if(!data.open(leader))return false;
         var created=new ArrayList<Mob>();
         try{
             for(int i=0;i<slots.size();i++){
@@ -73,11 +87,12 @@ public final class NativeSquads {
                 if(!level.addFreshEntity(member))throw new IllegalStateException("join cancelled");
             }
             new MobState(state.species(),state.role(),state.stage(),state.tier(),Optional.of(leader),false).write(captain.getPersistentData());
-            captain.getPersistentData().putBoolean(LIVE,true);
             for(var member:created)SquadGoals.install(member,data,species);
+            captain.getPersistentData().putBoolean(LIVE,true);
             return true;
         }catch(RuntimeException e){
             for(var m:created)if(!m.isRemoved())m.discard();
+            state.write(captain.getPersistentData());captain.getPersistentData().remove(LIVE);
             data.close(leader);LOGGER.warn("TLN squad assembly rolled back: {}",e.toString());return false;
         }
     }

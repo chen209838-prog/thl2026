@@ -33,6 +33,13 @@ public final class CombatWorldData extends SavedData {
         for(String r:s.getAllKeys())if(s.hasUUID(r)&&s.getUUID(r).equals(member))return false;
         s.putUUID(role,member);squads.put(key,s);setDirty();return true;
     }
+    /** Transfer an existing slot even after captain retirement; never create a new seat. */
+    public boolean transfer(UUID captain,String role,UUID from,UUID to){
+        if(captain.equals(to)||!owns(captain,role,from))return false;
+        String key=captain.toString();var s=squads.getCompound(key);
+        for(String other:s.getAllKeys())if(!other.equals(role)&&s.hasUUID(other)&&s.getUUID(other).equals(to))return false;
+        s.putUUID(role,to);squads.put(key,s);setDirty();return true;
+    }
     public boolean release(UUID captain,String role,UUID member){
         String key=captain.toString();if(!squads.contains(key))return false;
         var s=squads.getCompound(key);if(!s.hasUUID(role)||!s.getUUID(role).equals(member))return false;

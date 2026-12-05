@@ -68,7 +68,10 @@ public final class SquadGoals {
         @Override public void start(){moving=false;repath();}
         private void repath(){
             nextPath=mob.tickCount+40;
-            moving=destination!=null&&mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1.0);
+            if(destination==null){if(moving)mob.getNavigation().stop();moving=false;return;}
+            boolean wasMoving=moving;
+            moving=mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1.0);
+            if(!moving&&wasMoving)mob.getNavigation().stop();
         }
         @Override public boolean canContinueToUse(){
             return moving&&mob.getTarget()==null&&leader(mob,data,species)!=null&&!mob.getNavigation().isDone()&&destination!=null&&mob.distanceToSqr(destination)>2.25;
