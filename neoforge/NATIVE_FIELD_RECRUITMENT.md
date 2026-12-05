@@ -12,4 +12,6 @@
 - 基线 NeoForge CI #21 编译、JAR 检查和 21 项必需 GameTest 通过。静态和模拟 AI CI #18 通过。
 - 本地 `tests/check*.js` 共 7 个脚本通过，包括 146 职业注册表一致性检查。
 - 新增 `nativeRecruitment` 验证空缺选择、双近卫上限、队长卸载后的 NBT 恢复、退役后的回退和装备耐久。现有 `nativeSquad` 验证双近卫原子组队。
+- 功能提交 `8098a973d589fefbba6a5077e7635ace61723253` 在 [NeoForge CI #22](https://github.com/chen209838-prog/thl2026/actions/runs/47579785202) 的 PR 合并检查中通过 `clean build`、JAR 校验及全部 22 项必需 GameTest。JAR SHA-256 为 `b6fb24104f1b408d73d590e5752840ad8eedaa9999cec60ab833ec55861ca8fb`。
+- [静态和模拟 AI CI #20](https://github.com/chen209838-prog/thl2026/actions/runs/47579785218) 通过。
 - 专用服实际双区块卸载、跨重启及第三方掉落交互仍需按发布门槛验收。
