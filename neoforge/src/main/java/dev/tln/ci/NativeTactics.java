@@ -13,7 +13,7 @@ import java.util.function.Predicate;
 /** Tactical requests are transient, bounded, and owned by a MOVE Goal. */
 public final class NativeTactics {
     static final String ORDER_TARGET="tln_ci_native_order_target", ORDER_UNTIL="tln_ci_native_order_until";
-    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:pillager","minecraft:vindicator","minecraft:wither_skeleton");
+    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:pillager","minecraft:vindicator","minecraft:wither_skeleton","minecraft:spider","minecraft:cave_spider","minecraft:ravager","minecraft:zombified_piglin","minecraft:evoker","minecraft:creeper");
     private static final Set<String> MOVES=Set.of("advance","dust_advance","breach","retreat","flank","cover","decoy");
     private NativeTactics(){}
     static boolean movement(String profile){return MOVES.contains(profile);}
@@ -27,11 +27,11 @@ public final class NativeTactics {
         return n.hasUUID(ORDER_TARGET)&&n.getUUID(ORDER_TARGET).equals(target.getUUID())&&mob.level().getGameTime()<n.getLong(ORDER_UNTIL);
     }
     static int issue(Mob source,LivingEntity target,String profile){
-        if(!command(profile)||source.getTarget()!=target||!NativeSkills.enemy(source,target))return 0;
+        if(!command(profile)||NativeBrainTactics.target(source)!=target||!NativeSkills.enemy(source,target))return 0;
         var level=(ServerLevel)source.level();double radius=profile.equals("rally")?16:12;
         int count=0;
         for(var ally:level.getEntitiesOfClass(Mob.class,source.getBoundingBox().inflate(radius),m->
-            m!=source&&m.isAlive()&&m.distanceToSqr(source)<=radius*radius&&m.getTarget()==target&&NativeSkills.allied(source,m)&&
+            m!=source&&m.isAlive()&&m.distanceToSqr(source)<=radius*radius&&NativeBrainTactics.target(m)==target&&NativeSkills.allied(source,m)&&
             m.getPersistentData().getBoolean(NativeEquipment.DONE)&&MobState.read(m.getPersistentData()).filter(s->!s.role().isEmpty()).isPresent())){
             if(count>=8)break;
             if(!NativeSkills.enemy(ally,target))continue;
@@ -44,7 +44,7 @@ public final class NativeTactics {
         if(ordered(mob,target))return true;
         var level=(ServerLevel)mob.level();
         return !level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(12),x->x!=mob&&x.isAlive()&&x.distanceToSqr(mob)<=144&&
-            x.getTarget()==target&&NativeSkills.allied(mob,x)&&MobState.read(x.getPersistentData()).flatMap(s->CombatBootstrap.ROLES.species(s.species()).flatMap(d->d.role(s.role()))).filter(r->r.tactic().equals("assault")).isPresent()).isEmpty();
+            NativeBrainTactics.target(x)==target&&NativeSkills.allied(mob,x)&&MobState.read(x.getPersistentData()).flatMap(s->CombatBootstrap.ROLES.species(s.species()).flatMap(d->d.role(s.role()))).filter(r->r.tactic().equals("assault")).isPresent()).isEmpty();
     }
     static boolean eligible(Mob mob,LivingEntity target,String profile){
         return movement(profile)&&canMove(mob)&&mob.getTarget()==target&&NativeSkills.enemy(mob,target)&&(!profile.equals("cover")||hasAssaultPartner(mob,target));

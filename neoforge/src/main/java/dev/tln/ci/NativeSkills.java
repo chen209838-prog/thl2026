@@ -37,6 +37,7 @@ public final class NativeSkills {
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
+        if(NativeDistinctActions.range(profile)>=0)return NativeDistinctActions.range(profile);
         if(NativeSpecialSkills.range(profile)>=0)return NativeSpecialSkills.range(profile);
         if(profile.equals("bone_shield"))return 256;
         if(NativeMobility.special(profile))return 256;
@@ -92,17 +93,19 @@ public final class NativeSkills {
     private static boolean eligible(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||range(profile)<0||source.distanceToSqr(target)>range(profile))return false;
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
-        if(source.getTarget()!=target||!enemy(source,target))return false;
+        if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
         if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
         if(profile.equals("bone_shield"))return id(source).equals(NativeBosses.MUTANT_SKELETON)&&NativeProjectileDefense.charges(source)==0;
         if(NativeTactics.command(profile))return true;
+        if(NativeDistinctActions.handles(id(source),profile))return NativeDistinctActions.eligible(source,target,profile);
+        if(NativeBrainTactics.supports(id(source))&&NativeTactics.movement(profile))return NativeBrainTactics.eligible(source,target,profile);
         if(NativeTactics.movement(profile))return NativeTactics.eligible(source,target,profile);
         if(NativeMobility.special(profile))return NativeMobility.eligible(source,target,profile);
         if(NativeSpecialSkills.range(profile)>=0)return NativeSpecialSkills.eligible(source,target,profile);
         return !controlled(target);
     }
     private LivingEntity select(Mob mob,String profile){
-        if(!SUPPORT.contains(profile))return mob.getTarget();
+        if(!SUPPORT.contains(profile))return NativeBrainTactics.target(mob);
         var level=(ServerLevel)mob.level();
         return level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(8),x->mob.distanceToSqr(x)<=64&&supportTarget(mob,x,profile)).stream()
             .min(Comparator.comparingDouble(x->profile.equals("medic")?x.getHealth()/x.getMaxHealth():mob.distanceToSqr(x))).orElse(null);
@@ -115,7 +118,7 @@ public final class NativeSkills {
         if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary")||mob.level().getGameTime()<n.getLong(NEXT))return;
         var state=MobState.read(n).orElse(null);if(state==null||!state.species().equals(id(mob)))return;
         var role=registry.species(state.species()).flatMap(s->s.role(state.role())).orElse(null);
-        if(role==null||!supports(role.profile())||NativeTactics.movement(role.profile())&&!NativeTactics.supports(state.species(),role.profile()))return;
+        if(role==null||!supports(role.profile())||NativeTactics.movement(role.profile())&&!NativeTactics.supports(state.species(),role.profile())&&!NativeBrainTactics.supports(state.species())&&!NativeDistinctActions.handles(state.species(),role.profile()))return;
         if(begin(mob,select(mob,role.profile()),role.profile(),tick))starts++;
     }
     // The clock argument is server tick, injectable for deterministic GameTest.
@@ -167,7 +170,7 @@ public final class NativeSkills {
         var zi=zones.iterator();
         while(zi.hasNext()){
             var z=zi.next();
-            if(tick>=z.expires()||!valid(z.source(),z.target())||z.source().getTarget()!=z.target()){zi.remove();continue;}
+            if(tick>=z.expires()||!valid(z.source(),z.target())||NativeBrainTactics.target(z.source())!=z.target()){zi.remove();continue;}
             var level=(ServerLevel)z.source().level();
             if(!level.hasChunkAt(BlockPos.containing(z.center()))){zi.remove();continue;}
             particles(z.source(),z.center().add(0,.2,0),false);
@@ -192,6 +195,8 @@ public final class NativeSkills {
             return;
         }
         if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
+        if(NativeDistinctActions.handles(id(m),profile)){NativeDistinctActions.execute(m,t,profile);return;}
+        if(NativeBrainTactics.supports(id(m))&&NativeTactics.movement(profile)){NativeBrainTactics.request(m,t,profile);return;}
         if(NativeTactics.movement(profile)){NativeTactics.request(m,t,profile);return;}
         if(NativeMobility.special(profile)){NativeMobility.request(m,t,profile);return;}
         if(NativeSpecialSkills.range(profile)>=0){NativeSpecialSkills.execute(m,t,profile);return;}

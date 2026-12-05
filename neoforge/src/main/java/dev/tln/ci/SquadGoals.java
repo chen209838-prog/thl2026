@@ -13,7 +13,7 @@ import java.util.EnumSet;
 public final class SquadGoals {
     private SquadGoals(){}
     static Mob leader(Mob member,CombatWorldData data,RoleRegistry.Species species){
-        if(!NativeSquads.supports(species.id())||species.neutral()||!(member.level() instanceof ServerLevel level))return null;
+        if(!NativeSquads.supports(species.id())||!(member.level() instanceof ServerLevel level))return null;
         var state=MobState.read(member.getPersistentData()).orElse(null);
         if(state==null||!state.extra()||!state.species().equals(species.id())||state.leader().isEmpty())return null;
         var id=state.leader().get();
@@ -38,10 +38,10 @@ public final class SquadGoals {
     }
     public static void install(Mob mob,CombatWorldData data,RoleRegistry.Species species){
         var s=MobState.read(mob.getPersistentData()).orElse(null);
-        if(s==null||!s.extra()||!NativeSquads.supports(species.id())||species.neutral())return;
+        if(s==null||!s.extra()||!NativeSquads.supports(species.id())||NativeBrainTactics.supports(species.id())||species.id().equals("minecraft:blaze"))return;
         if(mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof Follow))
             mob.goalSelector.addGoal(6,new Follow(mob,data,species));
-        if(mob.targetSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof ShareTarget))
+        if(!species.neutral()&&mob.targetSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof ShareTarget))
             mob.targetSelector.addGoal(4,new ShareTarget(mob,data,species));
     }
     static final class Follow extends Goal{

@@ -31,6 +31,7 @@ public final class NativeRoleHooks {
     private int auditTick=-1,audits;
     private final NativeSkills skills=new NativeSkills();
     private final NativeBosses bosses=new NativeBosses();
+    private final NativeBanners banners=new NativeBanners();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(!Boolean.getBoolean("tln.ci.nativeLab")||ModList.get().isLoaded("kubejs"))return false;
@@ -49,7 +50,9 @@ public final class NativeRoleHooks {
     }
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
     private void join(EntityJoinLevelEvent event){
-        if(event.isCanceled()||!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof Mob mob))return;
+        if(event.isCanceled()||!(event.getLevel() instanceof ServerLevel level))return;
+        banners.join(event.getEntity());
+        if(!(event.getEntity() instanceof Mob mob))return;
         var n=mob.getPersistentData();
         if(n.contains("tln_ci1_role")||n.getBoolean("tln_ci1_ordinary"))return;
         var existing=MobState.read(n);
@@ -76,7 +79,7 @@ public final class NativeRoleHooks {
     }
     private void leave(EntityLeaveLevelEvent event){
         if(!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof Mob mob))return;
-        pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);
+        pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);banners.leave(mob);
         var reason=mob.getRemovalReason();
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
         // Conversion Post can occur after DISCARDED. Defer release until the server tick
@@ -89,7 +92,7 @@ public final class NativeRoleHooks {
     }
     private void convert(LivingConversionEvent.Post event){
         if(!(event.getEntity() instanceof Mob old)||!(event.getOutcome() instanceof Mob next)||!(old.level() instanceof ServerLevel level))return;
-        skills.leave(old);
+        skills.leave(old);banners.leave(old);
         if(NativeConversion.inherit(old,next,registry,CombatWorldData.get(level.getServer())))pending.remove(next.getUUID());
         pending.remove(old.getUUID());
     }
@@ -114,15 +117,15 @@ public final class NativeRoleHooks {
     private void skillCandidate(EntityTickEvent.Post event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         int tick=level.getServer().getTickCount();
-        if(mob.getPersistentData().contains(MobState.KEY))skills.consider(mob,registry,tick);
+        if(mob.getPersistentData().contains(MobState.KEY)){skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);}
         if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
     private void stopped(ServerStoppedEvent event){
-        skills.clear();bosses.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
+        skills.clear();bosses.clear();banners.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);
-        skills.tick(server.getTickCount());
+        skills.tick(server.getTickCount());banners.tick(server.getTickCount());
         var removed=removals.values().iterator();while(removed.hasNext()){
             var r=removed.next();if(r.server()!=server)continue;removed.remove();
             if(r.captain())data.retire(r.member());

@@ -18,11 +18,11 @@ import org.slf4j.Logger;
 
 /** Experimental all-or-nothing land squad executor. Other species await adapters. */
 public final class NativeSquads {
-    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:wither_skeleton","minecraft:pillager");
+    private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:wither_skeleton","minecraft:pillager","minecraft:spider","minecraft:cave_spider","minecraft:zombie_villager","minecraft:piglin","minecraft:piglin_brute","minecraft:hoglin","minecraft:zoglin","minecraft:zombified_piglin");
     public static final String ATTEMPTED="tln_ci_native_squad_attempted",LIVE="tln_ci_native_squad_live",ELIGIBLE="tln_ci_native_squad_eligible";
     private static final Logger LOGGER=LogUtils.getLogger();
     private NativeSquads(){}
-    public static boolean supports(String id){return LAND.contains(id)||NativeMobility.water(id);}
+    public static boolean supports(String id){return LAND.contains(id)||NativeMobility.water(id)||id.equals("minecraft:blaze");}
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
     static String groundFailure(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
@@ -41,6 +41,7 @@ public final class NativeSquads {
             if(!captain.isInWater())return "captain outside water";
             return NativeMobility.volume(captain,net.minecraft.world.phys.Vec3.atBottomCenterOf(pos),true)?"":"water volume";
         }
+        if(NativeMobility.id(captain).equals("minecraft:blaze"))return NativeMobility.volume(captain,net.minecraft.world.phys.Vec3.atBottomCenterOf(pos),false)?"":"air volume";
         return groundFailure(level,pos);
     }
     private static List<BlockPos> spots(Mob captain,int count){
@@ -90,7 +91,8 @@ public final class NativeSquads {
                 if(!data.claim(leader,role,member.getUUID(),Set.copyOf(slots)))throw new IllegalStateException("reservation");
                 EventHooks.finalizeMobSpawn(member,level,level.getCurrentDifficultyAt(p),MobSpawnType.MOB_SUMMONED,null);
                 if(member instanceof Zombie z)z.setBaby(false);
-                if(member.isSpawnCancelled()||!level.noCollision(member)||NativeMobility.water(state.species())&&!NativeMobility.volume(member,member.position(),true))throw new IllegalStateException("spawn cancelled or invalid volume");
+                if(member.isBaby())throw new IllegalStateException("baby squad member");
+                if(member.isSpawnCancelled()||!level.noCollision(member)||NativeMobility.water(state.species())&&!NativeMobility.volume(member,member.position(),true)||state.species().equals("minecraft:blaze")&&!NativeMobility.volume(member,member.position(),false))throw new IllegalStateException("spawn cancelled or invalid volume");
                 NativeEquipment.applyOnce(member,memberState,species);
                 if(!level.addFreshEntity(member))throw new IllegalStateException("join cancelled");
             }
@@ -99,7 +101,7 @@ public final class NativeSquads {
             captain.getPersistentData().putBoolean(LIVE,true);
             return true;
         }catch(RuntimeException e){
-            for(var m:created)if(!m.isRemoved())m.discard();
+            for(var m:created)try{if(!m.isRemoved())m.discard();}catch(RuntimeException cleanup){LOGGER.warn("TLN rollback cleanup: {}",cleanup.toString());}
             state.write(captain.getPersistentData());captain.getPersistentData().remove(LIVE);
             data.close(leader);LOGGER.warn("TLN squad assembly rolled back: {}",e.toString());return false;
         }

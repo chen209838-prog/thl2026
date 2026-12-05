@@ -1,6 +1,6 @@
-# Native alpha.9 profile coverage
+# Native alpha.10 profile coverage
 
-116 / 146 registry roles route to implemented prototypes, including five new special role entries (charged creeper, two spider mounts, enderman hunter, evoker earth). Not unique-completion counts. Three creeper native profiles remain unmodified; remaining movement/brain, illusions, special projectiles, anchor and boss mechanisms need further work.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, three creeper roles share two movement primitives, decoys are visual/retreat only, shulker anchor closes peek without custom relocation, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -39,19 +39,19 @@
 | minecraft:bogged | suppress | poison_zone | Utility prototype |
 | minecraft:bogged | skirmish | flank | Land MOVE Goal prototype |
 | minecraft:bogged | tactical | poison_zone | Utility prototype |
-| minecraft:creeper | charge | native_charge | Not migrated |
-| minecraft:creeper | siege | native_siege | Not migrated |
-| minecraft:creeper | ambush | native_ambush | Not migrated |
+| minecraft:creeper | charge | native_charge | Species action prototype |
+| minecraft:creeper | siege | native_siege | Species action prototype |
+| minecraft:creeper | ambush | native_ambush | Species action prototype |
 | minecraft:creeper | shock | shock | Utility prototype |
 | minecraft:creeper | chain | chain_signal | Scoped command prototype |
 | minecraft:creeper | charged | charge_power | Native special action prototype |
 | minecraft:spider | chief | rally | Scoped command prototype |
-| minecraft:spider | hunter | flank | Not migrated |
+| minecraft:spider | hunter | flank | Land MOVE Goal prototype |
 | minecraft:spider | web | web_zone | Utility prototype |
 | minecraft:spider | venom | poison_zone | Utility prototype |
 | minecraft:spider | mount | mount | Native special action prototype |
 | minecraft:cave_spider | chief | rally | Scoped command prototype |
-| minecraft:cave_spider | hunter | flank | Not migrated |
+| minecraft:cave_spider | hunter | flank | Land MOVE Goal prototype |
 | minecraft:cave_spider | web | web_zone | Utility prototype |
 | minecraft:cave_spider | venom | poison_zone | Utility prototype |
 | minecraft:cave_spider | mount | mount | Native special action prototype |
@@ -62,7 +62,7 @@
 | minecraft:witch | spirit | rally | Scoped command prototype |
 | minecraft:enderman | hunter | teleport_flank | Native special action prototype |
 | minecraft:enderman | void | void_zone | Utility prototype |
-| minecraft:enderman | phantom | decoy | Not migrated |
+| minecraft:enderman | phantom | decoy | Species action prototype |
 | minecraft:enderman | guard | protect | Utility prototype |
 | minecraft:enderman | exile | repel | Utility prototype |
 | minecraft:pillager | captain | rally | Scoped command prototype |
@@ -77,29 +77,29 @@
 | minecraft:vindicator | guard | shield | Utility prototype |
 | minecraft:evoker | summoner | rally | Scoped command prototype |
 | minecraft:evoker | earth | fang_zone | Native special action prototype |
-| minecraft:evoker | illusion | decoy | Not migrated |
+| minecraft:evoker | illusion | decoy | Species action prototype |
 | minecraft:evoker | seal | web_zone | Utility prototype |
 | minecraft:evoker | ward | ward | Utility prototype |
 | minecraft:vex | assassin | air_flank | Air MOVE Goal prototype |
 | minecraft:vex | guard | protect | Utility prototype |
 | minecraft:vex | disrupt | weakness | Utility prototype |
-| minecraft:vex | decoy | decoy | Not migrated |
+| minecraft:vex | decoy | decoy | Species action prototype |
 | minecraft:vex | swarm | air_cover | Air MOVE Goal prototype |
-| minecraft:ravager | ram | advance | Not migrated |
-| minecraft:ravager | siege | breach | Not migrated |
-| minecraft:ravager | war | cover | Not migrated |
+| minecraft:ravager | ram | advance | Land MOVE Goal prototype |
+| minecraft:ravager | siege | breach | Land MOVE Goal prototype |
+| minecraft:ravager | war | cover | Land MOVE Goal prototype |
 | minecraft:ravager | shock | repel | Utility prototype |
 | minecraft:ravager | guard | protect | Utility prototype |
 | minecraft:piglin | captain | rally | Scoped command prototype |
-| minecraft:piglin | assault | advance | Not migrated |
-| minecraft:piglin | crossbow | cover | Not migrated |
+| minecraft:piglin | assault | advance | Brain walk prototype |
+| minecraft:piglin | crossbow | cover | Brain walk prototype |
 | minecraft:piglin | heavy | shield | Utility prototype |
-| minecraft:piglin | hunter | flank | Not migrated |
+| minecraft:piglin | hunter | flank | Brain walk prototype |
 | minecraft:piglin_brute | captain | rally | Scoped command prototype |
-| minecraft:piglin_brute | berserker | advance | Not migrated |
+| minecraft:piglin_brute | berserker | advance | Brain walk prototype |
 | minecraft:piglin_brute | guard | shield | Utility prototype |
-| minecraft:piglin_brute | breaker | breach | Not migrated |
-| minecraft:piglin_brute | executioner | flank | Not migrated |
+| minecraft:piglin_brute | breaker | breach | Brain walk prototype |
+| minecraft:piglin_brute | executioner | flank | Brain walk prototype |
 | minecraft:wither_skeleton | captain | rally | Scoped command prototype |
 | minecraft:wither_skeleton | knight | shield | Utility prototype |
 | minecraft:wither_skeleton | lancer | pull | Utility prototype |
@@ -116,25 +116,25 @@
 | minecraft:ghast | blockade | fire_zone | Utility prototype |
 | minecraft:ghast | counter | air_retreat | Air MOVE Goal prototype |
 | minecraft:hoglin | chief | rally | Scoped command prototype |
-| minecraft:hoglin | ram | advance | Not migrated |
-| minecraft:hoglin | rage | flank | Not migrated |
+| minecraft:hoglin | ram | advance | Brain walk prototype |
+| minecraft:hoglin | rage | flank | Brain walk prototype |
 | minecraft:hoglin | brood | protect | Utility prototype |
-| minecraft:hoglin | ambush | flank | Not migrated |
-| minecraft:magma_cube | jump | advance | Not migrated |
-| minecraft:magma_cube | lava | flank | Not migrated |
+| minecraft:hoglin | ambush | flank | Brain walk prototype |
+| minecraft:magma_cube | jump | advance | Species action prototype |
+| minecraft:magma_cube | lava | flank | Species action prototype |
 | minecraft:magma_cube | surround | repel | Utility prototype |
 | minecraft:magma_cube | burn | fire_zone | Utility prototype |
 | minecraft:magma_cube | shock | repel | Utility prototype |
 | minecraft:zoglin | chief | rally | Scoped command prototype |
-| minecraft:zoglin | breaker | advance | Not migrated |
-| minecraft:zoglin | rage | flank | Not migrated |
+| minecraft:zoglin | breaker | advance | Brain walk prototype |
+| minecraft:zoglin | rage | flank | Brain walk prototype |
 | minecraft:zoglin | shock | repel | Utility prototype |
-| minecraft:zoglin | hunter | flank | Not migrated |
+| minecraft:zoglin | hunter | flank | Brain walk prototype |
 | minecraft:zombified_piglin | captain | rally | Scoped command prototype |
-| minecraft:zombified_piglin | revenge | flank | Not migrated |
-| minecraft:zombified_piglin | blood | advance | Not migrated |
+| minecraft:zombified_piglin | revenge | flank | Land MOVE Goal prototype |
+| minecraft:zombified_piglin | blood | advance | Land MOVE Goal prototype |
 | minecraft:zombified_piglin | guard | shield | Utility prototype |
-| minecraft:zombified_piglin | hunter | flank | Not migrated |
+| minecraft:zombified_piglin | hunter | flank | Land MOVE Goal prototype |
 | minecraft:guardian | captain | rally | Scoped command prototype |
 | minecraft:guardian | sniper | water_retreat | Water MOVE Goal prototype |
 | minecraft:guardian | suppress | water_cover | Water MOVE Goal prototype |
@@ -144,9 +144,9 @@
 | minecraft:shulker | tracker | mark | Scoped command prototype |
 | minecraft:shulker | blockade | void_zone | Utility prototype |
 | minecraft:shulker | defender | protect | Utility prototype |
-| minecraft:shulker | shift | native_anchor | Not migrated |
+| minecraft:shulker | shift | native_anchor | Species action prototype |
 | minecraft:breeze | captain | rally | Scoped command prototype |
-| minecraft:breeze | rush | advance | Not migrated |
+| minecraft:breeze | rush | advance | Brain walk prototype |
 | minecraft:breeze | wind | repel | Utility prototype |
 | minecraft:breeze | guard | protect | Utility prototype |
 | minecraft:breeze | shock | void_zone | Utility prototype |
