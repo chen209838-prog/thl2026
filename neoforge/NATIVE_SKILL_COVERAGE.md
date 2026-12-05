@@ -1,6 +1,6 @@
-# Native alpha.7 profile coverage
+# Native alpha.9 profile coverage
 
-111 / 146 registry roles routed to implemented prototypes; 5 water and 8 air entries added. Not a count of completed unique abilities. True fangs/decoys, special projectiles, mount, creeper charging/siege/ambush, anchor, remaining land/brain adapters and bosses are pending.
+116 / 146 registry roles route to implemented prototypes, including five new special role entries (charged creeper, two spider mounts, enderman hunter, evoker earth). Not unique-completion counts. Three creeper native profiles remain unmodified; remaining movement/brain, illusions, special projectiles, anchor and boss mechanisms need further work.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -44,23 +44,23 @@
 | minecraft:creeper | ambush | native_ambush | Not migrated |
 | minecraft:creeper | shock | shock | Utility prototype |
 | minecraft:creeper | chain | chain_signal | Scoped command prototype |
-| minecraft:creeper | charged | charge_power | Not migrated |
+| minecraft:creeper | charged | charge_power | Native special action prototype |
 | minecraft:spider | chief | rally | Scoped command prototype |
 | minecraft:spider | hunter | flank | Not migrated |
 | minecraft:spider | web | web_zone | Utility prototype |
 | minecraft:spider | venom | poison_zone | Utility prototype |
-| minecraft:spider | mount | mount | Not migrated |
+| minecraft:spider | mount | mount | Native special action prototype |
 | minecraft:cave_spider | chief | rally | Scoped command prototype |
 | minecraft:cave_spider | hunter | flank | Not migrated |
 | minecraft:cave_spider | web | web_zone | Utility prototype |
 | minecraft:cave_spider | venom | poison_zone | Utility prototype |
-| minecraft:cave_spider | mount | mount | Not migrated |
+| minecraft:cave_spider | mount | mount | Native special action prototype |
 | minecraft:witch | medic | medic | Utility prototype |
 | minecraft:witch | alchemist | support | Utility prototype |
 | minecraft:witch | curse | weakness | Utility prototype |
 | minecraft:witch | mist | mist_zone | Utility prototype |
 | minecraft:witch | spirit | rally | Scoped command prototype |
-| minecraft:enderman | hunter | teleport_flank | Not migrated |
+| minecraft:enderman | hunter | teleport_flank | Native special action prototype |
 | minecraft:enderman | void | void_zone | Utility prototype |
 | minecraft:enderman | phantom | decoy | Not migrated |
 | minecraft:enderman | guard | protect | Utility prototype |
@@ -76,7 +76,7 @@
 | minecraft:vindicator | engineer | breach | Land MOVE Goal prototype |
 | minecraft:vindicator | guard | shield | Utility prototype |
 | minecraft:evoker | summoner | rally | Scoped command prototype |
-| minecraft:evoker | earth | fang_zone | Not migrated |
+| minecraft:evoker | earth | fang_zone | Native special action prototype |
 | minecraft:evoker | illusion | decoy | Not migrated |
 | minecraft:evoker | seal | web_zone | Utility prototype |
 | minecraft:evoker | ward | ward | Utility prototype |

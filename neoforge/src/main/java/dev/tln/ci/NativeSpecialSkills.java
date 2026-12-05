@@ -1,0 +1,111 @@
+package dev.tln.ci;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.projectile.EvokerFangs;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import java.util.*;
+import java.util.function.Predicate;
+
+/** Native special actions, never generates extra mounts, clones or terrain. */
+public final class NativeSpecialSkills {
+    private static final Set<String> RIDERS=Set.of("minecraft:zombie","minecraft:husk","minecraft:skeleton","minecraft:stray","minecraft:bogged");
+    private NativeSpecialSkills(){}
+    static double range(String profile){
+        return switch(profile){case "charge_power","teleport_flank"->144;case "mount"->64;case "fang_zone"->100;default->-1;};
+    }
+    static boolean supported(Mob mob,String profile){
+        return switch(profile){
+            case "charge_power"->mob instanceof Creeper;
+            case "teleport_flank"->mob instanceof EnderMan;
+            case "mount"->mob instanceof Spider;
+            case "fang_zone"->mob instanceof Evoker;
+            default->false;
+        };
+    }
+    static boolean eligible(Mob mob,LivingEntity target,String profile){
+        if(!supported(mob,profile)||mob.getTarget()!=target||!NativeSkills.enemy(mob,target)||mob.isPassenger()||mob.isVehicle())return false;
+        return switch(profile){
+            case "charge_power"->mob instanceof Creeper c&&!c.isPowered()&&!c.isIgnited()&&c.getSwellDir()<=0;
+            case "teleport_flank"->!mob.isInWater();
+            case "mount"->rider(mob,target)!=null;
+            case "fang_zone"->!target.isInWater();
+            default->false;
+        };
+    }
+    static boolean power(Creeper c){
+        if(c.isPowered()||c.isIgnited()||c.getSwellDir()>0)return false;
+        CompoundTag n=new CompoundTag();c.addAdditionalSaveData(n);
+        n.putBoolean("powered",true);c.readAdditionalSaveData(n);
+        return c.isPowered();
+    }
+    private static Mob rider(Mob spider,LivingEntity target){
+        if(!(spider.level() instanceof ServerLevel level)||spider.isVehicle()||spider.isPassenger())return null;
+        return level.getEntitiesOfClass(Mob.class,spider.getBoundingBox().inflate(2.5),m->
+            m!=spider&&m.isAlive()&&!m.isBaby()&&!m.isPassenger()&&!m.isVehicle()&&!m.isInWater()&&
+            RIDERS.contains(NativeBosses.id(m))&&m.distanceToSqr(spider)<=6.25&&m.getTarget()==target&&
+            NativeSkills.allied(spider,m)&&NativeSkills.enemy(m,target)&&spider.getSensing().hasLineOfSight(m))
+            .stream().min(Comparator.comparingDouble(m->m.distanceToSqr(spider))).orElse(null);
+    }
+    static boolean mount(Mob spider,LivingEntity target){
+        if(!(spider instanceof Spider)||!eligible(spider,target,"mount"))return false;
+        var rider=rider(spider,target);return rider!=null&&rider.startRiding(spider,false);
+    }
+    static boolean teleport(Mob mob,LivingEntity target,Predicate<BlockPos> region){
+        if(!eligible(mob,target,"teleport_flank"))return false;
+        var level=(ServerLevel)mob.level();
+        var delta=target.position().subtract(mob.position());
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);if(len<.1)return false;
+        int side=(mob.getUUID().hashCode()&1)==0?1:-1;
+        for(int sign:new int[]{side,-side}){
+            var p=BlockPos.containing(target.getX()-delta.z/len*3*sign,target.getY(),target.getZ()+delta.x/len*3*sign);
+            if(!region.test(p)||!NativeSquads.safeGround(level,p))continue;
+            var at=Vec3.atBottomCenterOf(p);
+            if(!level.noCollision(mob,mob.getBoundingBox().move(at.subtract(mob.position()))))continue;
+            // Vanilla teleport event and destination validation still run. Never moves the target.
+            return mob.randomTeleport(at.x,at.y,at.z,true);
+        }
+        return false;
+    }
+    static boolean fangs(Mob mob,LivingEntity target,Predicate<BlockPos> region){
+        if(!eligible(mob,target,"fang_zone"))return false;
+        var level=(ServerLevel)mob.level();
+        var delta=target.position().subtract(mob.position());
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);if(len<.1)return false;
+        float yaw=(float)Math.atan2(delta.z,delta.x);
+        int spawned=0;
+        for(int i=-1;i<=1;i++){
+            var p=BlockPos.containing(target.getX()-delta.z/len*i*1.5,target.getY(),target.getZ()+delta.x/len*i*1.5);
+            if(!region.test(p)||!NativeSquads.safeGround(level,p))continue;
+            var fang=new EvokerFangs(level,p.getX()+.5,p.getY(),p.getZ()+.5,yaw,8+Math.abs(i)*4,mob);
+            if(level.addFreshEntity(fang))spawned++;
+        }
+        return spawned>0;
+    }
+    static boolean execute(Mob mob,LivingEntity target,String profile){
+        if(!eligible(mob,target,profile))return false;
+        var level=(ServerLevel)mob.level();
+        return switch(profile){
+            case "charge_power"->power((Creeper)mob);
+            case "mount"->mount(mob,target);
+            case "teleport_flank"->teleport(mob,target,p->NativeSquads.withinRegion(level,p));
+            case "fang_zone"->fangs(mob,target,p->NativeSquads.withinRegion(level,p));
+            default->false;
+        };
+    }
+    static void explosion(ExplosionEvent.Detonate event){
+        if(!(event.getLevel() instanceof ServerLevel)||!(event.getExplosion().getDirectSourceEntity() instanceof Creeper c))return;
+        var state=MobState.read(c.getPersistentData()).orElse(null);
+        if(state!=null&&state.species().equals("minecraft:creeper")&&state.role().equals("shock"))
+            event.getAffectedBlocks().clear();
+    }
+}

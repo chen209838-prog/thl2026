@@ -10,6 +10,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
@@ -42,6 +44,7 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::damage);
         NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
         NeoForge.EVENT_BUS.addListener(hooks::projectile);
+        NeoForge.EVENT_BUS.addListener(hooks::explosion);
         return true;
     }
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
@@ -101,7 +104,12 @@ public final class NativeRoleHooks {
         if(!n.getBoolean(NativeEquipment.DONE)||audits>=24)return;
         MobState.read(n).ifPresent(s->{audits++;NativeEquipment.enforceCap(mob,s.stage());});
     }
-    private void damage(LivingDamageEvent.Post event){if(event.getNewDamage()>0&&event.getEntity().level() instanceof ServerLevel)skills.interrupt(event.getEntity());}
+    private void damage(LivingDamageEvent.Post event){
+        if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
+        skills.interrupt(event.getEntity());
+        if(event.getSource().getDirectEntity() instanceof Projectile arrow)NativeArrowEffects.hit(arrow,event.getEntity(),registry);
+    }
+    private void explosion(ExplosionEvent.Detonate event){NativeSpecialSkills.explosion(event);}
     private void projectile(ProjectileImpactEvent event){NativeProjectileDefense.impact(event);}
     private void skillCandidate(EntityTickEvent.Post event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;

@@ -37,6 +37,7 @@ public final class NativeSkills {
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
+        if(NativeSpecialSkills.range(profile)>=0)return NativeSpecialSkills.range(profile);
         if(profile.equals("bone_shield"))return 256;
         if(NativeMobility.special(profile))return 256;
         if(ZONES.contains(profile))return 100;
@@ -74,7 +75,7 @@ public final class NativeSkills {
     }
     private static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
     private static void protectControl(LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+100);}
-    private static boolean effect(Mob source,LivingEntity target,Holder<MobEffect> effect,int ticks){
+    static boolean effect(Mob source,LivingEntity target,Holder<MobEffect> effect,int ticks){
         if(!enemy(source,target)||controlled(target))return false;
         boolean ok=target.addEffect(new MobEffectInstance(effect,ticks,0,false,true,true),source);
         if(ok)protectControl(target);return ok;
@@ -97,6 +98,7 @@ public final class NativeSkills {
         if(NativeTactics.command(profile))return true;
         if(NativeTactics.movement(profile))return NativeTactics.eligible(source,target,profile);
         if(NativeMobility.special(profile))return NativeMobility.eligible(source,target,profile);
+        if(NativeSpecialSkills.range(profile)>=0)return NativeSpecialSkills.eligible(source,target,profile);
         return !controlled(target);
     }
     private LivingEntity select(Mob mob,String profile){
@@ -192,6 +194,7 @@ public final class NativeSkills {
         if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
         if(NativeTactics.movement(profile)){NativeTactics.request(m,t,profile);return;}
         if(NativeMobility.special(profile)){NativeMobility.request(m,t,profile);return;}
+        if(NativeSpecialSkills.range(profile)>=0){NativeSpecialSkills.execute(m,t,profile);return;}
         switch(profile){
             case "bone_shield"->NativeProjectileDefense.raise(m);
             case "medic"->t.heal(2);
