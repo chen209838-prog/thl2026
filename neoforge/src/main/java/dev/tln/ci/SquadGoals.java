@@ -22,6 +22,9 @@ public final class SquadGoals {
         var cs=MobState.read(captain.getPersistentData()).orElse(null);
         return cs!=null&&!cs.extra()&&cs.species().equals(species.id())&&cs.role().equals(species.leader())&&captain.getPersistentData().getBoolean(NativeSquads.LIVE)?captain:null;
     }
+    static boolean withinGuardRadius(Mob captain,LivingEntity target){
+        return captain.distanceToSqr(target)<=36 && Math.abs(captain.getY()-target.getY())<=3;
+    }
     static Vec3 offset(String tactic,float yaw){
         double side=0,forward=0;
         switch(tactic){
@@ -102,6 +105,10 @@ public final class SquadGoals {
             var captain=leader(mob,data,species);if(captain==null)return null;
             var t=captain.getTarget();
             if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||NativeSkills.allied(mob,t)||!mob.canAttack(t)||mob.distanceToSqr(t)>16*16||!mob.getSensing().hasLineOfSight(t))return null;
+            // Guards must not inherit a target outside the captain's protection radius.
+            var memberState=MobState.read(mob.getPersistentData()).orElse(null);
+            if(memberState!=null&&species.role(memberState.role()).map(r->r.tactic().equals("guard")).orElse(false)
+                    &&!withinGuardRadius(captain,t))return null;
             if(t instanceof Player p&&(p.isCreative()||p.isSpectator()))return null;
             if(NativeMobility.water(species.id())&&(!mob.isInWater()||!t.isInWater()))return null;
             var state=MobState.read(t.getPersistentData()).orElse(null);

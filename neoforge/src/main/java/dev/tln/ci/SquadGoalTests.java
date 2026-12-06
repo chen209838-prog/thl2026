@@ -34,6 +34,14 @@ public final class SquadGoalTests {
         var share=new SquadGoals.ShareTarget(member,data,species);
         h.assertTrue(share.canUse(),"visible target");share.start();h.assertTrue(member.getTarget()==target,"target inherited");
         h.assertTrue(!new SquadGoals.Follow(member,data,species).canUse(),"native combat has movement priority");
+        member.setTarget(null);
+        target.setPos(captain.getX()+7,captain.getY(),captain.getZ());
+        h.assertTrue(!SquadGoals.withinGuardRadius(captain,target),"guard rejects distant target");
+        h.assertTrue(!new SquadGoals.ShareTarget(member,data,species).canUse(),"guard does not inherit distant target");
+        target.setPos(captain.getX(),captain.getY()+4,captain.getZ());
+        h.assertTrue(!SquadGoals.withinGuardRadius(captain,target),"guard rejects vertical separation");
+        target.setPos(captain.getX()+6,captain.getY(),captain.getZ());
+        h.assertTrue(SquadGoals.withinGuardRadius(captain,target),"guard radius inclusive");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");
