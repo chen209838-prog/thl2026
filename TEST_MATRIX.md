@@ -60,13 +60,22 @@
 
 卸载专项以实体的 `UNLOADED_TO_CHUNK` 移除原因触发离开事件，使用真实磁盘账本和实体 NBT 重开。实际区块票据回收以及整合包独立进程的停服和重启见下表。
 
-## 本轮猪灵系 Brain 近卫专项
+## 上一轮猪灵系 Brain 近卫专项
 
 | 测试 | 结果与范围 |
 |---|---|
-| 本地 Java 21 与 NeoForge GameTest | Windows Gradle 守护进程回环受限。用已有 NeoForge 21.1.265 开发类路径直接编译与启动真实 GameTest，31 项必需测试通过。默认 Gradle 构建和 JAR 检查见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| 本地 Java 21 与 NeoForge GameTest | 本地和 Linux 均通过 31 项必需测试。Linux 同时通过 Gradle 构建和 JAR 校验。见 [Linux CI #29](https://github.com/chen209838-prog/thl2026/actions/runs/47704941873) |
 | `nativePiglinGuardBrain` | 队长接敌时保持护卫站位。原版 StartAttacking 事件受距离、高度和回位范围限制，超距清理追击。保留原有仇恨和赏物记忆 |
 | `nativePiglinBruteGuardBrain` | 两席左右路径、单格走廊前后站位和卸载清理。第三方或原版写入的其他行走目标保留 |
+| JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
+
+## 本轮溺尸水下护卫专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| 本地 Java 21 与 NeoForge GameTest | 使用 NeoForge 21.1.265 开发类路径直接编译并启动，33 项必需测试全部通过。Linux 默认 Gradle 构建及 JAR 见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| `nativeDrownedGuardFormation` | 真实原版游泳导航。左右两条可达路线及单格水道前后站位。浅水不能容纳实体时恢复普通导航。夜间普通溺尸可上浮，执勤近卫保持水下 |
+| `nativeDrownedGuardIntercept` | 同阵营与高度过滤。敌人位于水中时可拦截，离水后停止追击。游戏运行中实际游向原护卫席 |
 | JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
 ## 待实机验收

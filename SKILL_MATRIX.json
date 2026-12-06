@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "3691e2dc26d2c4804acb1ca8fc5116e462e963e8",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47683623543"
+    "commit": "d911f1309c5108e79fd84ba7f0138340731ce515",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47704941873"
   },
   "counts": {
     "species": 29,
@@ -91,7 +91,7 @@
     {"species":"minecraft:drowned","id":"captain","name":"深海队长","tactic":"command","profile":"rally","equipment":{"main":"trident","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:drowned","id":"assault","name":"深海突击","tactic":"assault","profile":"water_advance","equipment":{"main":"trident","off":"","armor":"medium"},"weight":20,"leader":false,"route":"swim","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:drowned","id":"control","name":"深海牵制","tactic":"control","profile":"pull","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
-    {"species":"minecraft:drowned","id":"guard","name":"深海护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:drowned","id":"guard","name":"深海护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":["nativeDrownedGuardFormation","nativeDrownedGuardIntercept"]},
     {"species":"minecraft:drowned","id":"breach","name":"深海攻坚","tactic":"breach","profile":"water_cover","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"swim","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:zombie_villager","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:zombie_villager","id":"assault","name":"突击","tactic":"assault","profile":"advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},

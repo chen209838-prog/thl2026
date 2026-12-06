@@ -5,12 +5,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** Formation and visible target selection scoped to a verified same-species squad. */
@@ -52,6 +54,10 @@ public final class SquadGoals {
     record GuardPost(BlockPos position,Path path){}
 
     static GuardPost guardPost(Mob mob,Mob captain,String seat,float yaw,boolean water,Predicate<BlockPos> region){
+        return guardPost(mob,captain,seat,yaw,water,region,pos->mob.getNavigation().createPath(pos,0));
+    }
+    static GuardPost guardPost(Mob mob,Mob captain,String seat,float yaw,boolean water,Predicate<BlockPos> region,
+                               Function<BlockPos,Path> route){
         var level=(ServerLevel)mob.level();
         double angle=Math.toRadians(yaw);
         int front=seat.endsWith("#2")?-2:2;
@@ -66,7 +72,7 @@ public final class SquadGoals {
                         &&level.noCollision(mob,mob.getBoundingBox().move(center.subtract(mob.position())));
                 if(!safe)continue;
                 if(mob.distanceToSqr(center)<=1)return new GuardPost(pos,null);
-                var path=mob.getNavigation().createPath(pos,0);
+                var path=route.apply(pos);
                 if(path!=null&&path.canReach())return new GuardPost(pos,path);
             }
         }
@@ -87,6 +93,8 @@ public final class SquadGoals {
         if(!species.neutral()&&species.roles().stream().anyMatch(RoleRegistry.Role::heavyGuard)
                 &&mob.targetSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof GuardTarget))
             mob.targetSelector.addGoal(0,new GuardTarget(mob,data,species));
+        if(mob instanceof Drowned drowned&&mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof NativeDrownedGuard))
+            mob.goalSelector.addGoal(4,new NativeDrownedGuard(drowned,species,data,pos->NativeSquads.withinRegion((ServerLevel)mob.level(),pos)));
     }
     static final class Follow extends Goal{
         private final Mob mob;private final CombatWorldData data;private final RoleRegistry.Species species;
@@ -102,6 +110,7 @@ public final class SquadGoals {
         private Vec3 destination(){
             guardPath=null;
             if(mob.getTarget()!=null||mob.isPassenger()||mob.isVehicle())return null;
+            if(mob instanceof Drowned&&equippedGuard(mob,species))return null;
             var captain=leader(mob,data,species);if(captain==null)return null;
             boolean water=NativeMobility.water(species.id());
             if(water?(!mob.isInWater()||!captain.isInWater()):(mob.isInWater()||captain.isInWater()))return null;
@@ -171,11 +180,14 @@ public final class SquadGoals {
         private Mob commander(){
             if(!equippedGuard(mob,species)||mob.isPassenger()||mob.isVehicle())return null;
             var found=leader(mob,data,species);
+            if(found!=null&&mob instanceof Drowned
+                    &&(!NativeDrownedGuard.submerged(mob)||!NativeDrownedGuard.submerged(found)))return null;
             return found!=null&&mob.isInWater()==NativeMobility.water(species.id())
                     &&found.isInWater()==mob.isInWater()?found:null;
         }
         private boolean inRange(LivingEntity target,int range,NativeCommandConfig.Settings settings){
             return target!=null&&target.isInWater()==captain.isInWater()
+                    && (!(mob instanceof Drowned)||NativeDrownedGuard.wetThreat(target))
                     && captain.distanceToSqr(target)<=range*range
                     && mob.distanceToSqr(target)<=settings.pursuitRange()*settings.pursuitRange()
                     && Math.abs(target.getY()-captain.getY())<=settings.verticalRange()&&NativeSkills.enemy(mob,target)
@@ -187,6 +199,7 @@ public final class SquadGoals {
         @Override public void start(){
             returning=false;
             nextScan=mob.tickCount;
+            NativeDrownedGuard.swimIntent(mob,true);
             tick();
         }
         @Override public void tick(){
@@ -232,7 +245,7 @@ public final class SquadGoals {
             if(assigned!=null&&mob.getTarget()==assigned)mob.setTarget(null);
             assigned=null;
         }
-        @Override public void stop(){clearAssigned();captain=null;}
+        @Override public void stop(){clearAssigned();captain=null;NativeDrownedGuard.swimIntent(mob,false);}
     }
     static final class ShareTarget extends Goal{
         private final Mob mob;private final CombatWorldData data;private final RoleRegistry.Species species;

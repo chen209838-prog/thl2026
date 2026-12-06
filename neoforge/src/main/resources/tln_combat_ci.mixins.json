@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.tln.ci.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "DrownedGuardNavigationMixin",
+    "DrownedGuardSurfaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

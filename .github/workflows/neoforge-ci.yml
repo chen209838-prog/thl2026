@@ -68,6 +68,7 @@ jobs:
           grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
           grep -Fx 'dev/tln/ci/CombatBootstrap.class' jar-contents.txt
           grep -Fx 'tln_combat_ci/roles.json' jar-contents.txt
+          grep -Fx 'tln_combat_ci.mixins.json' jar-contents.txt
           sha256sum "$jarfile" > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Run real headless NeoForge GameTests
@@ -92,6 +93,8 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeGuardFormation' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativePiglinGuardBrain' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativePiglinBruteGuardBrain' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedGuardFormation' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedGuardIntercept' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeConversion' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkillCasting' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkillZoneAndSupport' gametest-output.log
