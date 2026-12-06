@@ -1,6 +1,7 @@
 package dev.tln.ci;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
 import java.util.Comparator;
@@ -13,25 +14,26 @@ final class NativeRecruitment {
 
     private NativeRecruitment() {}
 
-    static boolean fill(Mob captain, RoleRegistry.Species species, CombatWorldData data) {
+    static Optional<Mob> fill(Mob captain, RoleRegistry.Species species, CombatWorldData data) {
         var leader = captain.getUUID();
         if (!(captain.level() instanceof ServerLevel level) || !captain.isAlive()
                 || captain.isBaby() || !captain.getPersistentData().getBoolean(NativeSquads.LIVE)
                 || !data.hasSquad(leader) || data.memberCount() >= CombatWorldData.MAX_MEMBERS
-                || !NativeSquads.supports(species.id())) return false;
+                || !NativeSquads.supports(species.id()) || NativeBosses.recognized(NativeMobility.id(captain))
+                || NativeMutantCompat.noReward(captain)) return Optional.empty();
         var command = MobState.read(captain.getPersistentData()).orElse(null);
         if (command == null || command.extra() || !command.species().equals(species.id())
-                || !command.role().equals(species.leader())) return false;
+                || !command.role().equals(species.leader())) return Optional.empty();
 
         var seats = species.seats();
         var vacant = seats.entrySet().stream().filter(seat -> data.vacant(leader, seat.getKey())).toList();
-        if (vacant.isEmpty()) return false;
+        if (vacant.isEmpty()) return Optional.empty();
 
         var candidates = level.getEntitiesOfClass(Mob.class, captain.getBoundingBox().inflate(RANGE), mob ->
                 mob != captain && mob.getType() == captain.getType() && mob.isAlive() && !mob.isBaby()
                         && !mob.isPassenger() && !mob.isVehicle() && !mob.hasCustomName()
                         && mob.isInWater() == captain.isInWater() && captain.distanceToSqr(mob) <= RANGE * RANGE
-                        && !NativeIllusions.illusion(mob) && !NativeLegacyImport.blocked(mob.getPersistentData()));
+                        && !NativeMutantCompat.noReward(mob) && !NativeLegacyImport.blocked(mob.getPersistentData()));
         candidates.sort(Comparator.<Mob>comparingDouble(captain::distanceToSqr).thenComparing(Mob::getUUID));
         // Prefer an existing specialist before filling a vacancy by temporary reassignment.
         for (boolean sameRole : new boolean[]{true, false}) {
@@ -43,37 +45,78 @@ final class NativeRecruitment {
                         || tag.contains(ORIGINAL_ROLE) || tag.getBoolean(NativeConversion.PENDING)
                         || state.role().equals(species.leader())) continue;
                 for (var seat : vacant) {
-                    if (sameRole != state.role().equals(seat.getValue())
-                            || !data.claim(leader, seat.getKey(), mob.getUUID(), seats.keySet())) continue;
-                    tag.putString(ORIGINAL_ROLE, state.role());
-                    tag.putString(NativeConversion.BUDGET_ROLE, seat.getKey());
-                    new MobState(state.species(), seat.getValue(), state.stage(), state.tier(),
-                            Optional.of(leader), true).write(tag);
+                    if (sameRole != state.role().equals(seat.getValue())) continue;
+                    var recruit = new CombatWorldData.Recruitment(leader, seat.getKey(), seat.getValue(), state);
+                    if (!data.claimRecruit(mob.getUUID(), recruit, seats.keySet())) continue;
+                    apply(mob, recruit);
                     SquadGoals.install(mob, data, species);
-                    return true;
+                    return Optional.of(mob);
                 }
             }
         }
-        return false;
+        return Optional.empty();
     }
 
-    static void reconcile(Mob mob, CombatWorldData data) {
-        if (!mob.getPersistentData().contains(ORIGINAL_ROLE)) return;
-        var state = MobState.read(mob.getPersistentData()).orElse(null);
-        if (state != null && state.leader().filter(id -> data.hasSquad(id)
-                && data.owns(id, NativeConversion.budgetRole(mob, state), mob.getUUID())).isPresent()) return;
-        restore(mob, data);
-    }
-
-    static void restore(Mob mob, CombatWorldData data) {
+    static boolean reconcile(Mob mob, CombatWorldData data) {
         var tag = mob.getPersistentData();
-        if (!tag.contains(ORIGINAL_ROLE)) return;
-        MobState.read(tag).ifPresent(state -> {
-            state.leader().ifPresent(id -> data.release(id, NativeConversion.budgetRole(mob, state), mob.getUUID()));
-            new MobState(state.species(), tag.getString(ORIGINAL_ROLE), state.stage(), state.tier(),
-                    Optional.empty(), false).write(tag);
-        });
+        var recruit = data.recruitment(mob.getUUID());
+        if (recruit != null) {
+            if (!data.hasSquad(recruit.captain()) || !NativeMobility.id(mob).equals(recruit.original().species()))
+                return restore(mob, data);
+            if (tag.contains(ORIGINAL_ROLE) && tag.getString(ORIGINAL_ROLE).equals(recruit.original().role())
+                    && tag.getString(NativeConversion.BUDGET_ROLE).equals(recruit.seat())
+                    && MobState.read(tag).filter(recruit.assigned()::equals).isPresent()) return false;
+            apply(mob, recruit);
+            return true;
+        }
+        if (!tag.contains(ORIGINAL_ROLE)) return false;
+        // Existing saves recorded temporary roles in entity NBT and held only the seat in SavedData.
+        var state = MobState.read(tag).orElse(null);
+        if (state != null && state.extra() && state.leader().isPresent()) {
+            var legacy = new CombatWorldData.Recruitment(state.leader().get(),
+                    NativeConversion.budgetRole(mob, state), state.role(), original(mob, state));
+            if (data.rememberRecruit(mob.getUUID(), legacy)) return false;
+        }
+        return restore(mob, data);
+    }
+
+    private static void apply(Mob mob, CombatWorldData.Recruitment recruit) {
+        var tag = mob.getPersistentData();
+        tag.putString(ORIGINAL_ROLE, recruit.original().role());
+        tag.putString(NativeConversion.BUDGET_ROLE, recruit.seat());
+        tag.putBoolean(NativeEquipment.DONE, true);
+        tag.remove(NativeConversion.PENDING);
+        recruit.assigned().write(tag);
+    }
+
+    static boolean restore(Mob mob, CombatWorldData data) {
+        var tag = mob.getPersistentData();
+        var recruit = data.recruitment(mob.getUUID());
+        if (recruit != null) {
+            data.release(recruit.captain(), recruit.seat(), mob.getUUID());
+            if (NativeMobility.id(mob).equals(recruit.original().species())) recruit.original().write(tag);
+        } else if (tag.contains(ORIGINAL_ROLE)) {
+            MobState.read(tag).ifPresent(state -> {
+                state.leader().ifPresent(id -> data.release(id, NativeConversion.budgetRole(mob, state), mob.getUUID()));
+                original(mob, state).write(tag);
+            });
+        } else return false;
         tag.remove(ORIGINAL_ROLE);
         tag.remove(NativeConversion.BUDGET_ROLE);
+        return true;
+    }
+
+    private static MobState original(Mob mob, MobState state) {
+        return new MobState(state.species(), mob.getPersistentData().getString(ORIGINAL_ROLE),
+                state.stage(), state.tier(), Optional.empty(), false);
+    }
+
+    static boolean settleRemoval(Mob mob, CombatWorldData data) {
+        var reason = mob.getRemovalReason();
+        if (reason != Entity.RemovalReason.KILLED && reason != Entity.RemovalReason.DISCARDED) return false;
+        if (!mob.getPersistentData().getBoolean(NativeSquads.LIVE)) return restore(mob, data);
+        if (reason == Entity.RemovalReason.KILLED) data.captainKilled(mob.getUUID());
+        else data.retire(mob.getUUID());
+        return true;
     }
 }

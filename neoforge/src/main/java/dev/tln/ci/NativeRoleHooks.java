@@ -18,8 +18,6 @@ import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.server.MinecraftServer;
@@ -31,7 +29,7 @@ public final class NativeRoleHooks {
     private static final Set<String> SQUAD_SPAWNS=Set.of("NATURAL","CHUNK_GENERATION","PATROL","STRUCTURE");
     private final RoleRegistry registry;
     private final Map<UUID,Mob> pending=new LinkedHashMap<>();
-    private record Removal(MinecraftServer server,UUID member,MobState state,String slot,boolean captain){}
+    private record Removal(MinecraftServer server,UUID member,UUID captain,String slot){}
     private final Map<UUID,Removal> removals=new LinkedHashMap<>();
     private int auditTick=-1,audits;
     private final NativeSkills skills=new NativeSkills();
@@ -54,7 +52,6 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::explosion);
         NeoForge.EVENT_BUS.addListener(hooks::incoming);
         NeoForge.EVENT_BUS.addListener(hooks::drops);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, hooks::death);
         NeoForge.EVENT_BUS.addListener(hooks::experience);
         return true;
     }
@@ -72,8 +69,7 @@ public final class NativeRoleHooks {
         if(NativeLegacyImport.blocked(n)){
             if(!Boolean.getBoolean("tln.ci.importLegacy")||!NativeLegacyImport.apply(mob,registry,CombatWorldData.get(level.getServer())))return;
         }
-        if(n.contains(NativeRecruitment.ORIGINAL_ROLE))
-            NativeRecruitment.reconcile(mob, CombatWorldData.get(level.getServer()));
+        NativeRecruitment.reconcile(mob,CombatWorldData.get(level.getServer()));
         var existing=MobState.read(n);
         if(existing.isPresent()){
             skills.recoverGuard(mob);
@@ -103,13 +99,11 @@ public final class NativeRoleHooks {
         pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);banners.leave(mob);
         var reason=mob.getRemovalReason();
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
+        if(NativeRecruitment.settleRemoval(mob,CombatWorldData.get(level.getServer())))return;
         // Conversion Post can occur after DISCARDED. Defer release until the server tick
-        // so a replacement can atomically take the old seat. Only counted members/captains queue.
-        MobState.read(mob.getPersistentData()).ifPresent(s->{
-            boolean captain=mob.getPersistentData().getBoolean(NativeSquads.LIVE);
-            if(captain||s.extra()&&s.leader().isPresent())
-                removals.put(mob.getUUID(),new Removal(level.getServer(),mob.getUUID(),s,NativeConversion.budgetRole(mob,s),captain));
-        });
+        // so a replacement for a spawned member can atomically take the old seat.
+        MobState.read(mob.getPersistentData()).filter(MobState::extra).ifPresent(s->s.leader().ifPresent(captain->
+                removals.put(mob.getUUID(),new Removal(level.getServer(),mob.getUUID(),captain,NativeConversion.budgetRole(mob,s)))));
     }
     private void convert(LivingConversionEvent.Post event){
         if(!(event.getEntity() instanceof Mob old)||!(event.getOutcome() instanceof Mob next)||!(old.level() instanceof ServerLevel level))return;
@@ -137,11 +131,6 @@ public final class NativeRoleHooks {
         }
     }
     private void drops(LivingDropsEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.getDrops().clear();}
-    private void death(LivingDeathEvent event){
-        if(!event.isCanceled()&&event.getEntity() instanceof Mob mob&&mob.level() instanceof ServerLevel level
-                &&mob.getPersistentData().getBoolean(NativeSquads.LIVE))
-            CombatWorldData.get(level.getServer()).retire(mob.getUUID());
-    }
     private void experience(LivingExperienceDropEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.setDroppedExperience(0);}
     private void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
@@ -159,10 +148,10 @@ public final class NativeRoleHooks {
         if(mob.isAlive()&&(captain||tag.contains(NativeRecruitment.ORIGINAL_ROLE))
                 &&Math.floorMod(tick+mob.getUUID().hashCode(),40)==0){
             var data=CombatWorldData.get(level.getServer());
-            NativeRecruitment.reconcile(mob,data);
+            if(NativeRecruitment.reconcile(mob,data))professionChanged(mob);
             if(captain&&!Boolean.getBoolean("tln.ci.importLegacy"))
                 MobState.read(tag).flatMap(s->registry.species(s.species()))
-                        .ifPresent(species->NativeRecruitment.fill(mob,species,data));
+                        .flatMap(species->NativeRecruitment.fill(mob,species,data)).ifPresent(this::professionChanged);
         }
         if(Math.floorMod(tick+mob.getUUID().hashCode(),20)==0){NativeMutantCompat.identify(mob);NativeMutantCompat.lifecycle(mob);}
         if(mob.getPersistentData().contains(MobState.KEY)){
@@ -172,6 +161,10 @@ public final class NativeRoleHooks {
         }
         if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
+    private void professionChanged(Mob mob){
+        skills.interrupt(mob);
+        skills.recoverGuard(mob);
+    }
     private void stopped(ServerStoppedEvent event){
         skills.clear();bosses.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
@@ -180,8 +173,7 @@ public final class NativeRoleHooks {
         skills.tick(server.getTickCount());banners.tick(server.getTickCount());mutantArrows.tick();
         var removed=removals.values().iterator();while(removed.hasNext()){
             var r=removed.next();if(r.server()!=server)continue;removed.remove();
-            if(r.captain())data.retire(r.member());
-            else r.state().leader().ifPresent(id->data.release(id,r.slot(),r.member()));
+            data.release(r.captain(),r.slot(),r.member());
         }
         if(server.getTickCount()%20==0)for(var p:server.getPlayerList().getPlayers()){
             var d=p.level().dimension();if(d.equals(Level.END))data.advance(2);else if(d.equals(Level.NETHER))data.advance(1);
