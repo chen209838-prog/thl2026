@@ -91,7 +91,7 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| 本地 Java 21 与 NeoForge GameTest | Java 21 直接编译 NeoForge 21.1.265 开发类路径，真实 GameTest 服务器的 38 项必需测试全通过。默认 Gradle 构建和 JAR 校验见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| Java 21 与 NeoForge GameTest | 本地直接编译并运行，Linux 使用 Gradle 9.2.1 执行 `clean build` 和 `runGameTestServer`。两边均通过 38 项必需测试。CI 校验并上传开发 JAR、内容清单和 SHA256。见 [CI 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47716029508/job/146292355470) 和 [构建产物](https://github.com/chen209838-prog/thl2026/actions/runs/47716029508/artifacts/16015900946) |
 | `nativeZombieAssaultCharge` | 既有角色调度与原生装备生成提供斧头。验证举臂前摇、实际寻路、位移后原版近战伤害及恢复期间阻止普通近战重复接管 |
 | `nativeZombieAssaultInterrupt` | 目标阵营、装备、区域、高度差和有缺口的地面过滤。真实受伤事件中断，目标未受伤，技能冷却经实体 NBT 恢复 |
 | `nativeZombieAssaultDodge` | 启动真实寻路后目标侧移，僵尸沿原路线前进并进入恢复，目标无伤 |
