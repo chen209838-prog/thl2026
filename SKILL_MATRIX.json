@@ -11,6 +11,11 @@
     "serverVerifiedIndependentSkills": 1,
     "independentSkillsAccepted": 0
   },
+  "visualDesign": {
+    "document": "ROLE_OUTFITS.md",
+    "rolesSpecified": 146,
+    "clientAccepted": 0
+  },
   "interpretation": {
     "route": "服务器端行为所在路径。职业择取、调度及共享行为由 NativeSkills 连接。",
     "independentSkill": "pending 表示独立技能仍待服务端专项验收。server_verified 表示独立技能通过真实 NeoForge 服务端专项，客户端、多人和整合包仍待验收。",
