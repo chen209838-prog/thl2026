@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -20,6 +21,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.minecraft.server.MinecraftServer;
 import java.util.*;
 
@@ -47,12 +49,14 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::convert);
         NeoForge.EVENT_BUS.addListener(hooks::audit);
         NeoForge.EVENT_BUS.addListener(hooks::stopped);
+        NeoForge.EVENT_BUS.addListener(hooks::stopping);
         NeoForge.EVENT_BUS.addListener(hooks::damage);
         NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
         NeoForge.EVENT_BUS.addListener(hooks::projectile);
         NeoForge.EVENT_BUS.addListener(hooks::explosion);
         NeoForge.EVENT_BUS.addListener(hooks::incoming);
         NeoForge.EVENT_BUS.addListener(hooks::drops);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,true,LivingDropsEvent.class,hooks::deathDrops);
         NeoForge.EVENT_BUS.addListener(hooks::experience);
         return true;
     }
@@ -99,8 +103,9 @@ public final class NativeRoleHooks {
         if(!(event.getEntity() instanceof Mob mob))return;
         pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);recruitment.cancel(mob);banners.leave(mob);
         var reason=mob.getRemovalReason();
+        if((mob.getPersistentData().getBoolean(NativeSquads.LIVE)||reason==Entity.RemovalReason.KILLED||reason==Entity.RemovalReason.DISCARDED)
+                &&NativeRecruitment.settleRemoval(mob,CombatWorldData.get(level.getServer())))return;
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
-        if(NativeRecruitment.settleRemoval(mob,CombatWorldData.get(level.getServer())))return;
         // Conversion Post can occur after DISCARDED. Defer release until the server tick
         // so a replacement for a spawned member can atomically take the old seat.
         MobState.read(mob.getPersistentData()).filter(MobState::extra).ifPresent(s->s.leader().ifPresent(captain->
@@ -132,6 +137,16 @@ public final class NativeRoleHooks {
         }
     }
     private void drops(LivingDropsEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.getDrops().clear();}
+    private void deathDrops(LivingDropsEvent event){
+        // Drop cancellation does not cancel the death. This listener only observes the entity state.
+        if(event.getEntity() instanceof Mob mob&&mob.level() instanceof ServerLevel level)observeCommanderDeath(mob,level);
+    }
+    private void observeCommanderDeath(Mob mob,ServerLevel level){
+        if(NativeRecruitment.confirmedCommanderDeath(mob)){
+            NativeRecruitment.recordCommanderDeath(mob,CombatWorldData.get(level.getServer()));
+            recruitment.cancel(mob);
+        }
+    }
     private void experience(LivingExperienceDropEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.setDroppedExperience(0);}
     private void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
@@ -145,6 +160,7 @@ public final class NativeRoleHooks {
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         int tick=level.getServer().getTickCount();
         if(NativeIllusions.illusion(mob))return;
+        if(!mob.isAlive())observeCommanderDeath(mob,level);
         var tag=mob.getPersistentData();
         if(mob.isAlive()&&Math.floorMod(tick+mob.getUUID().hashCode(),20)==0
                 &&(tag.getBoolean(NativeSquads.LIVE)||tag.contains(NativeRecruitment.ORIGINAL_ROLE))){
@@ -171,6 +187,13 @@ public final class NativeRoleHooks {
     }
     private void stopped(ServerStoppedEvent event){
         skills.clear();bosses.clear();recruitment.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
+    }
+    private void stopping(ServerStoppingEvent event){
+        var server=event.getServer();
+        var data=CombatWorldData.get(server);
+        // Observe loaded commanders before the shutdown save, even if no drops event ran.
+        for(var level:server.getAllLevels())for(var entity:level.getAllEntities())
+            if(entity instanceof Mob mob)NativeRecruitment.recordCommanderDeath(mob,data);
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);

@@ -39,15 +39,26 @@
 | `nativeRecruitment` | 在其他职业也空缺时先补第二个近卫席，既有装备保护及存档断言通过 |
 | JavaScript 回归 | KubeJS 语法及 7 个回归脚本全部通过 |
 
-## 本轮旗帜征召专项
+## 上一轮旗帜征召专项
 
 | 测试 | 结果与范围 |
 |---|---|
-| 本地 Windows `clean build runGameTestServer` | Java 21、NeoForge 21.1.265、Gradle 9.2.1，使用 NeoForm 二进制补丁模式。27 项必需 GameTest 全部通过。Linux 默认流程见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| 本地 Windows 和 Linux `clean build runGameTestServer` | Java 21、NeoForge 21.1.265、Gradle 9.2.1。27 项必需 GameTest 全部通过。见 [Linux CI #27](https://github.com/chen209838-prog/thl2026/actions/runs/47681764808) |
 | `nativeRecruitmentSignal` | NeoForge 加载并生成服务端配置。真实红旗显示实体举起，前摇期间保留空席，结束按批次上限补入双近卫，两次结算调用不会重复分配 |
 | `nativeRecruitmentSignalCancellation` | 真实伤害事件取消信号，保持冷却。候选超出范围、席位竞争和队长卸载均会使待定征召失效。冷却通过实体 NBT 往返 |
 | `nativeSquadGoals` | 保留并运行主分支新增的近卫目标共享断言，覆盖距离边界和高度差。见 [主分支 CI #26](https://github.com/chen209838-prog/thl2026/actions/runs/47651625093) |
 | JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
+
+## 本轮死亡动画与区块卸载专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| 本地 Windows `clean build runGameTestServer` | Java 21、NeoForge 21.1.265、Gradle 9.2.1，以 NeoForm 二进制补丁模式执行。29 项必需 GameTest 全部通过。Linux 默认流程见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| `nativeCommanderDeathObserve` | 致死事件回调本身仍可取消。实际死亡在动画移除前入账，即使掉落事件被取消。掉落观察过程保留原版掉落清单 |
+| `nativeCommanderDeathUnload` | 队长和战地成员位于不同已加载区块。取消致死后的零生命状态与普通卸载保留队伍。实际确认死亡后动画期间卸载，账本经 NeoForge 异步写盘与重新打开后仍保留死亡记录。成员先加载，只恢复一次，保持 UUID、生命值、位置、装备与耐久 |
+| JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
+
+卸载专项以实体的 `UNLOADED_TO_CHUNK` 移除原因触发离开事件，使用真实磁盘账本和实体 NBT 重开。实际区块票据回收以及整合包独立进程的停服和重启见下表。
 
 ## 待实机验收
 

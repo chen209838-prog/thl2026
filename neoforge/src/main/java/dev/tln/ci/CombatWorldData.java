@@ -3,6 +3,7 @@ package dev.tln.ci;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
@@ -21,7 +22,8 @@ public final class CombatWorldData extends SavedData {
             return new MobState(original.species(),role,original.stage(),original.tier(),Optional.of(captain),true);
         }
     }
-    public static CombatWorldData get(MinecraftServer server){return server.overworld().getDataStorage().computeIfAbsent(FACTORY,"tln_ci_native");}
+    public static CombatWorldData get(MinecraftServer server){return get(server.overworld().getDataStorage());}
+    static CombatWorldData get(DimensionDataStorage storage){return storage.computeIfAbsent(FACTORY,"tln_ci_native");}
     public int stage(){return stage;}
     public void advance(int next){int n=Math.max(stage,EquipmentPolicy.stage(next));if(n!=stage){stage=n;setDirty();}}
     public boolean hasSquad(UUID captain){return squads.contains(captain.toString())&&!retired.contains(captain.toString());}
@@ -34,7 +36,9 @@ public final class CombatWorldData extends SavedData {
         String k=captain.toString();
         if(!squads.contains(k))return;
         if(squads.getCompound(k).isEmpty()){close(captain);return;}
-        if(killed){retired.putString(k,"killed");setDirty();}
+        if(killed){
+            if(!confirmedDeath(captain)){retired.putString(k,"killed");setDirty();}
+        }
         else if(!retired.contains(k)){retired.putBoolean(k,true);setDirty();}
     }
     public int memberCount(){int total=0;for(String key:squads.getAllKeys())total+=squads.getCompound(key).size();return total;}

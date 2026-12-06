@@ -147,8 +147,21 @@ final class NativeRecruitment {
                 state.stage(), state.tier(), Optional.empty(), false);
     }
 
+    static boolean confirmedCommanderDeath(Mob mob) {
+        // Vanilla writes dead inside die(), after the cancelable LivingDeathEvent has returned.
+        return mob.dead && mob.isDeadOrDying() && mob.getPersistentData().getBoolean(NativeSquads.LIVE);
+    }
+
+    static void recordCommanderDeath(Mob commander, CombatWorldData data) {
+        if (confirmedCommanderDeath(commander)) data.captainKilled(commander.getUUID());
+    }
+
     static boolean settleRemoval(Mob mob, CombatWorldData data) {
         var reason = mob.getRemovalReason();
+        if (confirmedCommanderDeath(mob)) {
+            data.captainKilled(mob.getUUID());
+            return true;
+        }
         if (reason != Entity.RemovalReason.KILLED && reason != Entity.RemovalReason.DISCARDED) return false;
         if (!mob.getPersistentData().getBoolean(NativeSquads.LIVE)) return restore(mob, data);
         if (reason == Entity.RemovalReason.KILLED) data.captainKilled(mob.getUUID());
