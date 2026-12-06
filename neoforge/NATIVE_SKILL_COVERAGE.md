@@ -7,6 +7,7 @@
 | 指挥官补员 | 支持原生小队的物种按持久化职业空缺补员，优先已有同职业成员 |
 | 战地征召旗号 | 服务端旗帜前摇结束后核对候选和席位。真实实体 GameTest 覆盖前摇、冷却和取消，客户端动作待验收 |
 | 双重装近卫 | 两个独立席位优先补满。标准 Goal AI 的非中立持盾近卫主动拦截，追击受队长距离约束，优先走到左右席位，窄道改用前后站位。僵尸 GameTest 已验证 |
+| 猪灵系近卫 | 持盾猪灵与猪灵蛮兵通过 Brain 行走记忆靠位。可以接战原版已许可的目标，超距停止追击。保留仇恨记忆和躲避、拾物行为，专项 GameTest 已验证 |
 | 临时改职 | 保留原装备与出生阶段。格挡仍要求实体已有盾牌。指挥官退役或成员转化后恢复原职业 |
 
 146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, three creeper roles share two movement primitives, decoys are visual/retreat only, shulker anchor closes peek without custom relocation, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.

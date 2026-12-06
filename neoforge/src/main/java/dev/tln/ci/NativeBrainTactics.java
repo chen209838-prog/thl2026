@@ -31,7 +31,7 @@ public final class NativeBrainTactics {
             (!profile.equals("cover")||NativeTactics.hasAssaultPartner(mob,target));
     }
     static void formation(Mob mob,RoleRegistry.Species species,CombatWorldData data){
-        if(!supports(species.id())||target(mob)!=null||mob.isPassenger()||mob.isVehicle()||mob.isInWater())return;
+        if(!supports(species.id())||NativeBrainGuards.equipped(mob,species)||target(mob)!=null||mob.isPassenger()||mob.isVehicle()||mob.isInWater())return;
         var brain=mob.getBrain();
         if(!brain.checkMemory(MemoryModuleType.WALK_TARGET,MemoryStatus.VALUE_ABSENT)||brain.checkMemory(MemoryModuleType.AVOID_TARGET,MemoryStatus.VALUE_PRESENT))return;
         var captain=SquadGoals.leader(mob,data,species);

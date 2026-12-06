@@ -49,6 +49,29 @@ public final class SquadGoals {
         double angle=Math.toRadians(yaw);
         return position.add(4*Math.cos(angle),0,4*Math.sin(angle));
     }
+    record GuardPost(BlockPos position,Path path){}
+
+    static GuardPost guardPost(Mob mob,Mob captain,String seat,float yaw,boolean water,Predicate<BlockPos> region){
+        var level=(ServerLevel)mob.level();
+        double angle=Math.toRadians(yaw);
+        int front=seat.endsWith("#2")?-2:2;
+        var fallback=new Vec3(-Math.sin(angle)*front,0,Math.cos(angle)*front);
+        for(var direction:new Vec3[]{offset("guard",yaw,seat),fallback}){
+            var at=captain.position().add(direction);
+            for(int dy:new int[]{0,-1,1}){
+                var pos=BlockPos.containing(at.x,at.y+dy,at.z);
+                if(!region.test(pos))continue;
+                var center=Vec3.atBottomCenterOf(pos);
+                boolean safe=water?NativeMobility.volume(mob,center,true):NativeSquads.safeGround(level,pos)
+                        &&level.noCollision(mob,mob.getBoundingBox().move(center.subtract(mob.position())));
+                if(!safe)continue;
+                if(mob.distanceToSqr(center)<=1)return new GuardPost(pos,null);
+                var path=mob.getNavigation().createPath(pos,0);
+                if(path!=null&&path.canReach())return new GuardPost(pos,path);
+            }
+        }
+        return null;
+    }
     private static boolean equippedGuard(Mob mob,RoleRegistry.Species species){
         return !species.neutral()&&mob.getOffhandItem().is(Items.SHIELD)
                 &&MobState.read(mob.getPersistentData()).flatMap(s->species.role(s.role()))
@@ -85,7 +108,12 @@ public final class SquadGoals {
             var state=MobState.read(mob.getPersistentData()).orElseThrow();
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
             String seat=NativeConversion.budgetRole(mob,state);
-            if(equippedGuard(mob,species))return guardPost(captain,seat,water);
+            if(equippedGuard(mob,species)){
+                var post=guardPost(mob,captain,seat,captain.getYRot(),water,region);
+                if(post==null)return null;
+                guardPath=post.path();
+                return Vec3.atBottomCenterOf(post.position());
+            }
             var formation=offset(role.tactic(),captain.getYRot(),seat);
             var at=captain.position().add(formation);
             var level=(ServerLevel)mob.level();
@@ -101,27 +129,6 @@ public final class SquadGoals {
             for(int dy:new int[]{0,-1,1}){
                 var p=BlockPos.containing(at.x,at.y+dy,at.z);
                 if(region.test(p)&&NativeSquads.safeGround(level,p))return Vec3.atBottomCenterOf(p);
-            }
-            return null;
-        }
-        private Vec3 guardPost(Mob captain,String seat,boolean water){
-            var level=(ServerLevel)mob.level();
-            double yaw=Math.toRadians(captain.getYRot());
-            int front=seat.endsWith("#2")?-2:2;
-            var fallback=new Vec3(-Math.sin(yaw)*front,0,Math.cos(yaw)*front);
-            for(var direction:new Vec3[]{offset("guard",captain.getYRot(),seat),fallback}){
-                var at=captain.position().add(direction);
-                for(int dy:new int[]{0,-1,1}){
-                    var pos=BlockPos.containing(at.x,at.y+dy,at.z);
-                    if(!region.test(pos))continue;
-                    var center=Vec3.atBottomCenterOf(pos);
-                    boolean safe=water?NativeMobility.volume(mob,center,true):NativeSquads.safeGround(level,pos)
-                            &&level.noCollision(mob,mob.getBoundingBox().move(center.subtract(mob.position())));
-                    if(!safe)continue;
-                    if(mob.distanceToSqr(center)<=1)return center;
-                    var path=mob.getNavigation().createPath(pos,0);
-                    if(path!=null&&path.canReach()){guardPath=path;return center;}
-                }
             }
             return null;
         }

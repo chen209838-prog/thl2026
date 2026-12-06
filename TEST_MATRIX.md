@@ -49,16 +49,25 @@
 | `nativeSquadGoals` | 保留并运行主分支新增的近卫目标共享断言，覆盖距离边界和高度差。见 [主分支 CI #26](https://github.com/chen209838-prog/thl2026/actions/runs/47651625093) |
 | JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
-## 本轮死亡动画与区块卸载专项
+## 上一轮死亡动画与区块卸载专项
 
 | 测试 | 结果与范围 |
 |---|---|
-| 本地 Windows `clean build runGameTestServer` | Java 21、NeoForge 21.1.265、Gradle 9.2.1，以 NeoForm 二进制补丁模式执行。29 项必需 GameTest 全部通过。Linux 默认流程见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| 本地 Windows 和 Linux 构建 | 29 项必需 GameTest 全部通过，Linux 同时通过 JAR 校验。见 [Linux CI #28](https://github.com/chen209838-prog/thl2026/actions/runs/47683623543) |
 | `nativeCommanderDeathObserve` | 致死事件回调本身仍可取消。实际死亡在动画移除前入账，即使掉落事件被取消。掉落观察过程保留原版掉落清单 |
 | `nativeCommanderDeathUnload` | 队长和战地成员位于不同已加载区块。取消致死后的零生命状态与普通卸载保留队伍。实际确认死亡后动画期间卸载，账本经 NeoForge 异步写盘与重新打开后仍保留死亡记录。成员先加载，只恢复一次，保持 UUID、生命值、位置、装备与耐久 |
 | JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
 卸载专项以实体的 `UNLOADED_TO_CHUNK` 移除原因触发离开事件，使用真实磁盘账本和实体 NBT 重开。实际区块票据回收以及整合包独立进程的停服和重启见下表。
+
+## 本轮猪灵系 Brain 近卫专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| 本地 Java 21 与 NeoForge GameTest | Windows Gradle 守护进程回环受限。用已有 NeoForge 21.1.265 开发类路径直接编译与启动真实 GameTest，31 项必需测试通过。默认 Gradle 构建和 JAR 检查见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| `nativePiglinGuardBrain` | 队长接敌时保持护卫站位。原版 StartAttacking 事件受距离、高度和回位范围限制，超距清理追击。保留原有仇恨和赏物记忆 |
+| `nativePiglinBruteGuardBrain` | 两席左右路径、单格走廊前后站位和卸载清理。第三方或原版写入的其他行走目标保留 |
+| JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
 ## 待实机验收
 

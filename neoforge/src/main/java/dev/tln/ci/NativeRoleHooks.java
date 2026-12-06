@@ -4,6 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.bus.api.EventPriority;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -39,6 +41,7 @@ public final class NativeRoleHooks {
     private final NativeBanners banners=new NativeBanners();
     private final NativeRecruitmentOrders recruitment=new NativeRecruitmentOrders(banners,this::professionChanged);
     private final NativeMutantArrows mutantArrows=new NativeMutantArrows();
+    private final NativeBrainGuards brainGuards=new NativeBrainGuards();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(!Boolean.getBoolean("tln.ci.nativeLab")||ModList.get().isLoaded("kubejs"))return false;
@@ -52,6 +55,8 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::stopping);
         NeoForge.EVENT_BUS.addListener(hooks::damage);
         NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
+        NeoForge.EVENT_BUS.addListener(hooks::guardBrain);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,hooks::guardBrainTarget);
         NeoForge.EVENT_BUS.addListener(hooks::projectile);
         NeoForge.EVENT_BUS.addListener(hooks::explosion);
         NeoForge.EVENT_BUS.addListener(hooks::incoming);
@@ -101,7 +106,7 @@ public final class NativeRoleHooks {
         if(!(event.getLevel() instanceof ServerLevel level))return;
         skills.illusions.leave(event.getEntity());mutantArrows.leave(event.getEntity());
         if(!(event.getEntity() instanceof Mob mob))return;
-        pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);recruitment.cancel(mob);banners.leave(mob);
+        pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);recruitment.cancel(mob);banners.leave(mob);brainGuards.clearPost(mob);
         var reason=mob.getRemovalReason();
         if((mob.getPersistentData().getBoolean(NativeSquads.LIVE)||reason==Entity.RemovalReason.KILLED||reason==Entity.RemovalReason.DISCARDED)
                 &&NativeRecruitment.settleRemoval(mob,CombatWorldData.get(level.getServer())))return;
@@ -113,7 +118,7 @@ public final class NativeRoleHooks {
     }
     private void convert(LivingConversionEvent.Post event){
         if(!(event.getEntity() instanceof Mob old)||!(event.getOutcome() instanceof Mob next)||!(old.level() instanceof ServerLevel level))return;
-        skills.leave(old);recruitment.cancel(old);banners.leave(old);
+        skills.leave(old);recruitment.cancel(old);banners.leave(old);brainGuards.clearPost(old);
         if(NativeConversion.inherit(old,next,registry,CombatWorldData.get(level.getServer()))){
             if(old.getPersistentData().getBoolean(NativeLegacyImport.IMPORTED))next.getPersistentData().putBoolean(NativeLegacyImport.IMPORTED,true);
             pending.remove(next.getUUID());
@@ -156,6 +161,25 @@ public final class NativeRoleHooks {
     }
     private void explosion(ExplosionEvent.Detonate event){NativeSpecialSkills.explosion(event);}
     private void projectile(ProjectileImpactEvent event){NativeProjectileDefense.impact(event);}
+    private void guardBrain(EntityTickEvent.Pre event){
+        if(!(event.getEntity() instanceof AbstractPiglin mob)||!(mob.level() instanceof ServerLevel level))return;
+        var species=registry.species(NativeMobility.id(mob)).orElse(null);
+        if(species==null||!NativeBrainGuards.equipped(mob,species)){
+            brainGuards.clearPost(mob);
+            return;
+        }
+        boolean refresh=Math.floorMod(level.getServer().getTickCount()+mob.getUUID().hashCode(),20)==0;
+        brainGuards.tick(mob,species,CombatWorldData.get(level.getServer()),refresh,pos->NativeSquads.withinRegion(level,pos));
+    }
+    private void guardBrainTarget(LivingChangeTargetEvent event){
+        if(event.getTargetType()!=LivingChangeTargetEvent.LivingTargetType.BEHAVIOR_TARGET
+                ||event.getNewAboutToBeSetTarget()==null||!(event.getEntity() instanceof AbstractPiglin mob)
+                ||!(mob.level() instanceof ServerLevel level))return;
+        var species=registry.species(NativeMobility.id(mob)).orElse(null);
+        if(species!=null&&NativeBrainGuards.equipped(mob,species)
+                &&!NativeBrainGuards.permitsNewTarget(mob,species,CombatWorldData.get(level.getServer()),event.getNewAboutToBeSetTarget()))
+            event.setCanceled(true);
+    }
     private void skillCandidate(EntityTickEvent.Post event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         int tick=level.getServer().getTickCount();
@@ -182,11 +206,12 @@ public final class NativeRoleHooks {
         if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
     private void professionChanged(Mob mob){
+        brainGuards.clearPost(mob);
         skills.interrupt(mob);
         skills.recoverGuard(mob);
     }
     private void stopped(ServerStoppedEvent event){
-        skills.clear();bosses.clear();recruitment.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
+        skills.clear();bosses.clear();recruitment.clear();banners.clear();mutantArrows.clear();brainGuards.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void stopping(ServerStoppingEvent event){
         var server=event.getServer();

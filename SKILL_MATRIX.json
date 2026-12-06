@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "f24ff67a803727bee8aed722afa4c3c1545d9e0d",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47681764808"
+    "commit": "3691e2dc26d2c4804acb1ca8fc5116e462e963e8",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47683623543"
   },
   "counts": {
     "species": 29,
@@ -167,11 +167,11 @@
     {"species":"minecraft:piglin","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"golden_sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:piglin","id":"assault","name":"突击","tactic":"assault","profile":"advance","equipment":{"main":"golden_axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"brain_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:piglin","id":"crossbow","name":"弩手","tactic":"suppress","profile":"cover","equipment":{"main":"crossbow","off":"","armor":"light"},"weight":15,"leader":false,"route":"brain_maneuver","independentSkill":"pending","componentGameTests":[]},
-    {"species":"minecraft:piglin","id":"heavy","name":"重装","tactic":"guard","profile":"shield","equipment":{"main":"golden_sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:piglin","id":"heavy","name":"重装","tactic":"guard","profile":"shield","equipment":{"main":"golden_sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":["nativePiglinGuardBrain"]},
     {"species":"minecraft:piglin","id":"hunter","name":"猎手","tactic":"flank","profile":"flank","equipment":{"main":"crossbow","off":"golden_sword","armor":"light"},"weight":10,"leader":false,"route":"brain_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:piglin_brute","id":"captain","name":"战争统领","tactic":"command","profile":"rally","equipment":{"main":"golden_axe","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:piglin_brute","id":"berserker","name":"狂战士","tactic":"assault","profile":"advance","equipment":{"main":"golden_axe","off":"golden_axe","armor":"medium"},"weight":20,"leader":false,"route":"brain_maneuver","independentSkill":"pending","componentGameTests":[]},
-    {"species":"minecraft:piglin_brute","id":"guard","name":"禁卫","tactic":"guard","profile":"shield","equipment":{"main":"golden_axe","off":"shield","armor":"heavy"},"weight":15,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:piglin_brute","id":"guard","name":"禁卫","tactic":"guard","profile":"shield","equipment":{"main":"golden_axe","off":"shield","armor":"heavy"},"weight":15,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":["nativePiglinBruteGuardBrain"]},
     {"species":"minecraft:piglin_brute","id":"breaker","name":"破阵者","tactic":"breach","profile":"breach","equipment":{"main":"golden_axe","off":"","armor":"medium"},"weight":10,"leader":false,"route":"brain_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:piglin_brute","id":"executioner","name":"处决者","tactic":"flank","profile":"flank","equipment":{"main":"golden_sword","off":"","armor":"medium"},"weight":10,"leader":false,"route":"brain_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:wither_skeleton","id":"captain","name":"凋零队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
