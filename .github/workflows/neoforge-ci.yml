@@ -102,6 +102,9 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeSkillZoneAndSupport' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeOrders' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeManeuver' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultCharge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultDodge' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeWaterVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeAirVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeBossPhases' gametest-output.log
