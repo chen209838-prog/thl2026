@@ -5,7 +5,8 @@
 | 测试 | 结果 | 证据 |
 |---|---|---|
 | `main` 基线 | Java 构建、JAR 校验、21 项必需 NeoForge GameTest 通过 | [NeoForge CI #21](https://github.com/chen209838-prog/thl2026/actions/runs/47543036637) |
-| PR #1 上一轮源码与记录 `2530aa9a6a49390406698af8314f33aaafd2d416` | Linux Java 21 和 Gradle 9.2.1 的 `clean build`、JAR 校验、22 项必需 NeoForge GameTest 通过 | [NeoForge CI #23](https://github.com/chen209838-prog/thl2026/actions/runs/47580042901)、[构建及 GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47580042901/job/145862177395) |
+| PR #1 征召基线 `2530aa9a6a49390406698af8314f33aaafd2d416` | Linux Java 21 和 Gradle 9.2.1 的 `clean build`、JAR 校验、22 项必需 NeoForge GameTest 通过 | [NeoForge CI #23](https://github.com/chen209838-prog/thl2026/actions/runs/47580042901)、[构建及 GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47580042901/job/145862177395) |
+| PR #1 死亡和归属账本 `b2f9e969b62a68615c234fe0b3c4c371131dc982` | Linux Java 21 的 `clean build`、JAR 校验、23 项必需 NeoForge GameTest 通过 | [NeoForge CI #24](https://github.com/chen209838-prog/thl2026/actions/runs/47587313462)、[构建及 GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47587313462/job/145885272568) |
 | PR #1 静态及模拟回归 | JavaScript 语法及现有模拟回归通过，包括职业注册表一致性 | [静态和模拟 CI #22](https://github.com/chen209838-prog/thl2026/actions/runs/47580042819) |
 
 ## 基线 GameTest 覆盖
@@ -13,11 +14,11 @@
 | 项目 | 已通过的专项测试 | 验证边界 |
 |---|---|---|
 | 通用实体数据、目标和注册表 | `entityPersistence`、`combatTarget`、`nativeRegistry`、`nativePersistence` | NBT、真实实体目标与职业表结构 |
-| 队伍、职业与装备 | `nativeRecruitment`、`nativeSquad`、`nativeSquadGoals`、`nativeEquipment`、`nativeConversion`、`nativeLegacyImport` | 服务器测试场景的补员、双席、实体与账本 NBT 往返、回退及装备。完整专用服重启及跨区块待验证 |
+| 队伍、职业与装备 | `nativeRecruitment`、`nativeRecruitmentLifecycle`、`nativeSquad`、`nativeSquadGoals`、`nativeEquipment`、`nativeConversion`、`nativeLegacyImport` | 服务器测试场景的补员、双席、实体与账本 NBT 往返、回退及装备。完整专用服重启及跨区块待验证 |
 | 战术与技能 | `nativeSkillCasting`、`nativeSkillZoneAndSupport`、`nativeOrders`、`nativeManeuver`、`nativeWaterVolume`、`nativeAirVolume` | 部分动作、共享逻辑与介质判定 |
 | BOSS 和特殊生物 | `nativeBossPhases`、`nativeBossBar`、`nativeProjectileDefense`、`nativeChargeAndMount`、`nativeFangsAndArrow`、`nativeIllusionLifecycle` | 部分原生行为及血条。第三方模组去重、完整阶段实战与客户端视觉待验证 |
 
-## 本轮专项
+## 上一轮征召归属与死亡账本
 
 | 测试 | 结果与范围 |
 |---|---|
@@ -26,7 +27,17 @@
 | `nativeRecruitmentLifecycle` | 真实伤害死亡流程与 NeoForge 实体离开事件。覆盖取消死亡、卸载原因、同 UUID 的实体重载、`KILLED` 确认、世界账本序列化和一次性回退。核对生命、位置及装备耐久 |
 | JavaScript 回归 | KubeJS 脚本语法与 7 个 `tests/check*.js` 全通过，职业注册表保留 29 种生物和 146 个职业 |
 
-本轮最终本地日志包含 `All 23 required tests passed :)` 和 `BUILD SUCCESSFUL`。Linux 默认 Gradle 流程见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks)。GameTest 模拟卸载原因并实际重载实体，完整专用服两个区块分别卸载、停服与重启见下表。
+本地和 Linux CI #24 的最终日志均包含 `All 23 required tests passed :)` 和 `BUILD SUCCESSFUL`。GameTest 模拟卸载原因并实际重载实体，完整专用服两个区块分别卸载、停服与重启见下表。
+
+## 本轮近卫专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21、NeoForge 21.1.265、Gradle 9.2.1 | 本地 Windows 的 NeoForm 二进制补丁模式 `clean build runGameTestServer` 通过，25 项必需 GameTest 全部通过。Linux 默认 Gradle 流程见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| `nativeGuardIntercept` | 僵尸双近卫、目标 Goal 调度、同阵营与高度过滤、实际盾牌条件、追击和回援距离、卸载目标清理 |
+| `nativeGuardFormation` | 僵尸真实可达寻路，开阔地左右站位，单格走廊前后站位 |
+| `nativeRecruitment` | 在其他职业也空缺时先补第二个近卫席，既有装备保护及存档断言通过 |
+| JavaScript 回归 | KubeJS 语法及 7 个回归脚本全部通过 |
 
 ## 待实机验收
 

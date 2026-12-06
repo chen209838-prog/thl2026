@@ -45,14 +45,17 @@ public final class NativeRecruitmentTests {
         h.assertTrue(ledger.open(leader), "open squad");
         var seats = species.seats().keySet();
         for (var seat : seats) {
-            if (!seat.equals("guard#2")) h.assertTrue(ledger.claim(leader, seat, UUID.randomUUID(), seats), "reserve " + seat);
+            if (!seat.equals("guard#2") && !seat.equals("assault"))
+                h.assertTrue(ledger.claim(leader, seat, UUID.randomUUID(), seats), "reserve " + seat);
         }
         var registries = h.getLevel().registryAccess();
         var beforeClaim = ledger.save(new CompoundTag(), registries);
-        h.assertTrue(NativeRecruitment.fill(captain, species, ledger).orElse(null)==recruit, "fill second guard vacancy");
+        h.assertTrue(NativeRecruitment.fill(captain, species, ledger).orElse(null)==recruit, "fill second guard vacancy first");
         var promoted = MobState.read(recruit.getPersistentData()).orElseThrow();
         h.assertTrue(promoted.role().equals("guard") && promoted.stage() == 0 && promoted.tier() == 2
                 && ledger.owns(leader, "guard#2", recruit.getUUID()), "role and seat are distinct");
+        h.assertTrue(ledger.vacant(leader,"assault") && ledger.claim(leader,"assault",UUID.randomUUID(),seats),
+                "recruitment fills a guard seat before another vacant profession");
         h.assertTrue(NativeRecruitment.fill(captain, species, ledger).isEmpty()
                 && !ledger.claim(leader, "guard#3", UUID.randomUUID(), seats), "full roster and third guard denied");
         h.assertTrue(recruit.getMainHandItem() == equipment, "recruitment leaves equipment intact");

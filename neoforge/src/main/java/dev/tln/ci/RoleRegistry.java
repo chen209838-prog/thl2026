@@ -6,7 +6,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public final class RoleRegistry {
-    public record Role(String id, String name, String tactic, String main, String off, String armor, String profile, int weight) {}
+    public record Role(String id, String name, String tactic, String main, String off, String armor, String profile, int weight) {
+        boolean heavyGuard() { return tactic.equals("guard") && armor.equals("heavy") && off.equals("shield"); }
+    }
     public record Species(String id, String leader, boolean water, boolean neutral, List<Role> roles) {
         public Optional<Role> role(String id) { return roles.stream().filter(r -> r.id().equals(id)).findFirst(); }
         public Optional<Role> choose(int roll, boolean baby) {
@@ -23,7 +25,7 @@ public final class RoleRegistry {
             for (Role role : roles) {
                 if (role.id().equals(leader)) continue;
                 seats.put(role.id(), role.id());
-                if (role.tactic().equals("guard") && role.armor().equals("heavy") && role.off().equals("shield"))
+                if (role.heavyGuard())
                     seats.put(role.id() + "#2", role.id());
             }
             return Collections.unmodifiableMap(seats);
