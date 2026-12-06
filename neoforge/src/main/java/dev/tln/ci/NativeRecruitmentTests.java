@@ -50,13 +50,13 @@ public final class NativeRecruitmentTests {
         }
         var registries = h.getLevel().registryAccess();
         var beforeClaim = ledger.save(new CompoundTag(), registries);
-        h.assertTrue(NativeRecruitment.fill(captain, species, ledger).orElse(null)==recruit, "fill second guard vacancy first");
+        h.assertTrue(fill(captain, species, ledger).orElse(null)==recruit, "fill second guard vacancy first");
         var promoted = MobState.read(recruit.getPersistentData()).orElseThrow();
         h.assertTrue(promoted.role().equals("guard") && promoted.stage() == 0 && promoted.tier() == 2
                 && ledger.owns(leader, "guard#2", recruit.getUUID()), "role and seat are distinct");
         h.assertTrue(ledger.vacant(leader,"assault") && ledger.claim(leader,"assault",UUID.randomUUID(),seats),
                 "recruitment fills a guard seat before another vacant profession");
-        h.assertTrue(NativeRecruitment.fill(captain, species, ledger).isEmpty()
+        h.assertTrue(fill(captain, species, ledger).isEmpty()
                 && !ledger.claim(leader, "guard#3", UUID.randomUUID(), seats), "full roster and third guard denied");
         h.assertTrue(recruit.getMainHandItem() == equipment, "recruitment leaves equipment intact");
 
@@ -119,7 +119,7 @@ public final class NativeRecruitmentTests {
         new MobState(species.id(),species.leader(),1,3,Optional.of(leader),false).write(captain.getPersistentData());
         captain.getPersistentData().putBoolean(NativeSquads.LIVE,true);
         var data = new CombatWorldData();
-        h.assertTrue(data.open(leader) && NativeRecruitment.fill(captain,species,data).orElse(null)==recruit,
+        h.assertTrue(data.open(leader) && fill(captain,species,data).orElse(null)==recruit,
                 "initial conscription");
         var captainNbt = captain.saveWithoutId(new CompoundTag());
         var recruitNbt = recruit.saveWithoutId(new CompoundTag());
@@ -181,5 +181,12 @@ public final class NativeRecruitmentTests {
             NeoForge.EVENT_BUS.unregister(leave);
             throw failure;
         }
+    }
+
+    private static Optional<Mob> fill(Mob captain, RoleRegistry.Species species, CombatWorldData data) {
+        var settings = NativeCommandConfig.DEFAULTS;
+        return NativeRecruitment.plan(captain,species,data,settings).stream()
+                .filter(offer -> NativeRecruitment.enlist(captain,species,data,offer,settings.recruitRange()))
+                .map(NativeRecruitment.Offer::mob).findFirst();
     }
 }

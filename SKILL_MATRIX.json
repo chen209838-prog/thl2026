@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "b2f9e969b62a68615c234fe0b3c4c371131dc982",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47587313462"
+    "commit": "c6abb03d47671122544415e8fc4f7f72f9932bea",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47636321258"
   },
   "counts": {
     "species": 29,
@@ -78,7 +78,7 @@
     }
   ],
   "roles": [
-    {"species":"minecraft:zombie","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":["nativeOrders","nativeRecruitmentLifecycle"]},
+    {"species":"minecraft:zombie","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":["nativeOrders","nativeRecruitmentLifecycle","nativeRecruitmentSignal","nativeRecruitmentSignalCancellation"]},
     {"species":"minecraft:zombie","id":"assault","name":"突击","tactic":"assault","profile":"advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":["nativeManeuver"]},
     {"species":"minecraft:zombie","id":"control","name":"牵制","tactic":"control","profile":"pull","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":["nativeSkillCasting"]},
     {"species":"minecraft:zombie","id":"guard","name":"护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":["nativeSkillCasting","nativeEquipment","nativeRecruitment","nativeGuardIntercept","nativeGuardFormation"]},

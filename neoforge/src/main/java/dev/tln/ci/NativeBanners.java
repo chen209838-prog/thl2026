@@ -17,7 +17,9 @@ import java.util.*;
 public final class NativeBanners {
     private static final Logger LOGGER=LogUtils.getLogger();
     static final String OWNER="tln_ci_native_banner_owner";
-    private record Flag(Mob captain,Display.ItemDisplay display){}
+    private record Flag(Mob captain,Display.ItemDisplay display,long raised,long lower){
+        boolean signalling(){return lower>raised;}
+    }
     private final Map<UUID,Flag> flags=new LinkedHashMap<>();
     private final Set<UUID> creating=new HashSet<>();
     private final List<Entity> stale=new ArrayList<>();
@@ -37,19 +39,65 @@ public final class NativeBanners {
         if(entity instanceof Display.ItemDisplay&&entity.getPersistentData().hasUUID(OWNER)&&!creating.contains(entity.getUUID()))stale.add(entity);
     }
     void consider(Mob mob,RoleRegistry registry,int tick){
-        if(Math.floorMod(tick,20)!=Math.floorMod(mob.getUUID().hashCode(),20)||flags.size()>=64||flags.containsKey(mob.getUUID())||!mob.isAlive()||!captain(mob,registry)||!mob.getPersistentData().getBoolean(NativeEquipment.DONE)||!(mob.level() instanceof ServerLevel level))return;
-        var display=EntityType.ITEM_DISPLAY.create(level);if(display==null)return;
+        if(Math.floorMod(tick,20)==Math.floorMod(mob.getUUID().hashCode(),20))ensure(mob,registry);
+    }
+    private Flag ensure(Mob mob,RoleRegistry registry){
+        if(!mob.isAlive()||!captain(mob,registry)||!mob.getPersistentData().getBoolean(NativeEquipment.DONE)
+                ||!(mob.level() instanceof ServerLevel level))return null;
+        UUID owner=mob.getUUID();
+        var previous=flags.get(owner);
+        if(previous!=null){
+            if(previous.captain()==mob&&!previous.display().isRemoved()&&previous.display().level()==level)return previous;
+            flags.remove(owner);
+            if(!previous.display().isRemoved())previous.display().discard();
+        }
+        if(flags.size()>=64)return null;
+        var display=EntityType.ITEM_DISPLAY.create(level);if(display==null)return null;
         try{
             var n=new CompoundTag();var item=new CompoundTag();item.putString("id","minecraft:"+COLORS.getOrDefault(NativeBosses.id(mob),"gray")+"_banner");item.putInt("count",1);
             n.put("item",item);n.putString("item_display","fixed");n.putString("billboard","fixed");n.putInt("teleport_duration",5);n.putFloat("view_range",.75f);
             display.load(n);display.getPersistentData().putUUID(OWNER,mob.getUUID());
-            pose(mob,display);creating.add(display.getUUID());
-            if(level.addFreshEntity(display))flags.put(mob.getUUID(),new Flag(mob,display));
+            var flag=new Flag(mob,display,0,0);
+            pose(flag,level.getGameTime());creating.add(display.getUUID());
+            if(level.addFreshEntity(display)){flags.put(owner,flag);return flag;}
         }catch(RuntimeException e){display.discard();LOGGER.warn("TLN flag: {}",e.toString());}
         finally{creating.remove(display.getUUID());}
+        return null;
     }
-    private static void pose(Mob mob,Display.ItemDisplay display){
+    boolean beginSignal(Mob mob,long now,long due){
+        var flag=ensure(mob,CombatBootstrap.ROLES);
+        if(flag==null)return false;
+        var raised=new Flag(mob,flag.display(),now,due);
+        flags.put(mob.getUUID(),raised);
+        pose(raised,now);
+        mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND,true);
+        return true;
+    }
+    boolean signalPresent(Mob mob){
+        var flag=flags.get(mob.getUUID());
+        return flag!=null&&flag.captain()==mob&&flag.signalling()&&!flag.display().isRemoved()
+                &&flag.display().level()==mob.level();
+    }
+    void endSignal(Mob mob){
+        var raised=flags.get(mob.getUUID());
+        if(raised==null||raised.captain()!=mob||!raised.signalling()||raised.display().isRemoved())return;
+        var idle=new Flag(mob,raised.display(),0,0);
+        flags.put(mob.getUUID(),idle);
+        pose(idle,mob.level().getGameTime());
+    }
+    private static void pose(Flag flag,long now){
+        var mob=flag.captain();
+        var display=flag.display();
         double a=Math.toRadians(mob.getYRot()),back=Math.max(.34,mob.getBbWidth()*.48);
+        if(flag.signalling()){
+            double progress=Math.clamp((double)(now-flag.raised())/(flag.lower()-flag.raised()),0,1);
+            double sweep=Math.sin(progress*Math.PI*2);
+            double side=Math.max(.45,mob.getBbWidth()*.6)+sweep*.15;
+            display.moveTo(mob.getX()+Math.cos(a)*side-Math.sin(a)*.24,
+                    mob.getY()+mob.getBbHeight()*.96+.22,mob.getZ()+Math.sin(a)*side+Math.cos(a)*.24,
+                    mob.getYRot()+(float)(35*sweep),-25);
+            return;
+        }
         display.moveTo(mob.getX()+Math.sin(a)*back,mob.getY()+mob.getBbHeight()*.78,mob.getZ()-Math.cos(a)*back,mob.getYRot(),0);
     }
     void tick(int tick){
@@ -61,7 +109,7 @@ public final class NativeBanners {
             if(!m.isAlive()||m.isRemoved()||!captain(m,CombatBootstrap.ROLES)||d.isRemoved()||m.level()!=d.level()||!(m.level() instanceof ServerLevel level)||!level.hasChunkAt(m.blockPosition())){
                 it.remove();if(!d.isRemoved())d.discard();continue;
             }
-            pose(m,d);
+            pose(f,level.getGameTime());
         }
     }
     void leave(Mob mob){var f=flags.remove(mob.getUUID());if(f!=null&&!f.display().isRemoved())f.display().discard();}

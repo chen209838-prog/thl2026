@@ -5,41 +5,47 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 /** Existing mobs fill persistent vacancies without receiving a second equipment set. */
 final class NativeRecruitment {
     static final String ORIGINAL_ROLE = "tln_ci_native_original_role";
-    private static final int RANGE = 24;
+    record Offer(Mob mob, String seat) {}
     private record Candidate(Mob mob, MobState state) {}
 
     private NativeRecruitment() {}
 
-    static Optional<Mob> fill(Mob captain, RoleRegistry.Species species, CombatWorldData data) {
-        var leader = captain.getUUID();
-        if (!(captain.level() instanceof ServerLevel level) || !captain.isAlive()
-                || captain.isBaby() || !captain.getPersistentData().getBoolean(NativeSquads.LIVE)
-                || !data.hasSquad(leader) || data.memberCount() >= CombatWorldData.MAX_MEMBERS
-                || !NativeSquads.supports(species.id()) || NativeBosses.recognized(NativeMobility.id(captain))
-                || NativeMutantCompat.noReward(captain)) return Optional.empty();
-        var command = MobState.read(captain.getPersistentData()).orElse(null);
-        if (command == null || command.extra() || !command.species().equals(species.id())
-                || !command.role().equals(species.leader())) return Optional.empty();
+    static boolean commander(Mob captain, RoleRegistry.Species species, CombatWorldData data) {
+        var tag = captain.getPersistentData();
+        return captain.level() instanceof ServerLevel && captain.isAlive() && captain.isAddedToLevel() && !captain.isBaby()
+                && !captain.isPassenger() && !captain.isVehicle()
+                && tag.getBoolean(NativeSquads.LIVE) && data.hasSquad(captain.getUUID())
+                && NativeSquads.supports(species.id()) && species.id().equals(NativeMobility.id(captain))
+                && !NativeBosses.recognized(species.id()) && !NativeMutantCompat.noReward(captain)
+                && !species.leader().isEmpty() && MobState.read(tag).filter(state -> !state.extra()
+                && state.species().equals(species.id()) && state.role().equals(species.leader())).isPresent();
+    }
 
+    static List<Offer> plan(Mob captain, RoleRegistry.Species species, CombatWorldData data, NativeCommandConfig.Settings settings) {
+        int limit = Math.min(settings.batchSize(), CombatWorldData.MAX_MEMBERS - data.memberCount());
+        if (limit <= 0 || !commander(captain,species,data)) return List.of();
+        var level = (ServerLevel)captain.level();
+        var leader = captain.getUUID();
         var seats = species.seats();
         var vacant = seats.entrySet().stream().filter(seat -> data.vacant(leader, seat.getKey()))
                 .sorted(Comparator.comparing(seat -> !species.role(seat.getValue()).orElseThrow().heavyGuard()))
                 .toList();
-        if (vacant.isEmpty()) return Optional.empty();
+        if (vacant.isEmpty()) return List.of();
 
-        var candidates = level.getEntitiesOfClass(Mob.class, captain.getBoundingBox().inflate(RANGE), mob ->
-                mob != captain && mob.getType() == captain.getType() && mob.isAlive() && !mob.isBaby()
-                        && !mob.isPassenger() && !mob.isVehicle() && !mob.hasCustomName()
-                        && mob.isInWater() == captain.isInWater() && captain.distanceToSqr(mob) <= RANGE * RANGE
-                        && !NativeMutantCompat.noReward(mob) && !NativeLegacyImport.blocked(mob.getPersistentData()));
-        var available = candidates.stream().flatMap(mob -> available(mob,species).stream()).toList();
-        if (available.isEmpty()) return Optional.empty();
+        int range = settings.recruitRange();
+        var candidates = level.getEntitiesOfClass(Mob.class, captain.getBoundingBox().inflate(range),
+                mob -> nearbyCandidate(captain,mob,range));
+        var available = new ArrayList<>(candidates.stream().filter(mob -> data.recruitment(mob.getUUID()) == null)
+                .flatMap(mob -> available(mob,species).stream()).toList());
+        var offers = new ArrayList<Offer>(limit);
         for (var seat : vacant) {
             var role = species.role(seat.getValue()).orElseThrow();
             var preference = Comparator.comparing((Candidate candidate) ->
@@ -47,16 +53,35 @@ final class NativeRecruitment {
                     .thenComparing(candidate -> !candidate.state().role().equals(role.id()))
                     .thenComparingDouble(candidate -> captain.distanceToSqr(candidate.mob()))
                     .thenComparing(candidate -> candidate.mob().getUUID());
-            for (var candidate : available.stream().sorted(preference).toList()) {
-                var mob = candidate.mob();
-                var recruit = new CombatWorldData.Recruitment(leader, seat.getKey(), role.id(), candidate.state());
-                if (!data.claimRecruit(mob.getUUID(), recruit, seats.keySet())) continue;
-                apply(mob, recruit);
-                SquadGoals.install(mob, data, species);
-                return Optional.of(mob);
-            }
+            var candidate = available.stream().min(preference).orElse(null);
+            if (candidate == null) break;
+            offers.add(new Offer(candidate.mob(),seat.getKey()));
+            available.remove(candidate);
+            if (offers.size() == limit) break;
         }
-        return Optional.empty();
+        return List.copyOf(offers);
+    }
+
+    private static boolean nearbyCandidate(Mob captain, Mob mob, int range) {
+        return mob != captain && mob.level() == captain.level() && mob.getType() == captain.getType()
+                && mob.isAlive() && mob.isAddedToLevel() && !mob.isBaby() && !mob.isPassenger() && !mob.isVehicle()
+                && !mob.hasCustomName() && (mob.getTeam() == null || mob.getTeam() == captain.getTeam())
+                && mob.isInWater() == captain.isInWater() && captain.distanceToSqr(mob) <= range * range
+                && !NativeMutantCompat.noReward(mob) && !NativeLegacyImport.blocked(mob.getPersistentData());
+    }
+
+    static boolean enlist(Mob captain, RoleRegistry.Species species, CombatWorldData data, Offer offer, int range) {
+        if (!commander(captain,species,data) || !nearbyCandidate(captain,offer.mob(),range)) return false;
+        var seats = species.seats();
+        var role = seats.get(offer.seat());
+        if (role == null || !data.vacant(captain.getUUID(),offer.seat())) return false;
+        var candidate = available(offer.mob(),species).orElse(null);
+        if (candidate == null) return false;
+        var recruit = new CombatWorldData.Recruitment(captain.getUUID(),offer.seat(),role,candidate.state());
+        if (!data.claimRecruit(offer.mob().getUUID(),recruit,seats.keySet())) return false;
+        apply(offer.mob(),recruit);
+        SquadGoals.install(offer.mob(),data,species);
+        return true;
     }
 
     private static Optional<Candidate> available(Mob mob,RoleRegistry.Species species){

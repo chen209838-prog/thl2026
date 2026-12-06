@@ -26,6 +26,9 @@ public final class SquadGoals {
         var cs=MobState.read(captain.getPersistentData()).orElse(null);
         return cs!=null&&!cs.extra()&&cs.species().equals(species.id())&&cs.role().equals(species.leader())&&captain.getPersistentData().getBoolean(NativeSquads.LIVE)?captain:null;
     }
+    static boolean withinGuardRadius(Mob captain,LivingEntity target){
+        return captain.distanceToSqr(target)<=36 && Math.abs(captain.getY()-target.getY())<=3;
+    }
     static Vec3 offset(String tactic,float yaw){
         double side=0,forward=0;
         switch(tactic){
@@ -146,7 +149,6 @@ public final class SquadGoals {
         @Override public void stop(){if(moving){if(species.id().equals("minecraft:blaze"))mob.getMoveControl().setWantedPosition(mob.getX(),mob.getY(),mob.getZ(),0);else mob.getNavigation().stop();}moving=false;destination=null;guardPath=null;}
     }
     static final class GuardTarget extends Goal{
-        private static final double INTERCEPT=8, LEASH=12, RETURN_RADIUS=4, VERTICAL=3;
         private static final int SCAN_INTERVAL=10;
         private final Mob mob;
         private final CombatWorldData data;
@@ -165,10 +167,11 @@ public final class SquadGoals {
             return found!=null&&mob.isInWater()==NativeMobility.water(species.id())
                     &&found.isInWater()==mob.isInWater()?found:null;
         }
-        private boolean inRange(LivingEntity target,double range){
+        private boolean inRange(LivingEntity target,int range,NativeCommandConfig.Settings settings){
             return target!=null&&target.isInWater()==captain.isInWater()
-                    && captain.distanceToSqr(target)<=range*range&&mob.distanceToSqr(target)<=LEASH*LEASH
-                    && Math.abs(target.getY()-captain.getY())<=VERTICAL&&NativeSkills.enemy(mob,target)
+                    && captain.distanceToSqr(target)<=range*range
+                    && mob.distanceToSqr(target)<=settings.pursuitRange()*settings.pursuitRange()
+                    && Math.abs(target.getY()-captain.getY())<=settings.verticalRange()&&NativeSkills.enemy(mob,target)
                     && !NativeIllusions.illusion(target)&&!NativeSkills.allied(captain,target);
         }
         @Override public boolean canUse(){captain=commander();return captain!=null;}
@@ -181,33 +184,35 @@ public final class SquadGoals {
         }
         @Override public void tick(){
             if(captain==null)return;
+            var settings=NativeCommandConfig.current();
+            int leash=settings.pursuitRange(), intercept=settings.interceptRange(), vertical=settings.verticalRange();
             double distance=mob.distanceToSqr(captain);
             if(assigned!=null){
-                if(mob.getTarget()==assigned&&distance<=LEASH*LEASH&&inRange(assigned,LEASH))return;
+                if(mob.getTarget()==assigned&&distance<=leash*leash&&inRange(assigned,leash,settings))return;
                 clearAssigned();
                 returning=true;
             }
             var current=mob.getTarget();
             if(current!=null){
-                if(distance<=LEASH*LEASH&&inRange(current,LEASH))return;
+                if(distance<=leash*leash&&inRange(current,leash,settings))return;
                 if(mob.tickCount<nextScan)return;
                 nextScan=mob.tickCount+SCAN_INTERVAL;
                 mob.setTarget(null);
                 if(mob.getTarget()!=null)return;
             }
-            if(distance>LEASH*LEASH)returning=true;
-            if(returning&&distance>RETURN_RADIUS*RETURN_RADIUS)return;
+            if(distance>leash*leash)returning=true;
+            if(returning&&distance>settings.returnRadius()*settings.returnRadius())return;
             returning=false;
             if(mob.tickCount<nextScan)return;
             nextScan=mob.tickCount+SCAN_INTERVAL;
 
             var target=captain.getTarget();
-            if(!inRange(target,INTERCEPT)){
+            if(!inRange(target,intercept,settings)){
                 target=captain.getLastHurtByMob();
-                if(captain.tickCount-captain.getLastHurtByMobTimestamp()>60||!inRange(target,INTERCEPT)){
+                if(captain.tickCount-captain.getLastHurtByMobTimestamp()>60||!inRange(target,intercept,settings)){
                     var level=(ServerLevel)mob.level();
-                    target=level.getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(INTERCEPT,VERTICAL,INTERCEPT),
-                                    enemy->NativeBrainTactics.target(enemy)==captain&&inRange(enemy,INTERCEPT)).stream()
+                    target=level.getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(intercept,vertical,intercept),
+                                    enemy->NativeBrainTactics.target(enemy)==captain&&inRange(enemy,intercept,settings)).stream()
                             .min(Comparator.comparingDouble(captain::distanceToSqr)).orElse(null);
                 }
             }
@@ -231,6 +236,10 @@ public final class SquadGoals {
             var captain=leader(mob,data,species);if(captain==null)return null;
             var t=captain.getTarget();
             if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||NativeSkills.allied(mob,t)||!mob.canAttack(t)||mob.distanceToSqr(t)>16*16||!mob.getSensing().hasLineOfSight(t))return null;
+            // Guards must not inherit a target outside the captain's protection radius.
+            var memberState=MobState.read(mob.getPersistentData()).orElse(null);
+            if(memberState!=null&&species.role(memberState.role()).map(r->r.tactic().equals("guard")).orElse(false)
+                    &&!withinGuardRadius(captain,t))return null;
             if(t instanceof Player p&&(p.isCreative()||p.isSpectator()))return null;
             if(NativeMobility.water(species.id())&&(!mob.isInWater()||!t.isInWater()))return null;
             var state=MobState.read(t.getPersistentData()).orElse(null);

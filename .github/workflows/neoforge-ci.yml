@@ -83,6 +83,8 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeSquad' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeRecruitment' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeRecruitmentLifecycle' gametest-output.log
+          grep -E 'TLN_GAMETEST_PASS nativeRecruitmentSignal$' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeRecruitmentSignalCancellation' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSquadGoals' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeGuardIntercept' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeGuardFormation' gametest-output.log

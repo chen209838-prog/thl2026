@@ -29,15 +29,25 @@
 
 本地和 Linux CI #24 的最终日志均包含 `All 23 required tests passed :)` 和 `BUILD SUCCESSFUL`。GameTest 模拟卸载原因并实际重载实体，完整专用服两个区块分别卸载、停服与重启见下表。
 
-## 本轮近卫专项
+## 上一轮近卫专项
 
 | 测试 | 结果与范围 |
 |---|---|
-| Java 21、NeoForge 21.1.265、Gradle 9.2.1 | 本地 Windows 的 NeoForm 二进制补丁模式 `clean build runGameTestServer` 通过，25 项必需 GameTest 全部通过。Linux 默认 Gradle 流程见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| Java 21、NeoForge 21.1.265、Gradle 9.2.1 | 本地 Windows 和 [Linux CI #25](https://github.com/chen209838-prog/thl2026/actions/runs/47636321258) 均通过构建、JAR 校验和 25 项必需 GameTest |
 | `nativeGuardIntercept` | 僵尸双近卫、目标 Goal 调度、同阵营与高度过滤、实际盾牌条件、追击和回援距离、卸载目标清理 |
 | `nativeGuardFormation` | 僵尸真实可达寻路，开阔地左右站位，单格走廊前后站位 |
 | `nativeRecruitment` | 在其他职业也空缺时先补第二个近卫席，既有装备保护及存档断言通过 |
 | JavaScript 回归 | KubeJS 语法及 7 个回归脚本全部通过 |
+
+## 本轮旗帜征召专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| 本地 Windows `clean build runGameTestServer` | Java 21、NeoForge 21.1.265、Gradle 9.2.1，使用 NeoForm 二进制补丁模式。27 项必需 GameTest 全部通过。Linux 默认流程见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| `nativeRecruitmentSignal` | NeoForge 加载并生成服务端配置。真实红旗显示实体举起，前摇期间保留空席，结束按批次上限补入双近卫，两次结算调用不会重复分配 |
+| `nativeRecruitmentSignalCancellation` | 真实伤害事件取消信号，保持冷却。候选超出范围、席位竞争和队长卸载均会使待定征召失效。冷却通过实体 NBT 往返 |
+| `nativeSquadGoals` | 保留并运行主分支新增的近卫目标共享断言，覆盖距离边界和高度差。见 [主分支 CI #26](https://github.com/chen209838-prog/thl2026/actions/runs/47651625093) |
+| JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
 ## 待实机验收
 

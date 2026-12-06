@@ -35,6 +35,7 @@ public final class NativeRoleHooks {
     private final NativeSkills skills=new NativeSkills();
     private final NativeBosses bosses=new NativeBosses();
     private final NativeBanners banners=new NativeBanners();
+    private final NativeRecruitmentOrders recruitment=new NativeRecruitmentOrders(banners,this::professionChanged);
     private final NativeMutantArrows mutantArrows=new NativeMutantArrows();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
@@ -96,7 +97,7 @@ public final class NativeRoleHooks {
         if(!(event.getLevel() instanceof ServerLevel level))return;
         skills.illusions.leave(event.getEntity());mutantArrows.leave(event.getEntity());
         if(!(event.getEntity() instanceof Mob mob))return;
-        pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);banners.leave(mob);
+        pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);recruitment.cancel(mob);banners.leave(mob);
         var reason=mob.getRemovalReason();
         if(reason!=Entity.RemovalReason.KILLED&&reason!=Entity.RemovalReason.DISCARDED)return;
         if(NativeRecruitment.settleRemoval(mob,CombatWorldData.get(level.getServer())))return;
@@ -107,7 +108,7 @@ public final class NativeRoleHooks {
     }
     private void convert(LivingConversionEvent.Post event){
         if(!(event.getEntity() instanceof Mob old)||!(event.getOutcome() instanceof Mob next)||!(old.level() instanceof ServerLevel level))return;
-        skills.leave(old);banners.leave(old);
+        skills.leave(old);recruitment.cancel(old);banners.leave(old);
         if(NativeConversion.inherit(old,next,registry,CombatWorldData.get(level.getServer()))){
             if(old.getPersistentData().getBoolean(NativeLegacyImport.IMPORTED))next.getPersistentData().putBoolean(NativeLegacyImport.IMPORTED,true);
             pending.remove(next.getUUID());
@@ -135,6 +136,7 @@ public final class NativeRoleHooks {
     private void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
         skills.interrupt(event.getEntity());
+        if(event.getEntity() instanceof Mob mob)recruitment.cancel(mob);
         if(event.getSource().getDirectEntity() instanceof Projectile arrow)NativeArrowEffects.hit(arrow,event.getEntity(),registry);
     }
     private void explosion(ExplosionEvent.Detonate event){NativeSpecialSkills.explosion(event);}
@@ -144,18 +146,20 @@ public final class NativeRoleHooks {
         int tick=level.getServer().getTickCount();
         if(NativeIllusions.illusion(mob))return;
         var tag=mob.getPersistentData();
-        boolean captain=tag.getBoolean(NativeSquads.LIVE);
-        if(mob.isAlive()&&(captain||tag.contains(NativeRecruitment.ORIGINAL_ROLE))
-                &&Math.floorMod(tick+mob.getUUID().hashCode(),40)==0){
+        if(mob.isAlive()&&Math.floorMod(tick+mob.getUUID().hashCode(),20)==0
+                &&(tag.getBoolean(NativeSquads.LIVE)||tag.contains(NativeRecruitment.ORIGINAL_ROLE))){
             var data=CombatWorldData.get(level.getServer());
             if(NativeRecruitment.reconcile(mob,data))professionChanged(mob);
-            if(captain&&!Boolean.getBoolean("tln.ci.importLegacy"))
-                MobState.read(tag).flatMap(s->registry.species(s.species()))
-                        .flatMap(species->NativeRecruitment.fill(mob,species,data)).ifPresent(this::professionChanged);
+            if(tag.getBoolean(NativeSquads.LIVE)&&!Boolean.getBoolean("tln.ci.importLegacy"))
+                MobState.read(tag).flatMap(s->registry.species(s.species())).ifPresent(species->{
+                    if(recruitment.consider(mob,species,data,NativeCommandConfig.current(),level.getGameTime()))
+                        professionChanged(mob);
+                });
         }
         if(Math.floorMod(tick+mob.getUUID().hashCode(),20)==0){NativeMutantCompat.identify(mob);NativeMutantCompat.lifecycle(mob);}
         if(mob.getPersistentData().contains(MobState.KEY)){
-            skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);
+            if(!recruitment.signalling(mob))skills.consider(mob,registry,tick);
+            banners.consider(mob,registry,tick);
             if(Math.floorMod(tick+mob.getUUID().hashCode(),40)==0&&NativeBrainTactics.supports(NativeBosses.id(mob)))
                 MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
         }
@@ -166,10 +170,11 @@ public final class NativeRoleHooks {
         skills.recoverGuard(mob);
     }
     private void stopped(ServerStoppedEvent event){
-        skills.clear();bosses.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
+        skills.clear();bosses.clear();recruitment.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);
+        recruitment.tick(server.overworld().getGameTime());
         skills.tick(server.getTickCount());banners.tick(server.getTickCount());mutantArrows.tick();
         var removed=removals.values().iterator();while(removed.hasNext()){
             var r=removed.next();if(r.server()!=server)continue;removed.remove();
