@@ -95,6 +95,8 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativePiglinBruteGuardBrain' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeDrownedGuardFormation' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeDrownedGuardIntercept' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombifiedPiglinGuardNeutral' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombifiedPiglinGuardReturn' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeConversion' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkillCasting' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkillZoneAndSupport' gametest-output.log

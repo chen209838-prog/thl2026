@@ -95,6 +95,7 @@ public final class NativeSkills {
     }
     private static boolean eligible(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||range(profile)<0||source.distanceToSqr(target)>range(profile))return false;
+        if(NativeNeutralGuard.holdsPosition(source))return false;
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
         if(profile.equals("boss_illusion"))return NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)||NativeBosses.id(source).equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility");

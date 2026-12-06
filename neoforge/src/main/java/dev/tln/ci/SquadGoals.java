@@ -6,6 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.pathfinder.Path;
@@ -95,6 +96,8 @@ public final class SquadGoals {
             mob.targetSelector.addGoal(0,new GuardTarget(mob,data,species));
         if(mob instanceof Drowned drowned&&mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof NativeDrownedGuard))
             mob.goalSelector.addGoal(4,new NativeDrownedGuard(drowned,species,data,pos->NativeSquads.withinRegion((ServerLevel)mob.level(),pos)));
+        if(mob instanceof ZombifiedPiglin piglin&&mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof NativeNeutralGuard))
+            mob.goalSelector.addGoal(1,new NativeNeutralGuard(piglin,species,data,pos->NativeSquads.withinRegion((ServerLevel)mob.level(),pos)));
     }
     static final class Follow extends Goal{
         private final Mob mob;private final CombatWorldData data;private final RoleRegistry.Species species;
@@ -111,6 +114,7 @@ public final class SquadGoals {
             guardPath=null;
             if(mob.getTarget()!=null||mob.isPassenger()||mob.isVehicle())return null;
             if(mob instanceof Drowned&&equippedGuard(mob,species))return null;
+            if(NativeNeutralGuard.equipped(mob,species))return null;
             var captain=leader(mob,data,species);if(captain==null)return null;
             boolean water=NativeMobility.water(species.id());
             if(water?(!mob.isInWater()||!captain.isInWater()):(mob.isInWater()||captain.isInWater()))return null;

@@ -9,6 +9,7 @@
 | 双重装近卫 | 两个独立席位优先补满。标准 Goal AI 的非中立持盾近卫主动拦截，追击受队长距离约束，优先走到左右席位，窄道改用前后站位。僵尸 GameTest 已验证 |
 | 猪灵系近卫 | 持盾猪灵与猪灵蛮兵通过 Brain 行走记忆靠位。可以接战原版已许可的目标，超距停止追击。保留仇恨记忆和躲避、拾物行为，专项 GameTest 已验证 |
 | 溺尸双近卫 | 利用原版游泳导航靠位，位点和路径逐格校验实际水面高度。水中双席、目标离水停追和回位使用专用护卫目标 |
+| 僵尸猪灵禁卫 | 双席使用可达地面路线。仅原版已有合法仇恨且位于护卫范围时允许追击。超距时移动目标优先，原有攻击对象与仇恨计时继续由原版处理 |
 | 临时改职 | 保留原装备与出生阶段。格挡仍要求实体已有盾牌。指挥官退役或成员转化后恢复原职业 |
 
 146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, three creeper roles share two movement primitives, decoys are visual/retreat only, shulker anchor closes peek without custom relocation, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.

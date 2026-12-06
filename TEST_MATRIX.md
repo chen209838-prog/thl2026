@@ -69,13 +69,22 @@
 | `nativePiglinBruteGuardBrain` | 两席左右路径、单格走廊前后站位和卸载清理。第三方或原版写入的其他行走目标保留 |
 | JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
-## 本轮溺尸水下护卫专项
+## 上一轮溺尸水下护卫专项
 
 | 测试 | 结果与范围 |
 |---|---|
-| 本地 Java 21 与 NeoForge GameTest | 使用 NeoForge 21.1.265 开发类路径直接编译并启动，33 项必需测试全部通过。Linux 默认 Gradle 构建及 JAR 见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| 本地 Java 21 与 NeoForge GameTest | 本地和 Linux 的 33 项必需测试均通过。Gradle 默认构建和 JAR 校验见 [Linux CI #30](https://github.com/chen209838-prog/thl2026/actions/runs/47709540786) |
 | `nativeDrownedGuardFormation` | 真实原版游泳导航。左右两条可达路线及单格水道前后站位。浅水不能容纳实体时恢复普通导航。夜间普通溺尸可上浮，执勤近卫保持水下 |
 | `nativeDrownedGuardIntercept` | 同阵营与高度过滤。敌人位于水中时可拦截，离水后停止追击。游戏运行中实际游向原护卫席 |
+| JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
+
+## 本轮中立僵尸猪灵专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| 本地 Java 21 与 NeoForge GameTest | 使用 NeoForge 21.1.265 的开发类路径直接编译并启动，35 项必需测试全部通过。默认 Gradle 构建和 JAR 校验见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| `nativeZombifiedPiglinGuardNeutral` | 双席可达路径。队长选中附近的测试玩家时，平静近卫保持原状。玩家实际打击后，原版受击目标选择确立近卫的合法目标 |
+| `nativeZombifiedPiglinGuardReturn` | 怪物实际打击和原版仇恨计时。追击越界后护卫回位目标接管移动，保留当前目标与仇恨。回援范围内恢复接敌，队长卸载后释放护卫任务。原版仇恨自然清除 |
 | JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
 ## 待实机验收

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "d911f1309c5108e79fd84ba7f0138340731ce515",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47704941873"
+    "commit": "0a6248ed25e27eaea5b73712d69635d321bc7904",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47709540786"
   },
   "counts": {
     "species": 29,
@@ -207,7 +207,7 @@
     {"species":"minecraft:zombified_piglin","id":"captain","name":"亡灵队长","tactic":"command","profile":"rally","equipment":{"main":"golden_sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:zombified_piglin","id":"revenge","name":"复仇者","tactic":"flank","profile":"flank","equipment":{"main":"golden_sword","off":"golden_sword","armor":"light"},"weight":20,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:zombified_piglin","id":"blood","name":"血刃战士","tactic":"assault","profile":"advance","equipment":{"main":"golden_axe","off":"","armor":"medium"},"weight":15,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
-    {"species":"minecraft:zombified_piglin","id":"guard","name":"不死禁卫","tactic":"guard","profile":"shield","equipment":{"main":"golden_sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:zombified_piglin","id":"guard","name":"不死禁卫","tactic":"guard","profile":"shield","equipment":{"main":"golden_sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":["nativeZombifiedPiglinGuardNeutral","nativeZombifiedPiglinGuardReturn"]},
     {"species":"minecraft:zombified_piglin","id":"hunter","name":"灵魂猎手","tactic":"flank","profile":"flank","equipment":{"main":"golden_sword","off":"soul_lantern","armor":"light"},"weight":10,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:guardian","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"","off":"","armor":"none"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:guardian","id":"sniper","name":"狙击","tactic":"sniper","profile":"water_retreat","equipment":{"main":"","off":"","armor":"none"},"weight":20,"leader":false,"route":"swim","independentSkill":"pending","componentGameTests":[]},
