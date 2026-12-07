@@ -101,7 +101,7 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| 本地 Java 21 与 NeoForge 21.1.265 | 直接编译与真实 GameTest 通过，46 项必需测试。Gradle 默认构建与 JAR 记录见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| Java 21 与 NeoForge 21.1.265 | 本地直接编译及 Linux Gradle 9.2.1 构建均通过。46 项必需 GameTest 全部通过，CI 校验并上传开发 JAR。见 [CI 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47721934502/job/146311330936) 与 [构建产物](https://github.com/chen209838-prog/thl2026/actions/runs/47721934502/artifacts/16018440131) |
 | `nativeZombieControlHit` | 通过原有角色分配和真实锁链装备触发，验证前摇、主手挥动、实际减速与移动、共享保护冷却及恢复期间的移动控制 |
 | `nativeZombieControlDodge`、`nativeZombieControlCover`、`nativeZombieControlWall` | 瞄准线固定，目标侧步可以躲避。中间友军拦下链条时双方无伤无控制，前摇中增加墙体可阻挡技能 |
 | `nativeZombieControlGap` | 减速可以沿开放视线命中，有缺口的地面阻止牵引位移 |
