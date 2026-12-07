@@ -8,7 +8,7 @@
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 10,
+    "serverVerifiedIndependentSkills": 11,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -109,6 +109,10 @@
     "husk_captain_sand_signal": {
       "source": "NativeHuskCaptain.java",
       "behavior": "尸壳队长持剑挥号令，账本校验有效队员后为其设置实际敌人目标和限时指令；含前摇、中断、边界与持久冷却"
+    },
+    "drowned_captain_tidal_signal": {
+      "source": "NativeDrownedCaptain.java",
+      "behavior": "持三叉戟的溺尸队长仅在水下向登记且水路可达的溺尸队员下达真实目标；含水域复核、前摇、中断和持久冷却"
     }
   },
   "additionalComponents": [
@@ -370,9 +374,14 @@
       },
       "weight": 5,
       "leader": true,
-      "route": "command",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "drowned_captain_tidal_signal",
+      "independentSkill": "server_verified",
+      "componentGameTests": [
+        "nativeDrownedCaptainTidalSignal",
+        "nativeDrownedCaptainWaterBoundary",
+        "nativeDrownedCaptainUnreachableSquad",
+        "nativeDrownedCaptainInterrupt"
+      ]
     },
     {
       "species": "minecraft:drowned",
