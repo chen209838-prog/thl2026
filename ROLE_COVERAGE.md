@@ -13,7 +13,7 @@
 | minecraft:husk | 沙漠牵制 | `sand_zone` | `NativeHuskControl` 链缚扇击；本地与 CI #46 全套 64 项服务端 GameTest 通过 |
 | minecraft:husk | 沙漠护卫 | `shield` | `NativeHuskGuard` 盾牌格挡后铁剑反击；本地与 CI #48 全套 68 项服务端 GameTest 通过 |
 | minecraft:husk | 沙漠攻坚 | `breach` | `NativeHuskBreach` 镐斧交替破障；CI #59 全套 74 项服务端 GameTest 通过 |
-| minecraft:drowned | 深海队长 | `rally` | 通用技能原型；非完整职业技能 |
+| minecraft:drowned | 深海队长 | `rally` | `NativeDrownedCaptain` 水下三叉戟号令；4 项真实服务端 GameTest，本地全套 81/81 通过，CI 待运行 |
 | minecraft:drowned | 深海突击 | `water_advance` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:drowned | 深海牵制 | `pull` | 通用技能原型；非完整职业技能 |
 | minecraft:drowned | 深海护卫 | `shield` | 已有盾牌格挡原型 |
