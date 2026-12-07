@@ -157,6 +157,9 @@ public final class NativeSkills {
                     ()->new NativeZombieAssault(source,pos->region.test(level,pos)));
         if(NativeZombieControl.handles(source,profile))
             return beginProfession(source,target,NativeZombieControl.class,()->new NativeZombieControl(source));
+        if(NativeZombieGuard.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeZombieGuard.class,
+                    ()->new NativeZombieGuard(source,(world,pos)->region.test(world,pos)));
         if(NativeZombieBreach.handles(source,profile)&&source.level() instanceof ServerLevel level&&breachProbes<MAX_STARTS_PER_TICK){
             breachProbes++;
             if(beginProfession(source,target,NativeZombieBreach.class,()->new NativeZombieBreach(source,level,region,barricades)))return true;
