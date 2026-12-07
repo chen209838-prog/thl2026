@@ -237,10 +237,12 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| Java 21 / NeoForge 21.1.265 | 本地直接编译并运行真实 headless `GameTestServer`，84/84 项完整回归通过，新增三项溺尸突击专项全绿。GitHub Actions 和 Gradle/JAR CI 待提交后运行。日志：`work/breach-direct-gametest.log` |
+| Java 21 / NeoForge 21.1.265 | 本地与 GitHub Actions #88 真实 headless `GameTestServer` 均通过 84/84；NeoForge CI 的 Gradle clean build、bootstrap JAR 校验成功，策略 CI #190 通过。见 [NeoForge CI #88](https://github.com/chen209838-prog/thl2026/actions/runs/47922370512)、[策略 CI #190](https://github.com/chen209838-prog/thl2026/actions/runs/47922370469)、[构建工件](https://github.com/chen209838-prog/thl2026/actions/runs/47922370512/artifacts/16105992880)、[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47922370512/artifacts/16106690373)，本地日志：`work/breach-direct-gametest.log` |
 | `nativeDrownedAssaultTidalCharge` | 在水中使用真实三叉戟和锁定航线突进，验证实体位移、真实近战伤害、前摇不造成伤害、恢复和冷却 NBT 重载。 |
 | `nativeDrownedAssaultWaterRulesAndInterrupt` | 无三叉戟、干燥目标均拒绝技能；真实受击中断前摇，不产生输出伤害；冷却跨保存/加载保留。 |
 | `nativeDrownedAssaultDodge` | 前摇期间横向闪避，未受冲锋伤害，技能及时取消并进入有限恢复。 |
 
 完整服务端专项尚未覆盖客户端动作、联机同步及 Enhanced AI/Improved Mobs 的寻路共存；这三项仍须实机验收。
+
+CI #87 曾因既有溺尸队长测试要求“信号前目标为空”而失败；原版 AI 可在此时自然选敌。测试已修正为检查是否存在真正的队长指令标记，CI #88 和本地 84/84 均通过。
 
