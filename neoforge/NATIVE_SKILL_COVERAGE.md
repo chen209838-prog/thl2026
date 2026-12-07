@@ -18,6 +18,10 @@ The ordinary zombie assault requires the axe from its existing profession kit an
 
 The ordinary zombie controller requires its actual main-hand chain and a grounded enemy 2.5 to 5 blocks away within one block of height difference. It raises its arms for 14 ticks, then swings the chain once along its initial aim. The first block or living hitbox can stop the chain. A valid hit applies 30 ticks of Slowness I and a short horizontal pull when the floor and collision checks pass. The pull accounts for ground friction, momentum along the pull direction and knockback resistance. The action uses the shared target control protection, 10 ticks of recovery and a persisted 200-tick cooldown. The zombie villager retains the original utility pull.
 
+## 尸壳队长沙令
+
+`minecraft:husk/captain` 使用独立 `NativeHuskCaptain` 号令，不复用僵尸队长吸收效果。队长必须是持久账本中的有效尸壳队长并持有注册表铁剑；目标须为合法敌对单位，范围不超过 12 格、垂直差不超过 3 格且区域允许。挥剑前摇 20 tick 后，重新核对 8 格内最多四名仍占有有效职业席位的账本队员，为他们设置真实目标并写入 100 tick 指令标记。队员离开范围或账本失效会阻止开始/完成；受击中断动作，260 tick 技能冷却写入实体数据。此技能不产生吸收或额外战利品。三项 NeoForge GameTest 覆盖账本、非登记队员排除、重复施令、前摇、越界取消、受击中断与 NBT 冷却。本地完整 headless GameTest 77/77 通过；GitHub CI 待本轮提交后复验。
+
 ## 尸壳沙缚扇击
 
 `minecraft:husk/control` retains its configured chain-and-lead kit and `sand_zone` profile but dispatches into an independent profession Goal. A valid target is hostile, visible, in-region, 2–4.5 blocks away and within 1.5 blocks vertically. The husk locks its facing, holds a 16-tick raised-arm windup and then swings a real chain strike through a 104-degree forward arc. Up to three hostile hitboxes can receive vanilla melee damage, 50 ticks of Slowness III and 30 ticks of Blindness; control protection lasts 80 ticks. Allied mobs, bosses, walls, targets outside the strike arc and invalid cast states are excluded. Damage, target loss or motion cancels into 12 ticks of recovery. The 240-tick cooldown is stored in entity NBT. Four server GameTests cover real hit/effects, equipment/faction/boss/height/region/LOS rules, dodge, interruption, target loss and cooldown persistence.
