@@ -105,6 +105,9 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeZombieGuardRulesAndRecovery' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieCaptainRally' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieCaptainInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainSandSignal' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainMemberBoundary' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultSweep' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultRulesAndInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultDodge' gametest-output.log
