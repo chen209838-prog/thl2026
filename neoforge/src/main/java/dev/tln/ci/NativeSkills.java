@@ -14,10 +14,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import java.util.*;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Bounded experimental utility skill engine. Native attacks and base attributes stay untouched. */
@@ -36,14 +38,19 @@ public final class NativeSkills {
     private final Map<UUID,NativeProfessionGoal> professions=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
     private final Map<UUID,Mob> guards=new LinkedHashMap<>();
-    private final BiPredicate<ServerLevel,BlockPos> assaultRegion;
+    private final BiPredicate<ServerLevel,BlockPos> region;
+    private final Predicate<BlockState> barricades;
     final NativeIllusions illusions=new NativeIllusions();
-    private int startTick=Integer.MIN_VALUE, starts, assaultProbes;
+    private int startTick=Integer.MIN_VALUE, starts, assaultProbes, breachProbes;
 
     public NativeSkills(){this(NativeSquads::withinRegion);}
 
     // GameTest structures sit outside the pack's playable overworld regions.
-    NativeSkills(BiPredicate<ServerLevel,BlockPos> assaultRegion){this.assaultRegion=assaultRegion;}
+    NativeSkills(BiPredicate<ServerLevel,BlockPos> region){this(region,state->state.is(NativeZombieBreach.BARRICADES));}
+    NativeSkills(BiPredicate<ServerLevel,BlockPos> region,Predicate<BlockState> barricades){
+        this.region=region;
+        this.barricades=barricades;
+    }
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
@@ -83,8 +90,11 @@ public final class NativeSkills {
     private static boolean valid(Mob source,LivingEntity target){
         return !NativeIllusions.illusion(source)&&source.isAlive()&&!source.isRemoved()&&source.level() instanceof ServerLevel&&target!=null&&target.isAlive()&&!target.isRemoved()&&target.level()==source.level()&&source!=target;
     }
+    static boolean hostile(Mob source,LivingEntity target){
+        return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()));
+    }
     static boolean enemy(Mob source,LivingEntity target){
-        return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()))&&source.getSensing().hasLineOfSight(target);
+        return hostile(source,target)&&source.getSensing().hasLineOfSight(target);
     }
     static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
     private static void protectControl(LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+100);}
@@ -127,7 +137,7 @@ public final class NativeSkills {
     }
     public void consider(Mob mob,RoleRegistry registry,int tick){
         if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),20)!=0)return;
-        if(startTick!=tick){startTick=tick;starts=0;assaultProbes=0;}
+        if(startTick!=tick){startTick=tick;starts=0;assaultProbes=0;breachProbes=0;}
         if(starts>=MAX_STARTS_PER_TICK||atCapacity())return;
         var n=mob.getPersistentData();
         if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||NativeLegacyImport.blocked(n)||mob.level().getGameTime()<n.getLong(NEXT))return;
@@ -144,9 +154,13 @@ public final class NativeSkills {
                 ||source.level().getGameTime()<source.getPersistentData().getLong(NEXT))return false;
         if(NativeZombieAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeZombieAssault.class,
-                    ()->new NativeZombieAssault(source,pos->assaultRegion.test(level,pos)));
+                    ()->new NativeZombieAssault(source,pos->region.test(level,pos)));
         if(NativeZombieControl.handles(source,profile))
             return beginProfession(source,target,NativeZombieControl.class,()->new NativeZombieControl(source));
+        if(NativeZombieBreach.handles(source,profile)&&source.level() instanceof ServerLevel level&&breachProbes<MAX_STARTS_PER_TICK){
+            breachProbes++;
+            if(beginProfession(source,target,NativeZombieBreach.class,()->new NativeZombieBreach(source,level,region,barricades)))return true;
+        }
         if(!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NEXT,source.level().getGameTime()+200);
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+20,false));
@@ -186,7 +200,7 @@ public final class NativeSkills {
         professions.values().forEach(NativeProfessionGoal::stop);
         professions.clear();
         guards.values().forEach(NativeSkills::releaseGuard);
-        guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;startTick=Integer.MIN_VALUE;
+        guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
     }
     private static void releaseGuard(Mob mob){
         if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();

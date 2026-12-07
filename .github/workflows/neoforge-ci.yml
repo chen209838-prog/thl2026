@@ -69,6 +69,7 @@ jobs:
           grep -Fx 'dev/tln/ci/CombatBootstrap.class' jar-contents.txt
           grep -Fx 'tln_combat_ci/roles.json' jar-contents.txt
           grep -Fx 'tln_combat_ci.mixins.json' jar-contents.txt
+          grep -Fx 'data/tln_combat_ci/tags/block/breachable_barricades.json' jar-contents.txt
           sha256sum "$jarfile" > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Run real headless NeoForge GameTests
@@ -113,6 +114,12 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlIce' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlLegacyPull' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachOpening' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachProtection' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachReplacement' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachDetour' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeWaterVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeAirVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeBossPhases' gametest-output.log
