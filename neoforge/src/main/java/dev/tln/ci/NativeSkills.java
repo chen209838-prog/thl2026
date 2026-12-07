@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import java.util.*;
 import java.util.function.BiPredicate;
+import java.util.function.Supplier;
 
 /** Bounded experimental utility skill engine. Native attacks and base attributes stay untouched. */
 public final class NativeSkills {
@@ -32,7 +33,7 @@ public final class NativeSkills {
     private record Cast(Mob source,LivingEntity target,String profile,int due,boolean boss){}
     private record Zone(Mob source,LivingEntity target,String profile,Vec3 center,int expires){}
     private final Map<UUID,Cast> casts=new LinkedHashMap<>();
-    private final Map<UUID,NativeZombieAssault> assaults=new LinkedHashMap<>();
+    private final Map<UUID,NativeProfessionGoal> professions=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
     private final Map<UUID,Mob> guards=new LinkedHashMap<>();
     private final BiPredicate<ServerLevel,BlockPos> assaultRegion;
@@ -85,7 +86,7 @@ public final class NativeSkills {
     static boolean enemy(Mob source,LivingEntity target){
         return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()))&&source.getSensing().hasLineOfSight(target);
     }
-    private static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
+    static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
     private static void protectControl(LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+100);}
     static boolean effect(Mob source,LivingEntity target,Holder<MobEffect> effect,int ticks){
         if(!enemy(source,target)||controlled(target)||NativeIllusions.illusion(target))return false;
@@ -138,31 +139,34 @@ public final class NativeSkills {
     }
     // The clock argument is server tick, injectable for deterministic GameTest.
     boolean begin(Mob source,LivingEntity target,String profile,int tick){
+        var id=source.getUUID();
+        if(atCapacity()||casts.containsKey(id)||professions.containsKey(id)
+                ||source.level().getGameTime()<source.getPersistentData().getLong(NEXT))return false;
         if(NativeZombieAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
-            return beginAssault(source,target,level);
-        if(atCapacity()||casts.containsKey(source.getUUID())||assaults.containsKey(source.getUUID())||source.level().getGameTime()<source.getPersistentData().getLong(NEXT)||!eligible(source,target,profile))return false;
+            return beginProfession(source,target,NativeZombieAssault.class,
+                    ()->new NativeZombieAssault(source,pos->assaultRegion.test(level,pos)));
+        if(NativeZombieControl.handles(source,profile))
+            return beginProfession(source,target,NativeZombieControl.class,()->new NativeZombieControl(source));
+        if(!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NEXT,source.level().getGameTime()+200);
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+20,false));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
         return true;
     }
-    private boolean atCapacity(){return casts.size()+assaults.size()>=MAX_CASTS;}
-    private boolean beginAssault(Mob source,LivingEntity target,ServerLevel level){
-        var id=source.getUUID();
-        if(atCapacity()||casts.containsKey(id)||assaults.containsKey(id)
-                ||source.level().getGameTime()<source.getPersistentData().getLong(NEXT))return false;
+    private boolean atCapacity(){return casts.size()+professions.size()>=MAX_CASTS;}
+    private <G extends NativeProfessionGoal> boolean beginProfession(Mob source,LivingEntity target,Class<G> type,Supplier<G> create){
         var goal=source.goalSelector.getAvailableGoals().stream().map(g->g.getGoal())
-                .filter(NativeZombieAssault.class::isInstance).map(NativeZombieAssault.class::cast).findFirst().orElse(null);
+                .filter(type::isInstance).map(type::cast).findFirst().orElse(null);
         boolean install=goal==null;
-        if(install)goal=new NativeZombieAssault(source);
-        if(!goal.offer(target,pos->assaultRegion.test(level,pos)))return false;
+        if(install)goal=create.get();
+        if(!goal.offer(target))return false;
         if(install)source.goalSelector.addGoal(1,goal);
-        source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeZombieAssault.COOLDOWN);
-        assaults.put(id,goal);
+        source.getPersistentData().putLong(NEXT,source.level().getGameTime()+goal.cooldown());
+        professions.put(source.getUUID(),goal);
         return true;
     }
     boolean beginBoss(Mob source,LivingEntity target,String profile,int tick){
-        if(!NativeBosses.enabled()||!NativeBosses.recognized(id(source))||atCapacity()||casts.containsKey(source.getUUID())||assaults.containsKey(source.getUUID())||
+        if(!NativeBosses.enabled()||!NativeBosses.recognized(id(source))||atCapacity()||casts.containsKey(source.getUUID())||professions.containsKey(source.getUUID())||
             source.level().getGameTime()<source.getPersistentData().getLong(NativeBosses.NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+300);
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+30,true));
@@ -170,17 +174,17 @@ public final class NativeSkills {
     }
     public void interrupt(LivingEntity e){
         casts.remove(e.getUUID());
-        var assault=assaults.get(e.getUUID());
-        if(assault!=null)assault.interrupt();
+        var profession=professions.get(e.getUUID());
+        if(profession!=null)profession.interrupt();
     }
     public void leave(LivingEntity e){
         interrupt(e);zones.removeIf(z->z.source()==e||z.target()==e);
-        var assault=assaults.remove(e.getUUID());if(assault!=null)assault.stop();
+        var profession=professions.remove(e.getUUID());if(profession!=null)profession.stop();
         Mob guard=guards.remove(e.getUUID());if(guard!=null)releaseGuard(guard);
     }
     public void clear(){
-        assaults.values().forEach(NativeZombieAssault::stop);
-        assaults.clear();
+        professions.values().forEach(NativeProfessionGoal::stop);
+        professions.clear();
         guards.values().forEach(NativeSkills::releaseGuard);
         guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;startTick=Integer.MIN_VALUE;
     }
@@ -191,7 +195,7 @@ public final class NativeSkills {
     public void recoverGuard(Mob mob){if(mob.getPersistentData().getLong(GUARD)>0)releaseGuard(mob);}
     public void tick(int tick){
         illusions.tick();
-        assaults.values().removeIf(assault->!assault.active());
+        professions.values().removeIf(profession->!profession.active());
         var it=casts.values().iterator();
         while(it.hasNext()){
             var c=it.next();

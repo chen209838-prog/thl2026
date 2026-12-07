@@ -87,7 +87,7 @@
 | `nativeZombifiedPiglinGuardReturn` | 怪物实际打击和原版仇恨计时。追击越界后护卫回位目标接管移动，保留当前目标与仇恨。回援范围内恢复接敌，队长卸载后释放护卫任务。原版仇恨自然清除 |
 | JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本全部通过 |
 
-## 本轮普通僵尸突击职业专项
+## 普通僵尸突击职业专项
 
 | 测试 | 结果与范围 |
 |---|---|
@@ -96,6 +96,19 @@
 | `nativeZombieAssaultInterrupt` | 目标阵营、装备、区域、高度差和有缺口的地面过滤。真实受伤事件中断，目标未受伤，技能冷却经实体 NBT 恢复 |
 | `nativeZombieAssaultDodge` | 启动真实寻路后目标侧移，僵尸沿原路线前进并进入恢复，目标无伤 |
 | JavaScript 回归 | KubeJS 脚本语法和 7 个既有回归脚本通过。注册表仍含 29 种生物和 146 个职业 |
+
+## 普通僵尸牵制职业专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| 本地 Java 21 与 NeoForge 21.1.265 | 直接编译与真实 GameTest 通过，45 项必需测试。Gradle 默认构建与 JAR 记录见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| `nativeZombieControlHit` | 通过原有角色分配和真实锁链装备触发，验证前摇、主手挥动、实际减速与移动、共享保护冷却及恢复期间的移动控制 |
+| `nativeZombieControlDodge`、`nativeZombieControlCover`、`nativeZombieControlWall` | 瞄准线固定，目标侧步可以躲避。中间友军拦下链条时双方无伤无控制，前摇中增加墙体可阻挡技能 |
+| `nativeZombieControlGap` | 减速可以沿开放视线命中，有缺口的地面阻止牵引位移 |
+| `nativeZombieControlInterrupt` | 阵营、高度、真实锁链装备及控制免疫检查。真实受伤事件中断前摇，保留已消耗并持久化的冷却 |
+| `nativeZombieControlLegacyPull` | 僵尸村民的同名配置仍沿用共享牵引路线和原有距离规则 |
+| `nativeCommanderDeathUnload` | 随机生成测试坐标下，夹具选择真实追踪实体的相邻区块，核对保留原有跨区块卸载、账本持久化和只回退一次的断言 |
+| JavaScript 回归 | KubeJS 语法检查和 7 个既有回归脚本通过，保留 29 种生物、146 个职业 |
 
 ## 职业服饰设定核对
 

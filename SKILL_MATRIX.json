@@ -8,7 +8,7 @@
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 1,
+    "serverVerifiedIndependentSkills": 2,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -45,6 +45,10 @@
     "control": {
       "source": "NativeSkills.java",
       "behavior": "短时控制效果、共享保护冷却和部分击退"
+    },
+    "zombie_control_chain": {
+      "source": "NativeZombieControl.java",
+      "behavior": "实际持链的举臂前摇与锁线挥链，按碰撞结果减速并在安全地面施加短距牵引，共用控制保护冷却"
     },
     "zone": {
       "source": "NativeSkills.java",
@@ -90,7 +94,7 @@
   "roles": [
     {"species":"minecraft:zombie","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":["nativeOrders","nativeRecruitmentLifecycle","nativeRecruitmentSignal","nativeRecruitmentSignalCancellation","nativeCommanderDeathObserve","nativeCommanderDeathUnload"]},
     {"species":"minecraft:zombie","id":"assault","name":"突击","tactic":"assault","profile":"advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"zombie_assault_charge","independentSkill":"server_verified","componentGameTests":["nativeZombieAssaultCharge","nativeZombieAssaultInterrupt","nativeZombieAssaultDodge"]},
-    {"species":"minecraft:zombie","id":"control","name":"牵制","tactic":"control","profile":"pull","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":["nativeSkillCasting"]},
+    {"species":"minecraft:zombie","id":"control","name":"牵制","tactic":"control","profile":"pull","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"zombie_control_chain","independentSkill":"server_verified","componentGameTests":["nativeZombieControlHit","nativeZombieControlDodge","nativeZombieControlCover","nativeZombieControlWall","nativeZombieControlGap","nativeZombieControlInterrupt","nativeZombieControlLegacyPull"]},
     {"species":"minecraft:zombie","id":"guard","name":"护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":["nativeSkillCasting","nativeEquipment","nativeRecruitment","nativeGuardIntercept","nativeGuardFormation"]},
     {"species":"minecraft:zombie","id":"breach","name":"攻坚","tactic":"breach","profile":"breach","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:husk","id":"captain","name":"沙漠队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},

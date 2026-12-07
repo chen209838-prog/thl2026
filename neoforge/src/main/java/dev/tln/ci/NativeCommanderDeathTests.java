@@ -91,9 +91,14 @@ public final class NativeCommanderDeathTests {
         var captain = squad.captain();
         var recruit = squad.recruit();
         var leader = captain.getUUID();
-        captain.setPos(recruit.getX()+16,recruit.getY(),recruit.getZ());
-        h.assertTrue(level.hasChunkAt(captain.blockPosition())&&level.hasChunkAt(recruit.blockPosition())
-                &&!new ChunkPos(captain.blockPosition()).equals(new ChunkPos(recruit.blockPosition())), "different loaded chunks");
+        var recruitPos = recruit.blockPosition();
+        // Loaded chunk data alone does not guarantee a NeoForge leave event for an entity.
+        var commanderPos = java.util.stream.Stream.of(recruitPos.east(16), recruitPos.west(16), recruitPos.north(16), recruitPos.south(16))
+                .filter(level::isPositionEntityTicking).findFirst()
+                .orElseThrow(() -> new IllegalStateException("GameTest requires an adjacent entity-ticking chunk"));
+        captain.setPos(commanderPos.getX()+.5,recruit.getY(),commanderPos.getZ()+.5);
+        h.assertTrue(level.getEntity(leader)==captain&&level.getEntity(recruit.getUUID())==recruit
+                &&!new ChunkPos(captain.blockPosition()).equals(new ChunkPos(recruitPos)), "tracked entities in different loaded chunks");
         var captainNbt = captain.saveWithoutId(new CompoundTag());
         var recruitFile = directory.resolve("recruit.nbt");
         NbtIo.writeCompressed(recruit.saveWithoutId(new CompoundTag()),recruitFile);
@@ -117,7 +122,7 @@ public final class NativeCommanderDeathTests {
             captain.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
             h.assertTrue(ledger.hasSquad(leader)&&!ledger.confirmedDeath(leader),"cancelled death and unload keep the command");
             recruit.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-            h.assertTrue(level.addFreshEntity(returnedCaptain)&&returnedCaptain.getUUID().equals(leader),"commander reloaded");
+            h.assertTrue(level.addFreshEntity(returnedCaptain)&&level.getEntity(leader)==returnedCaptain,"commander reloaded and tracked");
 
             // Only the leave listener is installed in this fixture to exercise the fallback.
             returnedCaptain.kill();

@@ -12,15 +12,17 @@
 | 僵尸猪灵禁卫 | 双席使用可达地面路线。仅原版已有合法仇恨且位于护卫范围时允许追击。超距时移动目标优先，原有攻击对象与仇恨计时继续由原版处理 |
 | 临时改职 | 保留原装备与出生阶段。格挡仍要求实体已有盾牌。指挥官退役或成员转化后恢复原职业 |
 
-All 146 professions are routed, including the dedicated ordinary zombie assault. Brain walks use cooperative requests, three creeper roles share two movement primitives, decoys handle presentation and retreat, and the shulker anchor uses vanilla shell closure. The skill matrix records server, client and multiplayer acceptance separately.
+All 146 professions are routed, including the dedicated ordinary zombie assault and controller. Brain walks use cooperative requests, three creeper roles share two movement primitives, decoys handle presentation and retreat, and the shulker anchor uses vanilla shell closure. The skill matrix records server, client and multiplayer acceptance separately.
 
 The ordinary zombie assault requires the axe from its existing profession kit and a hostile target 3 to 7 blocks away with at most 0.75 blocks of height difference. It raises its arms for 12 ticks, follows a checked ground path toward the committed line, and swings once on entering vanilla attack range after at least 1.5 blocks of forward movement. A hit, a miss, incoming damage or an invalid route sends the zombie into 10 ticks of recovery. The 200-tick cooldown persists with the entity. Three GameTests cover the charge, interruption and dodge.
+
+The ordinary zombie controller requires its actual main-hand chain and a grounded enemy 2.5 to 5 blocks away within one block of height difference. It raises its arms for 14 ticks, then swings the chain once along its initial aim. The first block or living hitbox can stop the chain. A valid hit applies 30 ticks of Slowness I and a short horizontal pull when the floor and collision checks pass. The pull respects knockback resistance. The action uses the shared target control protection, 10 ticks of recovery and a persisted 200-tick cooldown. The zombie villager retains the original utility pull.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
 | minecraft:zombie | captain | rally | Scoped command prototype |
 | minecraft:zombie | assault | advance | Dedicated axe charge with server GameTest coverage |
-| minecraft:zombie | control | pull | Utility prototype |
+| minecraft:zombie | control | pull | Dedicated chain throw with server GameTest coverage |
 | minecraft:zombie | guard | shield | Utility prototype |
 | minecraft:zombie | breach | breach | Land MOVE Goal prototype |
 | minecraft:husk | captain | rally | Scoped command prototype |
