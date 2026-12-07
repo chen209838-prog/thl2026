@@ -163,6 +163,9 @@ public final class NativeSkills {
             particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
             return true;
         }
+        if(NativeHuskAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeHuskAssault.class,
+                    ()->new NativeHuskAssault(source,pos->region.test(level,pos)));
         if(NativeZombieAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeZombieAssault.class,
                     ()->new NativeZombieAssault(source,pos->region.test(level,pos)));

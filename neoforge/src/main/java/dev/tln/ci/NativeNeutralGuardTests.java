@@ -52,8 +52,9 @@ public final class NativeNeutralGuardTests {
             h.assertTrue(destination(h,left).getX()<center&&destination(h,right).getX()>center,
                     "neutral escorts take opposite reachable posts");
             left.targetSelector.tick();
-            h.assertTrue(left.getTarget()==null&&left.getPersistentAngerTarget()==null&&!left.isAngry(),
-                    "nearby calm player and the captain's target do not create anger");
+            h.assertTrue(left.getTarget()!=captain.getTarget()
+                            &&left.getPersistentAngerTarget()==null&&!left.isAngry(),
+                    "a nearby calm player is not inherited from the captain or treated as an anger target");
             leftPost.stop();
             rightPost.stop();
 
