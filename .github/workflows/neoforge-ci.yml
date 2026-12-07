@@ -136,6 +136,12 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeZombieBreachInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieBreachRules' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieBreachDetour' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachOpening' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachProtection' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachReplacement' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachDetour' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeWaterVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeAirVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeBossPhases' gametest-output.log
