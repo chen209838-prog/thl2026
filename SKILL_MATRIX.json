@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "0ad21a1f1fcec94e5b9bff871850f71c52cc870f",
+    "commit": "942f277d00890cd990725135eba6f5a81ec84f2f",
     "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47802854925"
   },
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 11,
+    "serverVerifiedIndependentSkills": 12,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -113,6 +113,10 @@
     "drowned_captain_tidal_signal": {
       "source": "NativeDrownedCaptain.java",
       "behavior": "持三叉戟的溺尸队长仅在水下向登记且水路可达的溺尸队员下达真实目标；含水域复核、前摇、中断和持久冷却"
+    },
+    "drowned_assault_tidal_charge": {
+      "source": "NativeDrownedAssault.java",
+      "behavior": "溺尸仅对水下合法目标锁定可达水路，前摇后沿安全水道真实冲锋并造成一次近战伤害；支持侧闪、区域/碰撞校验、受击中断、恢复与持久冷却"
     }
   },
   "additionalComponents": [
@@ -396,9 +400,13 @@
       },
       "weight": 20,
       "leader": false,
-      "route": "swim",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "drowned_assault_tidal_charge",
+      "independentSkill": "server_verified",
+      "componentGameTests": [
+        "nativeDrownedAssaultTidalCharge",
+        "nativeDrownedAssaultWaterRulesAndInterrupt",
+        "nativeDrownedAssaultDodge"
+      ]
     },
     {
       "species": "minecraft:drowned",
