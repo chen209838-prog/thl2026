@@ -18,6 +18,10 @@ The ordinary zombie assault requires the axe from its existing profession kit an
 
 The ordinary zombie controller requires its actual main-hand chain and a grounded enemy 2.5 to 5 blocks away within one block of height difference. It raises its arms for 14 ticks, then swings the chain once along its initial aim. The first block or living hitbox can stop the chain. A valid hit applies 30 ticks of Slowness I and a short horizontal pull when the floor and collision checks pass. The pull accounts for ground friction, momentum along the pull direction and knockback resistance. The action uses the shared target control protection, 10 ticks of recovery and a persisted 200-tick cooldown. The zombie villager retains the original utility pull.
 
+## 溺尸队长潮汐号令
+
+`minecraft:drowned/captain` 通过独立 `NativeDrownedCaptain` 处理 `rally`。队长须持三叉戟、保持有效队长账本并全身处于已加载水域；目标须为当前合法敌人且仍在水中。队员仅从同一溺尸队伍的有效席位账本中选择，需在 8 格内保持水下并通过原生 `WaterBoundPathNavigation` 的可达路径校验。24 tick 三叉戟挥动前摇结束后，重新核验队长、目标及队员水域状态，只对仍可达的队员设置真实目标和 100 tick 指令标记；无路可达、离水、越出范围或受击中断均不发令。冷却为 300 tick，在开始前摇时写入实体 NBT。四项 NeoForge GameTest 覆盖账本、真实目标/命令标记、干燥队长与目标、队员离水、封闭水路不可达、受击中断和冷却重载。本地 Java 21 headless GameTest 全套 81/81 通过；GitHub CI 待提交后复验。
+
 ## 尸壳队长沙令
 
 `minecraft:husk/captain` 使用独立 `NativeHuskCaptain` 号令，不复用僵尸队长吸收效果。队长必须是持久账本中的有效尸壳队长并持有注册表铁剑；目标须为合法敌对单位，范围不超过 12 格、垂直差不超过 3 格且区域允许。挥剑前摇 20 tick 后，重新核对 8 格内最多四名仍占有有效职业席位的账本队员，为他们设置真实目标并写入 100 tick 指令标记。队员离开范围或账本失效会阻止开始/完成；受击中断动作，260 tick 技能冷却写入实体数据。此技能不产生吸收或额外战利品。三项 NeoForge GameTest 覆盖账本、非登记队员排除、重复施令、前摇、越界取消、受击中断与 NBT 冷却。本地和 GitHub Actions #66 全套 77/77 GameTest 通过，Gradle clean build、JAR 校验成功；[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47793744042/artifacts/16048143081)。客户端动作、多人与整合包 AI 共存仍待验收。
