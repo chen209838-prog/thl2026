@@ -32,7 +32,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:zombie | guard | shield | Utility prototype |
 | minecraft:zombie | breach | breach | Opt-in pickaxe breach with server GameTest coverage |
 | minecraft:husk | captain | rally | Scoped command prototype |
-| minecraft:husk | assault | dust_advance | Land MOVE Goal prototype |
+| minecraft:husk | assault | dust_advance | `NativeHuskAssault` independently validated 110° axe sweep; CI #43 |
 | minecraft:husk | control | sand_zone | Utility prototype |
 | minecraft:husk | guard | shield | Utility prototype |
 | minecraft:husk | breach | breach | Land MOVE Goal prototype |
@@ -176,3 +176,11 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 ## 普通僵尸护卫盾牌
 
 `minecraft:zombie/guard` 使用单独的服务端 Goal。只有装备真实副手盾、当前目标为合法敌对实体且双方位于允许区域时才启动；仇恨目标保持在 8 格内、高度差不超过 2 格。技能先按原版 5 tick 举盾时间朝向威胁，再保持 18 tick 的格挡窗口。实际正面、背面和可格挡伤害由原版 `LivingEntity.isDamageSourceBlocked` 判定。真正造成伤害的命中会经 NeoForge `LivingDamageEvent.Post` 中断技能并放下盾牌。每次施放写入 140 tick 冷却，之后有 10 tick 恢复。双近卫同用实际盾牌及相同职业路由。
+
+## 普通僵尸队长号令
+
+`minecraft:zombie/captain` 使用原生施法队列维护其 16 tick 挥剑前摇，实际技能冷却为 240 tick。队长必须仍处于活动状态、持有剑、当前有合法敌对目标并拥有非退休的持久小队账本。施放范围内至少有一名仍被账本占有席位、状态中记录了该队长 UUID 且同阵营的实际队员。前摇完成时再次核对条件，为队长及至多 4 名登记队员施加 80 tick 原版吸收效果，并保留既有 `rally` 仇恨目标标记。队友技能不再使用目标身份来推断队伍归属，也不改变实体 UUID、职业和装备。
+
+## 尸壳沙漠突击
+
+`minecraft:husk/assault` 的 `dust_advance` 路由优先进入独立原生职业 Goal，不再退回共享地面 MOVE 路线。尸壳须持有注册表斧头、站在可行动地面并拥有 2–5 格内合法敌对目标；锁定目标方向后原地举臂 14 tick，再挥斧扫过 110 度前向扇面。服务端按真实实体碰撞、目标阵营、视线、Y 轴带和区域许可决定命中，单次最多伤害两名敌人。受击、失去目标、移动或职业失效会中断，命中或中断都保留 220 tick 持久冷却和 10 tick 恢复。GameTest 覆盖实伤、前摇、侧闪、墙体、同阵营、错误装备、失高、区域限制、受击中断、目标丢失和 NBT 冷却。

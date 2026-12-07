@@ -131,9 +131,32 @@
 | Java 21 与 NeoForge 21.1.265 | 本地 Java 21 直接编译及真实 headless GameTest 的 54 项必需测试全部通过。Linux GitHub Actions #40 的两次 Gradle 构建和 54 项 GameTest 成功，见[完整构建日志](https://github.com/chen209838-prog/thl2026/actions/runs/47744977550/job/146384599990)、[工作流](https://github.com/chen209838-prog/thl2026/actions/runs/47744977550)及[构建 JAR](https://github.com/chen209838-prog/thl2026/actions/runs/47744977550/artifacts/16027762320) |
 | `nativeZombieGuardShieldBlock` | 通过职业 Goal 举起真实副手盾。等待原版 5 刻抬盾后，正面近战伤害被原版判定挡下；背后攻击造成实际伤害，并经真实 NeoForge 伤害事件中断技能 |
 | `nativeZombieGuardRulesAndRecovery` | 无盾不触发，同阵营目标不触发。有效目标进入盾牌姿态时记录 140 刻持久冷却；受伤中断会立即放盾，冷却期间不能重复触发 |
-| JavaScript 回归 | 全部 12 个 `check_*.js` 注册表、策略和调度检查脚本通过 |
+| JavaScript 回归 | 7 个 `check_*.js` 注册表、策略和调度脚本及 5 个 KubeJS 语法检查通过 |
 
 护卫状态只对普通僵尸 `guard` 职业生效。服务器端和两近卫共用同一实盾判定；客户端动作、多玩家一致性及完整整合包仍待实机验证。
+
+## 普通僵尸队长号令专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 与 NeoForge 21.1.265 | 本地直接编译及真实 headless GameTest 的 60 项必需测试全部通过。GitHub Actions #43 的 `clean build`、JAR 校验及全套 GameTest 均通过；日志与工件链接见尸壳突击专项 |
+| `nativeZombieCaptainRally` | 无活动队伍或无登记队员时拒绝施放；友军目标与无剑时拒绝。有效队伍完成 16 刻前摇后，队长和已登记近队员获得 80 刻真实吸收效果，队伍外同阵营实体不受影响，既有 rally 目标标记保留 |
+| `nativeZombieCaptainInterrupt` | 真实 NeoForge `LivingDamageEvent.Post` 伤害中断前摇；效果不落地，已消耗冷却不退回。实体 NBT 往返保留冷却时间 |
+| JavaScript 回归 | 7 个 `check_*.js` 注册表、策略和调度脚本及 5 个 KubeJS 语法检查通过 |
+
+队长效果只处理当前服务器账本中仍占有合法席位的实体，不通过临时改写职业制造新队员。客户端挥剑同步、多玩家一致性和整合包存档均待实机验证。
+
+## 尸壳沙漠突击专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 与 NeoForge 21.1.265 | 本地 Java 21 直接编译及真实 headless GameTest 60 项通过。GitHub Actions #43 的 `clean build`、JAR 内容检查与 `runGameTestServer` 均通过。详见[工作流](https://github.com/chen209838-prog/thl2026/actions/runs/47749855547)、[Gradle 与 GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47749855547/job/146399944659)、[开发 JAR 工件](https://github.com/chen209838-prog/thl2026/actions/runs/47749855547/artifacts/16029717708)及[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47749855547/artifacts/16030320150) |
+| `nativeHuskAssaultSweep` | 实际装备注册表斧头；14 刻原地举臂前摇结束后，主目标与一个斜前方敌人受真实近战伤害，背后敌人不受影响；冷却写入实体 NBT，攻击后进入恢复 |
+| `nativeHuskAssaultRulesAndInterrupt` | 同阵营、错误武器、垂直间距、拒绝区域及实际墙体 LOS 均拒绝启动；真实 NeoForge 伤害事件中断前摇且不结算伤害 |
+| `nativeHuskAssaultDodge`、`nativeHuskAssaultTargetLoss` | 侧闪离开锁定扇区会让挥击落空；失去当前目标会中止技能，不造成伤害 |
+| JavaScript 回归 | 本地 7 个 `check_*.js` 回归脚本和 5 个 KubeJS 文件语法检查通过；GitHub Actions #61 政策工作流通过；维持 29 种生物和 146 个职业 |
+
+本地 `All 60 required tests passed` 来自 Java 21 直接编译的 NeoForge 21.1.265 headless GameTest。先前 CI #42 在中立近卫检查上有一次失败；近卫断言已改为检查目标继承和愤怒状态，CI #43 相同回归测试通过。客户端动作、多人和完整整合包仍未验收。
 
 ## 职业服饰设定核对
 

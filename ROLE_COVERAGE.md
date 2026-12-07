@@ -9,7 +9,7 @@
 | minecraft:zombie | 护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:zombie | 攻坚 | `breach` | 原生/既有行为；不新增破障 |
 | minecraft:husk | 沙漠队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:husk | 沙漠突击 | `dust_advance` | 通用技能原型；非完整职业技能 |
+| minecraft:husk | 沙漠突击 | `dust_advance` | `NativeHuskAssault` 独立 110° 斧扫；服务端 GameTest/CI #43 通过 |
 | minecraft:husk | 沙漠牵制 | `sand_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:husk | 沙漠护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:husk | 沙漠攻坚 | `breach` | 原生/既有行为；不新增破障 |

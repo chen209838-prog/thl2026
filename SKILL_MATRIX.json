@@ -1,17 +1,14 @@
-Warning: truncated output (original token count: 10827)
-Total output lines: 250
-
 {
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "b7f55a31eb4475cc8ac7766188282205ca98522f",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47744977550"
+    "commit": "455327a03304aa566cd27229799a73f5689c3c0b",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47749855547"
   },
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 4,
+    "serverVerifiedIndependentSkills": 6,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -44,6 +41,14 @@ Total output lines: 250
     "zombie_guard_shield": {
       "source": "NativeZombieGuard.java",
       "behavior": "普通僵尸护卫验证真实敌对目标并举起副手盾。服从原版朝向格挡，受击打断、共享技能冷却与回位调度"
+    },
+    "zombie_captain_rally": {
+      "source": "NativeZombieCaptain.java",
+      "behavior": "普通僵尸队长只对有效账本队伍挥剑号令。前摇完成后给登记队员真实吸收效果，并保留已有 rally 目标标记"
+    },
+    "husk_assault_sweep": {
+      "source": "NativeHuskAssault.java",
+      "behavior": "尸壳持斧原地前摇后进行 110 度前向扇扫，按真实视线、阵营、区域与高度条件最多命中两名敌人；可闪避、可中断且冷却持久化"
     },
     "brain_maneuver": {
       "source": "NativeBrainTactics.java",
@@ -103,13 +108,13 @@ Total output lines: 250
     }
   ],
   "roles": [
-    {"species":"minecraft:zombie","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":["nativeOrders","nativeRecruitmentLifecycle","nativeRecruitmentSignal","nativeRecruitmentSignalCancellation","nativeCommanderDeathObserve","nativeCommanderDeathUnload"]},
+    {"species":"minecraft:zombie","id":"captain","name":"队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"zombie_captain_rally","independentSkill":"server_verified","componentGameTests":["nativeZombieCaptainRally","nativeZombieCaptainInterrupt","nativeOrders","nativeRecruitmentLifecycle","nativeRecruitmentSignal","nativeRecruitmentSignalCancellation","nativeCommanderDeathObserve","nativeCommanderDeathUnload"]},
     {"species":"minecraft:zombie","id":"assault","name":"突击","tactic":"assault","profile":"advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"zombie_assault_charge","independentSkill":"server_verified","componentGameTests":["nativeZombieAssaultCharge","nativeZombieAssaultInterrupt","nativeZombieAssaultDodge"]},
     {"species":"minecraft:zombie","id":"control","name":"牵制","tactic":"control","profile":"pull","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"zombie_control_chain","independentSkill":"server_verified","componentGameTests":["nativeZombieControlHit","nativeZombieControlDodge","nativeZombieControlCover","nativeZombieControlWall","nativeZombieControlGap","nativeZombieControlIce","nativeZombieControlInterrupt","nativeZombieControlLegacyPull"]},
     {"species":"minecraft:zombie","id":"guard","name":"护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"zombie_guard_shield","independentSkill":"server_verified","componentGameTests":["nativeZombieGuardShieldBlock","nativeZombieGuardRulesAndRecovery","nativeSkillCasting","nativeEquipment","nativeRecruitment","nativeGuardIntercept","nativeGuardFormation"]},
     {"species":"minecraft:zombie","id":"breach","name":"攻坚","tactic":"breach","profile":"breach","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"zombie_barricade_breach","independentSkill":"server_verified","componentGameTests":["nativeZombieBreachOpening","nativeZombieBreachProtection","nativeZombieBreachReplacement","nativeZombieBreachInterrupt","nativeZombieBreachRules","nativeZombieBreachDetour"]},
     {"species":"minecraft:husk","id":"captain","name":"沙漠队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
-    {"species":"minecraft:husk","id":"assault","name":"沙漠突击","tactic":"assault","profile":"dust_advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:husk","id":"assault","name":"沙漠突击","tactic":"assault","profile":"dust_advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"husk_assault_sweep","independentSkill":"server_verified","componentGameTests":["nativeHuskAssaultSweep","nativeHuskAssaultRulesAndInterrupt","nativeHuskAssaultDodge","nativeHuskAssaultTargetLoss"]},
     {"species":"minecraft:husk","id":"control","name":"沙漠牵制","tactic":"control","profile":"sand_zone","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"zone","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:husk","id":"guard","name":"沙漠护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:husk","id":"breach","name":"沙漠攻坚","tactic":"breach","profile":"breach","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
@@ -152,7 +157,35 @@ Total output lines: 250
     {"species":"minecraft:cave_spider","id":"chief","name":"首领","tactic":"command","profile":"rally","equipment":{"main":"","off":"","armor":"none"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:cave_spider","id":"hunter","name":"猎杀","tactic":"flank","profile":"flank","equipment":{"main":"","off":"","armor":"none"},"weight":20,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:cave_spider","id":"web","name":"织网","tactic":"control","profile":"web_zone","equipment":{"main":"","off":"","armor":"none"},"weight":15,"leader":false,"route":"zone","independentSkill":"pending","componentGameTests":[]},
-    {"species":"minecraft:cave_spider","id":"venom","name":"剧毒","tactic":"ranged_control","profile":"poison_zone","equipment":{"main":"","off":…1827 tokens truncated…n":"","off":"","armor":"none"},"weight":20,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:cave_spider","id":"venom","name":"剧毒","tactic":"ranged_control","profile":"poison_zone","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"zone","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:cave_spider","id":"mount","name":"寄生","tactic":"guard","profile":"mount","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"special_action","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:witch","id":"medic","name":"医疗","tactic":"medic","profile":"medic","equipment":{"main":"","off":"","armor":"none"},"weight":20,"leader":false,"route":"support","independentSkill":"pending","componentGameTests":["nativeSkillZoneAndSupport"]},
+    {"species":"minecraft:witch","id":"alchemist","name":"炼金","tactic":"support","profile":"support","equipment":{"main":"","off":"","armor":"none"},"weight":15,"leader":false,"route":"support","independentSkill":"pending","componentGameTests":["nativeSkillZoneAndSupport"]},
+    {"species":"minecraft:witch","id":"curse","name":"诅咒","tactic":"ranged_control","profile":"weakness","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:witch","id":"mist","name":"毒雾","tactic":"suppress","profile":"mist_zone","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"zone","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:witch","id":"spirit","name":"唤灵","tactic":"command","profile":"rally","equipment":{"main":"","off":"","armor":"none"},"weight":5,"leader":false,"route":"command","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:enderman","id":"hunter","name":"追猎","tactic":"flank","profile":"teleport_flank","equipment":{"main":"","off":"","armor":"none"},"weight":20,"leader":false,"route":"special_action","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:enderman","id":"void","name":"虚空","tactic":"control","profile":"void_zone","equipment":{"main":"","off":"","armor":"none"},"weight":15,"leader":false,"route":"zone","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:enderman","id":"phantom","name":"幻影","tactic":"flank","profile":"decoy","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"decoy","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:enderman","id":"guard","name":"守卫","tactic":"guard","profile":"protect","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:enderman","id":"exile","name":"放逐","tactic":"control","profile":"repel","equipment":{"main":"","off":"","armor":"none"},"weight":5,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:pillager","id":"captain","name":"指挥官","tactic":"command","profile":"rally","equipment":{"main":"crossbow","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:pillager","id":"marksman","name":"神射手","tactic":"sniper","profile":"retreat","equipment":{"main":"crossbow","off":"","armor":"light"},"weight":20,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:pillager","id":"gunner","name":"火力手","tactic":"suppress","profile":"cover","equipment":{"main":"crossbow","off":"","armor":"medium"},"weight":15,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:pillager","id":"demolition","name":"爆破手","tactic":"ranged_control","profile":"mark","equipment":{"main":"crossbow","off":"","armor":"medium"},"weight":10,"leader":false,"route":"command","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:pillager","id":"scout","name":"侦察兵","tactic":"flank","profile":"flank","equipment":{"main":"crossbow","off":"","armor":"light"},"weight":10,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:vindicator","id":"berserker","name":"狂战士","tactic":"assault","profile":"advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":5,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:vindicator","id":"heavy","name":"重装兵","tactic":"guard","profile":"shield","equipment":{"main":"axe","off":"shield","armor":"heavy"},"weight":20,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:vindicator","id":"executioner","name":"处决者","tactic":"flank","profile":"flank","equipment":{"main":"axe","off":"","armor":"medium"},"weight":15,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:vindicator","id":"engineer","name":"工程兵","tactic":"breach","profile":"breach","equipment":{"main":"axe","off":"pickaxe","armor":"light"},"weight":10,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:vindicator","id":"guard","name":"禁卫兵","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"medium"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:evoker","id":"summoner","name":"召唤师","tactic":"command","profile":"rally","equipment":{"main":"","off":"","armor":"none"},"weight":5,"leader":false,"route":"command","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:evoker","id":"earth","name":"地术师","tactic":"suppress","profile":"fang_zone","equipment":{"main":"","off":"","armor":"none"},"weight":20,"leader":false,"route":"special_action","independentSkill":"pending","componentGameTests":["nativeFangsAndArrow"]},
+    {"species":"minecraft:evoker","id":"illusion","name":"幻术师","tactic":"flank","profile":"decoy","equipment":{"main":"","off":"","armor":"none"},"weight":15,"leader":false,"route":"decoy","independentSkill":"pending","componentGameTests":["nativeIllusionLifecycle"]},
+    {"species":"minecraft:evoker","id":"seal","name":"封印师","tactic":"control","profile":"web_zone","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"zone","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:evoker","id":"ward","name":"守护法师","tactic":"support","profile":"ward","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"support","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:vex","id":"assassin","name":"刺杀","tactic":"flank","profile":"air_flank","equipment":{"main":"","off":"","armor":"none"},"weight":5,"leader":false,"route":"flight","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:vex","id":"guard","name":"护卫","tactic":"guard","profile":"protect","equipment":{"main":"","off":"","armor":"none"},"weight":20,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:vex","id":"disrupt","name":"干扰","tactic":"control","profile":"weakness","equipment":{"main":"","off":"","armor":"none"},"weight":15,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:vex","id":"decoy","name":"诱饵","tactic":"assault","profile":"decoy","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"decoy","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:vex","id":"swarm","name":"集群","tactic":"suppress","profile":"air_cover","equipment":{"main":"","off":"","armor":"none"},"weight":10,"leader":false,"route":"flight","independentSkill":"pending","componentGameTests":[]},
