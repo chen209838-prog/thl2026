@@ -113,6 +113,10 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeHuskControlRulesAndInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskControlDodge' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskControlTargetLoss' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardParryRiposte' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardRulesAndAlly' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardDirectionalBlock' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardTargetLoss' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeOrders' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeManeuver' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultCharge' gametest-output.log
@@ -163,3 +167,4 @@ jobs:
             neoforge/run-gametest/crash-reports/
           if-no-files-found: warn
           retention-days: 14
+

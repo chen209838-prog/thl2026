@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import org.slf4j.Logger;
 import java.util.*;
 import java.util.function.BiPredicate;
@@ -169,6 +170,9 @@ public final class NativeSkills {
         if(NativeHuskControl.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeHuskControl.class,
                     ()->new NativeHuskControl(source,pos->region.test(level,pos)));
+        if(NativeHuskGuard.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeHuskGuard.class,
+                    ()->new NativeHuskGuard(source,pos->region.test(level,pos)));
         if(NativeZombieAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeZombieAssault.class,
                     ()->new NativeZombieAssault(source,pos->region.test(level,pos)));
@@ -210,6 +214,10 @@ public final class NativeSkills {
         casts.remove(e.getUUID());
         var profession=professions.get(e.getUUID());
         if(profession!=null)profession.interrupt();
+    }
+    void shieldBlock(LivingShieldBlockEvent event){
+        if(event.getEntity() instanceof Mob mob
+                &&professions.get(mob.getUUID()) instanceof NativeHuskGuard guard)guard.onShieldBlock(event);
     }
     public void leave(LivingEntity e){
         interrupt(e);zones.removeIf(z->z.source()==e||z.target()==e);
@@ -322,3 +330,4 @@ public final class NativeSkills {
         if(source.level() instanceof ServerLevel level)level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,12,.5,.35,.5,.02);
     }
 }
+

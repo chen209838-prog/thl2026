@@ -20,6 +20,7 @@ import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -54,6 +55,7 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::stopped);
         NeoForge.EVENT_BUS.addListener(hooks::stopping);
         NeoForge.EVENT_BUS.addListener(hooks::damage);
+        NeoForge.EVENT_BUS.addListener(hooks::shieldBlock);
         NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
         NeoForge.EVENT_BUS.addListener(hooks::guardBrain);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,hooks::guardBrainTarget);
@@ -159,6 +161,7 @@ public final class NativeRoleHooks {
         if(event.getEntity() instanceof Mob mob)recruitment.cancel(mob);
         if(event.getSource().getDirectEntity() instanceof Projectile arrow)NativeArrowEffects.hit(arrow,event.getEntity(),registry);
     }
+    private void shieldBlock(LivingShieldBlockEvent event){skills.shieldBlock(event);}
     private void explosion(ExplosionEvent.Detonate event){NativeSpecialSkills.explosion(event);}
     private void projectile(ProjectileImpactEvent event){NativeProjectileDefense.impact(event);}
     private void guardBrain(EntityTickEvent.Pre event){
@@ -242,3 +245,4 @@ public final class NativeRoleHooks {
         }));
     }
 }
+
