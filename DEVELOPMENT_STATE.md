@@ -2,7 +2,7 @@
 
 ## 当前版本
 
-职业开发正在推进 alpha.17 的各物种独立技能，沿用草稿 PR #1。起始基线 `942f277d00890cd990725135eba6f5a81ec84f2f` 的溺尸突击新增原生水下三叉戟冲锋，Java 21 headless NeoForge 全套 84/84 GameTest 本地通过；GitHub CI 尚待执行。目标环境为 Minecraft 1.21.1、NeoForge 21.1.265 和 Java 21。[PR #1](https://github.com/chen209838-prog/thl2026/pull/1)
+职业开发正在推进 alpha.17 的各物种独立技能，沿用草稿 PR #1。溺尸突击新增原生水下三叉戟冲锋，代码提交 `aae62bfa186ef6ad967959b4fb5d8c4418ff10d1` 的 NeoForge CI #88 通过 Gradle clean build、bootstrap JAR 校验和 84/84 GameTest；策略 CI #190 通过。目标环境为 Minecraft 1.21.1、NeoForge 21.1.265 和 Java 21。[PR #1](https://github.com/chen209838-prog/thl2026/pull/1)
 
 ## 功能与验收进度
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | alpha.15 指挥官 | Linux CI #31 的 35 项必需 GameTest 覆盖征召与死亡回退、地面近卫、猪灵系 Brain、溺尸水下及中立僵尸猪灵近卫 | 独立专用服停服重启、旗帜客户端同步与第三方整合包待验收 |
 | alpha.16 军团战斗 | 已有同种小队跟随和有限阵营命令。已有水、空、地面及 Brain 路径入口 | 跨种族编成、协同阵型、旧存档迁移、寻路预算和多人测试 |
-| alpha.17–22 职业技能 | 保留 29 种生物、146 个职业及既有配置。12 项独立技能有服务端专项状态；溺尸突击新增独立技能并通过本地完整 84/84 headless GameTest | 其余职业逐一实现；当前功能等待 GitHub clean build/JAR/CI GameTest 复验。客户端、多人和整合包验收待完成。进度见 [技能矩阵](SKILL_MATRIX.json) |
+| alpha.17–22 职业技能 | 保留 29 种生物、146 个职业及既有配置。12 项独立技能有服务端专项状态；溺尸突击已通过 CI #88 完整 84/84 headless GameTest、clean build 与 JAR 校验 | 其余职业逐一实现。客户端、多人和整合包验收待完成。进度见 [技能矩阵](SKILL_MATRIX.json) |
 | alpha.23 世界 BOSS | BOSS 阶段与紫红连续血条已通过服务端 GameTest；骨盾状态与弹射物事件、真实尖牙和幻象实体生命周期有专项覆盖 | 四阶段实战、第三方原包去重与原生行为、特殊生物机制完整验收 |
 | alpha.24 职业视觉 | 已有职业装备定义和服务端军旗显示实体。29 种生物、146 个职业的静态轮廓、装备和动作设定已列入 [职业服饰设定](ROLE_OUTFITS.md) | 制作服饰模型与动作，接入服务端状态，完成客户端和多人验收 |
 | beta 和 1.0 | Java 实验模式保留 KubeJS 存在时的接管隔离 | 多人、主要整合包依赖、存档迁移、性能及完整发行物验收 |
@@ -37,5 +37,5 @@
 
 溺尸队长已从通用 `rally` 路径接入 `NativeDrownedCaptain`：持三叉戟、全身处于水中并持有有效队伍账本才可号令；队员必须是登记的溺尸且仍在水中，开始和完成时用水导航验证可达性。24 tick 挥戟前摇，100 tick真实指令，300 tick持久冷却；目标/队员离水、无可达水路和受击均不发令。四项 GameTest 与全套 81/81 本地及 CI #75 均通过。见 [NeoForge CI #75](https://github.com/chen209838-prog/thl2026/actions/runs/47802854925)、[策略 CI #157](https://github.com/chen209838-prog/thl2026/actions/runs/47802854783)、[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47802854925/artifacts/16050354888)及 [bootstrap JAR 工件](https://github.com/chen209838-prog/thl2026/actions/runs/47802854925/artifacts/16052530790)。
 
-溺尸突击新增 `NativeDrownedAssault`：仅当溺尸及合法目标均在水中、持注册表三叉戟且原生水路可达时蓄力；锁定方向后进行真实水下移动，逐步检查加载区域、整实体水体、横向闪避和真实近战碰撞，再施加一次原版伤害。受击/失去条件会中止，技能有恢复阶段及 NBT 持久冷却。新增三项 GameTest 覆盖冲锋真实伤害、规则/受击/冷却重载及前摇闪避；本地 84/84 全套通过。对应 GitHub CI 待本轮提交后运行。下一项为溺尸牵制。
+溺尸突击新增 `NativeDrownedAssault`：仅当溺尸及合法目标均在水中、持注册表三叉戟且原生水路可达时蓄力；锁定方向后进行真实水下移动，逐步检查加载区域、整实体水体、横向闪避和真实近战碰撞，再施加一次原版伤害。受击/失去条件会中止，技能有恢复阶段及 NBT 持久冷却。新增三项 GameTest 覆盖冲锋真实伤害、规则/受击/冷却重载及前摇闪避；本地及 CI #88 全套 84/84 通过，clean build、JAR 校验通过；策略 CI #190 通过。CI 曾揭示队长测试把原版自然选敌误判为提前号令，改为核对真实指令标记后复验通过。下一项为溺尸牵制。
 
