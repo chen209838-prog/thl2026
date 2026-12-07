@@ -109,6 +109,10 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultRulesAndInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultDodge' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultTargetLoss' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlSandBind' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlRulesAndInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlDodge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlTargetLoss' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeOrders' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeManeuver' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultCharge' gametest-output.log
