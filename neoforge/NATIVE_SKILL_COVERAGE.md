@@ -20,7 +20,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 
 ## 尸壳队长沙令
 
-`minecraft:husk/captain` 使用独立 `NativeHuskCaptain` 号令，不复用僵尸队长吸收效果。队长必须是持久账本中的有效尸壳队长并持有注册表铁剑；目标须为合法敌对单位，范围不超过 12 格、垂直差不超过 3 格且区域允许。挥剑前摇 20 tick 后，重新核对 8 格内最多四名仍占有有效职业席位的账本队员，为他们设置真实目标并写入 100 tick 指令标记。队员离开范围或账本失效会阻止开始/完成；受击中断动作，260 tick 技能冷却写入实体数据。此技能不产生吸收或额外战利品。三项 NeoForge GameTest 覆盖账本、非登记队员排除、重复施令、前摇、越界取消、受击中断与 NBT 冷却。本地完整 headless GameTest 77/77 通过；GitHub CI 待本轮提交后复验。
+`minecraft:husk/captain` 使用独立 `NativeHuskCaptain` 号令，不复用僵尸队长吸收效果。队长必须是持久账本中的有效尸壳队长并持有注册表铁剑；目标须为合法敌对单位，范围不超过 12 格、垂直差不超过 3 格且区域允许。挥剑前摇 20 tick 后，重新核对 8 格内最多四名仍占有有效职业席位的账本队员，为他们设置真实目标并写入 100 tick 指令标记。队员离开范围或账本失效会阻止开始/完成；受击中断动作，260 tick 技能冷却写入实体数据。此技能不产生吸收或额外战利品。三项 NeoForge GameTest 覆盖账本、非登记队员排除、重复施令、前摇、越界取消、受击中断与 NBT 冷却。本地和 GitHub Actions #66 全套 77/77 GameTest 通过，Gradle clean build、JAR 校验成功；[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47793744042/artifacts/16048143081)。客户端动作、多人与整合包 AI 共存仍待验收。
 
 ## 尸壳沙缚扇击
 
