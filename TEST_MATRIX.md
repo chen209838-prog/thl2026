@@ -170,6 +170,31 @@
 
 本地完整 GameTest 有一次旧 `nativeZombieControlCover` 并行场景失败，立即再次运行全套 64 项全部通过；尸壳友军断言最初由测试僵尸日照自伤造成，夹具添加铁头盔并隔离原版攻击后，本地与 CI #46 全套 64 项通过。客户端动作、多人和整合包兼容未验收。
 
+## 尸壳护卫盾牌反击专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 与 NeoForge 21.1.265 | 本地 Java 21 直接编译并运行真实 headless GameTest，全套 68 项必需测试通过。GitHub Actions #48 对提交 `d81eec4f30c669ddcf4c88741c2fc541c564954c` 的 `clean build`、JAR 校验及 68/68 GameTest 通过；静态/策略 CI #71 通过。见[NeoForge CI #48](https://github.com/chen209838-prog/thl2026/actions/runs/47756177223)、[静态 CI #71](https://github.com/chen209838-prog/thl2026/actions/runs/47756177220)、[构建工件](https://github.com/chen209838-prog/thl2026/actions/runs/47756177223/artifacts/16032027317)和[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47756177223/artifacts/16032560577) |
+| `nativeHuskGuardParryRiposte` | 注册表生成剑盾；真实正面盾牌格挡事件触发铁剑反击并造成原版近战伤害；核验冷却持久化、恢复与附近友军不受伤 |
+| `nativeHuskGuardRulesAndAlly` | 同阵营、BOSS、缺失剑盾、垂直越界及拒绝区域不启动 |
+| `nativeHuskGuardDirectionalBlock` | 背后真实攻击绕过盾牌并造成伤害，中断盾卫动作；恢复期间不能重复启动 |
+| `nativeHuskGuardTargetLoss` | 前摇中失去目标后盾牌放下进入恢复，冷却不能绕过 |
+
+尸壳护卫使用独立 Goal 和 NeoForge `LivingShieldBlockEvent` 触发反击，不复用普通僵尸的定时举盾逻辑。GitHub Actions #48 已验证真实 Gradle clean build、JAR 校验、4 项专项及全套 68 项 GameTest。客户端动作和多人验收仍未完成。
+
+## 尸壳攻坚镐斧破障专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 / NeoForge 21.1.265 | 本地直接编译源码并运行真实 headless `GameTestServer`，六项尸壳攻坚专项与既有测试全套 74/74 通过。GitHub Gradle clean build、JAR 校验及 CI 尚待本轮提交后运行。 |
+| `nativeHuskBreachOpening` | 注册表镐和副手斧交替前摇；只有标记许可且无可达绕路时破除单块真实墙体，正确工具耐久减一、无方块掉落，原版寻路随后通过缺口 |
+| `nativeHuskBreachProtection` / `nativeHuskBreachReplacement` | NeoForge 实际保护取消保留墙体与装备；保护回调替换方块后替换物保留，技能不消耗工具 |
+| `nativeHuskBreachInterrupt` | 前摇受真实伤害后结束攻击、进入恢复；技能冷却写入实体 NBT，重新加载保留截止刻 |
+| `nativeHuskBreachRules` | 默认空标签、`mobGriefing=false`、缺少副手斧、同阵营目标及垂直越界均拒绝破障 |
+| `nativeHuskBreachDetour` | 实际可达绕路存在时不安装攻坚 Goal、不移除障碍 |
+
+所有自动测试使用 GameTest 专属的墙体许可谓词。发行内置标签仍为空；实际地图只有通过自己的数据包显式添加专用消耗性路障后才可启用破障。客户端动作、多人同步及整合包保护模组兼容尚未验收。
+
 ## 职业服饰设定核对
 
 本地静态检查逐行对照 [职业服饰设定](ROLE_OUTFITS.md) 与原生注册表。29 种生物、146 个唯一职业的 ID、名称、主副手和护甲一致。每行具备独立的静态轮廓和动作描述，文档内相对链接均可解析。7 个既有 JavaScript 回归脚本通过。模型可加载性、动作和多人同步仍待实机验收。
