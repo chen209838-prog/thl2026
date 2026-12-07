@@ -111,6 +111,19 @@
 | `nativeCommanderDeathUnload` | 随机生成测试坐标下，夹具选择真实追踪实体的相邻区块，核对保留原有跨区块卸载、账本持久化和只回退一次的断言 |
 | JavaScript 回归 | KubeJS 语法检查和 7 个既有回归脚本通过，保留 29 种生物、146 个职业 |
 
+## 普通僵尸攻坚职业专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 与 NeoForge 21.1.265 | 本地直接编译运行以及 Linux Gradle 9.2.1 `clean build`、`runGameTestServer` 均通过。52 项必需测试全部通过，CI 校验并上传开发 JAR、SHA256 和内容清单。见 [CI 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47741568155/job/146373713486) 与 [开发 JAR](https://github.com/chen209838-prog/thl2026/actions/runs/47741568155/artifacts/16024994952) |
+| `nativeZombieBreachOpening` | 从注册表获得实际镐。真实 Goal 前摇后只拆一块，邻块保留，无路障掉落，镐耗损一次，恢复后原版寻路穿过缺口 |
+| `nativeZombieBreachProtection`、`nativeZombieBreachReplacement` | 真实 NeoForge 保护事件可拒绝拆除。事件中替换为容器时，新方块保留，镐耐久不会损失 |
+| `nativeZombieBreachInterrupt` | 真实伤害中断攻坚、清理状态。实体 NBT 往返保留已用冷却，恢复后释放 Goal |
+| `nativeZombieBreachRules`、`nativeZombieBreachDetour` | 发布标签默认空。关闭 `mobGriefing`、无镐、友军、跨高度、区域拒绝和容器均不能触发破障。有真实侧路时改用既有寻路体系 |
+| JavaScript 回归 | KubeJS 语法和 7 个既有回归脚本通过，保留 29 种生物和 146 个职业 |
+
+可拆路障专项使用测试许可表和区块坐标许可。实际方块、路径、保护事件及装备消耗由 NeoForge 执行。整合包采用的具体路障标签与第三方领地保护还需专用服验证。
+
 ## 职业服饰设定核对
 
 本地静态检查逐行对照 [职业服饰设定](ROLE_OUTFITS.md) 与原生注册表。29 种生物、146 个唯一职业的 ID、名称、主副手和护甲一致。每行具备独立的静态轮廓和动作描述，文档内相对链接均可解析。7 个既有 JavaScript 回归脚本通过。模型可加载性、动作和多人同步仍待实机验收。

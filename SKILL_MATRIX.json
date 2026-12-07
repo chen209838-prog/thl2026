@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "ce347013cd692fd08c9f65a1e9b2da31e08ff4d1",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47721934502"
+    "commit": "18bdf9ee560c730a2dc5c1b3b6dc320fad8d45fb",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47741568155"
   },
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 2,
+    "serverVerifiedIndependentSkills": 3,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -33,6 +33,10 @@
     "zombie_assault_charge": {
       "source": "NativeZombieAssault.java",
       "behavior": "原生斧冲锋，锁定地面路线后举臂前摇，实际位移进入近战时挥斧一次。支持侧闪、受伤中断、恢复与持久冷却"
+    },
+    "zombie_barricade_breach": {
+      "source": "NativeZombieBreach.java",
+      "behavior": "实持镐且无可达绕路时，按显式路障标签和保护事件单块破障。默认空标签保留原站位。成功才消耗耐久，不产生方块战利品"
     },
     "brain_maneuver": {
       "source": "NativeBrainTactics.java",
@@ -96,7 +100,7 @@
     {"species":"minecraft:zombie","id":"assault","name":"突击","tactic":"assault","profile":"advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"zombie_assault_charge","independentSkill":"server_verified","componentGameTests":["nativeZombieAssaultCharge","nativeZombieAssaultInterrupt","nativeZombieAssaultDodge"]},
     {"species":"minecraft:zombie","id":"control","name":"牵制","tactic":"control","profile":"pull","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"zombie_control_chain","independentSkill":"server_verified","componentGameTests":["nativeZombieControlHit","nativeZombieControlDodge","nativeZombieControlCover","nativeZombieControlWall","nativeZombieControlGap","nativeZombieControlIce","nativeZombieControlInterrupt","nativeZombieControlLegacyPull"]},
     {"species":"minecraft:zombie","id":"guard","name":"护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":["nativeSkillCasting","nativeEquipment","nativeRecruitment","nativeGuardIntercept","nativeGuardFormation"]},
-    {"species":"minecraft:zombie","id":"breach","name":"攻坚","tactic":"breach","profile":"breach","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:zombie","id":"breach","name":"攻坚","tactic":"breach","profile":"breach","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"zombie_barricade_breach","independentSkill":"server_verified","componentGameTests":["nativeZombieBreachOpening","nativeZombieBreachProtection","nativeZombieBreachReplacement","nativeZombieBreachInterrupt","nativeZombieBreachRules","nativeZombieBreachDetour"]},
     {"species":"minecraft:husk","id":"captain","name":"沙漠队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:husk","id":"assault","name":"沙漠突击","tactic":"assault","profile":"dust_advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:husk","id":"control","name":"沙漠牵制","tactic":"control","profile":"sand_zone","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"zone","independentSkill":"pending","componentGameTests":[]},
