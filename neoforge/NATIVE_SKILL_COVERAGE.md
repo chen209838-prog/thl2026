@@ -28,7 +28,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 
 方块标签 `#tln_combat_ci:breachable_barricades` 默认为空，保留原攻坚移动。需要可拆路障的地图在自己的数据包中添加 `data/tln_combat_ci/tags/block/breachable_barricades.json`，使用 `"replace": false` 并将地图专用路障的注册 ID 加入 `values`。标签作用于此类方块的所有放置位置。配置应使用地图专门设置的消耗性路障类型。`mobGriefing`、NeoForge 保护事件、区域、容器、含流体和采掘等级限制继续生效。
 
-尸壳「沙漠攻坚」使用独立 `NativeHuskBreach` Goal，要求注册表中的主手镐和副手斧、当前敌对目标、有效区域及没有可达绕路。动作原地进行 30 tick 镐斧交替前摇并显示真实裂纹，然后只拆除标签许可的单块方块且不生成掉落；按方块实际采掘工具消耗一次对应耐久。`mobGriefing=false`、区域拒绝、保护事件、目标/方块/装备变化和受击都会阻止或中断破障。恢复 16 tick，实体 NBT 冷却 280 tick。六项 NeoForge GameTest 覆盖真实寻路开口、空标签与 gamerule、保护取消、事件替换、中断/持久冷却以及可达绕路。本地 Java 21 headless 与 GitHub Actions #54 的完整 74/74 GameTest 均通过；该 CI 同时通过 Gradle clean build 和 JAR 校验。
+尸壳「沙漠攻坚」使用独立 `NativeHuskBreach` Goal，要求注册表中的主手镐和副手斧、当前敌对目标、有效区域及没有可达绕路。动作原地进行 30 tick 镐斧交替前摇并显示真实裂纹，然后只拆除标签许可的单块方块且不生成掉落；按方块实际采掘工具消耗一次对应耐久。`mobGriefing=false`、区域拒绝、保护事件、目标/方块/装备变化和受击都会阻止或中断破障。恢复 16 tick，实体 NBT 冷却 280 tick。六项 NeoForge GameTest 覆盖真实寻路开口、空标签与 gamerule、保护取消、事件替换、中断/持久冷却以及可达绕路。本地 Java 21 headless 与 GitHub Actions #59 的完整 74/74 GameTest 均通过；该 CI 同时通过 Gradle clean build 和 JAR 校验。
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
