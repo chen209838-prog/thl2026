@@ -124,6 +124,17 @@
 
 可拆路障专项使用测试许可表和区块坐标许可。实际方块、路径、保护事件及装备消耗由 NeoForge 执行。整合包采用的具体路障标签与第三方领地保护还需专用服验证。
 
+## 普通僵尸护卫职业专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 与 NeoForge 21.1.265 | 本地 Java 21 直接编译及真实 headless GameTest 的 54 项必需测试全部通过。Linux GitHub Actions #40 的两次 Gradle 构建和 54 项 GameTest 成功，见[完整构建日志](https://github.com/chen209838-prog/thl2026/actions/runs/47744977550/job/146384599990)、[工作流](https://github.com/chen209838-prog/thl2026/actions/runs/47744977550)及[构建 JAR](https://github.com/chen209838-prog/thl2026/actions/runs/47744977550/artifacts/16027762320) |
+| `nativeZombieGuardShieldBlock` | 通过职业 Goal 举起真实副手盾。等待原版 5 刻抬盾后，正面近战伤害被原版判定挡下；背后攻击造成实际伤害，并经真实 NeoForge 伤害事件中断技能 |
+| `nativeZombieGuardRulesAndRecovery` | 无盾不触发，同阵营目标不触发。有效目标进入盾牌姿态时记录 140 刻持久冷却；受伤中断会立即放盾，冷却期间不能重复触发 |
+| JavaScript 回归 | 全部 12 个 `check_*.js` 注册表、策略和调度检查脚本通过 |
+
+护卫状态只对普通僵尸 `guard` 职业生效。服务器端和两近卫共用同一实盾判定；客户端动作、多玩家一致性及完整整合包仍待实机验证。
+
 ## 职业服饰设定核对
 
 本地静态检查逐行对照 [职业服饰设定](ROLE_OUTFITS.md) 与原生注册表。29 种生物、146 个唯一职业的 ID、名称、主副手和护甲一致。每行具备独立的静态轮廓和动作描述，文档内相对链接均可解析。7 个既有 JavaScript 回归脚本通过。模型可加载性、动作和多人同步仍待实机验收。

@@ -12,11 +12,17 @@
 | 僵尸猪灵禁卫 | 双席使用可达地面路线。仅原版已有合法仇恨且位于护卫范围时允许追击。超距时移动目标优先，原有攻击对象与仇恨计时继续由原版处理 |
 | 临时改职 | 保留原装备与出生阶段。格挡仍要求实体已有盾牌。指挥官退役或成员转化后恢复原职业 |
 
-All 146 professions are routed, including the dedicated ordinary zombie assault and controller. Brain walks use cooperative requests, three creeper roles share two movement primitives, decoys handle presentation and retreat, and the shulker anchor uses vanilla shell closure. The skill matrix records server, client and multiplayer acceptance separately.
+All 146 professions are routed, including the dedicated ordinary zombie assault, controller and breacher. Brain walks use cooperative requests, three creeper roles share two movement primitives, decoys handle presentation and retreat, and the shulker anchor uses vanilla shell closure. The skill matrix records server, client and multiplayer acceptance separately.
 
 The ordinary zombie assault requires the axe from its existing profession kit and a hostile target 3 to 7 blocks away with at most 0.75 blocks of height difference. It raises its arms for 12 ticks, follows a checked ground path toward the committed line, and swings once on entering vanilla attack range after at least 1.5 blocks of forward movement. A hit, a miss, incoming damage or an invalid route sends the zombie into 10 ticks of recovery. The 200-tick cooldown persists with the entity. Three GameTests cover the charge, interruption and dodge.
 
 The ordinary zombie controller requires its actual main-hand chain and a grounded enemy 2.5 to 5 blocks away within one block of height difference. It raises its arms for 14 ticks, then swings the chain once along its initial aim. The first block or living hitbox can stop the chain. A valid hit applies 30 ticks of Slowness I and a short horizontal pull when the floor and collision checks pass. The pull accounts for ground friction, momentum along the pull direction and knockback resistance. The action uses the shared target control protection, 10 ticks of recovery and a persisted 200-tick cooldown. The zombie villager retains the original utility pull.
+
+### 攻坚路障配置
+
+普通僵尸「攻坚」需要主手实持可采掘该方块的镐、当前已选中的敌对目标和两者之间的许可路障。目标在 8 格内、脚底高度差至多一格，路障在 2.6 格的挥镐范围内。若原版寻路有可达路线，保留寻路。24 tick 前摇期间挥镐并同步原版方块裂纹，结束时再次检查路径和方块。每次至多清除一个许可方块，成功消耗一点原版耐久。清除动作不为路障生成掉落。成功、取消与受伤中断均进入 12 tick 恢复，实体存档保留 240 tick 的技能冷却。
+
+方块标签 `#tln_combat_ci:breachable_barricades` 默认为空，保留原攻坚移动。需要可拆路障的地图在自己的数据包中添加 `data/tln_combat_ci/tags/block/breachable_barricades.json`，使用 `"replace": false` 并将地图专用路障的注册 ID 加入 `values`。标签作用于此类方块的所有放置位置。配置应使用地图专门设置的消耗性路障类型。`mobGriefing`、NeoForge 保护事件、区域、容器、含流体和采掘等级限制继续生效。
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -24,7 +30,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:zombie | assault | advance | Dedicated axe charge with server GameTest coverage |
 | minecraft:zombie | control | pull | Dedicated chain throw with server GameTest coverage |
 | minecraft:zombie | guard | shield | Utility prototype |
-| minecraft:zombie | breach | breach | Land MOVE Goal prototype |
+| minecraft:zombie | breach | breach | Opt-in pickaxe breach with server GameTest coverage |
 | minecraft:husk | captain | rally | Scoped command prototype |
 | minecraft:husk | assault | dust_advance | Land MOVE Goal prototype |
 | minecraft:husk | control | sand_zone | Utility prototype |
@@ -166,3 +172,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:breeze | wind | repel | Utility prototype |
 | minecraft:breeze | guard | protect | Utility prototype |
 | minecraft:breeze | shock | void_zone | Utility prototype |
+
+## 普通僵尸护卫盾牌
+
+`minecraft:zombie/guard` 使用单独的服务端 Goal。只有装备真实副手盾、当前目标为合法敌对实体且双方位于允许区域时才启动；仇恨目标保持在 8 格内、高度差不超过 2 格。技能先按原版 5 tick 举盾时间朝向威胁，再保持 18 tick 的格挡窗口。实际正面、背面和可格挡伤害由原版 `LivingEntity.isDamageSourceBlocked` 判定。真正造成伤害的命中会经 NeoForge `LivingDamageEvent.Post` 中断技能并放下盾牌。每次施放写入 140 tick 冷却，之后有 10 tick 恢复。双近卫同用实际盾牌及相同职业路由。
