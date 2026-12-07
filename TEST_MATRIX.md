@@ -208,3 +208,15 @@
 | 第三方集成 | Enhanced AI、Improved Mobs、Mutant Monsters、Boss AI Tweaks、KubeJS 的实际版本、安装组合和冲突复现记录 |
 | 性能与旧档 | 记录 100+ 实体负载下的 MSPT、TPS、实体与内存数据。备份并升级实际旧存档，核对任务、装备、位置、战利品与队伍状态 |
 
+
+## 尸壳队长账本号令专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 / NeoForge 21.1.265 | 本地直接编译并运行真实 headless `GameTestServer`，3 项新专项与既有测试全套 77/77 通过。GitHub Actions 待本轮提交后运行。日志：`work/breach-direct-gametest.log`。 |
+| `nativeHuskCaptainSandSignal` | 拒绝无有效成员的队伍；只命令登记席位成员；挥剑前摇结束后成员获得真实目标和限时指令；重复施令拒绝，冷却 NBT 重载保留；无僵尸队长吸收效果。 |
+| `nativeHuskCaptainMemberBoundary` | 成员在前摇中离开 8 格队伍范围则取消号令，不写队员目标，已消耗冷却不返还。 |
+| `nativeHuskCaptainInterrupt` | 前摇受真实伤害中断，不写队员目标，持久冷却保留。 |
+
+客户端动作、多人同步以及完整整合包 AI 共存尚未验收。CI 与 JAR 工件链接将在流水线实际完成后补录。
+
