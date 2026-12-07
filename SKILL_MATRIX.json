@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "0779d75617ad0535a2f7a8a186d6d8a0b5030de2",
+    "commit": "425333bada67ec06100a40cefc5a8f9f834a2d16",
     "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47758285925"
   },
   "counts": {
