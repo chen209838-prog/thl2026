@@ -8,7 +8,7 @@
 | minecraft:zombie | 牵制 | `pull` | 通用技能原型；非完整职业技能 |
 | minecraft:zombie | 护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:zombie | 攻坚 | `breach` | 原生/既有行为；不新增破障 |
-| minecraft:husk | 沙漠队长 | `rally` | 通用技能原型；非完整职业技能 |
+| minecraft:husk | 沙漠队长 | `rally` | `NativeHuskCaptain` 账本约束持剑号令；3 项服务端 GameTest，本地全套 77/77 通过，CI 待复验 |
 | minecraft:husk | 沙漠突击 | `dust_advance` | `NativeHuskAssault` 独立 110° 斧扫；服务端 GameTest/CI #43 通过 |
 | minecraft:husk | 沙漠牵制 | `sand_zone` | `NativeHuskControl` 链缚扇击；本地与 CI #46 全套 64 项服务端 GameTest 通过 |
 | minecraft:husk | 沙漠护卫 | `shield` | `NativeHuskGuard` 盾牌格挡后铁剑反击；本地与 CI #48 全套 68 项服务端 GameTest 通过 |
