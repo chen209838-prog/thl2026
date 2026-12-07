@@ -2,7 +2,7 @@
 
 ## 当前版本
 
-职业开发正在实现 alpha.17 的普通僵尸及衍生种族职业，沿用草稿 PR #1 的开发分支。最新代码提交为 `d81eec4f30c669ddcf4c88741c2fc541c564954c`，基于 `e24c1c65bd190cbbf51693f8fb741e309eba13a8`。目标运行环境为 Minecraft 1.21.1、NeoForge 21.1.265 和 Java 21。开发构建的 Gradle JAR 版本为 `0.1.0-native-alpha.14`。[PR #1](https://github.com/chen209838-prog/thl2026/pull/1)
+职业开发正在实现 alpha.17 的普通僵尸及衍生种族职业，沿用草稿 PR #1。当前 PR 文档 head 为 `b312ab54943930402b1a655ea2b40e22f66754c6`，本轮最新技能代码提交为 `425333bada67ec06100a40cefc5a8f9f834a2d16`，基于 `4938fb29bec364616d05d67be73c0f47186b5728`。尸壳攻坚通过 NeoForge CI #54 的 Gradle clean build、JAR 校验及 74/74 GameTest。目标运行环境为 Minecraft 1.21.1、NeoForge 21.1.265 和 Java 21。开发构建的 Gradle JAR 版本为 `0.1.0-native-alpha.14`。[PR #1](https://github.com/chen209838-prog/thl2026/pull/1)
 
 ## 功能与验收进度
 
