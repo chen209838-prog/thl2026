@@ -20,7 +20,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 
 ## 溺尸队长潮汐号令
 
-`minecraft:drowned/captain` 通过独立 `NativeDrownedCaptain` 处理 `rally`。队长须持三叉戟、保持有效队长账本并全身处于已加载水域；目标须为当前合法敌人且仍在水中。队员仅从同一溺尸队伍的有效席位账本中选择，需在 8 格内保持水下并通过原生 `WaterBoundPathNavigation` 的可达路径校验。24 tick 三叉戟挥动前摇结束后，重新核验队长、目标及队员水域状态，只对仍可达的队员设置真实目标和 100 tick 指令标记；无路可达、离水、越出范围或受击中断均不发令。冷却为 300 tick，在开始前摇时写入实体 NBT。四项 NeoForge GameTest 覆盖账本、真实目标/命令标记、干燥队长与目标、队员离水、封闭水路不可达、受击中断和冷却重载。本地 Java 21 headless GameTest 全套 81/81 通过；GitHub CI 待提交后复验。
+`minecraft:drowned/captain` 通过独立 `NativeDrownedCaptain` 处理 `rally`。队长须持三叉戟、保持有效队长账本并全身处于已加载水域；目标须为当前合法敌人且仍在水中。队员仅从同一溺尸队伍的有效席位账本中选择，需在 8 格内保持水下并通过原生 `WaterBoundPathNavigation` 的可达路径校验。24 tick 三叉戟挥动前摇结束后，重新核验队长、目标及队员水域状态，只对仍可达的队员设置真实目标和 100 tick 指令标记；无路可达、离水、越出范围或受击中断均不发令。冷却为 300 tick，在开始前摇时写入实体 NBT。四项 NeoForge GameTest 覆盖账本、真实目标/命令标记、干燥队长与目标、队员离水、封闭水路不可达、受击中断和冷却重载。本地和 GitHub Actions #75 完整 headless GameTest 81/81 通过，Gradle clean build 与 JAR 校验成功；[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47802854925/artifacts/16050354888)。
 
 ## 尸壳队长沙令
 
