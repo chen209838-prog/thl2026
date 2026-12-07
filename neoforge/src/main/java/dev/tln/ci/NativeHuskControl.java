@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 final class NativeHuskControl extends NativeProfessionGoal {
     static final int WINDUP = 16, RECOVERY = 12, COOLDOWN = 240;
     static final int SLOW_TICKS = 50, BLIND_TICKS = 30, CONTROL_TICKS = 80;
-    private static final double MIN_RANGE = 2, MAX_RANGE = 5, MAX_HEIGHT = 1.5;
+    private static final double MIN_RANGE = 2, MAX_RANGE = 4.5, MAX_HEIGHT = 1.5;
     private static final double EFFECT_RANGE = 4.5, HALF_ARC = Math.toRadians(52);
     private static final int MAX_TARGETS = 3;
 
@@ -153,3 +153,4 @@ final class NativeHuskControl extends NativeProfessionGoal {
         recoverUntil = 0;
     }
 }
+

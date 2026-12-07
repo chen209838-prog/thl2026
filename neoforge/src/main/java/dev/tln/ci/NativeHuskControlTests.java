@@ -36,12 +36,15 @@ public final class NativeHuskControlTests {
         var flank = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(3, 1, 4));
         var behind = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(4, 1, 1));
         var ally = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 4));
+        ally.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         source.setTarget(primary);
         var skills = new NativeSkills((level, pos) -> true);
         float primaryHealth = primary.getHealth(), flankHealth = flank.getHealth();
         float behindHealth = behind.getHealth(), allyHealth = ally.getHealth();
         h.assertTrue(skills.begin(source, primary, "sand_zone", 0),
                 "the husk control registry route begins its chain-and-lead sand bind");
+        source.goalSelector.removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.MeleeAttackGoal);
+        h.assertTrue(!NativeSkills.enemy(source, ally), "the shared faction policy classifies nearby undead as allies");
         var goal = installed(source);
         long cooldown = source.getPersistentData().getLong(NativeSkills.NEXT);
         var loaded = EntityType.HUSK.create(h.getLevel());
@@ -84,6 +87,10 @@ public final class NativeHuskControlTests {
         var skills = new NativeSkills((level, pos) -> true);
         source.setTarget(ally);
         h.assertTrue(!skills.begin(source, ally, "sand_zone", 0), "same-faction targets cannot trigger the strike");
+        source.setTarget(target);
+        var boss = h.spawnWithNoFreeWill(EntityType.WARDEN, new BlockPos(3, 1, 5));
+        source.setTarget(boss);
+        h.assertTrue(!skills.begin(source, boss, "sand_zone", 0), "world bosses remain outside the control skill");
         source.setTarget(target);
         var chain = source.getMainHandItem();
         var lead = source.getOffhandItem();
@@ -206,3 +213,4 @@ public final class NativeHuskControlTests {
         entity.setOnGround(true);
     }
 }
+
