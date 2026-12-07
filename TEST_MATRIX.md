@@ -233,3 +233,14 @@
 
 客户端动作、多人同步和整合包寻路共存仍未验收。
 
+## 溺尸突击水下三叉戟冲锋专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 / NeoForge 21.1.265 | 本地直接编译并运行真实 headless `GameTestServer`，84/84 项完整回归通过，新增三项溺尸突击专项全绿。GitHub Actions 和 Gradle/JAR CI 待提交后运行。日志：`work/breach-direct-gametest.log` |
+| `nativeDrownedAssaultTidalCharge` | 在水中使用真实三叉戟和锁定航线突进，验证实体位移、真实近战伤害、前摇不造成伤害、恢复和冷却 NBT 重载。 |
+| `nativeDrownedAssaultWaterRulesAndInterrupt` | 无三叉戟、干燥目标均拒绝技能；真实受击中断前摇，不产生输出伤害；冷却跨保存/加载保留。 |
+| `nativeDrownedAssaultDodge` | 前摇期间横向闪避，未受冲锋伤害，技能及时取消并进入有限恢复。 |
+
+完整服务端专项尚未覆盖客户端动作、联机同步及 Enhanced AI/Improved Mobs 的寻路共存；这三项仍须实机验收。
+
