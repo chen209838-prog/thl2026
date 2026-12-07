@@ -220,3 +220,16 @@
 
 客户端动作、多人同步以及完整整合包 AI 共存尚未验收。
 
+
+## 溺尸队长水下潮汐号令专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 / NeoForge 21.1.265 | 本地使用 Java 21 编译源码并启动真实 headless `GameTestServer`，4 项溺尸队长专项及全套 81/81 通过。CI、Gradle 构建和 JAR 校验待本轮提交后验证。日志：`work/breach-direct-gametest.log`。 |
+| `nativeDrownedCaptainTidalSignal` | 仅真实登记且可达的水下溺尸队员收到目标和指令标记；无席位、非账本同类、重复施令无效，验证三叉戟动作、前摇和冷却 NBT。 |
+| `nativeDrownedCaptainWaterBoundary` | 干燥队长、目标或前摇中离水队员均不能完成号令，已消耗冷却不返还。 |
+| `nativeDrownedCaptainUnreachableSquad` | 用封闭石墙截断水路；水下队员无可达路径时号令不能启动且不消耗冷却。 |
+| `nativeDrownedCaptainInterrupt` | 真实受击事件打断前摇，不写号令标记，冷却在保存/读取后保持。 |
+
+客户端动作、多人同步和整合包寻路共存仍未验收。
+
