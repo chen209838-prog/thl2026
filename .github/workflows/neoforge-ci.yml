@@ -108,6 +108,10 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainSandSignal' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainMemberBoundary' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainTidalSignal' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainWaterBoundary' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainUnreachableSquad' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultSweep' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultRulesAndInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultDodge' gametest-output.log
