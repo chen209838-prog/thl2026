@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "b5a29c9d0d305fb2f2ffdb9b4e86559f2be44916",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47752655417"
+    "commit": "d81eec4f30c669ddcf4c88741c2fc541c564954c",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47756177223"
   },
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 7,
+    "serverVerifiedIndependentSkills": 9,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -38,6 +38,10 @@
       "source": "NativeZombieBreach.java",
       "behavior": "实持镐且无可达绕路时，按显式路障标签和保护事件单块破障。默认空标签保留原站位。成功才消耗耐久，不产生方块战利品"
     },
+    "husk_two_tool_breach": {
+      "source": "NativeHuskBreach.java",
+      "behavior": "尸壳攻坚使用注册表镐和副手斧交替前摇；只在没有可达绕路且地图显式许可路障时清除单块。服从 mobGriefing、区域和 NeoForge 保护事件，不掉落方块战利品"
+    },
     "zombie_guard_shield": {
       "source": "NativeZombieGuard.java",
       "behavior": "普通僵尸护卫验证真实敌对目标并举起副手盾。服从原版朝向格挡，受击打断、共享技能冷却与回位调度"
@@ -53,6 +57,10 @@
     "husk_control_sand_bind": {
       "source": "NativeHuskControl.java",
       "behavior": "尸壳使用链与拴绳举臂前摇后扫击 104 度前向区域，至多命中三名敌人并施加真实伤害、缓慢、失明和跨技能控制锁；支持闪避、遮挡、中断和持久冷却"
+    },
+    "husk_guard_parry_riposte": {
+      "source": "NativeHuskGuard.java",
+      "behavior": "尸壳护卫真实举盾；只有正面盾牌格挡事件才触发铁剑反击。方向、敌我、目标有效性、受击中断、恢复与冷却均由服务端核验"
     },
     "brain_maneuver": {
       "source": "NativeBrainTactics.java",
@@ -120,8 +128,8 @@
     {"species":"minecraft:husk","id":"captain","name":"沙漠队长","tactic":"command","profile":"rally","equipment":{"main":"sword","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:husk","id":"assault","name":"沙漠突击","tactic":"assault","profile":"dust_advance","equipment":{"main":"axe","off":"","armor":"medium"},"weight":20,"leader":false,"route":"husk_assault_sweep","independentSkill":"server_verified","componentGameTests":["nativeHuskAssaultSweep","nativeHuskAssaultRulesAndInterrupt","nativeHuskAssaultDodge","nativeHuskAssaultTargetLoss"]},
     {"species":"minecraft:husk","id":"control","name":"沙漠牵制","tactic":"control","profile":"sand_zone","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"husk_control_sand_bind","independentSkill":"server_verified","componentGameTests":["nativeHuskControlSandBind","nativeHuskControlRulesAndInterrupt","nativeHuskControlDodge","nativeHuskControlTargetLoss"]},
-    {"species":"minecraft:husk","id":"guard","name":"沙漠护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"shield","independentSkill":"pending","componentGameTests":[]},
-    {"species":"minecraft:husk","id":"breach","name":"沙漠攻坚","tactic":"breach","profile":"breach","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"land_maneuver","independentSkill":"pending","componentGameTests":[]},
+    {"species":"minecraft:husk","id":"guard","name":"沙漠护卫","tactic":"guard","profile":"shield","equipment":{"main":"sword","off":"shield","armor":"heavy"},"weight":10,"leader":false,"route":"husk_guard_parry_riposte","independentSkill":"server_verified","componentGameTests":["nativeHuskGuardParryRiposte","nativeHuskGuardRulesAndAlly","nativeHuskGuardDirectionalBlock","nativeHuskGuardTargetLoss"]},
+    {"species":"minecraft:husk","id":"breach","name":"沙漠攻坚","tactic":"breach","profile":"breach","equipment":{"main":"pickaxe","off":"axe","armor":"light"},"weight":10,"leader":false,"route":"husk_two_tool_breach","independentSkill":"server_verified","componentGameTests":["nativeHuskBreachOpening","nativeHuskBreachProtection","nativeHuskBreachReplacement","nativeHuskBreachInterrupt","nativeHuskBreachRules","nativeHuskBreachDetour"]},
     {"species":"minecraft:drowned","id":"captain","name":"深海队长","tactic":"command","profile":"rally","equipment":{"main":"trident","off":"","armor":"medium"},"weight":5,"leader":true,"route":"command","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:drowned","id":"assault","name":"深海突击","tactic":"assault","profile":"water_advance","equipment":{"main":"trident","off":"","armor":"medium"},"weight":20,"leader":false,"route":"swim","independentSkill":"pending","componentGameTests":[]},
     {"species":"minecraft:drowned","id":"control","name":"深海牵制","tactic":"control","profile":"pull","equipment":{"main":"chain","off":"lead","armor":"light"},"weight":15,"leader":false,"route":"control","independentSkill":"pending","componentGameTests":[]},
