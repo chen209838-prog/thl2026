@@ -117,6 +117,24 @@ public final class NativeZombieControlTests {
                 }).thenSucceed();
     }
 
+    @GameTest(template = "smoke", timeoutTicks = 65)
+    public static void nativeZombieControlIce(GameTestHelper h) {
+        var scene = scene(h);
+        var target = scene.target();
+        var start = target.position();
+        h.setBlock(new BlockPos(4, 0, 2), Blocks.BLUE_ICE);
+        h.setBlock(new BlockPos(3, 0, 2), Blocks.BLUE_ICE);
+        h.setBlock(new BlockPos(2, 0, 2), Blocks.AIR);
+        scene.begin();
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(slowed(target), "the chain hits on blue ice"))
+                .thenExecute(() -> scene.source().setTarget(null))
+                .thenExecuteAfter(30, () -> {
+                    double distance = target.position().distanceTo(start);
+                    h.assertTrue(distance > .2 && distance <= 1.2, "a real tug on blue ice stays inside the checked floor");
+                    pass("nativeZombieControlIce");
+                }).thenSucceed();
+    }
+
     @GameTest(template = "smoke", timeoutTicks = 55)
     public static void nativeZombieControlInterrupt(GameTestHelper h) {
         var scene = scene(h);

@@ -19,6 +19,7 @@ final class NativeZombieControl extends NativeProfessionGoal {
     static final int WINDUP = 14, RECOVERY = 10, COOLDOWN = 200, SLOWDOWN = 30;
     private static final double MIN_RANGE = 2.5, MAX_RANGE = 5, MAX_HEIGHT = 1;
     private static final double PULL = .42, CHECK_DISTANCE = 1.2;
+    private static final double HORIZONTAL_DRAG = .91;
 
     private record Throw(LivingEntity target, Vec3 origin, Vec3 direction, long releaseAt) {}
 
@@ -126,11 +127,19 @@ final class NativeZombieControl extends NativeProfessionGoal {
         var swept = target.getBoundingBox().expandTowards(toward.scale(CHECK_DISTANCE));
         if (!loaded(level, swept) || !level.noCollision(target, swept)) return;
         // Check the floor across the short pull, so the impulse does not drag a target into a gap.
-        for (int i = 1; i <= 3; i++) {
+        double friction = 0;
+        for (int i = 0; i <= 3; i++) {
             var foot = BlockPos.containing(target.position().add(toward.scale(i * CHECK_DISTANCE / 3)));
             if (!NativeSquads.safeGround(level, foot)) return;
+            var floor = foot.below();
+            friction = Math.max(friction, level.getBlockState(floor).getFriction(level, floor, target));
         }
-        double strength = PULL * (1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        double drag = friction * HORIZONTAL_DRAG;
+        if (!Double.isFinite(drag) || drag >= 1) return;
+        // Account for one tick of air drag followed by the slowest decay along the checked floor.
+        double speedLimit = CHECK_DISTANCE / (1 + HORIZONTAL_DRAG / (1 - drag));
+        double current = Math.max(0, target.getDeltaMovement().dot(toward));
+        double strength = Math.min(PULL * (1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), speedLimit - current);
         if (strength <= 0) return;
         target.push(toward.scale(strength));
         target.hurtMarked = true;

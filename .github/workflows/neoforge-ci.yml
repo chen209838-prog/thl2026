@@ -110,6 +110,7 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlCover' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlWall' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlGap' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlIce' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombieControlLegacyPull' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeWaterVolume' gametest-output.log

@@ -101,10 +101,11 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| 本地 Java 21 与 NeoForge 21.1.265 | 直接编译与真实 GameTest 通过，45 项必需测试。Gradle 默认构建与 JAR 记录见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
+| 本地 Java 21 与 NeoForge 21.1.265 | 直接编译与真实 GameTest 通过，46 项必需测试。Gradle 默认构建与 JAR 记录见 [PR #1 CI](https://github.com/chen209838-prog/thl2026/pull/1/checks) |
 | `nativeZombieControlHit` | 通过原有角色分配和真实锁链装备触发，验证前摇、主手挥动、实际减速与移动、共享保护冷却及恢复期间的移动控制 |
 | `nativeZombieControlDodge`、`nativeZombieControlCover`、`nativeZombieControlWall` | 瞄准线固定，目标侧步可以躲避。中间友军拦下链条时双方无伤无控制，前摇中增加墙体可阻挡技能 |
 | `nativeZombieControlGap` | 减速可以沿开放视线命中，有缺口的地面阻止牵引位移 |
+| `nativeZombieControlIce` | 目标站在蓝冰上，前方有缺口。牵引会产生实际位移，检查范围为 1.2 格并按表面摩擦限制速度 |
 | `nativeZombieControlInterrupt` | 阵营、高度、真实锁链装备及控制免疫检查。真实受伤事件中断前摇，保留已消耗并持久化的冷却 |
 | `nativeZombieControlLegacyPull` | 僵尸村民的同名配置仍沿用共享牵引路线和原有距离规则 |
 | `nativeCommanderDeathUnload` | 随机生成测试坐标下，夹具选择真实追踪实体的相邻区块，核对保留原有跨区块卸载、账本持久化和只回退一次的断言 |
