@@ -225,7 +225,7 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| Java 21 / NeoForge 21.1.265 | 本地使用 Java 21 编译源码并启动真实 headless `GameTestServer`，4 项溺尸队长专项及全套 81/81 通过。CI、Gradle 构建和 JAR 校验待本轮提交后验证。日志：`work/breach-direct-gametest.log`。 |
+| Java 21 / NeoForge 21.1.265 | 本地及 GitHub Actions #75 的真实 headless `GameTestServer` 均通过 4 项溺尸队长专项和全套 81/81 测试。CI 对 `0ad21a1f1fcec94e5b9bff871850f71c52cc870f` 执行 Gradle build、bootstrap JAR 校验、GameTest 均成功；静态/策略 CI #157 通过。见 [NeoForge CI #75](https://github.com/chen209838-prog/thl2026/actions/runs/47802854925)、[策略 CI #157](https://github.com/chen209838-prog/thl2026/actions/runs/47802854783)、[JAR 工件](https://github.com/chen209838-prog/thl2026/actions/runs/47802854925/artifacts/16052530790)、[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47802854925/artifacts/16050354888)，本地日志：`work/breach-direct-gametest.log`。 |
 | `nativeDrownedCaptainTidalSignal` | 仅真实登记且可达的水下溺尸队员收到目标和指令标记；无席位、非账本同类、重复施令无效，验证三叉戟动作、前摇和冷却 NBT。 |
 | `nativeDrownedCaptainWaterBoundary` | 干燥队长、目标或前摇中离水队员均不能完成号令，已消耗冷却不返还。 |
 | `nativeDrownedCaptainUnreachableSquad` | 用封闭石墙截断水路；水下队员无可达路径时号令不能启动且不消耗冷却。 |
