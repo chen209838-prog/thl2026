@@ -20,7 +20,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 
 ## 溺尸突击潮汐冲锋
 
-`minecraft:drowned/assault` 通过独立 `NativeDrownedAssault` Goal 使用注册表三叉戟执行水下直线突进。目标须为当前合法敌人、全身处于水中、与溺尸高度差不超过 1.5 格且距离 2.5–8 格；开始前使用原生水导航确认路径可达、全程水体及加载区域有效。技能写入 220 tick NBT 冷却并举臂蓄力 12 tick，锁定方向后以真实实体速度推进，只有越过前进距离、处于原版近战范围且视线/阵营/水体条件仍有效才造成一次真实近战伤害。横向闪避、目标失效、出水、路径变化、碰撞或受击会中断并进入 10 tick 恢复；推进最多 18 tick。三项 NeoForge GameTest 覆盖实际位移与伤害、装备/干湿/受击/冷却重载及前摇侧闪。本地 Java 21 headless 全套 84/84 通过；GitHub CI 待运行。客户端动作、多人同步和第三方导航共存仍待验收。
+`minecraft:drowned/assault` 通过独立 `NativeDrownedAssault` Goal 使用注册表三叉戟执行水下直线突进。目标须为当前合法敌人、全身处于水中、与溺尸高度差不超过 1.5 格且距离 2.5–8 格；开始前使用原生水导航确认路径可达、全程水体及加载区域有效。技能写入 220 tick NBT 冷却并举臂蓄力 12 tick，锁定方向后以真实实体速度推进，只有越过前进距离、处于原版近战范围且视线/阵营/水体条件仍有效才造成一次真实近战伤害。横向闪避、目标失效、出水、路径变化、碰撞或受击会中断并进入 10 tick 恢复；推进最多 18 tick。三项 NeoForge GameTest 覆盖实际位移与伤害、装备/干湿/受击/冷却重载及前摇侧闪。本地与 GitHub Actions #88 的完整 84/84 headless GameTest 均通过，Gradle clean build 和 bootstrap JAR 校验成功；[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47922370512/artifacts/16106690373)、[构建工件](https://github.com/chen209838-prog/thl2026/actions/runs/47922370512/artifacts/16105992880)。客户端动作、多人同步和第三方导航共存仍待验收。
 
 ## 溺尸队长潮汐号令
 
