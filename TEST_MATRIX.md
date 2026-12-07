@@ -186,14 +186,14 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| Java 21 / NeoForge 21.1.265 | 本地直接编译源码并运行真实 headless `GameTestServer`，六项尸壳攻坚专项与既有测试全套 74/74 通过。GitHub Actions #54 对 PR head `0779d75617ad0535a2f7a8a186d6d8a0b5030de2` 的 Gradle clean build、bootstrap JAR 校验及 74/74 GameTest 通过；策略 CI #89 通过。见 [NeoForge CI #54](https://github.com/chen209838-prog/thl2026/actions/runs/47758285925)、[策略 CI #89](https://github.com/chen209838-prog/thl2026/actions/runs/47758285867)、[JAR 工件](https://github.com/chen209838-prog/thl2026/actions/runs/47758285925/artifacts/16032494419)和 [GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47758285925/artifacts/16033466790) |
+| Java 21 / NeoForge 21.1.265 | 本地直接编译源码并运行真实 headless `GameTestServer`，六项尸壳攻坚专项与既有测试全套 74/74 通过。GitHub Actions #59 对 PR head `90757062547222f6f8f63b972619b9fcd45872c0` 的 Gradle clean build、bootstrap JAR 校验及 74/74 GameTest 通过；策略 CI #103 通过。见 [NeoForge CI #59](https://github.com/chen209838-prog/thl2026/actions/runs/47759399966)、[策略 CI #103](https://github.com/chen209838-prog/thl2026/actions/runs/47759400048)、[JAR 工件](https://github.com/chen209838-prog/thl2026/actions/runs/47759399966/artifacts/16033373590)和 [GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47759399966/artifacts/16033537246) |
 | `nativeHuskBreachOpening` | 注册表镐和副手斧交替前摇；只有标记许可且无可达绕路时破除单块真实墙体，正确工具耐久减一、无方块掉落，原版寻路随后通过缺口 |
 | `nativeHuskBreachProtection` / `nativeHuskBreachReplacement` | NeoForge 实际保护取消保留墙体与装备；保护回调替换方块后替换物保留，技能不消耗工具 |
 | `nativeHuskBreachInterrupt` | 前摇受真实伤害后结束攻击、进入恢复；技能冷却写入实体 NBT，重新加载保留截止刻 |
 | `nativeHuskBreachRules` | 默认空标签、`mobGriefing=false`、缺少副手斧、同阵营目标及垂直越界均拒绝破障 |
 | `nativeHuskBreachDetour` | 实际可达绕路存在时不安装攻坚 Goal、不移除障碍 |
 
-所有自动测试使用 GameTest 专属的墙体许可谓词。发行内置标签仍为空；实际地图只有通过自己的数据包显式添加专用消耗性路障后才可启用破障。CI #54 日志记录六项新测试标记和全套 74 项通过。客户端动作、多人同步及整合包保护模组兼容尚未验收。
+所有自动测试使用 GameTest 专属的墙体许可谓词。发行内置标签仍为空；实际地图只有通过自己的数据包显式添加专用消耗性路障后才可启用破障。CI #59 日志记录六项新测试标记和全套 74 项通过。客户端动作、多人同步及整合包保护模组兼容尚未验收。
 
 ## 职业服饰设定核对
 
