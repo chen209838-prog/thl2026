@@ -28,6 +28,8 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 
 方块标签 `#tln_combat_ci:breachable_barricades` 默认为空，保留原攻坚移动。需要可拆路障的地图在自己的数据包中添加 `data/tln_combat_ci/tags/block/breachable_barricades.json`，使用 `"replace": false` 并将地图专用路障的注册 ID 加入 `values`。标签作用于此类方块的所有放置位置。配置应使用地图专门设置的消耗性路障类型。`mobGriefing`、NeoForge 保护事件、区域、容器、含流体和采掘等级限制继续生效。
 
+尸壳「沙漠攻坚」使用独立 `NativeHuskBreach` Goal，要求注册表中的主手镐和副手斧、当前敌对目标、有效区域及没有可达绕路。动作原地进行 30 tick 镐斧交替前摇并显示真实裂纹，然后只拆除标签许可的单块方块且不生成掉落；按方块实际采掘工具消耗一次对应耐久。`mobGriefing=false`、区域拒绝、保护事件、目标/方块/装备变化和受击都会阻止或中断破障。恢复 16 tick，实体 NBT 冷却 280 tick。六项 NeoForge GameTest 覆盖真实寻路开口、空标签与 gamerule、保护取消、事件替换、中断/持久冷却以及可达绕路。本地 Java 21 headless 全套 74/74 通过；GitHub CI 待提交触发。
+
 | Species | Role | Profile | Status |
 |---|---|---|---|
 | minecraft:zombie | captain | rally | Scoped command prototype |
@@ -38,8 +40,8 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:husk | captain | rally | Scoped command prototype |
 | minecraft:husk | assault | dust_advance | `NativeHuskAssault` independently validated 110° axe sweep; CI #43 |
 | minecraft:husk | control | sand_zone | `NativeHuskControl` 104° chain sweep; local service GameTests |
-| minecraft:husk | guard | shield | Utility prototype |
-| minecraft:husk | breach | breach | Land MOVE Goal prototype |
+| minecraft:husk | guard | shield | `NativeHuskGuard` frontal shield-block parry into registry-sword riposte; CI #48 and server GameTests |
+| minecraft:husk | breach | breach | `NativeHuskBreach` two-tool opt-in barrier pry; 6 dedicated server GameTests, local full suite 74/74 |
 | minecraft:drowned | captain | rally | Scoped command prototype |
 | minecraft:drowned | assault | water_advance | Water MOVE Goal prototype |
 | minecraft:drowned | control | pull | Utility prototype |
@@ -176,6 +178,10 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:breeze | wind | repel | Utility prototype |
 | minecraft:breeze | guard | protect | Utility prototype |
 | minecraft:breeze | shock | void_zone | Utility prototype |
+
+## 尸壳盾卫格挡反击
+
+`minecraft:husk/guard` keeps the registry sword-and-shield kit and `shield` role profile but uses an independent profession Goal. A visible hostile target must be within 6 blocks and the allowed vertical band. The husk locks onto that threat, raises its real off-hand shield for the vanilla five-tick raise time, and accepts a NeoForge shield-block event only when the block is frontal and belongs to that threat. Three ticks later it swings the registry sword for one real vanilla melee counterattack if the target remains hostile, visible, in-region and within 3.25 blocks. Rear damage interrupts the stance and cannot trigger a riposte; allied undead, bosses, missing equipment and invalid targets are rejected. Cooldown is persisted at cast start and recovery lasts 12 ticks. Four server GameTests cover actual shield blocking and sword damage, faction/equipment/boss/region/height rules, rear-hit interruption, target loss, recovery and cooldown. CI #48 passed Gradle clean build, JAR validation and all 68 GameTests.
 
 ## 普通僵尸护卫盾牌
 
