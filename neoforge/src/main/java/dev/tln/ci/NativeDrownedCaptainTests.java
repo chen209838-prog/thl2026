@@ -50,9 +50,11 @@ public final class NativeDrownedCaptainTests {
         long cooldown = squad.captain().getPersistentData().getLong(NativeSkills.NEXT);
         h.assertTrue(cooldown >= squad.captain().level().getGameTime() + NativeDrownedCaptain.COOLDOWN,
                 "the cooldown is written when the trident windup starts");
-        h.assertTrue(squad.member().getTarget() == null, "the roster receives no order before the signal resolves");
+        h.assertTrue(!NativeTactics.ordered(squad.member(), squad.target()),
+                "the roster has no captain order before the signal resolves");
         engine.tick(NativeDrownedCaptain.WINDUP - 1);
-        h.assertTrue(squad.member().getTarget() == null, "the final windup tick still precedes the order");
+        h.assertTrue(!NativeTactics.ordered(squad.member(), squad.target()),
+                "the final windup tick still precedes the order");
         engine.tick(NativeDrownedCaptain.WINDUP);
         h.assertTrue(squad.member().getTarget() == squad.target()
                         && NativeTactics.ordered(squad.member(), squad.target()),
