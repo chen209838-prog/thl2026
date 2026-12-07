@@ -213,10 +213,10 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| Java 21 / NeoForge 21.1.265 | 本地直接编译并运行真实 headless `GameTestServer`，3 项新专项与既有测试全套 77/77 通过。GitHub Actions 待本轮提交后运行。日志：`work/breach-direct-gametest.log`。 |
+| Java 21 / NeoForge 21.1.265 | 本地真实 headless `GameTestServer` 与 GitHub Actions #66 均通过 3 项新专项及全套 77/77 测试。CI 对 `7efe50dd7b74d19997c966250175fea350949ef0` 执行 Gradle 构建、bootstrap JAR 校验、GameTest 均成功；静态/策略 CI #129 通过。见 [NeoForge CI #66](https://github.com/chen209838-prog/thl2026/actions/runs/47793744042)、[策略 CI #129](https://github.com/chen209838-prog/thl2026/actions/runs/47793744143)、[JAR 工件](https://github.com/chen209838-prog/thl2026/actions/runs/47793744042/artifacts/16047328171)、[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47793744042/artifacts/16048143081)，本地日志：`work/breach-direct-gametest.log`。 |
 | `nativeHuskCaptainSandSignal` | 拒绝无有效成员的队伍；只命令登记席位成员；挥剑前摇结束后成员获得真实目标和限时指令；重复施令拒绝，冷却 NBT 重载保留；无僵尸队长吸收效果。 |
 | `nativeHuskCaptainMemberBoundary` | 成员在前摇中离开 8 格队伍范围则取消号令，不写队员目标，已消耗冷却不返还。 |
 | `nativeHuskCaptainInterrupt` | 前摇受真实伤害中断，不写队员目标，持久冷却保留。 |
 
-客户端动作、多人同步以及完整整合包 AI 共存尚未验收。CI 与 JAR 工件链接将在流水线实际完成后补录。
+客户端动作、多人同步以及完整整合包 AI 共存尚未验收。
 
