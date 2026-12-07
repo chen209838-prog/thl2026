@@ -10,7 +10,7 @@
 | minecraft:zombie | 攻坚 | `breach` | 原生/既有行为；不新增破障 |
 | minecraft:husk | 沙漠队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:husk | 沙漠突击 | `dust_advance` | `NativeHuskAssault` 独立 110° 斧扫；服务端 GameTest/CI #43 通过 |
-| minecraft:husk | 沙漠牵制 | `sand_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:husk | 沙漠牵制 | `sand_zone` | `NativeHuskControl` 链缚扇击；本地与 CI #46 全套 64 项服务端 GameTest 通过 |
 | minecraft:husk | 沙漠护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:husk | 沙漠攻坚 | `breach` | 原生/既有行为；不新增破障 |
 | minecraft:drowned | 深海队长 | `rally` | 通用技能原型；非完整职业技能 |
@@ -149,3 +149,4 @@
 | minecraft:breeze | 气流控制者 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 逆风守卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 震荡使者 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |
+

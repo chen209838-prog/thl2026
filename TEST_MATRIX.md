@@ -158,6 +158,18 @@
 
 本地 `All 60 required tests passed` 来自 Java 21 直接编译的 NeoForge 21.1.265 headless GameTest。先前 CI #42 在中立近卫检查上有一次失败；近卫断言已改为检查目标继承和愤怒状态，CI #43 相同回归测试通过。客户端动作、多人和完整整合包仍未验收。
 
+## 尸壳沙漠牵制专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 与 NeoForge 21.1.265 | 本地 Java 21 直接编译并运行真实 headless GameTest，全套 64 项通过。GitHub Actions #46 对提交 `b5a29c9d0d305fb2f2ffdb9b4e86559f2be44916` 的 `clean build`、JAR 校验和 64/64 GameTest 通过；静态/策略 CI #67 通过。见[NeoForge CI #46](https://github.com/chen209838-prog/thl2026/actions/runs/47752655417)、[静态 CI #67](https://github.com/chen209838-prog/thl2026/actions/runs/47752655352)、[构建工件](https://github.com/chen209838-prog/thl2026/actions/runs/47752655417/artifacts/16031006911)和[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47752655417/artifacts/16030538502) |
+| `nativeHuskControlSandBind` | 注册表中的链和拴绳缺一不可；16 刻举臂前摇之后，正前及斜前敌人受真实近战伤害并获得缓慢、失明；背后实体及友军不受影响。冷却经实体 NBT 往返保留 |
+| `nativeHuskControlRulesAndInterrupt` | 同阵营目标、错误装备、垂直越界、区域拒绝与实际墙体均不能启动；真实 NeoForge 伤害事件中断前摇，不产生伤害或控制 |
+| `nativeHuskControlDodge`、`nativeHuskControlTargetLoss` | 侧闪离开前向扇区与失去当前目标均使攻击落空，目标没有受到控制 |
+| JavaScript 回归 | 本地 7 个 `check_*.js` 回归脚本及 5 个 KubeJS 语法检查通过；职业数仍为 29 种生物、146 个职业 |
+
+本地完整 GameTest 有一次旧 `nativeZombieControlCover` 并行场景失败，立即再次运行全套 64 项全部通过；尸壳友军断言最初由测试僵尸日照自伤造成，夹具添加铁头盔并隔离原版攻击后，本地与 CI #46 全套 64 项通过。客户端动作、多人和整合包兼容未验收。
+
 ## 职业服饰设定核对
 
 本地静态检查逐行对照 [职业服饰设定](ROLE_OUTFITS.md) 与原生注册表。29 种生物、146 个唯一职业的 ID、名称、主副手和护甲一致。每行具备独立的静态轮廓和动作描述，文档内相对链接均可解析。7 个既有 JavaScript 回归脚本通过。模型可加载性、动作和多人同步仍待实机验收。
@@ -170,3 +182,4 @@
 | 多人专用服 | 双区块卸载、跨重启、击杀及回退、并发补员、死亡掉落。保留服务端日志及存档副本 |
 | 第三方集成 | Enhanced AI、Improved Mobs、Mutant Monsters、Boss AI Tweaks、KubeJS 的实际版本、安装组合和冲突复现记录 |
 | 性能与旧档 | 记录 100+ 实体负载下的 MSPT、TPS、实体与内存数据。备份并升级实际旧存档，核对任务、装备、位置、战利品与队伍状态 |
+

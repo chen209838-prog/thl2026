@@ -18,6 +18,10 @@ The ordinary zombie assault requires the axe from its existing profession kit an
 
 The ordinary zombie controller requires its actual main-hand chain and a grounded enemy 2.5 to 5 blocks away within one block of height difference. It raises its arms for 14 ticks, then swings the chain once along its initial aim. The first block or living hitbox can stop the chain. A valid hit applies 30 ticks of Slowness I and a short horizontal pull when the floor and collision checks pass. The pull accounts for ground friction, momentum along the pull direction and knockback resistance. The action uses the shared target control protection, 10 ticks of recovery and a persisted 200-tick cooldown. The zombie villager retains the original utility pull.
 
+## 尸壳沙缚扇击
+
+`minecraft:husk/control` retains its configured chain-and-lead kit and `sand_zone` profile but dispatches into an independent profession Goal. A valid target is hostile, visible, in-region, 2–4.5 blocks away and within 1.5 blocks vertically. The husk locks its facing, holds a 16-tick raised-arm windup and then swings a real chain strike through a 104-degree forward arc. Up to three hostile hitboxes can receive vanilla melee damage, 50 ticks of Slowness III and 30 ticks of Blindness; control protection lasts 80 ticks. Allied mobs, bosses, walls, targets outside the strike arc and invalid cast states are excluded. Damage, target loss or motion cancels into 12 ticks of recovery. The 240-tick cooldown is stored in entity NBT. Four server GameTests cover real hit/effects, equipment/faction/boss/height/region/LOS rules, dodge, interruption, target loss and cooldown persistence.
+
 ### 攻坚路障配置
 
 普通僵尸「攻坚」需要主手实持可采掘该方块的镐、当前已选中的敌对目标和两者之间的许可路障。目标在 8 格内、脚底高度差至多一格，路障在 2.6 格的挥镐范围内。若原版寻路有可达路线，保留寻路。24 tick 前摇期间挥镐并同步原版方块裂纹，结束时再次检查路径和方块。每次至多清除一个许可方块，成功消耗一点原版耐久。清除动作不为路障生成掉落。成功、取消与受伤中断均进入 12 tick 恢复，实体存档保留 240 tick 的技能冷却。
@@ -33,7 +37,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:zombie | breach | breach | Opt-in pickaxe breach with server GameTest coverage |
 | minecraft:husk | captain | rally | Scoped command prototype |
 | minecraft:husk | assault | dust_advance | `NativeHuskAssault` independently validated 110° axe sweep; CI #43 |
-| minecraft:husk | control | sand_zone | Utility prototype |
+| minecraft:husk | control | sand_zone | `NativeHuskControl` 104° chain sweep; local service GameTests |
 | minecraft:husk | guard | shield | Utility prototype |
 | minecraft:husk | breach | breach | Land MOVE Goal prototype |
 | minecraft:drowned | captain | rally | Scoped command prototype |
@@ -184,3 +188,4 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 ## 尸壳沙漠突击
 
 `minecraft:husk/assault` 的 `dust_advance` 路由优先进入独立原生职业 Goal，不再退回共享地面 MOVE 路线。尸壳须持有注册表斧头、站在可行动地面并拥有 2–5 格内合法敌对目标；锁定目标方向后原地举臂 14 tick，再挥斧扫过 110 度前向扇面。服务端按真实实体碰撞、目标阵营、视线、Y 轴带和区域许可决定命中，单次最多伤害两名敌人。受击、失去目标、移动或职业失效会中断，命中或中断都保留 220 tick 持久冷却和 10 tick 恢复。GameTest 覆盖实伤、前摇、侧闪、墙体、同阵营、错误装备、失高、区域限制、受击中断、目标丢失和 NBT 冷却。
+
