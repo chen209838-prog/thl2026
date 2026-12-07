@@ -119,6 +119,8 @@ public final class NativeSkills {
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(NativeZombieCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return NativeZombieCaptain.eligible(source,target,CombatWorldData.get(level.getServer()),region);
+        if(NativeHuskCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return NativeHuskCaptain.eligible(source,target,CombatWorldData.get(level.getServer()),region);
         if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
         if(profile.equals("boss_illusion"))return NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)||NativeBosses.id(source).equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility");
         if(NativeBossActions.range(profile)>=0)return NativeBossActions.eligible(source,target,profile);
@@ -160,6 +162,15 @@ public final class NativeSkills {
             if(!NativeZombieCaptain.eligible(source,target,squads,region))return false;
             source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeZombieCaptain.COOLDOWN);
             casts.put(id,new Cast(source,target,profile,tick+NativeZombieCaptain.WINDUP,false));
+            source.swing(InteractionHand.MAIN_HAND,true);
+            particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
+            return true;
+        }
+        if(NativeHuskCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level){
+            var squads=CombatWorldData.get(level.getServer());
+            if(!NativeHuskCaptain.eligible(source,target,squads,region))return false;
+            source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeHuskCaptain.COOLDOWN);
+            casts.put(id,new Cast(source,target,profile,tick+NativeHuskCaptain.WINDUP,false));
             source.swing(InteractionHand.MAIN_HAND,true);
             particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
             return true;
@@ -249,6 +260,9 @@ public final class NativeSkills {
             if(NativeZombieCaptain.handles(c.source(),c.profile())&&tick<c.due()
                     &&Math.floorMod(tick-(c.due()-NativeZombieCaptain.WINDUP),6)==0)
                 c.source().swing(InteractionHand.MAIN_HAND,true);
+            if(NativeHuskCaptain.handles(c.source(),c.profile())&&tick<c.due()
+                    &&Math.floorMod(tick-(c.due()-NativeHuskCaptain.WINDUP),5)==0)
+                c.source().swing(InteractionHand.MAIN_HAND,true);
             if(tick<c.due())continue;
             it.remove();
             try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}
@@ -298,6 +312,10 @@ public final class NativeSkills {
         if(NativeBossActions.range(profile)>=0){NativeBossActions.execute(m,t,profile);return;}
         if(NativeZombieCaptain.handles(m,profile)&&m.level() instanceof ServerLevel level){
             NativeZombieCaptain.execute(m,t,CombatWorldData.get(level.getServer()),region);
+            return;
+        }
+        if(NativeHuskCaptain.handles(m,profile)&&m.level() instanceof ServerLevel level){
+            NativeHuskCaptain.execute(m,t,CombatWorldData.get(level.getServer()),region);
             return;
         }
         if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
