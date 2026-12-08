@@ -90,11 +90,24 @@ public final class DrownedProfessionClient {
         var mesh = new MeshDefinition();
         for (var outfit : Outfit.values()) {
             if (outfit == Outfit.NONE) continue;
-            mesh.getRoot().addOrReplaceChild(outfit.name(), CubeListBuilder.create()
-                    .texOffs(0, (outfit.ordinal() - 1) * 16)
-                    .addBox(-4, 0, -2, 8, 12, 4, new CubeDeformation(1.025f)), PartPose.ZERO);
+            int y = (outfit.ordinal() - 1) * 64;
+            var role = mesh.getRoot().addOrReplaceChild(outfit.name(), CubeListBuilder.create(), PartPose.ZERO);
+            var outer = new CubeDeformation(1.025f);
+            var inner = new CubeDeformation(.525f);
+            role.addOrReplaceChild("body", CubeListBuilder.create()
+                    .texOffs(0, y).addBox(-4, 0, -2, 8, 12, 4, outer), PartPose.ZERO);
+            role.addOrReplaceChild("head", CubeListBuilder.create()
+                    .texOffs(0, y + 16).addBox(-4, -8, -4, 8, 8, 8, outer), PartPose.ZERO);
+            role.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                    .texOffs(0, y + 32).addBox(-3, -2, -2, 4, 12, 4, outer), PartPose.ZERO);
+            role.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                    .texOffs(0, y + 32).addBox(-1, -2, -2, 4, 12, 4, outer), PartPose.ZERO);
+            role.addOrReplaceChild("leg", CubeListBuilder.create()
+                    .texOffs(16, y + 32).addBox(-2, 0, -2, 4, 12, 4, inner), PartPose.ZERO);
+            role.addOrReplaceChild("boot", CubeListBuilder.create()
+                    .texOffs(0, y + 48).addBox(-2, 0, -2, 4, 12, 4, outer), PartPose.ZERO);
         }
-        return LayerDefinition.create(mesh, 32, 64);
+        return LayerDefinition.create(mesh, 32, 256);
     }
 
     @SuppressWarnings("unchecked")
@@ -116,12 +129,35 @@ public final class DrownedProfessionClient {
                                      float yaw, float pitch) {
             var outfit = NativeProfessionVisuals.state(drowned).outfit();
             if (outfit == Outfit.NONE || drowned.isBaby() || drowned.isInvisible()) return;
-            if (!(drowned.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem armor)
-                    || armor.getEquipmentSlot() != EquipmentSlot.CHEST) return;
-            var badge = root.getChild(outfit.name());
-            badge.copyFrom(getParentModel().body);
-            badge.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(INSIGNIA_TEXTURE)),
-                    light, LivingEntityRenderer.getOverlayCoords(drowned, 0));
+            var role = root.getChild(outfit.name());
+            var model = getParentModel();
+            var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(INSIGNIA_TEXTURE));
+            int overlay = LivingEntityRenderer.getOverlayCoords(drowned, 0);
+            if (wearsArmor(drowned, EquipmentSlot.HEAD))
+                draw(role.getChild("head"), model.head, pose, buffer, light, overlay);
+            if (wearsArmor(drowned, EquipmentSlot.CHEST)) {
+                draw(role.getChild("body"), model.body, pose, buffer, light, overlay);
+                draw(role.getChild("right_arm"), model.rightArm, pose, buffer, light, overlay);
+                draw(role.getChild("left_arm"), model.leftArm, pose, buffer, light, overlay);
+            }
+            if (wearsArmor(drowned, EquipmentSlot.LEGS)) {
+                draw(role.getChild("leg"), model.rightLeg, pose, buffer, light, overlay);
+                draw(role.getChild("leg"), model.leftLeg, pose, buffer, light, overlay);
+            }
+            if (wearsArmor(drowned, EquipmentSlot.FEET)) {
+                draw(role.getChild("boot"), model.rightLeg, pose, buffer, light, overlay);
+                draw(role.getChild("boot"), model.leftLeg, pose, buffer, light, overlay);
+            }
+        }
+
+        private static boolean wearsArmor(Drowned drowned, EquipmentSlot slot) {
+            return drowned.getItemBySlot(slot).getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == slot;
+        }
+
+        private static void draw(ModelPart trim, ModelPart part, PoseStack pose,
+                                 com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay) {
+            trim.copyFrom(part);
+            trim.render(pose, buffer, light, overlay);
         }
     }
 
