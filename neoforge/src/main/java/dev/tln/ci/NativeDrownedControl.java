@@ -83,6 +83,7 @@ final class NativeDrownedControl extends NativeProfessionGoal {
     @Override public void start(){
         if(pending==null)return;
         navigation().stop();NativeDrownedGuard.swimIntent(mob,true);mob.setAggressive(true);raised=true;
+        NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.CHAIN_READY);
     }
 
     @Override public void tick(){
@@ -92,6 +93,7 @@ final class NativeDrownedControl extends NativeProfessionGoal {
         mob.getLookControl().setLookAt(jab.endpoint().x,jab.endpoint().y,jab.endpoint().z,30,30);
         if(mob.level().getGameTime()<jab.releaseAt())return;
         mob.swing(InteractionHand.MAIN_HAND,true);
+        NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.CHAIN_RELEASE);
         strike(jab);
         pending=null;recoverUntil=mob.level().getGameTime()+RECOVERY;release();
     }
@@ -123,10 +125,14 @@ final class NativeDrownedControl extends NativeProfessionGoal {
     @Override void interrupt(){
         if(pending==null)return;
         pending=null;recoverUntil=mob.level().getGameTime()+RECOVERY;release();
+        NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.IDLE);
     }
     private void release(){
         navigation().stop();if(raised)mob.setAggressive(false);raised=false;NativeDrownedGuard.swimIntent(mob,false);
     }
-    @Override public void stop(){release();pending=null;recoverUntil=0;}
+    @Override public void stop(){
+        release();pending=null;recoverUntil=0;
+        if (NativeProfessionVisuals.state(mob).outfit() == NativeProfessionVisuals.Outfit.CONTROL)
+            NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.IDLE);
+    }
 }
-

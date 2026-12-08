@@ -16,7 +16,7 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 2,
+    "rolesImplemented": 3,
     "clientAccepted": 0,
     "implemented": {
       "minecraft:drowned/guard": {
@@ -25,6 +25,12 @@
         "animation": "服务端同步举盾、格挡、盾击前摇、命中、收势和中断",
         "serverGameTests": ["nativeDrownedGuardVisualSnapshot", "nativeDrownedShieldBash", "nativeDrownedShieldRearDamage"],
         "acceptance": "客户端完整动作和多人待验收"
+      },
+      "minecraft:drowned/control": {
+        "source": "DrownedProfessionClient.java",
+        "animation": "真实链击准备、挥链、收势与受击取消",
+        "serverGameTests": ["nativeDrownedControlChainJab", "nativeDrownedControlInterrupt"],
+        "acceptance": "客户端实机待验收"
       },
       "minecraft:drowned/assault": {
         "source": "DrownedProfessionClient.java",

@@ -49,6 +49,8 @@ public final class NativeDrownedControlTests {
             h.assertTrue(pair.drowned().getPersistentData().getLong(NativeSkills.NEXT)==now+NativeDrownedControl.COOLDOWN,
                     "the control cooldown is persisted at windup start");
             h.startSequence().thenExecuteAfter(6,()->{
+                h.assertTrue(NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.CHAIN_READY,
+                        "the render state follows the real chain windup");
                 h.assertTrue(goal.isRunning()&&pair.drowned().isAggressive()&&pair.target().getHealth()==health,
                         "the locked chain lane has a real windup and no early damage");
             }).thenWaitUntil(()->h.assertTrue(pair.target().getHealth()<health
@@ -58,6 +60,8 @@ public final class NativeDrownedControlTests {
                                 &&!((DrownedGuardSwim)pair.drowned()).tln$isGuardSwimming()
                                 &&pair.drowned().getNavigation().isDone(),
                         "impact releases owned swim intent and navigation before recovery");
+                h.assertTrue(NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.CHAIN_RELEASE,
+                        "the real chain strike starts the visible release and recovery");
                 var loaded=EntityType.DROWNED.create(h.getLevel());loaded.load(pair.drowned().saveWithoutId(new CompoundTag()));
                 h.assertTrue(loaded.getPersistentData().getLong(NativeSkills.NEXT)==now+NativeDrownedControl.COOLDOWN,
                         "the spent chain cooldown survives entity save/load");
@@ -142,6 +146,8 @@ public final class NativeDrownedControlTests {
                 h.assertTrue(hurt.booleanValue()&&!pair.drowned().isAggressive()
                                 &&!((DrownedGuardSwim)pair.drowned()).tln$isGuardSwimming(),
                         "real damage interrupts the windup and releases owned swim intent");
+                h.assertTrue(NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.IDLE,
+                        "damage clears the visual windup immediately");
                 h.assertTrue(!skills.begin(pair.drowned(),pair.target(),"pull",0),"persisted cooldown prevents an immediate retry");
                 var loaded=EntityType.DROWNED.create(h.getLevel());loaded.load(pair.drowned().saveWithoutId(new CompoundTag()));
                 h.assertTrue(loaded.getPersistentData().getLong(NativeSkills.NEXT)==now+NativeDrownedControl.COOLDOWN,
@@ -188,4 +194,3 @@ public final class NativeDrownedControlTests {
 
     private static void pass(String name){LOGGER.info("TLN_GAMETEST_PASS "+name);}
 }
-

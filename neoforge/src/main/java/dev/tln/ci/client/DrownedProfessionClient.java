@@ -31,6 +31,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class DrownedProfessionClient {
     private static final ModelLayerLocation GUARD = modelLayer("drowned_guard");
     private static final ModelLayerLocation ASSAULT = modelLayer("drowned_assault");
+    private static final ModelLayerLocation CONTROL = modelLayer("drowned_control");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
     private static final ResourceLocation ASSAULT_TEXTURE = texture("drowned_assault");
 
@@ -48,6 +49,7 @@ public final class DrownedProfessionClient {
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(GUARD, DrownedProfessionClient::guardModel);
         event.registerLayerDefinition(ASSAULT, DrownedProfessionClient::assaultModel);
+        event.registerLayerDefinition(CONTROL, DrownedProfessionClient::controlModel);
     }
 
     @SubscribeEvent
@@ -56,6 +58,7 @@ public final class DrownedProfessionClient {
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             addUniform(renderer, event.getEntityModels().bakeLayer(GUARD), Outfit.GUARD, GUARD_TEXTURE);
             addUniform(renderer, event.getEntityModels().bakeLayer(ASSAULT), Outfit.ASSAULT, ASSAULT_TEXTURE);
+            addUniform(renderer, event.getEntityModels().bakeLayer(CONTROL), Outfit.CONTROL, GUARD_TEXTURE);
         }
     }
 
@@ -96,6 +99,25 @@ public final class DrownedProfessionClient {
         return LayerDefinition.create(root, 32, 32);
     }
 
+    private static LayerDefinition controlModel() {
+        var mesh = new MeshDefinition();
+        var root = mesh.getRoot();
+        root.addOrReplaceChild("right_shoulder", CubeListBuilder.create(), PartPose.ZERO);
+        root.addOrReplaceChild("left_shoulder", CubeListBuilder.create(), PartPose.ZERO);
+        var harness = root.addOrReplaceChild("body_piece", CubeListBuilder.create()
+                .texOffs(0, 8).addBox(-4.5f, 8, -2.8f, 9, 1.5f, 5.6f)
+                .texOffs(0, 0).addBox(-5.3f, 9, -.5f, 4, 4, 3)
+                .texOffs(11, 18).addBox(3.6f, 9.1f, -2.5f, 2, 2, 1), PartPose.ZERO);
+        for (int side : new int[]{-1, 1}) {
+            var links = CubeListBuilder.create();
+            for (int i = 0; i < 4; i++)
+                links.texOffs(0, 18).addBox(-.65f, -3.5f + i * 1.8f, 0, 1.3f, 1.35f, .5f);
+            harness.addOrReplaceChild("chain_" + side, links,
+                    PartPose.offsetAndRotation(0, 4.1f, -3.35f - (side + 1) * .2f, 0, 0, side * .62f));
+        }
+        return LayerDefinition.create(mesh, 32, 32);
+    }
+
     public static void pose(Drowned drowned, HumanoidModel<?> model, float ageInTicks) {
         var state = NativeProfessionVisuals.state(drowned);
         if (state.outfit() == Outfit.NONE || drowned.isBaby() || state.phase() == Phase.IDLE) return;
@@ -104,6 +126,17 @@ public final class DrownedProfessionClient {
             poseGuard(drowned, model, state.phase(), elapsed);
         else if (state.outfit() == Outfit.ASSAULT && drowned.getMainHandItem().is(Items.TRIDENT))
             poseAssault(drowned, model, state.phase(), elapsed);
+        else if (state.outfit() == Outfit.CONTROL && drowned.getMainHandItem().is(Items.CHAIN)
+                && drowned.getOffhandItem().is(Items.LEAD)) {
+            boolean left = drowned.getMainArm() == HumanoidArm.LEFT;
+            var chain = left ? model.leftArm : model.rightArm;
+            var lead = left ? model.rightArm : model.leftArm;
+            boolean drawing = state.phase() == Phase.CHAIN_READY;
+            float weight = drawing ? Mth.clamp(elapsed / 16, 0, 1) : 1 - Mth.clamp(elapsed / 10, 0, 1);
+            chain.xRot = Mth.lerp(weight, chain.xRot, drawing ? -.75f : -1.8f);
+            chain.yRot = Mth.lerp(weight, chain.yRot, drawing ? (left ? .5f : -.5f) : 0);
+            lead.xRot = Mth.lerp(weight, lead.xRot, -.92f);
+        }
     }
 
     private static void poseGuard(Drowned drowned, HumanoidModel<?> model, Phase phase, float elapsed) {
