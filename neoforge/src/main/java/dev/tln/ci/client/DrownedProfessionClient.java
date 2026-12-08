@@ -9,6 +9,9 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -18,9 +21,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ArmorItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -32,8 +37,10 @@ public final class DrownedProfessionClient {
     private static final ModelLayerLocation ASSAULT = modelLayer("drowned_assault");
     private static final ModelLayerLocation CONTROL = modelLayer("drowned_control");
     private static final ModelLayerLocation BREACH = modelLayer("drowned_breach");
+    private static final ModelLayerLocation INSIGNIA = modelLayer("drowned_armor_insignia");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
     private static final ResourceLocation ASSAULT_TEXTURE = texture("drowned_assault");
+    private static final ResourceLocation INSIGNIA_TEXTURE = texture("drowned_armor_insignia");
 
     private DrownedProfessionClient() {}
 
@@ -51,6 +58,7 @@ public final class DrownedProfessionClient {
         event.registerLayerDefinition(ASSAULT, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(CONTROL, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(BREACH, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(INSIGNIA, DrownedProfessionClient::insigniaModel);
     }
 
     @SubscribeEvent
@@ -61,6 +69,7 @@ public final class DrownedProfessionClient {
             addUniform(renderer, event.getEntityModels().bakeLayer(ASSAULT), Outfit.ASSAULT, ASSAULT_TEXTURE);
             addUniform(renderer, event.getEntityModels().bakeLayer(CONTROL), Outfit.CONTROL, texture("drowned_control"));
             addUniform(renderer, event.getEntityModels().bakeLayer(BREACH), Outfit.BREACH, texture("drowned_breach"));
+            addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
         }
     }
 
@@ -75,6 +84,45 @@ public final class DrownedProfessionClient {
     private static LayerDefinition skinModel() {
         // Just above the drowned's skin overlay and below the standard armor geometry.
         return LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(.28f), 0), 64, 64);
+    }
+
+    private static LayerDefinition insigniaModel() {
+        var mesh = new MeshDefinition();
+        for (var outfit : Outfit.values()) {
+            if (outfit == Outfit.NONE) continue;
+            mesh.getRoot().addOrReplaceChild(outfit.name(), CubeListBuilder.create()
+                    .texOffs(0, (outfit.ordinal() - 1) * 16)
+                    .addBox(-4, 0, -2, 8, 12, 4, new CubeDeformation(1.025f)), PartPose.ZERO);
+        }
+        return LayerDefinition.create(mesh, 32, 64);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void addInsignia(LivingEntityRenderer<?, ?> renderer, ModelPart root) {
+        var humanoid = (LivingEntityRenderer<Drowned, HumanoidModel<Drowned>>) renderer;
+        humanoid.addLayer(new ArmorInsignia(humanoid, root));
+    }
+
+    private static final class ArmorInsignia extends RenderLayer<Drowned, HumanoidModel<Drowned>> {
+        private final ModelPart root;
+
+        ArmorInsignia(LivingEntityRenderer<Drowned, HumanoidModel<Drowned>> renderer, ModelPart root) {
+            super(renderer);
+            this.root = root;
+        }
+
+        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Drowned drowned,
+                                     float limbSwing, float limbAmount, float partialTick, float age,
+                                     float yaw, float pitch) {
+            var outfit = NativeProfessionVisuals.state(drowned).outfit();
+            if (outfit == Outfit.NONE || drowned.isBaby() || drowned.isInvisible()) return;
+            if (!(drowned.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem armor)
+                    || armor.getEquipmentSlot() != EquipmentSlot.CHEST) return;
+            var badge = root.getChild(outfit.name());
+            badge.copyFrom(getParentModel().body);
+            badge.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(INSIGNIA_TEXTURE)),
+                    light, LivingEntityRenderer.getOverlayCoords(drowned, 0));
+        }
     }
 
     public static void pose(Drowned drowned, HumanoidModel<?> model, float ageInTicks) {
