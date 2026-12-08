@@ -244,5 +244,18 @@
 
 完整服务端专项尚未覆盖客户端动作、联机同步及 Enhanced AI/Improved Mobs 的寻路共存；这三项仍须实机验收。
 
+## 溺尸牵制水下链刺专项
+
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 / NeoForge 21.1.265 | 本地直接编译并运行真实 headless `GameTestServer`，全套 89/89 必需测试通过，新增 5 项溺尸牵制专项全绿；GitHub CI 待提交后运行。日志：`work/breach-direct-gametest.log` |
+| `nativeDrownedControlChainJab` | 注册表主手链/副手拴绳锁定水下攻击线；核验前摇无伤害、真实命中伤害、缓慢效果、释放导航恢复和冷却 NBT 保存/读取。 |
+| `nativeDrownedControlWaterAndAllyRules` | 缺失拴绳、干燥目标和同种溺尸均拒绝；有效水下敌人可启动且不可重复施放。 |
+| `nativeDrownedControlOcclusionAndDodge` | 目标在蓄力中横移出已锁定攻击线，真实碰撞不命中，技能进入恢复。 |
+| `nativeDrownedControlWall` | 真实蓄力期间放置实体碰撞方块，释放时复核射线阻止穿墙伤害及控制。 |
+| `nativeDrownedControlInterrupt` | 真实受击取消前摇，已消耗冷却持久化，之后无迟到伤害/效果。 |
+
+多人同步、客户端动作和第三方模组导航互操作仍需实机验收。
+
 CI #87 曾因既有溺尸队长测试要求“信号前目标为空”而失败；原版 AI 可在此时自然选敌。测试已修正为检查是否存在真正的队长指令标记，CI #88 和本地 84/84 均通过。
 
