@@ -46,7 +46,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 
 尸壳「沙漠攻坚」使用独立 `NativeHuskBreach` Goal，要求注册表中的主手镐和副手斧、当前敌对目标、有效区域及没有可达绕路。动作原地进行 30 tick 镐斧交替前摇并显示真实裂纹，然后只拆除标签许可的单块方块且不生成掉落；按方块实际采掘工具消耗一次对应耐久。`mobGriefing=false`、区域拒绝、保护事件、目标/方块/装备变化和受击都会阻止或中断破障。恢复 16 tick，实体 NBT 冷却 280 tick。六项 NeoForge GameTest 覆盖真实寻路开口、空标签与 gamerule、保护取消、事件替换、中断/持久冷却以及可达绕路。本地 Java 21 headless 与 GitHub Actions #59 的完整 74/74 GameTest 均通过；该 CI 同时通过 Gradle clean build 和 JAR 校验。
 
-溺尸「深海攻坚」由独立 `NativeDrownedBreach` Goal 执行，使用注册表镐和副手斧，只在水下敌人前方存在地图显式许可的消耗型路障、且水导航没有可达绕路时蓄力。目标可被墙遮住，但必须仍是当前敌对阵营目标；水域、目标、攻击射线、方块、装备、区块、区域和路径在释放时复核。28 tick 前摇会停住溺尸并暂时接管其水中游泳意图；受击、失去水下目标、方块/装备变化和区域规则失败均中止。NeoForge `canEntityGrief` 与 `LivingDestroyBlockEvent` 拒绝时不会拆块或耗损工具；成功最多拆一个方块，不生成掉落，只扣正确工具一次耐久。恢复 14 tick，实体 NBT 冷却 280 tick。默认 `#tln_combat_ci:breachable_barricades` 为空；只在自有数据包中为地图专用路障添加标签。6 项 GameTest 覆盖真实破障及水导航释放、保护事件拒绝、可达绕路、`mobGriefing`/装备/区域/水域规则、目标离水和真实受击中断。Java 21 直接编译、本地完整 95/95 headless GameTest 通过；Gradle 和 GitHub CI 尚待验证。
+溺尸「深海攻坚」由独立 `NativeDrownedBreach` Goal 执行，使用注册表镐和副手斧，只在水下敌人前方存在地图显式许可的消耗型路障、且水导航没有可达绕路时蓄力。目标可被墙遮住，但必须仍是当前敌对阵营目标；水域、目标、攻击射线、方块、装备、区块、区域和路径在释放时复核。28 tick 前摇会停住溺尸并暂时接管其水中游泳意图；受击、失去水下目标、方块/装备变化和区域规则失败均中止。NeoForge `canEntityGrief` 与 `LivingDestroyBlockEvent` 拒绝时不会拆块或耗损工具；成功最多拆一个方块，不生成掉落，只扣正确工具一次耐久。恢复 14 tick，实体 NBT 冷却 280 tick。默认 `#tln_combat_ci:breachable_barricades` 为空；只在自有数据包中为地图专用路障添加标签。6 项 GameTest 覆盖真实破障及水导航释放、保护事件拒绝、可达绕路、`mobGriefing`/装备/区域/水域规则、目标离水和真实受击中断。Java 21 直接编译与 GitHub Actions NeoForge CI #106 的 Gradle clean build、JAR 校验、完整 95/95 GameTest 均通过；静态 CI #248 通过。详见 [测试记录](../TEST_MATRIX.md)。
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
