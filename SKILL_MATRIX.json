@@ -10,7 +10,7 @@
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 13,
+    "serverVerifiedIndependentSkills": 14,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -123,6 +123,10 @@
     "drowned_control_chain_jab": {
       "source": "NativeDrownedControl.java",
       "behavior": "溺尸使用注册表链与拴绳锁定水下目标路线，前摇后按服务端方块/实体碰撞造成链击伤害和缓慢；支持侧闪、动态遮挡、离水/阵营/区域复核、受击中断及持久冷却"
+    },
+    "drowned_barricade_breach": {
+      "source": "NativeDrownedBreach.java",
+      "behavior": "溺尸只对地图配置的许可路障使用注册表镐斧进行水下破障；水导航确认无可达绕路，服从 mobGriefing、区域与 NeoForge 保护，不生成掉落，并持久化冷却"
     }
   },
   "additionalComponents": [
@@ -470,9 +474,16 @@
       },
       "weight": 10,
       "leader": false,
-      "route": "swim",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "drowned_barricade_breach",
+      "independentSkill": "server_verified",
+      "componentGameTests": [
+        "nativeDrownedBreachOpening",
+        "nativeDrownedBreachProtection",
+        "nativeDrownedBreachDetour",
+        "nativeDrownedBreachRules",
+        "nativeDrownedBreachInterrupt",
+        "nativeDrownedBreachDamageInterrupt"
+      ]
     },
     {
       "species": "minecraft:zombie_villager",
@@ -2724,4 +2735,3 @@
     }
   ]
 }
-
