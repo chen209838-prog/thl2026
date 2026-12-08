@@ -261,7 +261,7 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| Java 21 / NeoForge 21.1.265 | 本地直接编译全部 Java 源码并运行真实 headless `GameTestServer`，完整 95/95 必需测试通过，其中包含本轮新增 6 项溺尸攻坚测试。当前工作区没有 Gradle wrapper，且没有可调用的 Gradle 命令；本轮 GitHub CI 待提交后验证。本地日志：`work/breach-direct-gametest.log` |
+| Java 21 / NeoForge 21.1.265 | 本地直接编译全部 Java 源码并运行真实 headless `GameTestServer`，完整 95/95 通过。GitHub Actions NeoForge CI #106 的 Gradle clean build、bootstrap JAR 校验及 95/95 GameTest 全部通过，静态 CI #248 通过。见 [NeoForge CI #106](https://github.com/chen209838-prog/thl2026/actions/runs/47959101166)、[静态 CI #248](https://github.com/chen209838-prog/thl2026/actions/runs/47959101176)、[bootstrap JAR](https://github.com/chen209838-prog/thl2026/actions/runs/47959101166/artifacts/16122102624)、[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47959101166/artifacts/16122187589)，本地日志：`work/breach-direct-gametest.log` |
 | `nativeDrownedBreachOpening` | 封闭水路中等待真实挥镐前摇，只拆一个地图许可方块，验证注册表镐扣耐久一次、无掉落、游泳意图/导航释放和冷却 NBT 往返。 |
 | `nativeDrownedBreachProtection` | NeoForge `LivingDestroyBlockEvent` 真实取消破障，保持方块和工具耐久。 |
 | `nativeDrownedBreachDetour` | 原生水导航存在侧向通路时拒绝破障且不安装 Goal。 |
