@@ -257,5 +257,18 @@
 
 多人同步、客户端动作和第三方模组导航互操作仍需实机验收。
 
-CI #87 曾因既有溺尸队长测试要求“信号前目标为空”而失败；原版 AI 可在此时自然选敌。测试已修正为检查是否存在真正的队长指令标记，CI #88 和本地 84/84 均通过。
+## 溺尸攻坚水下路障破拆专项
 
+| 测试 | 结果与范围 |
+|---|---|
+| Java 21 / NeoForge 21.1.265 | 本地直接编译全部 Java 源码并运行真实 headless `GameTestServer`，完整 95/95 必需测试通过，其中包含本轮新增 6 项溺尸攻坚测试。当前工作区没有 Gradle wrapper，且没有可调用的 Gradle 命令；本轮 GitHub CI 待提交后验证。本地日志：`work/breach-direct-gametest.log` |
+| `nativeDrownedBreachOpening` | 封闭水路中等待真实挥镐前摇，只拆一个地图许可方块，验证注册表镐扣耐久一次、无掉落、游泳意图/导航释放和冷却 NBT 往返。 |
+| `nativeDrownedBreachProtection` | NeoForge `LivingDestroyBlockEvent` 真实取消破障，保持方块和工具耐久。 |
+| `nativeDrownedBreachDetour` | 原生水导航存在侧向通路时拒绝破障且不安装 Goal。 |
+| `nativeDrownedBreachRules` | 验证 `mobGriefing`、主副手注册装备、区域策略和干燥目标规则。 |
+| `nativeDrownedBreachInterrupt` | 目标离开水体后中断蓄力、释放水导航意图，保留已消耗冷却且不拆方块。 |
+| `nativeDrownedBreachDamageInterrupt` | 真实伤害事件中断前摇，验证释放游泳意图、保持持久冷却且不拆方块。 |
+
+完整客户端动作、多人同步和第三方寻路互操作仍需实机验收。
+
+CI #87 曾因既有溺尸队长测试要求“信号前目标为空”而失败；原版 AI 可在此时自然选敌。测试已修正为检查是否存在真正的队长指令标记，CI #88 和本地 84/84 均通过。
