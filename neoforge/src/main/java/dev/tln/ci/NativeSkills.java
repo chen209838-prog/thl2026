@@ -42,7 +42,7 @@ public final class NativeSkills {
     private final BiPredicate<ServerLevel,BlockPos> region;
     private final Predicate<BlockState> barricades;
     final NativeIllusions illusions=new NativeIllusions();
-    private int startTick=Integer.MIN_VALUE, starts, assaultProbes, drownedAssaultProbes, drownedControlProbes, breachProbes;
+    private int startTick=Integer.MIN_VALUE, starts, assaultProbes, drownedAssaultProbes, drownedControlProbes, drownedBreachProbes, breachProbes;
 
     public NativeSkills(){this(NativeSquads::withinRegion);}
 
@@ -144,7 +144,7 @@ public final class NativeSkills {
     }
     public void consider(Mob mob,RoleRegistry registry,int tick){
         if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),20)!=0)return;
-        if(startTick!=tick){startTick=tick;starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;breachProbes=0;}
+        if(startTick!=tick){startTick=tick;starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;}
         if(starts>=MAX_STARTS_PER_TICK||atCapacity())return;
         var n=mob.getPersistentData();
         if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||NativeLegacyImport.blocked(n)||mob.level().getGameTime()<n.getLong(NEXT))return;
@@ -154,6 +154,7 @@ public final class NativeSkills {
         if(NativeZombieAssault.handles(mob,role.profile())&&assaultProbes++>=MAX_STARTS_PER_TICK)return;
         if(NativeDrownedAssault.handles(mob,role.profile())&&drownedAssaultProbes++>=MAX_STARTS_PER_TICK)return;
         if(NativeDrownedControl.handles(mob,role.profile())&&drownedControlProbes++>=MAX_STARTS_PER_TICK)return;
+        if(NativeDrownedBreach.handles(mob,role.profile())&&drownedBreachProbes++>=MAX_STARTS_PER_TICK)return;
         if(begin(mob,select(mob,role.profile()),role.profile(),tick))starts++;
     }
     // The clock argument is server tick, injectable for deterministic GameTest.
@@ -202,6 +203,12 @@ public final class NativeSkills {
             drownedControlProbes++;
             return beginProfession(source,target,NativeDrownedControl.class,
                     ()->new NativeDrownedControl(drowned,pos->region.test(level,pos)));
+        }
+        if(NativeDrownedBreach.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.Drowned drowned
+                &&source.level() instanceof ServerLevel level&&drownedBreachProbes<MAX_STARTS_PER_TICK){
+            drownedBreachProbes++;
+            return beginProfession(source,target,NativeDrownedBreach.class,
+                    ()->new NativeDrownedBreach(drowned,level,(world,pos)->region.test(world,pos),barricades));
         }
         if(NativeHuskControl.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeHuskControl.class,
@@ -268,7 +275,7 @@ public final class NativeSkills {
         professions.values().forEach(NativeProfessionGoal::stop);
         professions.clear();
         guards.values().forEach(NativeSkills::releaseGuard);
-        guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
+        guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
     }
     private static void releaseGuard(Mob mob){
         if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();
@@ -384,4 +391,3 @@ public final class NativeSkills {
         if(source.level() instanceof ServerLevel level)level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,12,.5,.35,.5,.02);
     }
 }
-
