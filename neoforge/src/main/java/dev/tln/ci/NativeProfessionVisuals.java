@@ -20,38 +20,54 @@ import java.util.UUID;
 
 /** Sends role and phase changes only to clients tracking the entity with the visual channel. */
 public final class NativeProfessionVisuals {
-    public enum Phase { IDLE, RAISE, BLOCK, BASH_WINDUP, BASH, RECOVER }
+    public enum Outfit { NONE, GUARD, ASSAULT }
+    public enum Phase {
+        IDLE(Outfit.NONE),
+        RAISE(Outfit.GUARD), BLOCK(Outfit.GUARD), BASH_WINDUP(Outfit.GUARD), BASH(Outfit.GUARD), RECOVER(Outfit.GUARD),
+        CHARGE_READY(Outfit.ASSAULT), CHARGING(Outfit.ASSAULT), CHARGE_HIT(Outfit.ASSAULT), CHARGE_RECOVER(Outfit.ASSAULT);
 
-    public record State(boolean guard, Phase phase, long since) {
-        public static final State NONE = new State(false, Phase.IDLE, 0);
+        private final Outfit outfit;
+
+        Phase(Outfit outfit) { this.outfit = outfit; }
+
+        boolean appliesTo(Outfit candidate) {
+            return this == IDLE || outfit == candidate;
+        }
     }
 
-    record Snapshot(int id, UUID uuid, boolean guard, int phase, int elapsed) implements CustomPacketPayload {
+    public record State(Outfit outfit, Phase phase, long since) {
+        public static final State NONE = new State(Outfit.NONE, Phase.IDLE, 0);
+    }
+
+    record Snapshot(int id, UUID uuid, int outfit, int phase, int elapsed) implements CustomPacketPayload {
         static final Type<Snapshot> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(CombatBootstrap.MOD_ID, "drowned_visual"));
+                ResourceLocation.fromNamespaceAndPath(CombatBootstrap.MOD_ID, "drowned_outfit"));
         static final StreamCodec<FriendlyByteBuf, Snapshot> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Snapshot::id, UUIDUtil.STREAM_CODEC, Snapshot::uuid,
-                ByteBufCodecs.BOOL, Snapshot::guard, ByteBufCodecs.VAR_INT, Snapshot::phase,
+                ByteBufCodecs.VAR_INT, Snapshot::outfit, ByteBufCodecs.VAR_INT, Snapshot::phase,
                 ByteBufCodecs.VAR_INT, Snapshot::elapsed, Snapshot::new);
 
         @Override public Type<Snapshot> type() { return TYPE; }
 
         boolean apply(Entity entity, long time) {
             if (!(entity instanceof Drowned drowned) || id != drowned.getId() || !uuid.equals(drowned.getUUID())
-                    || phase < 0 || phase >= PHASES.length || elapsed < 0 || elapsed > MAX_AGE) return false;
-            access(drowned).tln$setProfessionVisual(guard ? new State(true, PHASES[phase], time - elapsed) : State.NONE);
+                    || outfit < 0 || outfit >= OUTFITS.length || phase < 0 || phase >= PHASES.length
+                    || elapsed < 0 || elapsed > MAX_AGE || !PHASES[phase].appliesTo(OUTFITS[outfit])) return false;
+            access(drowned).tln$setProfessionVisual(outfit == Outfit.NONE.ordinal() ? State.NONE
+                    : new State(OUTFITS[outfit], PHASES[phase], time - elapsed));
             return true;
         }
     }
 
     private static final int MAX_AGE = 80;
     private static final Phase[] PHASES = Phase.values();
+    private static final Outfit[] OUTFITS = Outfit.values();
     private static final Map<Drowned, Set<ServerPlayer>> TRACKERS = new HashMap<>();
 
     private NativeProfessionVisuals() {}
 
     static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").optional().playToClient(Snapshot.TYPE, Snapshot.CODEC, (message, context) -> {
+        event.registrar("2").optional().playToClient(Snapshot.TYPE, Snapshot.CODEC, (message, context) -> {
             var level = context.player().level();
             if (level.isClientSide()) message.apply(level.getEntity(message.id()), level.getGameTime());
         });
@@ -65,7 +81,7 @@ public final class NativeProfessionVisuals {
         var watchers = TRACKERS.computeIfAbsent(drowned, ignored -> new HashSet<>());
         if (!watchers.add(player)) return;
         // StartTracking follows the entity spawn packet. A committed role change also refreshes current viewers.
-        if (!refresh(drowned) && state(drowned).guard()) player.connection.send(snapshot(drowned));
+        if (!refresh(drowned) && state(drowned).outfit() != Outfit.NONE) player.connection.send(snapshot(drowned));
     }
 
     static void stopTracking(PlayerEvent.StopTracking event) {
@@ -75,18 +91,28 @@ public final class NativeProfessionVisuals {
     }
 
     static boolean refresh(Drowned drowned) {
-        boolean guard = !drowned.isBaby() && drowned.getPersistentData().getBoolean(NativeEquipment.DONE)
-                && MobState.read(drowned.getPersistentData()).filter(role ->
-                        role.species().equals("minecraft:drowned") && role.role().equals("guard")).isPresent();
-        if (state(drowned).guard() == guard) return false;
-        publish(drowned, guard ? new State(true, Phase.IDLE, drowned.level().getGameTime()) : State.NONE);
+        Outfit outfit = equippedOutfit(drowned);
+        if (state(drowned).outfit() == outfit) return false;
+        publish(drowned, outfit == Outfit.NONE ? State.NONE : new State(outfit, Phase.IDLE, drowned.level().getGameTime()));
         return true;
+    }
+
+    private static Outfit equippedOutfit(Drowned drowned) {
+        var nbt = drowned.getPersistentData();
+        if (drowned.isBaby() || !nbt.getBoolean(NativeEquipment.DONE)) return Outfit.NONE;
+        return MobState.read(nbt).filter(role -> role.species().equals("minecraft:drowned")).map(role ->
+                switch (role.role()) {
+                    case "guard" -> Outfit.GUARD;
+                    case "assault" -> Outfit.ASSAULT;
+                    default -> Outfit.NONE;
+                }).orElse(Outfit.NONE);
     }
 
     static void phase(Drowned drowned, Phase phase) {
         refresh(drowned);
-        if (state(drowned).guard() && state(drowned).phase() != phase)
-            publish(drowned, new State(true, phase, drowned.level().getGameTime()));
+        var state = state(drowned);
+        if (state.outfit() != Outfit.NONE && phase.appliesTo(state.outfit()) && state.phase() != phase)
+            publish(drowned, new State(state.outfit(), phase, drowned.level().getGameTime()));
     }
 
     static void leave(Entity entity) {
@@ -100,7 +126,7 @@ public final class NativeProfessionVisuals {
     static Snapshot snapshot(Drowned drowned) {
         State state = state(drowned);
         int age = (int) Math.clamp(drowned.level().getGameTime() - state.since(), 0, MAX_AGE);
-        return new Snapshot(drowned.getId(), drowned.getUUID(), state.guard(), state.phase().ordinal(), age);
+        return new Snapshot(drowned.getId(), drowned.getUUID(), state.outfit().ordinal(), state.phase().ordinal(), age);
     }
 
     private static DrownedVisualAccess access(Drowned drowned) { return (DrownedVisualAccess) drowned; }

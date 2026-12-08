@@ -24,6 +24,7 @@ final class NativeDrownedAssault extends NativeProfessionGoal {
     private Charge charge;
     private Phase phase;
     private long until;
+    private long hitPoseUntil;
     private boolean raised;
 
     NativeDrownedAssault(Drowned mob,Predicate<BlockPos> region){this.mob=mob;this.region=region;}
@@ -86,11 +87,18 @@ final class NativeDrownedAssault extends NativeProfessionGoal {
         long now=mob.level().getGameTime();
         if(!mob.isAlive()||mob.isRemoved()||mob.isNoAi()||!handles(mob,"water_advance")
                 ||now>=charge.expires()||phase==Phase.RECOVERY&&now>=until){stop();return false;}
+        if (hitPoseUntil != 0 && now >= hitPoseUntil) {
+            hitPoseUntil = 0;
+            NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.CHARGE_RECOVER);
+        }
         return true;
     }
 
     @Override public void start(){
-        if(phase==Phase.WINDUP){NativeDrownedGuard.swimIntent(mob,true);mob.setAggressive(true);raised=true;}
+        if(phase==Phase.WINDUP){
+            NativeDrownedGuard.swimIntent(mob,true);mob.setAggressive(true);raised=true;
+            NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.CHARGE_READY);
+        }
     }
 
     @Override public void tick(){
@@ -103,6 +111,7 @@ final class NativeDrownedAssault extends NativeProfessionGoal {
             if(now>=until){
                 if(route(charge)==null){interrupt();return;}
                 navigation().stop();phase=Phase.RUN;until=now+MAX_RUN;
+                NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.CHARGING);
             }
             return;
         }
@@ -110,7 +119,9 @@ final class NativeDrownedAssault extends NativeProfessionGoal {
                 ||lateral(mob.position())>LANE_WIDTH*1.8||lateral(target.position())>LANE_WIDTH){interrupt();return;}
         if(forward(mob.position())>=.8&&mob.isWithinMeleeAttackRange(target)
                 &&mob.getSensing().hasLineOfSight(target)&&NativeSkills.enemy(mob,target)){
-            mob.swing(InteractionHand.MAIN_HAND);mob.doHurtTarget(target);interrupt();
+            mob.swing(InteractionHand.MAIN_HAND);
+            boolean hit = mob.doHurtTarget(target);
+            if (phase == Phase.RUN) recover(hit);
         }else{
             var next=mob.position().add(charge.direction().scale(.55));
             if(!safe(next)){interrupt();return;}
@@ -121,8 +132,18 @@ final class NativeDrownedAssault extends NativeProfessionGoal {
     }
 
     @Override void interrupt(){
-        if(charge==null||phase==Phase.RECOVERY)return;
-        phase=Phase.RECOVERY;until=mob.level().getGameTime()+RECOVERY;release();
+        if(charge==null || (phase==Phase.RECOVERY && hitPoseUntil==0)) return;
+        recover(false);
+    }
+
+    private void recover(boolean hit) {
+        long now = mob.level().getGameTime();
+        if (phase != Phase.RECOVERY) until = now + RECOVERY;
+        phase = Phase.RECOVERY;
+        hitPoseUntil = hit ? now + 4 : 0;
+        release();
+        NativeProfessionVisuals.phase(mob, hit ? NativeProfessionVisuals.Phase.CHARGE_HIT
+                : NativeProfessionVisuals.Phase.IDLE);
     }
 
     private void release(){
@@ -130,6 +151,10 @@ final class NativeDrownedAssault extends NativeProfessionGoal {
         NativeDrownedGuard.swimIntent(mob,false);
     }
 
-    @Override public void stop(){release();charge=null;phase=null;}
+    @Override public void stop(){
+        release();charge=null;phase=null;hitPoseUntil=0;
+        var visual = NativeProfessionVisuals.state(mob);
+        if (visual.outfit() == NativeProfessionVisuals.Outfit.ASSAULT)
+            NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.IDLE);
+    }
 }
-

@@ -3,6 +3,8 @@ package dev.tln.ci.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tln.ci.CombatBootstrap;
 import dev.tln.ci.NativeProfessionVisuals;
+import dev.tln.ci.NativeProfessionVisuals.Outfit;
+import dev.tln.ci.NativeProfessionVisuals.Phase;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -27,31 +29,42 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @EventBusSubscriber(modid = CombatBootstrap.MOD_ID, value = Dist.CLIENT)
 public final class DrownedProfessionClient {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            CombatBootstrap.MOD_ID, "textures/entity/role/drowned_guard.png");
-    private static final ModelLayerLocation GUARD = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(CombatBootstrap.MOD_ID, "drowned_guard"), "uniform");
+    private static final ModelLayerLocation GUARD = modelLayer("drowned_guard");
+    private static final ModelLayerLocation ASSAULT = modelLayer("drowned_assault");
+    private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
+    private static final ResourceLocation ASSAULT_TEXTURE = texture("drowned_assault");
 
     private DrownedProfessionClient() {}
+
+    private static ModelLayerLocation modelLayer(String id) {
+        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(CombatBootstrap.MOD_ID, id), "uniform");
+    }
+
+    private static ResourceLocation texture(String id) {
+        return ResourceLocation.fromNamespaceAndPath(CombatBootstrap.MOD_ID, "textures/entity/role/" + id + ".png");
+    }
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(GUARD, DrownedProfessionClient::guardModel);
+        event.registerLayerDefinition(ASSAULT, DrownedProfessionClient::assaultModel);
     }
 
     @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         if (event.getRenderer(EntityType.DROWNED) instanceof LivingEntityRenderer<?, ?> renderer
                 && renderer.getModel() instanceof HumanoidModel<?>) {
-            addGuardLayer(renderer, event.getEntityModels().bakeLayer(GUARD));
+            addUniform(renderer, event.getEntityModels().bakeLayer(GUARD), Outfit.GUARD, GUARD_TEXTURE);
+            addUniform(renderer, event.getEntityModels().bakeLayer(ASSAULT), Outfit.ASSAULT, ASSAULT_TEXTURE);
         }
     }
 
     // The Drowned renderer type and model shape were both checked, including replacements from other mods.
     @SuppressWarnings("unchecked")
-    private static void addGuardLayer(LivingEntityRenderer<?, ?> renderer, ModelPart garment) {
+    private static void addUniform(LivingEntityRenderer<?, ?> renderer, ModelPart garment, Outfit outfit,
+                                   ResourceLocation texture) {
         var humanoid = (LivingEntityRenderer<Drowned, HumanoidModel<Drowned>>) renderer;
-        humanoid.addLayer(new GuardUniform(humanoid, garment));
+        humanoid.addLayer(new Uniform(humanoid, garment, outfit, texture));
     }
 
     private static LayerDefinition guardModel() {
@@ -62,58 +75,113 @@ public final class DrownedProfessionClient {
         root.getRoot().addOrReplaceChild("left_shoulder", CubeListBuilder.create()
                 .texOffs(0, 0).mirror().addBox(-.5f, -3.35f, -2.65f, 5, 2, 5)
                 .texOffs(0, 8).addBox(0, -1.35f, -2.5f, 4, 3, 5), PartPose.ZERO);
-        root.getRoot().addOrReplaceChild("clasp", CubeListBuilder.create()
+        root.getRoot().addOrReplaceChild("body_piece", CubeListBuilder.create()
                 .texOffs(0, 18).addBox(-2.0f, 2.5f, -3.4f, 4, 2, 1)
                 .texOffs(11, 18).addBox(-.5f, 2.5f, -3.7f, 1, 2, 1), PartPose.ZERO);
         return LayerDefinition.create(root, 32, 32);
     }
 
+    private static LayerDefinition assaultModel() {
+        var root = new MeshDefinition();
+        root.getRoot().addOrReplaceChild("right_shoulder", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3.2f, -3.55f, -1.9f, 3, 2, 4)
+                .texOffs(14, 0).addBox(-3.65f, -4.2f, -.9f, 2, 1, 3), PartPose.ZERO);
+        root.getRoot().addOrReplaceChild("left_shoulder", CubeListBuilder.create().mirror()
+                .texOffs(0, 0).addBox(.2f, -3.55f, -1.9f, 3, 2, 4)
+                .texOffs(14, 0).addBox(1.65f, -4.2f, -.9f, 2, 1, 3), PartPose.ZERO);
+        root.getRoot().addOrReplaceChild("body_piece", CubeListBuilder.create()
+                .texOffs(0, 8).addBox(-4.2f, 8.8f, -2.65f, 8.4f, 1.7f, 5.3f)
+                .texOffs(0, 18).addBox(-3.6f, 10.4f, 2.2f, 3.1f, 4.1f, 1.2f)
+                .texOffs(10, 18).addBox(.5f, 10.4f, 2.2f, 3.1f, 3.1f, 1.2f), PartPose.ZERO);
+        return LayerDefinition.create(root, 32, 32);
+    }
+
     public static void pose(Drowned drowned, HumanoidModel<?> model, float ageInTicks) {
         var state = NativeProfessionVisuals.state(drowned);
-        if (!state.guard() || drowned.isBaby() || !drowned.getOffhandItem().is(Items.SHIELD)) return;
+        if (state.outfit() == Outfit.NONE || drowned.isBaby() || state.phase() == Phase.IDLE) return;
         float elapsed = Math.max(0, drowned.level().getGameTime() - state.since() + ageInTicks - drowned.tickCount);
-        float reach = switch (state.phase()) {
+        if (state.outfit() == Outfit.GUARD && drowned.getOffhandItem().is(Items.SHIELD))
+            poseGuard(drowned, model, state.phase(), elapsed);
+        else if (state.outfit() == Outfit.ASSAULT && drowned.getMainHandItem().is(Items.TRIDENT))
+            poseAssault(drowned, model, state.phase(), elapsed);
+    }
+
+    private static void poseGuard(Drowned drowned, HumanoidModel<?> model, Phase phase, float elapsed) {
+        float reach = switch (phase) {
             case RAISE -> Mth.clamp(elapsed / 5, 0, 1);
             case BLOCK, BASH_WINDUP, BASH -> 1;
             case RECOVER -> 1 - Mth.clamp(elapsed / 10, 0, 1);
-            case IDLE -> 0;
+            default -> 0;
         };
         if (reach == 0) return;
 
         boolean left = drowned.getMainArm() == HumanoidArm.RIGHT;
         ModelPart shield = left ? model.leftArm : model.rightArm;
         float side = left ? 1 : -1;
-        float pull = state.phase() == NativeProfessionVisuals.Phase.BASH_WINDUP ? Mth.clamp(elapsed / 4, 0, 1) : 0;
-        float push = state.phase() == NativeProfessionVisuals.Phase.BASH ? 1 - Mth.clamp(elapsed / 4, 0, 1) : 0;
+        float pull = phase == Phase.BASH_WINDUP ? Mth.clamp(elapsed / 4, 0, 1) : 0;
+        float push = phase == Phase.BASH ? 1 - Mth.clamp(elapsed / 4, 0, 1) : 0;
         shield.xRot = Mth.lerp(reach, shield.xRot, -.95f + .23f * pull - .52f * push);
         shield.yRot = Mth.lerp(reach, shield.yRot, side * (.33f + .18f * pull));
         shield.zRot = Mth.lerp(reach, shield.zRot, side * .11f);
         shield.z += (.65f * pull - 1.8f * push) * reach;
     }
 
-    private static final class GuardUniform extends RenderLayer<Drowned, HumanoidModel<Drowned>> {
-        private final ModelPart right, left, clasp;
+    private static void poseAssault(Drowned drowned, HumanoidModel<?> model, Phase phase, float elapsed) {
+        boolean left = drowned.getMainArm() == HumanoidArm.LEFT;
+        ModelPart weapon = left ? model.leftArm : model.rightArm;
+        ModelPart free = left ? model.rightArm : model.leftArm;
+        float side = left ? 1 : -1;
+        float blend = switch (phase) {
+            case CHARGE_READY -> Mth.clamp(elapsed / 12, 0, 1);
+            case CHARGING, CHARGE_HIT -> 1;
+            case CHARGE_RECOVER -> 1 - Mth.clamp(elapsed / 6, 0, 1);
+            default -> 0;
+        };
+        if (blend == 0) return;
 
-        GuardUniform(LivingEntityRenderer<Drowned, HumanoidModel<Drowned>> renderer, ModelPart garment) {
+        float thrust = phase == Phase.CHARGE_HIT ? 1 - Mth.clamp(elapsed / 4, 0, 1) : 0;
+        if (phase == Phase.CHARGE_READY) {
+            weapon.xRot = Mth.lerp(blend, weapon.xRot, -2.25f);
+            weapon.yRot = Mth.lerp(blend, weapon.yRot, side * -.34f);
+            free.xRot = Mth.lerp(blend, free.xRot, -.72f);
+            return;
+        }
+        // In the vanilla swimming transform, the raised arm points along the direction of travel.
+        weapon.xRot = Mth.lerp(blend, weapon.xRot, -2.88f - .22f * thrust);
+        weapon.yRot = Mth.lerp(blend, weapon.yRot, side * .06f);
+        weapon.zRot = Mth.lerp(blend, weapon.zRot, side * .08f);
+        weapon.z -= thrust * 1.5f;
+        free.xRot = Mth.lerp(blend, free.xRot, .12f);
+    }
+
+    private static final class Uniform extends RenderLayer<Drowned, HumanoidModel<Drowned>> {
+        private final ModelPart right, left, body;
+        private final Outfit outfit;
+        private final ResourceLocation texture;
+
+        Uniform(LivingEntityRenderer<Drowned, HumanoidModel<Drowned>> renderer, ModelPart garment,
+                Outfit outfit, ResourceLocation texture) {
             super(renderer);
             right = garment.getChild("right_shoulder");
             left = garment.getChild("left_shoulder");
-            clasp = garment.getChild("clasp");
+            body = garment.getChild("body_piece");
+            this.outfit = outfit;
+            this.texture = texture;
         }
 
         @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Drowned drowned,
                                       float limbSwing, float limbAmount, float partialTick, float age,
                                       float yaw, float pitch) {
-            if (drowned.isInvisible() || drowned.isBaby() || !NativeProfessionVisuals.state(drowned).guard()) return;
+            if (drowned.isInvisible() || drowned.isBaby() || NativeProfessionVisuals.state(drowned).outfit() != outfit) return;
             var model = getParentModel();
-            var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+            var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
             int overlay = LivingEntityRenderer.getOverlayCoords(drowned, 0);
             right.copyFrom(model.rightArm);
             left.copyFrom(model.leftArm);
-            clasp.copyFrom(model.body);
+            body.copyFrom(model.body);
             right.render(pose, buffer, light, overlay);
             left.render(pose, buffer, light, overlay);
-            clasp.render(pose, buffer, light, overlay);
+            body.render(pose, buffer, light, overlay);
         }
     }
 }

@@ -40,11 +40,44 @@ public final class NativeProfessionVisualTests {
         } finally {
             packet.release();
         }
-        new MobState("minecraft:drowned", "assault", 1, 2, Optional.empty(), false).write(nbt);
-        h.assertTrue(NativeProfessionVisuals.refresh(drowned) && !NativeProfessionVisuals.state(drowned).guard(),
+        new MobState("minecraft:drowned", "control", 1, 2, Optional.empty(), false).write(nbt);
+        h.assertTrue(NativeProfessionVisuals.refresh(drowned)
+                        && NativeProfessionVisuals.state(drowned).outfit() == NativeProfessionVisuals.Outfit.NONE,
                 "a role change removes both the outfit and any pending shield pose");
-        h.assertTrue(!NativeProfessionVisuals.snapshot(drowned).guard(), "new trackers get the current role");
+        h.assertTrue(NativeProfessionVisuals.snapshot(drowned).outfit() == NativeProfessionVisuals.Outfit.NONE.ordinal(),
+                "new trackers get the current role");
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
+        h.succeed();
+    }
+
+    @GameTest(template = "smoke")
+    public static void nativeDrownedAssaultVisualSnapshot(GameTestHelper h) {
+        var drowned = h.spawnWithNoFreeWill(EntityType.DROWNED, new BlockPos(2, 1, 2));
+        drowned.setBaby(false);
+        var nbt = drowned.getPersistentData();
+        nbt.putBoolean(NativeEquipment.DONE, true);
+        new MobState("minecraft:drowned", "guard", 1, 2, Optional.empty(), false).write(nbt);
+        NativeProfessionVisuals.phase(drowned, NativeProfessionVisuals.Phase.BLOCK);
+        new MobState("minecraft:drowned", "assault", 1, 2, Optional.empty(), false).write(nbt);
+        h.assertTrue(NativeProfessionVisuals.refresh(drowned)
+                        && NativeProfessionVisuals.state(drowned).outfit() == NativeProfessionVisuals.Outfit.ASSAULT
+                        && NativeProfessionVisuals.state(drowned).phase() == NativeProfessionVisuals.Phase.IDLE,
+                "changing role replaces the costume and drops the previous role action");
+        NativeProfessionVisuals.phase(drowned, NativeProfessionVisuals.Phase.BASH_WINDUP);
+        h.assertTrue(NativeProfessionVisuals.state(drowned).phase() == NativeProfessionVisuals.Phase.IDLE,
+                "an old shield event cannot set a pose on the assault role");
+        var snapshot = new NativeProfessionVisuals.Snapshot(drowned.getId(), drowned.getUUID(),
+                NativeProfessionVisuals.Outfit.ASSAULT.ordinal(), NativeProfessionVisuals.Phase.CHARGING.ordinal(), 7);
+        long time = h.getLevel().getGameTime() + 25;
+        h.assertTrue(snapshot.apply(drowned, time) && NativeProfessionVisuals.state(drowned).since() == time - 7
+                        && NativeProfessionVisuals.state(drowned).phase() == NativeProfessionVisuals.Phase.CHARGING,
+                "a client entering range resumes the in-progress charge");
+        var invalid = new NativeProfessionVisuals.Snapshot(drowned.getId(), drowned.getUUID(),
+                NativeProfessionVisuals.Outfit.ASSAULT.ordinal(), NativeProfessionVisuals.Phase.BLOCK.ordinal(), 1);
+        h.assertTrue(!invalid.apply(drowned, time)
+                        && NativeProfessionVisuals.state(drowned).phase() == NativeProfessionVisuals.Phase.CHARGING,
+                "the receiver rejects a phase for a different outfit");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedAssaultVisualSnapshot");
         h.succeed();
     }
 }

@@ -43,17 +43,28 @@ public final class NativeDrownedAssaultTests {
                 h.assertTrue(goal.isRunning()&&pair.drowned().isAggressive()&&pair.drowned().getNavigation().isDone(),
                         "the trident windup owns movement before thrusting");
                 h.assertTrue(pair.target().getHealth()==health,"the windup applies no premature damage");
-            }).thenWaitUntil(()->h.assertTrue(pair.target().getHealth()<health,
+                h.assertTrue(NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.CHARGE_READY,
+                        "the ready pose follows actual windup");
+            }).thenWaitUntil(()->h.assertTrue(NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.CHARGING,
+                    "the thrusting posture starts with the actual rush"))
+                    .thenWaitUntil(()->h.assertTrue(pair.target().getHealth()<health,
                     "a completed water charge uses real melee damage")).thenExecute(()->{
                 h.assertTrue(pair.drowned().distanceToSqr(pair.origin())>=.64&&goal.isRunning()
                                 &&!pair.drowned().isAggressive(),
                         "the hit follows real swimming displacement and enters recovery");
+                h.assertTrue(NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.CHARGE_HIT,
+                        "the strike pose begins on accepted damage");
                 var loaded=EntityType.DROWNED.create(h.getLevel());
                 loaded.load(pair.drowned().saveWithoutId(new CompoundTag()));
                 h.assertTrue(loaded.getPersistentData().getLong(NativeSkills.NEXT)==now+NativeDrownedAssault.COOLDOWN,
                         "the spent charge cooldown survives entity save/load");
-                LOGGER.info("TLN_GAMETEST_PASS nativeDrownedAssaultTidalCharge");
-            }).thenSucceed();
+            }).thenWaitUntil(()->h.assertTrue(
+                    NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.CHARGE_RECOVER,
+                    "the finish transitions to a bounded recovery pose"))
+                    .thenWaitUntil(()->h.assertTrue(
+                            NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.IDLE,
+                            "the weapon returns to its ordinary swim position"))
+                    .thenExecute(()->LOGGER.info("TLN_GAMETEST_PASS nativeDrownedAssaultTidalCharge")).thenSucceed();
         });
     }
 
@@ -81,6 +92,8 @@ public final class NativeDrownedAssaultTests {
                 finally{NeoForge.EVENT_BUS.unregister(listener);}
                 h.assertTrue(hurt.booleanValue()&&!pair.drowned().isAggressive()&&pair.drowned().getNavigation().isDone(),
                         "damage interrupts the charge and stops its owned path");
+                h.assertTrue(NativeProfessionVisuals.state(pair.drowned()).phase()==NativeProfessionVisuals.Phase.IDLE,
+                        "interruption cancels the windup without a false hit pose");
                 h.assertTrue(!skills.begin(pair.drowned(),pair.target(),"water_advance",0),"cooldown prevents an immediate retry");
                 var loaded=EntityType.DROWNED.create(h.getLevel());loaded.load(pair.drowned().saveWithoutId(new CompoundTag()));
                 h.assertTrue(loaded.getPersistentData().getLong(NativeSkills.NEXT)==h.getLevel().getGameTime()+NativeDrownedAssault.COOLDOWN-4,
@@ -141,4 +154,3 @@ public final class NativeDrownedAssaultTests {
                 .findFirst().orElseThrow(()->new AssertionError("drowned assault goal was not installed"));
     }
 }
-

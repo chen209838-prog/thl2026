@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "35ccb6134bb2b55d48f9a453a9c4ef7dc09eaac2",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47976264680",
-    "policyRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47976264580",
-    "gameTests": "102/102 passed"
+    "commit": "3f124654c94aeaa0e4622e34450bd47de4cb9f91",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47981616837",
+    "policyRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47981616812",
+    "gameTests": "103/103 passed"
   },
   "counts": {
     "species": 29,
@@ -16,7 +16,7 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 1,
+    "rolesImplemented": 2,
     "clientAccepted": 0,
     "implemented": {
       "minecraft:drowned/guard": {
@@ -24,6 +24,13 @@
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/drowned_guard.png",
         "animation": "服务端同步举盾、格挡、盾击前摇、命中、收势和中断",
         "serverGameTests": ["nativeDrownedGuardVisualSnapshot", "nativeDrownedShieldBash", "nativeDrownedShieldRearDamage"],
+        "acceptance": "客户端完整动作和多人待验收"
+      },
+      "minecraft:drowned/assault": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/drowned_assault.png",
+        "animation": "服务端同步三叉戟蓄力、推进、实际伤害、收势和中断",
+        "serverGameTests": ["nativeDrownedAssaultVisualSnapshot", "nativeDrownedAssaultTidalCharge", "nativeDrownedAssaultWaterRulesAndInterrupt"],
         "acceptance": "客户端完整动作和多人待验收"
       }
     }
