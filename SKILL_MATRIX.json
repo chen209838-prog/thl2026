@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "aae62bfa186ef6ad967959b4fb5d8c4418ff10d1",
+    "commit": "LOCAL_PENDING_CI",
     "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47922370512"
   },
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 12,
+    "serverVerifiedIndependentSkills": 13,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -117,6 +117,10 @@
     "drowned_assault_tidal_charge": {
       "source": "NativeDrownedAssault.java",
       "behavior": "溺尸仅对水下合法目标锁定可达水路，前摇后沿安全水道真实冲锋并造成一次近战伤害；支持侧闪、区域/碰撞校验、受击中断、恢复与持久冷却"
+    },
+    "drowned_control_chain_jab": {
+      "source": "NativeDrownedControl.java",
+      "behavior": "溺尸使用注册表链与拴绳锁定水下目标路线，前摇后按服务端方块/实体碰撞造成链击伤害和缓慢；支持侧闪、动态遮挡、离水/阵营/区域复核、受击中断及持久冷却"
     }
   },
   "additionalComponents": [
@@ -421,9 +425,15 @@
       },
       "weight": 15,
       "leader": false,
-      "route": "control",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "drowned_control_chain_jab",
+      "independentSkill": "server_verified",
+      "componentGameTests": [
+        "nativeDrownedControlChainJab",
+        "nativeDrownedControlWaterAndAllyRules",
+        "nativeDrownedControlOcclusionAndDodge",
+        "nativeDrownedControlWall",
+        "nativeDrownedControlInterrupt"
+      ]
     },
     {
       "species": "minecraft:drowned",
