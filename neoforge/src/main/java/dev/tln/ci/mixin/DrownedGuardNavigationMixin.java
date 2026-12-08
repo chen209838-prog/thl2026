@@ -15,13 +15,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class DrownedGuardNavigationMixin implements DrownedGuardSwim {
     @Shadow @Final protected WaterBoundPathNavigation waterNavigation;
     @Unique private boolean tln$guardSwimming;
+    @Unique private boolean tln$shieldSwimming;
 
     @Override public boolean tln$isGuardSwimming() { return tln$guardSwimming; }
     @Override public void tln$setGuardSwimming(boolean active) { tln$guardSwimming = active; }
+    @Override public void tln$setShieldSwimming(boolean active) { tln$shieldSwimming = active; }
     @Override public WaterBoundPathNavigation tln$guardWaterNavigation() { return waterNavigation; }
 
     @Inject(method = "wantsToSwim", at = @At("HEAD"), cancellable = true)
     private void tln$swimWhileGuarding(CallbackInfoReturnable<Boolean> cir) {
-        if (tln$guardSwimming) cir.setReturnValue(true);
+        if (tln$guardSwimming || tln$shieldSwimming) cir.setReturnValue(true);
     }
 }

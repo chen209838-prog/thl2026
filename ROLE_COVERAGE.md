@@ -16,7 +16,7 @@
 | minecraft:drowned | 深海队长 | `rally` | `NativeDrownedCaptain` 水下三叉戟号令；4 项服务端专项、CI #75 全套 81/81 通过 |
 | minecraft:drowned | 深海突击 | `water_advance` | `NativeDrownedAssault` 水下三叉戟真实冲锋；3 项专项 GameTest，本地及 CI #88 全套 84/84 通过 |
 | minecraft:drowned | 深海牵制 | `pull` | `NativeDrownedControl` 链＋拴绳水下锁线刺击；5 项专项 GameTest，本地及 CI #100 全套 89/89 通过 |
-| minecraft:drowned | 深海护卫 | `shield` | 已有盾牌格挡原型 |
+| minecraft:drowned | 深海护卫 | `shield` | `NativeDrownedShield` 水下举盾和真实格挡后盾击推离。3 项技能专项及原有阵型、拦截回归 |
 | minecraft:drowned | 深海攻坚 | `water_cover` | `NativeDrownedBreach` 水下地图路障破障；6 项专项 GameTest，NeoForge CI #106 全套 95/95 通过 |
 | minecraft:zombie_villager | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zombie_villager | 突击 | `advance` | 通用技能原型；非完整职业技能 |

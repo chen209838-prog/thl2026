@@ -6,5 +6,6 @@ import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 public interface DrownedGuardSwim {
     boolean tln$isGuardSwimming();
     void tln$setGuardSwimming(boolean active);
+    void tln$setShieldSwimming(boolean active);
     WaterBoundPathNavigation tln$guardWaterNavigation();
 }

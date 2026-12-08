@@ -10,7 +10,7 @@
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 14,
+    "serverVerifiedIndependentSkills": 15,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -127,6 +127,10 @@
     "drowned_barricade_breach": {
       "source": "NativeDrownedBreach.java",
       "behavior": "溺尸只对地图配置的许可路障使用注册表镐斧进行水下破障；水导航确认无可达绕路，服从 mobGriefing、区域与 NeoForge 保护，不生成掉落，并持久化冷却"
+    },
+    "drowned_shield_bash": {
+      "source": "NativeDrownedShield.java",
+      "behavior": "溺尸在水中举盾，真实正面近战格挡后短暂蓄力并用盾推离近处敌人。校验水域、阵营、朝向、距离和视线，受伤或目标失效中断，冷却持久化"
     }
   },
   "additionalComponents": [
@@ -454,11 +458,14 @@
       },
       "weight": 10,
       "leader": false,
-      "route": "shield",
-      "independentSkill": "pending",
+      "route": "drowned_shield_bash",
+      "independentSkill": "server_verified",
       "componentGameTests": [
         "nativeDrownedGuardFormation",
-        "nativeDrownedGuardIntercept"
+        "nativeDrownedGuardIntercept",
+        "nativeDrownedShieldBash",
+        "nativeDrownedShieldRearDamage",
+        "nativeDrownedShieldWaterRules"
       ]
     },
     {

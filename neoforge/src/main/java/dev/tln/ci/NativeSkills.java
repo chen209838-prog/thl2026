@@ -216,6 +216,10 @@ public final class NativeSkills {
         if(NativeHuskGuard.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeHuskGuard.class,
                     ()->new NativeHuskGuard(source,pos->region.test(level,pos)));
+        if(NativeDrownedShield.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.Drowned drowned
+                &&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeDrownedShield.class,
+                    ()->new NativeDrownedShield(drowned,pos->region.test(level,pos)));
         if(NativeZombieAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeZombieAssault.class,
                     ()->new NativeZombieAssault(source,pos->region.test(level,pos)));
@@ -263,8 +267,9 @@ public final class NativeSkills {
         if(profession!=null)profession.interrupt();
     }
     void shieldBlock(LivingShieldBlockEvent event){
-        if(event.getEntity() instanceof Mob mob
-                &&professions.get(mob.getUUID()) instanceof NativeHuskGuard guard)guard.onShieldBlock(event);
+        var profession=professions.get(event.getEntity().getUUID());
+        if(profession instanceof NativeHuskGuard guard)guard.onShieldBlock(event);
+        if(profession instanceof NativeDrownedShield guard)guard.onShieldBlock(event);
     }
     public void leave(LivingEntity e){
         interrupt(e);zones.removeIf(z->z.source()==e||z.target()==e);
