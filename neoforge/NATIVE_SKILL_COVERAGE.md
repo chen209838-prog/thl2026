@@ -46,6 +46,8 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 
 尸壳「沙漠攻坚」使用独立 `NativeHuskBreach` Goal，要求注册表中的主手镐和副手斧、当前敌对目标、有效区域及没有可达绕路。动作原地进行 30 tick 镐斧交替前摇并显示真实裂纹，然后只拆除标签许可的单块方块且不生成掉落；按方块实际采掘工具消耗一次对应耐久。`mobGriefing=false`、区域拒绝、保护事件、目标/方块/装备变化和受击都会阻止或中断破障。恢复 16 tick，实体 NBT 冷却 280 tick。六项 NeoForge GameTest 覆盖真实寻路开口、空标签与 gamerule、保护取消、事件替换、中断/持久冷却以及可达绕路。本地 Java 21 headless 与 GitHub Actions #59 的完整 74/74 GameTest 均通过；该 CI 同时通过 Gradle clean build 和 JAR 校验。
 
+溺尸「深海攻坚」由独立 `NativeDrownedBreach` Goal 执行，使用注册表镐和副手斧，只在水下敌人前方存在地图显式许可的消耗型路障、且水导航没有可达绕路时蓄力。目标可被墙遮住，但必须仍是当前敌对阵营目标；水域、目标、攻击射线、方块、装备、区块、区域和路径在释放时复核。28 tick 前摇会停住溺尸并暂时接管其水中游泳意图；受击、失去水下目标、方块/装备变化和区域规则失败均中止。NeoForge `canEntityGrief` 与 `LivingDestroyBlockEvent` 拒绝时不会拆块或耗损工具；成功最多拆一个方块，不生成掉落，只扣正确工具一次耐久。恢复 14 tick，实体 NBT 冷却 280 tick。默认 `#tln_combat_ci:breachable_barricades` 为空；只在自有数据包中为地图专用路障添加标签。6 项 GameTest 覆盖真实破障及水导航释放、保护事件拒绝、可达绕路、`mobGriefing`/装备/区域/水域规则、目标离水和真实受击中断。Java 21 直接编译、本地完整 95/95 headless GameTest 通过；Gradle 和 GitHub CI 尚待验证。
+
 | Species | Role | Profile | Status |
 |---|---|---|---|
 | minecraft:zombie | captain | rally | Scoped command prototype |
@@ -62,7 +64,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:drowned | assault | water_advance | `NativeDrownedAssault` water trident charge; 3 dedicated GameTests, local suite 84/84 |
 | minecraft:drowned | control | pull | `NativeDrownedControl` locked chain jab; 5 dedicated GameTests, local suite 89/89 |
 | minecraft:drowned | guard | shield | Utility prototype |
-| minecraft:drowned | breach | water_cover | Water MOVE Goal prototype |
+| minecraft:drowned | breach | water_cover | `NativeDrownedBreach` opt-in underwater barrier pry; 6 dedicated GameTests, local suite 95/95 |
 | minecraft:zombie_villager | captain | rally | Scoped command prototype |
 | minecraft:zombie_villager | assault | advance | Land MOVE Goal prototype |
 | minecraft:zombie_villager | control | pull | Utility prototype |
@@ -210,4 +212,3 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 ## 尸壳沙漠突击
 
 `minecraft:husk/assault` 的 `dust_advance` 路由优先进入独立原生职业 Goal，不再退回共享地面 MOVE 路线。尸壳须持有注册表斧头、站在可行动地面并拥有 2–5 格内合法敌对目标；锁定目标方向后原地举臂 14 tick，再挥斧扫过 110 度前向扇面。服务端按真实实体碰撞、目标阵营、视线、Y 轴带和区域许可决定命中，单次最多伤害两名敌人。受击、失去目标、移动或职业失效会中断，命中或中断都保留 220 tick 持久冷却和 10 tick 恢复。GameTest 覆盖实伤、前摇、侧闪、墙体、同阵营、错误装备、失高、区域限制、受击中断、目标丢失和 NBT 冷却。
-
