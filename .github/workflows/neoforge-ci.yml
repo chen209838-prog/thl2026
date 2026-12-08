@@ -157,6 +157,12 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeHuskBreachInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskBreachRules' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeHuskBreachDetour' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachOpening' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachProtection' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachDetour' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachDamageInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeWaterVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeAirVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeBossPhases' gametest-output.log
@@ -188,4 +194,3 @@ jobs:
             neoforge/run-gametest/crash-reports/
           if-no-files-found: warn
           retention-days: 14
-
