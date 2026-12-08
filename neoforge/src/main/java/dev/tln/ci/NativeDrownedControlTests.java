@@ -55,8 +55,9 @@ public final class NativeDrownedControlTests {
                             &&pair.target().hasEffect(MobEffects.MOVEMENT_SLOWDOWN),
                     "the chain collision deals real damage and applies control")).thenExecute(()->{
                 h.assertTrue(goal.isRunning()&&!pair.drowned().isAggressive()
+                                &&!((DrownedGuardSwim)pair.drowned()).tln$isGuardSwimming()
                                 &&pair.drowned().getNavigation().isDone(),
-                        "impact releases owned swim intent and enters recovery");
+                        "impact releases owned swim intent and navigation before recovery");
                 var loaded=EntityType.DROWNED.create(h.getLevel());loaded.load(pair.drowned().saveWithoutId(new CompoundTag()));
                 h.assertTrue(loaded.getPersistentData().getLong(NativeSkills.NEXT)==now+NativeDrownedControl.COOLDOWN,
                         "the spent chain cooldown survives entity save/load");
@@ -138,7 +139,9 @@ public final class NativeDrownedControlTests {
                 NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class,listener);
                 try{h.assertTrue(pair.drowned().hurt(h.getLevel().damageSources().generic(),1),"incoming damage is real");}
                 finally{NeoForge.EVENT_BUS.unregister(listener);}
-                h.assertTrue(hurt.booleanValue()&&!pair.drowned().isAggressive(),"real damage interrupts the windup and releases swim intent");
+                h.assertTrue(hurt.booleanValue()&&!pair.drowned().isAggressive()
+                                &&!((DrownedGuardSwim)pair.drowned()).tln$isGuardSwimming(),
+                        "real damage interrupts the windup and releases owned swim intent");
                 h.assertTrue(!skills.begin(pair.drowned(),pair.target(),"pull",0),"persisted cooldown prevents an immediate retry");
                 var loaded=EntityType.DROWNED.create(h.getLevel());loaded.load(pair.drowned().saveWithoutId(new CompoundTag()));
                 h.assertTrue(loaded.getPersistentData().getLong(NativeSkills.NEXT)==now+NativeDrownedControl.COOLDOWN,
