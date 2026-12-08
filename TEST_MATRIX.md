@@ -248,7 +248,7 @@
 
 | 测试 | 结果与范围 |
 |---|---|
-| Java 21 / NeoForge 21.1.265 | 本地直接编译并运行真实 headless `GameTestServer`，全套 89/89 必需测试通过，新增 5 项溺尸牵制专项全绿；GitHub CI 待提交后运行。日志：`work/breach-direct-gametest.log` |
+| Java 21 / NeoForge 21.1.265 | 本地和 GitHub Actions #100 的真实 headless `GameTestServer` 全套 89/89 必需测试通过；CI Gradle clean build、bootstrap JAR 校验成功，策略 CI #223 通过。见 [NeoForge CI #100](https://github.com/chen209838-prog/thl2026/actions/runs/47953206260)、[策略 CI #223](https://github.com/chen209838-prog/thl2026/actions/runs/47953206273)、[构建工件](https://github.com/chen209838-prog/thl2026/actions/runs/47953206260/artifacts/16119583754)、[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47953206260/artifacts/16119189966)，本地日志：`work/breach-direct-gametest.log` |
 | `nativeDrownedControlChainJab` | 注册表主手链/副手拴绳锁定水下攻击线；核验前摇无伤害、真实命中伤害、缓慢效果、释放导航恢复和冷却 NBT 保存/读取。 |
 | `nativeDrownedControlWaterAndAllyRules` | 缺失拴绳、干燥目标和同种溺尸均拒绝；有效水下敌人可启动且不可重复施放。 |
 | `nativeDrownedControlOcclusionAndDodge` | 目标在蓄力中横移出已锁定攻击线，真实碰撞不命中，技能进入恢复。 |
