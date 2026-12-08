@@ -37,6 +37,7 @@ public final class DrownedProfessionClient {
     private static final ModelLayerLocation ASSAULT = modelLayer("drowned_assault");
     private static final ModelLayerLocation CONTROL = modelLayer("drowned_control");
     private static final ModelLayerLocation BREACH = modelLayer("drowned_breach");
+    private static final ModelLayerLocation CAPTAIN = modelLayer("drowned_captain");
     private static final ModelLayerLocation INSIGNIA = modelLayer("drowned_armor_insignia");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
     private static final ResourceLocation ASSAULT_TEXTURE = texture("drowned_assault");
@@ -58,6 +59,7 @@ public final class DrownedProfessionClient {
         event.registerLayerDefinition(ASSAULT, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(CONTROL, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(BREACH, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(CAPTAIN, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(INSIGNIA, DrownedProfessionClient::insigniaModel);
     }
 
@@ -69,6 +71,7 @@ public final class DrownedProfessionClient {
             addUniform(renderer, event.getEntityModels().bakeLayer(ASSAULT), Outfit.ASSAULT, ASSAULT_TEXTURE);
             addUniform(renderer, event.getEntityModels().bakeLayer(CONTROL), Outfit.CONTROL, texture("drowned_control"));
             addUniform(renderer, event.getEntityModels().bakeLayer(BREACH), Outfit.BREACH, texture("drowned_breach"));
+            addUniform(renderer, event.getEntityModels().bakeLayer(CAPTAIN), Outfit.CAPTAIN, texture("drowned_captain"));
             addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
         }
     }
@@ -107,7 +110,7 @@ public final class DrownedProfessionClient {
             role.addOrReplaceChild("boot", CubeListBuilder.create()
                     .texOffs(0, y + 48).addBox(-2, 0, -2, 4, 12, 4, outer), PartPose.ZERO);
         }
-        return LayerDefinition.create(mesh, 32, 256);
+        return LayerDefinition.create(mesh, 32, 320);
     }
 
     @SuppressWarnings("unchecked")
@@ -167,6 +170,13 @@ public final class DrownedProfessionClient {
         float elapsed = Math.max(0, drowned.level().getGameTime() - state.since() + ageInTicks - drowned.tickCount);
         if (state.outfit() == Outfit.GUARD && drowned.getOffhandItem().is(Items.SHIELD))
             poseGuard(drowned, model, state.phase(), elapsed);
+        else if (state.phase() == Phase.CAPTAIN_SIGNAL && drowned.getMainHandItem().is(Items.TRIDENT)) {
+            boolean left = drowned.getMainArm() == HumanoidArm.LEFT;
+            var arm = left ? model.leftArm : model.rightArm;
+            float lift = Mth.clamp(elapsed / 5, 0, 1);
+            arm.xRot = Mth.lerp(lift, arm.xRot, -2.45f);
+            arm.zRot = Mth.lerp(lift, arm.zRot, left ? -.26f : .26f);
+        }
         else if (state.outfit() == Outfit.ASSAULT && drowned.getMainHandItem().is(Items.TRIDENT))
             poseAssault(drowned, model, state.phase(), elapsed);
         else if (state.outfit() == Outfit.CONTROL && drowned.getMainHandItem().is(Items.CHAIN)

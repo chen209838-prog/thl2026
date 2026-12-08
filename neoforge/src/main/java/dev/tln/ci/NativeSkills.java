@@ -190,6 +190,8 @@ public final class NativeSkills {
             if(!NativeDrownedCaptain.canSignal(source,target,squads,region))return false;
             source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeDrownedCaptain.COOLDOWN);
             casts.put(id,new Cast(source,target,profile,tick+NativeDrownedCaptain.WINDUP,false));
+            if(source instanceof net.minecraft.world.entity.monster.Drowned drowned)
+                NativeProfessionVisuals.phase(drowned, NativeProfessionVisuals.Phase.CAPTAIN_SIGNAL);
             source.swing(InteractionHand.MAIN_HAND,true);
             particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
             return true;
@@ -267,9 +269,14 @@ public final class NativeSkills {
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);return true;
     }
     public void interrupt(LivingEntity e){
-        casts.remove(e.getUUID());
+        clearSignalPose(casts.remove(e.getUUID()));
         var profession=professions.get(e.getUUID());
         if(profession!=null)profession.interrupt();
+    }
+    private static void clearSignalPose(Cast cast){
+        if(cast!=null && cast.source() instanceof net.minecraft.world.entity.monster.Drowned drowned
+                && NativeProfessionVisuals.state(drowned).phase()==NativeProfessionVisuals.Phase.CAPTAIN_SIGNAL)
+            NativeProfessionVisuals.phase(drowned, NativeProfessionVisuals.Phase.IDLE);
     }
     void shieldBlock(LivingShieldBlockEvent event){
         var profession=professions.get(event.getEntity().getUUID());
@@ -285,7 +292,7 @@ public final class NativeSkills {
         professions.values().forEach(NativeProfessionGoal::stop);
         professions.clear();
         guards.values().forEach(NativeSkills::releaseGuard);
-        guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
+        guards.clear();casts.values().forEach(NativeSkills::clearSignalPose);casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
     }
     private static void releaseGuard(Mob mob){
         if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();
@@ -298,7 +305,7 @@ public final class NativeSkills {
         var it=casts.values().iterator();
         while(it.hasNext()){
             var c=it.next();
-            if(c.boss()&&!NativeBosses.enabled()||!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();continue;}
+            if(c.boss()&&!NativeBosses.enabled()||!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();clearSignalPose(c);continue;}
             if(NativeZombieCaptain.handles(c.source(),c.profile())&&tick<c.due()
                     &&Math.floorMod(tick-(c.due()-NativeZombieCaptain.WINDUP),6)==0)
                 c.source().swing(InteractionHand.MAIN_HAND,true);
@@ -310,7 +317,7 @@ public final class NativeSkills {
                 c.source().swing(InteractionHand.MAIN_HAND,true);
             if(tick<c.due())continue;
             it.remove();
-            try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}
+            clearSignalPose(c);try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}
         }
         var g=guards.values().iterator();
         while(g.hasNext()){

@@ -133,6 +133,8 @@ public final class NativeDrownedCaptainTests {
         register(squad);
         var engine = new NativeSkills((level, pos) -> true);
         h.assertTrue(engine.begin(squad.captain(), squad.target(), "rally", 0), "the ledger-backed tide signal begins");
+        h.assertTrue(NativeProfessionVisuals.state((net.minecraft.world.entity.monster.Drowned) squad.captain()).phase()
+                        == NativeProfessionVisuals.Phase.CAPTAIN_SIGNAL, "the pose starts with the real signal");
         Consumer<LivingDamageEvent.Post> interrupt = event -> {
             if (event.getEntity() == squad.captain() && event.getNewDamage() > 0) engine.interrupt(squad.captain());
         };
@@ -144,6 +146,8 @@ public final class NativeDrownedCaptainTests {
             NeoForge.EVENT_BUS.unregister(interrupt);
         }
         engine.tick(NativeDrownedCaptain.WINDUP + 1);
+        h.assertTrue(NativeProfessionVisuals.state((net.minecraft.world.entity.monster.Drowned) squad.captain()).phase()
+                        == NativeProfessionVisuals.Phase.IDLE, "damage clears the raised trident pose");
         h.assertTrue(!NativeTactics.ordered(squad.member(), squad.target()),
                 "an interrupted tide signal does not issue a squad order");
         var restored = EntityType.DROWNED.create(h.getLevel());
@@ -210,4 +214,3 @@ public final class NativeDrownedCaptainTests {
         squad.member().getPersistentData().putString(NativeConversion.BUDGET_ROLE, "guard");
     }
 }
-

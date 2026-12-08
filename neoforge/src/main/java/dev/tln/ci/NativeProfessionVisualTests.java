@@ -40,7 +40,7 @@ public final class NativeProfessionVisualTests {
         } finally {
             packet.release();
         }
-        new MobState("minecraft:drowned", "captain", 1, 2, Optional.empty(), false).write(nbt);
+        new MobState("minecraft:drowned", "", 1, 2, Optional.empty(), false).write(nbt);
         h.assertTrue(NativeProfessionVisuals.refresh(drowned)
                         && NativeProfessionVisuals.state(drowned).outfit() == NativeProfessionVisuals.Outfit.NONE,
                 "a role change removes both the outfit and any pending shield pose");

@@ -20,13 +20,13 @@ import java.util.UUID;
 
 /** Sends role and phase changes only to clients tracking the entity with the visual channel. */
 public final class NativeProfessionVisuals {
-    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH }
+    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN }
     public enum Phase {
         IDLE(Outfit.NONE),
         RAISE(Outfit.GUARD), BLOCK(Outfit.GUARD), BASH_WINDUP(Outfit.GUARD), BASH(Outfit.GUARD), RECOVER(Outfit.GUARD),
         CHARGE_READY(Outfit.ASSAULT), CHARGING(Outfit.ASSAULT), CHARGE_HIT(Outfit.ASSAULT), CHARGE_RECOVER(Outfit.ASSAULT),
         CHAIN_READY(Outfit.CONTROL), CHAIN_RELEASE(Outfit.CONTROL),
-        BREACH_AXE(Outfit.BREACH), BREACH_PICK(Outfit.BREACH), BREACH_RECOVER(Outfit.BREACH);
+        BREACH_AXE(Outfit.BREACH), BREACH_PICK(Outfit.BREACH), BREACH_RECOVER(Outfit.BREACH), CAPTAIN_SIGNAL(Outfit.CAPTAIN);
 
         private final Outfit outfit;
 
@@ -108,6 +108,7 @@ public final class NativeProfessionVisuals {
                     case "assault" -> Outfit.ASSAULT;
                     case "control" -> Outfit.CONTROL;
                     case "breach" -> Outfit.BREACH;
+                    case "captain" -> Outfit.CAPTAIN;
                     default -> Outfit.NONE;
                 }).orElse(Outfit.NONE);
     }
