@@ -284,3 +284,15 @@ CI #87 曾因既有溺尸队长测试要求“信号前目标为空”而失败�
 | `nativeDrownedShieldWaterRules` | 验证水下威胁、阵营、剑装备和区域条件。目标离水后取消举盾 |
 
 客户端动作、多人同步和整合包兼容仍待实机验收。
+## 僵尸村民队长伤员撤回号令
+
+本地 Java 21 源码编译通过，NeoForge 21.1.265 GameTest 全套 102/102 通过。4 项专项纳入 CI 必需断言。[PR #1 检查](https://github.com/chen209838-prog/thl2026/pull/1/checks)
+
+| 测试 | 范围 |
+|---|---|
+| `nativeVillagerCaptainWithdrawal` | 从职业调度起手，验证前摇、最重伤队员选择、实际走到队长身后和冷却 NBT 读写 |
+| `nativeVillagerCaptainBoundaries` | 护卫、伪造席位及友军目标不能触发撤回。有效号令也不能越过地区边界 |
+| `nativeVillagerCaptainInterrupt` | 真实伤害中断准备动作，不发出延迟号令，冷却保持 |
+| `nativeVillagerCaptainCuring` | 用虚弱与金苹果启动原版治愈，验证撤回导航取消。GameTest 缩短治愈计时，观察真实转换事件，并调用生产转换处理验证村民状态及队伍退役 |
+
+客户端、多人服务端和整合包兼容仍待实机验收。

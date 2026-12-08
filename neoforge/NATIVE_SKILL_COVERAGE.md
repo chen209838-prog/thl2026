@@ -65,7 +65,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:drowned | control | pull | `NativeDrownedControl` locked chain jab; 5 dedicated GameTests, local suite 89/89 |
 | minecraft:drowned | guard | shield | `NativeDrownedShield` underwater stance and shield bash after a melee block. 3 skill GameTests plus formation and interception regressions |
 | minecraft:drowned | breach | water_cover | `NativeDrownedBreach` opt-in underwater barrier pry; 6 dedicated GameTests, local suite 95/95 |
-| minecraft:zombie_villager | captain | rally | Scoped command prototype |
+| minecraft:zombie_villager | captain | rally | `NativeVillagerCaptain` orders one wounded ledger member to fall back via vanilla navigation. Four service GameTests include curing |
 | minecraft:zombie_villager | assault | advance | Land MOVE Goal prototype |
 | minecraft:zombie_villager | control | pull | Utility prototype |
 | minecraft:zombie_villager | guard | shield | Utility prototype |

@@ -99,6 +99,10 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeDrownedShieldBash' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeDrownedShieldRearDamage' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeDrownedShieldWaterRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainWithdrawal' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainBoundaries' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainCuring' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombifiedPiglinGuardNeutral' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeZombifiedPiglinGuardReturn' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeConversion' gametest-output.log

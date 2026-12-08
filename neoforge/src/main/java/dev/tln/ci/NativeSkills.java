@@ -144,6 +144,7 @@ public final class NativeSkills {
     }
     public void consider(Mob mob,RoleRegistry registry,int tick){
         if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),20)!=0)return;
+        if(mob instanceof net.minecraft.world.entity.monster.ZombieVillager&&NativeVillagerCaptain.withdrawing(mob))return;
         if(startTick!=tick){startTick=tick;starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;}
         if(starts>=MAX_STARTS_PER_TICK||atCapacity())return;
         var n=mob.getPersistentData();
@@ -162,6 +163,10 @@ public final class NativeSkills {
         var id=source.getUUID();
         if(atCapacity()||casts.containsKey(id)||professions.containsKey(id)
                 ||source.level().getGameTime()<source.getPersistentData().getLong(NEXT))return false;
+        if(NativeVillagerCaptain.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.ZombieVillager captain
+                &&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeVillagerCaptain.class,
+                    ()->new NativeVillagerCaptain(captain,CombatWorldData.get(level.getServer()),pos->region.test(level,pos)));
         if(NativeZombieCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level){
             var squads=CombatWorldData.get(level.getServer());
             if(!NativeZombieCaptain.eligible(source,target,squads,region))return false;

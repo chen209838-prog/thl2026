@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "bd7f47dbc0d69b74ae8ebc1346d69e59de8d8550",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47959101166",
-    "policyRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47959101176",
-    "gameTests": "95/95 passed"
+    "commit": "e00049eb6b71edfaf958f20237683bf9070272a6",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47972763743",
+    "policyRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47972763757",
+    "gameTests": "98/98 passed"
   },
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 15,
+    "serverVerifiedIndependentSkills": 16,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -131,6 +131,10 @@
     "drowned_shield_bash": {
       "source": "NativeDrownedShield.java",
       "behavior": "溺尸在水中举盾，真实正面近战格挡后短暂蓄力并用盾推离近处敌人。校验水域、阵营、朝向、距离和视线，受伤或目标失效中断，冷却持久化"
+    },
+    "villager_captain_withdrawal": {
+      "source": "NativeVillagerCaptain.java",
+      "behavior": "持剑队长挥剑示意，令账本里伤势最重的一名非护卫队员沿有限路径撤至队长身后。区域、阵营、时序、受击与原版治愈均会影响号令，冷却持久化"
     }
   },
   "additionalComponents": [
@@ -505,9 +509,14 @@
       },
       "weight": 5,
       "leader": true,
-      "route": "command",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "villager_captain_withdrawal",
+      "independentSkill": "server_verified",
+      "componentGameTests": [
+        "nativeVillagerCaptainWithdrawal",
+        "nativeVillagerCaptainBoundaries",
+        "nativeVillagerCaptainInterrupt",
+        "nativeVillagerCaptainCuring"
+      ]
     },
     {
       "species": "minecraft:zombie_villager",
