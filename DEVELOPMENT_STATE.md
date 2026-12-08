@@ -2,7 +2,7 @@
 
 ## 当前版本
 
-职业开发正在推进 alpha.17 的各物种独立技能，沿用草稿 PR #1。本轮完成溺尸攻坚独立水下破障代码和 6 项专项 GameTest；本地 Java 21 源码编译、真实 headless NeoForge GameTest 全套 95/95 通过。远端 PR CI 待提交后验证。此前溺尸牵制提交 `a29091ff5bb87bec15532e69bcefd4a1ccb961d9` 的 NeoForge CI #100 通过 Gradle clean build、bootstrap JAR 校验和 89/89 GameTest；策略 CI #223 通过。目标环境为 Minecraft 1.21.1、NeoForge 21.1.265 和 Java 21。[PR #1](https://github.com/chen209838-prog/thl2026/pull/1)
+职业开发正在推进 alpha.17 的各物种独立技能，沿用草稿 PR #1。本轮提交 `bd7f47dbc0d69b74ae8ebc1346d69e59de8d8550` 完成溺尸攻坚独立水下破障；NeoForge CI #106 的 Gradle 编译、bootstrap JAR 校验与 95/95 GameTest 通过，静态 CI #248 通过。目标环境为 Minecraft 1.21.1、NeoForge 21.1.265 和 Java 21。[NeoForge CI #106](https://github.com/chen209838-prog/thl2026/actions/runs/47959101166)、[静态 CI #248](https://github.com/chen209838-prog/thl2026/actions/runs/47959101176)、[PR #1](https://github.com/chen209838-prog/thl2026/pull/1)
 
 ## 功能与验收进度
 
@@ -41,4 +41,4 @@
 
 溺尸牵制新增水下锁线链刺，修复独立 Goal 原先要求三叉戟、与角色注册表链＋拴绳冲突的问题，并修复 `NativeSkills.begin` 中溺尸突击/牵制路由括号嵌套导致的 Java 编译错误。释放时重核锁定路径、目标阵营/水域和实体方块碰撞；实际造成链击伤害、缓慢 II 和共享控制冷却。5 项新增 NeoForge GameTest 覆盖真实伤害、装备/敌我/离水规则、侧闪、动态墙体遮挡、受击、NBT 冷却及溺尸导航所有权释放。全套本地及 CI #100 89/89 通过，clean build、JAR 校验通过；策略 CI #223 通过。客户端和多人待验收。下一轮转向溺尸攻坚。
 
-溺尸攻坚新增 `NativeDrownedBreach`：仅对数据包/地图显式许可的可采掘路障进行水下破障，需注册表镐和副手斧、全身水体、合法敌对目标、近距离命中射线以及被路障封闭的可验证水路。穿墙时按敌对阵营而非可见性检查，拆除前仍重新核验目标、方块、装备、区域、区块、mobGriefing 与 NeoForge 保护事件；绕路存在时不拆除，成功不掉落并扣一次正确工具耐久。28 tick 前摇、14 tick 恢复及 280 tick 持久冷却。新增 6 项 GameTest 覆盖破障、保护拒绝、绕行、规则、目标离水和真实受击中断。Java 21 直接编译与全套 95/95 headless GameTest 通过；当前环境未提供 Gradle wrapper/Gradle 命令，远端 CI 待验证。下一职业为溺尸护卫。
+溺尸攻坚新增 `NativeDrownedBreach`：仅对数据包/地图显式许可的可采掘路障进行水下破障，需注册表镐和副手斧、全身水体、合法敌对目标、近距离命中射线以及被路障封闭的可验证水路。穿墙时按敌对阵营而非可见性检查，拆除前仍重新核验目标、方块、装备、区域、区块、mobGriefing 与 NeoForge 保护事件；绕路存在时不拆除，成功不掉落并扣一次正确工具耐久。28 tick 前摇、14 tick 恢复及 280 tick 持久冷却。6 项 GameTest 覆盖破障、保护拒绝、绕行、规则、目标离水和真实受击中断。NeoForge CI #106 的 clean build、JAR 校验和全套 95/95 GameTest 通过；静态 CI #248 通过。工件：[GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47959101166/artifacts/16122187589)、[bootstrap JAR](https://github.com/chen209838-prog/thl2026/actions/runs/47959101166/artifacts/16122102624)。下一职业为溺尸护卫。
