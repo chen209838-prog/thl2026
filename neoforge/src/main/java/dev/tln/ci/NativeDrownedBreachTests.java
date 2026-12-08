@@ -54,8 +54,14 @@ public final class NativeDrownedBreachTests {
                     "cooldown is persisted before the windup");
             h.startSequence().thenExecuteAfter(8,()->h.assertTrue(goal.isRunning()&&s.source().isAggressive()
                             &&((DrownedGuardSwim)s.source()).tln$isGuardSwimming(),
-                    "the windup owns the water navigation and swim pose")).thenWaitUntil(()->h.assertBlockPresent(Blocks.WATER,BARRIER))
+                    "the windup owns the water navigation and swim pose")).thenWaitUntil(()->h.assertTrue(
+                            NativeProfessionVisuals.state(s.source()).phase()==NativeProfessionVisuals.Phase.BREACH_AXE,
+                            "the first prying swings use the offhand axe pose")).thenWaitUntil(()->h.assertTrue(
+                            NativeProfessionVisuals.state(s.source()).phase()==NativeProfessionVisuals.Phase.BREACH_PICK,
+                            "the later swings use the main-hand pickaxe pose")).thenWaitUntil(()->h.assertBlockPresent(Blocks.WATER,BARRIER))
                     .thenExecute(()->{
+                        h.assertTrue(NativeProfessionVisuals.state(s.source()).phase()==NativeProfessionVisuals.Phase.BREACH_RECOVER,
+                                "a successful block break starts the recovery pose");
                         h.assertTrue(h.getLevel().getGameTime()>=start+NativeDrownedBreach.WINDUP
                                         &&pick.getDamageValue()==wear+1&&s.source().getMainHandItem()==pick,
                                 "the real registered pickaxe breaks one barrier once after the windup");

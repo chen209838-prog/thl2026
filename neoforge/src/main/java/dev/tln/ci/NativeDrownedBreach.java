@@ -143,7 +143,10 @@ final class NativeDrownedBreach extends NativeProfessionGoal {
         long now=level.getGameTime();var at=Vec3.atCenterOf(cast.block());
         mob.getLookControl().setLookAt(at.x,at.y,at.z);
         if(now>=nextSwing){
-            mob.swing((now-cast.startedAt())<WINDUP/2?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND,true);
+            boolean axe = now - cast.startedAt() < WINDUP / 2;
+            mob.swing(axe ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, true);
+            NativeProfessionVisuals.phase(mob, axe ? NativeProfessionVisuals.Phase.BREACH_AXE
+                    : NativeProfessionVisuals.Phase.BREACH_PICK);
             nextSwing=now+8;
         }
         long elapsed=now-cast.startedAt();
@@ -164,12 +167,14 @@ final class NativeDrownedBreach extends NativeProfessionGoal {
         if(current==stack&&handles(mob,"water_cover")&&unchanged(cast)
                 &&level.destroyBlock(cast.block(),false,mob)){
             stack.hurtAndBreak(1,mob,tool==InteractionHand.OFF_HAND?EquipmentSlot.OFFHAND:EquipmentSlot.MAINHAND);
+            NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.BREACH_RECOVER);
         }
     }
 
     @Override void interrupt(){
         if(attempt==null)return;
         releasePose();attempt=null;recoverUntil=level.getGameTime()+RECOVERY;
+        NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.IDLE);
     }
 
     private void releasePose(){
@@ -178,5 +183,9 @@ final class NativeDrownedBreach extends NativeProfessionGoal {
         NativeDrownedGuard.swimIntent(mob,false);
     }
 
-    @Override public void stop(){releasePose();attempt=null;recoverUntil=0;}
+    @Override public void stop(){
+        releasePose();attempt=null;recoverUntil=0;
+        if(NativeProfessionVisuals.state(mob).outfit()==NativeProfessionVisuals.Outfit.BREACH)
+            NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.IDLE);
+    }
 }

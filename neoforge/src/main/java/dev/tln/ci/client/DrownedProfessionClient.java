@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
@@ -32,6 +33,7 @@ public final class DrownedProfessionClient {
     private static final ModelLayerLocation GUARD = modelLayer("drowned_guard");
     private static final ModelLayerLocation ASSAULT = modelLayer("drowned_assault");
     private static final ModelLayerLocation CONTROL = modelLayer("drowned_control");
+    private static final ModelLayerLocation BREACH = modelLayer("drowned_breach");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
     private static final ResourceLocation ASSAULT_TEXTURE = texture("drowned_assault");
 
@@ -50,6 +52,7 @@ public final class DrownedProfessionClient {
         event.registerLayerDefinition(GUARD, DrownedProfessionClient::guardModel);
         event.registerLayerDefinition(ASSAULT, DrownedProfessionClient::assaultModel);
         event.registerLayerDefinition(CONTROL, DrownedProfessionClient::controlModel);
+        event.registerLayerDefinition(BREACH, DrownedProfessionClient::breachModel);
     }
 
     @SubscribeEvent
@@ -59,6 +62,7 @@ public final class DrownedProfessionClient {
             addUniform(renderer, event.getEntityModels().bakeLayer(GUARD), Outfit.GUARD, GUARD_TEXTURE);
             addUniform(renderer, event.getEntityModels().bakeLayer(ASSAULT), Outfit.ASSAULT, ASSAULT_TEXTURE);
             addUniform(renderer, event.getEntityModels().bakeLayer(CONTROL), Outfit.CONTROL, GUARD_TEXTURE);
+            addUniform(renderer, event.getEntityModels().bakeLayer(BREACH), Outfit.BREACH, GUARD_TEXTURE);
         }
     }
 
@@ -118,6 +122,21 @@ public final class DrownedProfessionClient {
         return LayerDefinition.create(mesh, 32, 32);
     }
 
+    private static LayerDefinition breachModel() {
+        var mesh = new MeshDefinition();
+        var root = mesh.getRoot();
+        root.addOrReplaceChild("right_shoulder", CubeListBuilder.create(), PartPose.ZERO);
+        root.addOrReplaceChild("left_shoulder", CubeListBuilder.create(), PartPose.ZERO);
+        root.addOrReplaceChild("head_piece", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4.35f, -6.8f, -4.35f, 8.7f, 1.5f, 8.7f), PartPose.ZERO);
+        root.addOrReplaceChild("body_piece", CubeListBuilder.create()
+                .texOffs(0, 8).addBox(-2.9f, 2, -3.4f, 5.8f, 10, 1)
+                .texOffs(0, 18).addBox(-2.9f, 8.4f, 3, 2, 3.5f, 1.7f)
+                .texOffs(8, 18).addBox(.9f, 8.4f, 3, 2, 3.5f, 1.7f)
+                .texOffs(14, 18).addBox(2.6f, 6, -3.7f, 1.3f, 2.5f, 1.4f), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 36, 32);
+    }
+
     public static void pose(Drowned drowned, HumanoidModel<?> model, float ageInTicks) {
         var state = NativeProfessionVisuals.state(drowned);
         if (state.outfit() == Outfit.NONE || drowned.isBaby() || state.phase() == Phase.IDLE) return;
@@ -136,6 +155,14 @@ public final class DrownedProfessionClient {
             chain.xRot = Mth.lerp(weight, chain.xRot, drawing ? -.75f : -1.8f);
             chain.yRot = Mth.lerp(weight, chain.yRot, drawing ? (left ? .5f : -.5f) : 0);
             lead.xRot = Mth.lerp(weight, lead.xRot, -.92f);
+        } else if (state.outfit() == Outfit.BREACH && drowned.getMainHandItem().is(ItemTags.PICKAXES)
+                && drowned.getOffhandItem().is(ItemTags.AXES)) {
+            boolean recovering = state.phase() == Phase.BREACH_RECOVER;
+            boolean left = (drowned.getMainArm() == HumanoidArm.LEFT) != (state.phase() == Phase.BREACH_AXE);
+            float weight = recovering ? 1 - Mth.clamp(elapsed / 14, 0, 1) : 1;
+            var tool = left ? model.leftArm : model.rightArm;
+            tool.xRot -= .42f * weight;
+            tool.yRot += (left ? .18f : -.18f) * weight;
         }
     }
 
@@ -188,7 +215,7 @@ public final class DrownedProfessionClient {
     }
 
     private static final class Uniform extends RenderLayer<Drowned, HumanoidModel<Drowned>> {
-        private final ModelPart right, left, body;
+        private final ModelPart right, left, body, head;
         private final Outfit outfit;
         private final ResourceLocation texture;
 
@@ -198,6 +225,7 @@ public final class DrownedProfessionClient {
             right = garment.getChild("right_shoulder");
             left = garment.getChild("left_shoulder");
             body = garment.getChild("body_piece");
+            head = garment.hasChild("head_piece") ? garment.getChild("head_piece") : null;
             this.outfit = outfit;
             this.texture = texture;
         }
@@ -215,6 +243,10 @@ public final class DrownedProfessionClient {
             right.render(pose, buffer, light, overlay);
             left.render(pose, buffer, light, overlay);
             body.render(pose, buffer, light, overlay);
+            if (head != null) {
+                head.copyFrom(model.head);
+                head.render(pose, buffer, light, overlay);
+            }
         }
     }
 }

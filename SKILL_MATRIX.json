@@ -16,7 +16,7 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 3,
+    "rolesImplemented": 4,
     "clientAccepted": 0,
     "implemented": {
       "minecraft:drowned/guard": {
@@ -30,6 +30,12 @@
         "source": "DrownedProfessionClient.java",
         "animation": "真实链击准备、挥链、收势与受击取消",
         "serverGameTests": ["nativeDrownedControlChainJab", "nativeDrownedControlInterrupt"],
+        "acceptance": "客户端实机待验收"
+      },
+      "minecraft:drowned/breach": {
+        "source": "DrownedProfessionClient.java",
+        "animation": "随实际破障挥斧、挥镐、成功收势和中断复位",
+        "serverGameTests": ["nativeDrownedBreachOpening"],
         "acceptance": "客户端实机待验收"
       },
       "minecraft:drowned/assault": {
