@@ -8,10 +8,8 @@ import dev.tln.ci.NativeProfessionVisuals.Phase;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -49,10 +47,10 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(GUARD, DrownedProfessionClient::guardModel);
-        event.registerLayerDefinition(ASSAULT, DrownedProfessionClient::assaultModel);
-        event.registerLayerDefinition(CONTROL, DrownedProfessionClient::controlModel);
-        event.registerLayerDefinition(BREACH, DrownedProfessionClient::breachModel);
+        event.registerLayerDefinition(GUARD, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(ASSAULT, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(CONTROL, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(BREACH, DrownedProfessionClient::skinModel);
     }
 
     @SubscribeEvent
@@ -61,8 +59,8 @@ public final class DrownedProfessionClient {
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             addUniform(renderer, event.getEntityModels().bakeLayer(GUARD), Outfit.GUARD, GUARD_TEXTURE);
             addUniform(renderer, event.getEntityModels().bakeLayer(ASSAULT), Outfit.ASSAULT, ASSAULT_TEXTURE);
-            addUniform(renderer, event.getEntityModels().bakeLayer(CONTROL), Outfit.CONTROL, GUARD_TEXTURE);
-            addUniform(renderer, event.getEntityModels().bakeLayer(BREACH), Outfit.BREACH, GUARD_TEXTURE);
+            addUniform(renderer, event.getEntityModels().bakeLayer(CONTROL), Outfit.CONTROL, texture("drowned_control"));
+            addUniform(renderer, event.getEntityModels().bakeLayer(BREACH), Outfit.BREACH, texture("drowned_breach"));
         }
     }
 
@@ -74,67 +72,9 @@ public final class DrownedProfessionClient {
         humanoid.addLayer(new Uniform(humanoid, garment, outfit, texture));
     }
 
-    private static LayerDefinition guardModel() {
-        var root = new MeshDefinition();
-        root.getRoot().addOrReplaceChild("right_shoulder", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4.5f, -3.35f, -2.65f, 5, 2, 5)
-                .texOffs(0, 8).addBox(-4.0f, -1.35f, -2.5f, 4, 3, 5), PartPose.ZERO);
-        root.getRoot().addOrReplaceChild("left_shoulder", CubeListBuilder.create()
-                .texOffs(0, 0).mirror().addBox(-.5f, -3.35f, -2.65f, 5, 2, 5)
-                .texOffs(0, 8).addBox(0, -1.35f, -2.5f, 4, 3, 5), PartPose.ZERO);
-        root.getRoot().addOrReplaceChild("body_piece", CubeListBuilder.create()
-                .texOffs(0, 18).addBox(-2.0f, 2.5f, -3.4f, 4, 2, 1)
-                .texOffs(11, 18).addBox(-.5f, 2.5f, -3.7f, 1, 2, 1), PartPose.ZERO);
-        return LayerDefinition.create(root, 32, 32);
-    }
-
-    private static LayerDefinition assaultModel() {
-        var root = new MeshDefinition();
-        root.getRoot().addOrReplaceChild("right_shoulder", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-3.2f, -3.55f, -1.9f, 3, 2, 4)
-                .texOffs(14, 0).addBox(-3.65f, -4.2f, -.9f, 2, 1, 3), PartPose.ZERO);
-        root.getRoot().addOrReplaceChild("left_shoulder", CubeListBuilder.create().mirror()
-                .texOffs(0, 0).addBox(.2f, -3.55f, -1.9f, 3, 2, 4)
-                .texOffs(14, 0).addBox(1.65f, -4.2f, -.9f, 2, 1, 3), PartPose.ZERO);
-        root.getRoot().addOrReplaceChild("body_piece", CubeListBuilder.create()
-                .texOffs(0, 8).addBox(-4.2f, 8.8f, -2.65f, 8.4f, 1.7f, 5.3f)
-                .texOffs(0, 18).addBox(-3.6f, 10.4f, 2.2f, 3.1f, 4.1f, 1.2f)
-                .texOffs(10, 18).addBox(.5f, 10.4f, 2.2f, 3.1f, 3.1f, 1.2f), PartPose.ZERO);
-        return LayerDefinition.create(root, 32, 32);
-    }
-
-    private static LayerDefinition controlModel() {
-        var mesh = new MeshDefinition();
-        var root = mesh.getRoot();
-        root.addOrReplaceChild("right_shoulder", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("left_shoulder", CubeListBuilder.create(), PartPose.ZERO);
-        var harness = root.addOrReplaceChild("body_piece", CubeListBuilder.create()
-                .texOffs(0, 8).addBox(-4.5f, 8, -2.8f, 9, 1.5f, 5.6f)
-                .texOffs(0, 0).addBox(-5.3f, 9, -.5f, 4, 4, 3)
-                .texOffs(11, 18).addBox(3.6f, 9.1f, -2.5f, 2, 2, 1), PartPose.ZERO);
-        for (int side : new int[]{-1, 1}) {
-            var links = CubeListBuilder.create();
-            for (int i = 0; i < 4; i++)
-                links.texOffs(0, 18).addBox(-.65f, -3.5f + i * 1.8f, 0, 1.3f, 1.35f, .5f);
-            harness.addOrReplaceChild("chain_" + side, links,
-                    PartPose.offsetAndRotation(0, 4.1f, -3.35f - (side + 1) * .2f, 0, 0, side * .62f));
-        }
-        return LayerDefinition.create(mesh, 32, 32);
-    }
-
-    private static LayerDefinition breachModel() {
-        var mesh = new MeshDefinition();
-        var root = mesh.getRoot();
-        root.addOrReplaceChild("right_shoulder", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("left_shoulder", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("head_piece", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4.35f, -6.8f, -4.35f, 8.7f, 1.5f, 8.7f), PartPose.ZERO);
-        root.addOrReplaceChild("body_piece", CubeListBuilder.create()
-                .texOffs(0, 8).addBox(-2.9f, 2, -3.4f, 5.8f, 10, 1)
-                .texOffs(0, 18).addBox(-2.9f, 8.4f, 3, 2, 3.5f, 1.7f)
-                .texOffs(8, 18).addBox(.9f, 8.4f, 3, 2, 3.5f, 1.7f)
-                .texOffs(14, 18).addBox(2.6f, 6, -3.7f, 1.3f, 2.5f, 1.4f), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 36, 32);
+    private static LayerDefinition skinModel() {
+        // Just above the drowned's skin overlay and below the standard armor geometry.
+        return LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(.28f), 0), 64, 64);
     }
 
     public static void pose(Drowned drowned, HumanoidModel<?> model, float ageInTicks) {
@@ -222,10 +162,10 @@ public final class DrownedProfessionClient {
         Uniform(LivingEntityRenderer<Drowned, HumanoidModel<Drowned>> renderer, ModelPart garment,
                 Outfit outfit, ResourceLocation texture) {
             super(renderer);
-            right = garment.getChild("right_shoulder");
-            left = garment.getChild("left_shoulder");
-            body = garment.getChild("body_piece");
-            head = garment.hasChild("head_piece") ? garment.getChild("head_piece") : null;
+            right = garment.getChild("right_arm");
+            left = garment.getChild("left_arm");
+            body = garment.getChild("body");
+            head = garment.hasChild("head") ? garment.getChild("head") : null;
             this.outfit = outfit;
             this.texture = texture;
         }
