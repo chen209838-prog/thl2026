@@ -18,6 +18,10 @@ The ordinary zombie assault requires the axe from its existing profession kit an
 
 The ordinary zombie controller requires its actual main-hand chain and a grounded enemy 2.5 to 5 blocks away within one block of height difference. It raises its arms for 14 ticks, then swings the chain once along its initial aim. The first block or living hitbox can stop the chain. A valid hit applies 30 ticks of Slowness I and a short horizontal pull when the floor and collision checks pass. The pull accounts for ground friction, momentum along the pull direction and knockback resistance. The action uses the shared target control protection, 10 ticks of recovery and a persisted 200-tick cooldown. The zombie villager retains the original utility pull.
 
+## 溺尸牵制锁线链刺
+
+`minecraft:drowned/control` 由独立 `NativeDrownedControl` Goal 执行，保留职业注册表中的主手链和副手拴绳。起手要求溺尸和合法敌人均全身在已加载水域、目标垂直差不超过 1.5 格、距离 2–7 格，敌对目标没有正在生效的控制保护，并存在经水导航验证的可达路线。Goal 锁定链击起点和目标碰撞箱中心，停下溺尸原生导航，举臂蓄力 16 tick；释放时重新检查水域、路径、阵营、区域、区块和视线，并以真实方块裁剪及实体碰撞确认命中。命中产生链武器近战伤害、50 tick 缓慢 II，并施加共享目标控制保护；不会牵引目标、造成友军伤害或穿墙。受击、离水、目标失效/侧闪、超界和路线失效都会取消；恢复 10 tick，240 tick 冷却持久化到实体 NBT。5 项 NeoForge GameTest 覆盖实际伤害/效果、链与拴绳装备、干燥目标、同种友军、侧闪、蓄力中墙体遮挡、受击和冷却重载。本地 Java 21 headless 全套 89/89 通过；GitHub CI 待运行。客户端表现、多人同步及第三方寻路兼容仍待实机验收。
+
 ## 溺尸突击潮汐冲锋
 
 `minecraft:drowned/assault` 通过独立 `NativeDrownedAssault` Goal 使用注册表三叉戟执行水下直线突进。目标须为当前合法敌人、全身处于水中、与溺尸高度差不超过 1.5 格且距离 2.5–8 格；开始前使用原生水导航确认路径可达、全程水体及加载区域有效。技能写入 220 tick NBT 冷却并举臂蓄力 12 tick，锁定方向后以真实实体速度推进，只有越过前进距离、处于原版近战范围且视线/阵营/水体条件仍有效才造成一次真实近战伤害。横向闪避、目标失效、出水、路径变化、碰撞或受击会中断并进入 10 tick 恢复；推进最多 18 tick。三项 NeoForge GameTest 覆盖实际位移与伤害、装备/干湿/受击/冷却重载及前摇侧闪。本地与 GitHub Actions #88 的完整 84/84 headless GameTest 均通过，Gradle clean build 和 bootstrap JAR 校验成功；[GameTest 日志工件](https://github.com/chen209838-prog/thl2026/actions/runs/47922370512/artifacts/16106690373)、[构建工件](https://github.com/chen209838-prog/thl2026/actions/runs/47922370512/artifacts/16105992880)。客户端动作、多人同步和第三方导航共存仍待验收。
@@ -56,7 +60,7 @@ The ordinary zombie controller requires its actual main-hand chain and a grounde
 | minecraft:husk | breach | breach | `NativeHuskBreach` two-tool opt-in barrier pry; 6 dedicated server GameTests, local full suite 74/74 |
 | minecraft:drowned | captain | rally | Scoped command prototype |
 | minecraft:drowned | assault | water_advance | `NativeDrownedAssault` water trident charge; 3 dedicated GameTests, local suite 84/84 |
-| minecraft:drowned | control | pull | Utility prototype |
+| minecraft:drowned | control | pull | `NativeDrownedControl` locked chain jab; 5 dedicated GameTests, local suite 89/89 |
 | minecraft:drowned | guard | shield | Utility prototype |
 | minecraft:drowned | breach | water_cover | Water MOVE Goal prototype |
 | minecraft:zombie_villager | captain | rally | Scoped command prototype |
