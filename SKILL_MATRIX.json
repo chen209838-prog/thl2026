@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "registry": "neoforge/src/main/resources/tln_combat_ci/roles.json",
   "evidenceBaseline": {
-    "commit": "e00049eb6b71edfaf958f20237683bf9070272a6",
-    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47972763743",
-    "policyRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47972763757",
-    "gameTests": "98/98 passed"
+    "commit": "35ccb6134bb2b55d48f9a453a9c4ef7dc09eaac2",
+    "gameTestRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47976264680",
+    "policyRun": "https://github.com/chen209838-prog/thl2026/actions/runs/47976264580",
+    "gameTests": "102/102 passed"
   },
   "counts": {
     "species": 29,
@@ -16,7 +16,17 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "clientAccepted": 0
+    "rolesImplemented": 1,
+    "clientAccepted": 0,
+    "implemented": {
+      "minecraft:drowned/guard": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/drowned_guard.png",
+        "animation": "服务端同步举盾、格挡、盾击前摇、命中、收势和中断",
+        "serverGameTests": ["nativeDrownedGuardVisualSnapshot", "nativeDrownedShieldBash", "nativeDrownedShieldRearDamage"],
+        "acceptance": "客户端完整动作和多人待验收"
+      }
+    }
   },
   "interpretation": {
     "route": "服务器端行为所在路径。职业择取、调度及共享行为由 NativeSkills 连接。",

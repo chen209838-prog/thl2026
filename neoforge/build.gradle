@@ -9,6 +9,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = '21.1.265'
     runs {
+        client {
+            type = 'client'
+            gameDirectory = project.file('run-client')
+            systemProperty 'tln.ci.nativeLab', 'true'
+        }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = project.file('run-gametest')

@@ -46,8 +46,12 @@ public final class NativeDrownedShieldTests {
                     "the normal profession scheduler starts the shield and consumes cooldown");
             s.guard().goalSelector.tick();
             h.assertTrue(s.guard().isUsingItem() && !s.guard().isBlocking(), "the real shield has a raise time");
+            h.assertTrue(NativeProfessionVisuals.state(s.guard()).phase() == NativeProfessionVisuals.Phase.RAISE,
+                    "the network snapshot begins with the actual raise");
             h.startSequence().thenWaitUntil(() -> h.assertTrue(s.guard().isBlocking(), "the shield reaches vanilla blocking state"))
                     .thenExecuteAfter(2, () -> {
+                        h.assertTrue(NativeProfessionVisuals.state(s.guard()).phase() == NativeProfessionVisuals.Phase.BLOCK,
+                                "the block pose follows the real shield window");
                         Consumer<LivingShieldBlockEvent> listener = s.skills()::shieldBlock;
                         NeoForge.EVENT_BUS.addListener(LivingShieldBlockEvent.class, listener);
                         try {
@@ -58,9 +62,15 @@ public final class NativeDrownedShieldTests {
                             NeoForge.EVENT_BUS.unregister(listener);
                         }
                         h.assertTrue(!NativeSkills.controlled(s.threat()), "the shield bash has a separate delay");
+                        h.assertTrue(NativeProfessionVisuals.state(s.guard()).phase() == NativeProfessionVisuals.Phase.BASH_WINDUP,
+                                "a real block publishes a separate bash windup");
                     }).thenWaitUntil(() -> h.assertTrue(NativeSkills.controlled(s.threat()), "the real block arms a bash"))
-                    .thenExecute(() -> h.assertTrue(s.threat().getDeltaMovement().z > .35,
-                            "the shield bash adds a new outward impulse after vanilla's block"))
+                    .thenExecute(() -> {
+                        h.assertTrue(s.threat().getDeltaMovement().z > .35,
+                                "the shield bash adds a new outward impulse after vanilla's block");
+                        h.assertTrue(NativeProfessionVisuals.state(s.guard()).phase() == NativeProfessionVisuals.Phase.BASH,
+                                "the bash pose starts with the physical knockback");
+                    })
                     .thenWaitUntil(() -> h.assertTrue(s.threat().getZ() > before + .15, "the bash displaces its attacker"))
                     .thenExecute(() -> {
                         h.assertTrue(s.threat().getHealth() == threatHealth && !s.guard().isUsingItem()
@@ -97,6 +107,8 @@ public final class NativeDrownedShieldTests {
                         }
                         h.assertTrue(s.guard().getHealth() < health && !s.guard().isUsingItem(),
                                 "real damage interrupts the shield stance immediately");
+                        h.assertTrue(NativeProfessionVisuals.state(s.guard()).phase() == NativeProfessionVisuals.Phase.IDLE,
+                                "real damage clears the stance sent to clients");
                     }).thenExecuteAfter(NativeDrownedShield.BASH_DELAY + 2, () -> {
                         h.assertTrue(!NativeSkills.controlled(s.threat()) && !NativeSkills.controlled(rear)
                                         && !s.skills().begin(s.guard(), s.threat(), "shield", 0),

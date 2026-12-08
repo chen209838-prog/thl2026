@@ -12,6 +12,7 @@ import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import dev.tln.ci.NativeProfessionVisuals.Phase;
 
 import java.util.function.Predicate;
 
@@ -26,6 +27,7 @@ final class NativeDrownedShield extends NativeProfessionGoal {
     private LivingEntity threat;
     private Vec3 direction;
     private long expires, blockFrom, bashAt, recoverUntil;
+    private long followThroughUntil;
     private boolean braced;
 
     NativeDrownedShield(Drowned mob, Predicate<BlockPos> region) {
@@ -74,6 +76,10 @@ final class NativeDrownedShield extends NativeProfessionGoal {
             return false;
         }
         if (threat != null && (!ready(threat) || now >= expires)) interrupt();
+        if (followThroughUntil != 0 && now >= followThroughUntil) {
+            followThroughUntil = 0;
+            NativeProfessionVisuals.phase(mob, Phase.RECOVER);
+        }
         return true;
     }
 
@@ -94,6 +100,7 @@ final class NativeDrownedShield extends NativeProfessionGoal {
         braced = true;
         blockFrom = mob.level().getGameTime() + RAISE;
         expires = blockFrom + BLOCK;
+        NativeProfessionVisuals.phase(mob, Phase.RAISE);
     }
 
     @Override public void tick() {
@@ -102,8 +109,10 @@ final class NativeDrownedShield extends NativeProfessionGoal {
         if (bashAt == 0 && !usingShield()) {
             interrupt();
         } else if (bashAt != 0 && mob.level().getGameTime() >= bashAt) {
-            bash();
-            interrupt();
+            recover(bash());
+        } else if (bashAt == 0 && mob.level().getGameTime() >= blockFrom
+                && NativeProfessionVisuals.state(mob).phase() != Phase.BLOCK) {
+            NativeProfessionVisuals.phase(mob, Phase.BLOCK);
         }
     }
 
@@ -116,17 +125,20 @@ final class NativeDrownedShield extends NativeProfessionGoal {
                 || mob.level().getGameTime() < blockFrom || direction.dot(toward(threat)) < FRONT) return;
         bashAt = mob.level().getGameTime() + BASH_DELAY;
         expires = bashAt + 2;
+        NativeProfessionVisuals.phase(mob, Phase.BASH_WINDUP);
     }
 
-    private void bash() {
+    private boolean bash() {
         // Vanilla already shoves the attacker slightly when a melee hit meets a shield.
         if (direction.dot(toward(threat)) < FRONT || mob.distanceToSqr(threat) > BASH_RANGE * BASH_RANGE
-                || !usingShield()) return;
+                || !usingShield()) return false;
+        var attacker = threat;
         mob.stopUsingItem();
         mob.swing(InteractionHand.OFF_HAND, true);
         // Vanilla knockback applies resistance and leaves movement and collision to the entity.
-        threat.knockback(.7, mob.getX() - threat.getX(), mob.getZ() - threat.getZ());
-        threat.getPersistentData().putLong(NativeSkills.CONTROL, mob.level().getGameTime() + 45);
+        attacker.knockback(.7, mob.getX() - attacker.getX(), mob.getZ() - attacker.getZ());
+        attacker.getPersistentData().putLong(NativeSkills.CONTROL, mob.level().getGameTime() + 45);
+        return true;
     }
 
     private Vec3 toward(LivingEntity target) {
@@ -146,11 +158,19 @@ final class NativeDrownedShield extends NativeProfessionGoal {
     }
 
     @Override void interrupt() {
-        if (threat == null) return;
+        if (threat == null && followThroughUntil == 0) return;
+        recover(false);
+    }
+
+    private void recover(boolean struck) {
+        if (threat == null && struck) return;
         release();
         threat = null;
         bashAt = 0;
-        recoverUntil = mob.level().getGameTime() + RECOVERY;
+        long now = mob.level().getGameTime();
+        recoverUntil = now + RECOVERY;
+        followThroughUntil = struck ? now + 4 : 0;
+        NativeProfessionVisuals.phase(mob, struck ? Phase.BASH : Phase.IDLE);
     }
 
     private void release() {
@@ -166,6 +186,7 @@ final class NativeDrownedShield extends NativeProfessionGoal {
         release();
         threat = null;
         direction = null;
-        expires = blockFrom = bashAt = recoverUntil = 0;
+        expires = blockFrom = bashAt = recoverUntil = followThroughUntil = 0;
+        if (NativeProfessionVisuals.state(mob).phase() != Phase.IDLE) NativeProfessionVisuals.phase(mob, Phase.IDLE);
     }
 }

@@ -49,6 +49,8 @@ public final class NativeRoleHooks {
         var hooks=new NativeRoleHooks(registry);
         NeoForge.EVENT_BUS.addListener(hooks::join);
         NeoForge.EVENT_BUS.addListener(hooks::leave);
+        NeoForge.EVENT_BUS.addListener(NativeProfessionVisuals::startTracking);
+        NeoForge.EVENT_BUS.addListener(NativeProfessionVisuals::stopTracking);
         NeoForge.EVENT_BUS.addListener(hooks::tick);
         NeoForge.EVENT_BUS.addListener(hooks::convert);
         NeoForge.EVENT_BUS.addListener(hooks::audit);
@@ -106,6 +108,7 @@ public final class NativeRoleHooks {
     }
     private void leave(EntityLeaveLevelEvent event){
         if(!(event.getLevel() instanceof ServerLevel level))return;
+        NativeProfessionVisuals.leave(event.getEntity());
         skills.illusions.leave(event.getEntity());mutantArrows.leave(event.getEntity());
         if(!(event.getEntity() instanceof Mob mob))return;
         pending.remove(mob.getUUID());skills.leave(mob);bosses.leave(mob);recruitment.cancel(mob);banners.leave(mob);brainGuards.clearPost(mob);
@@ -206,14 +209,18 @@ public final class NativeRoleHooks {
             if(Math.floorMod(tick+mob.getUUID().hashCode(),40)==0&&NativeBrainTactics.supports(NativeBosses.id(mob)))
                 MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
         }
+        if(mob instanceof net.minecraft.world.entity.monster.Drowned drowned
+                &&Math.floorMod(tick+mob.getUUID().hashCode(),20)==0)NativeProfessionVisuals.refresh(drowned);
         if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
     private void professionChanged(Mob mob){
         brainGuards.clearPost(mob);
         skills.interrupt(mob);
         skills.recoverGuard(mob);
+        if(mob instanceof net.minecraft.world.entity.monster.Drowned drowned)NativeProfessionVisuals.refresh(drowned);
     }
     private void stopped(ServerStoppedEvent event){
+        NativeProfessionVisuals.clear();
         skills.clear();bosses.clear();recruitment.clear();banners.clear();mutantArrows.clear();brainGuards.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void stopping(ServerStoppingEvent event){
@@ -245,4 +252,3 @@ public final class NativeRoleHooks {
         }));
     }
 }
-
