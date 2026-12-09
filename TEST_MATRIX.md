@@ -9,6 +9,10 @@
 | PR #1 死亡和归属账本 `b2f9e969b62a68615c234fe0b3c4c371131dc982` | Linux Java 21 的 `clean build`、JAR 校验、23 项必需 NeoForge GameTest 通过 | [NeoForge CI #24](https://github.com/chen209838-prog/thl2026/actions/runs/47587313462)、[构建及 GameTest 日志](https://github.com/chen209838-prog/thl2026/actions/runs/47587313462/job/145885272568) |
 | PR #1 静态及模拟回归 | JavaScript 语法及现有模拟回归通过，包括职业注册表一致性 | [静态和模拟 CI #22](https://github.com/chen209838-prog/thl2026/actions/runs/47580042819) |
 
+## 普通僵尸突击视觉
+
+本地 Java 21 编译及 NeoForge 21.1.265 GameTest 共 104/104 通过。扩展 `nativeZombieAssaultCharge` 和 `nativeZombieAssaultInterrupt`，核对装备职业、真实前摇、起跑和受击后的同步状态。客户端完整动作、多视角及多人待验收。
+
 ## 基线 GameTest 覆盖
 
 | 项目 | 已通过的专项测试 | 验证边界 |

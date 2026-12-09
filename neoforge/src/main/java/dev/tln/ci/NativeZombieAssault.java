@@ -7,6 +7,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,7 +20,7 @@ final class NativeZombieAssault extends NativeProfessionGoal {
     private enum Phase { WINDUP, RUN, RECOVERY }
     private record Charge(LivingEntity target,Vec3 origin,BlockPos end,Vec3 direction,long expires) {}
 
-    private final Mob mob;
+    private final Zombie mob;
     private final Predicate<BlockPos> region;
     private Charge charge;
     private Phase phase;
@@ -28,7 +29,7 @@ final class NativeZombieAssault extends NativeProfessionGoal {
     private boolean raisedArms;
 
     NativeZombieAssault(Mob mob,Predicate<BlockPos> region) {
-        this.mob=mob;
+        this.mob=(Zombie)mob;
         this.region=region;
     }
 
@@ -105,6 +106,7 @@ final class NativeZombieAssault extends NativeProfessionGoal {
         if(phase==Phase.WINDUP){
             mob.setAggressive(true);
             raisedArms=true;
+            NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.ZOMBIE_AXE_READY);
         }
     }
 
@@ -129,6 +131,7 @@ final class NativeZombieAssault extends NativeProfessionGoal {
                 }
                 ownedPath=mob.getNavigation().getPath();
                 phase=Phase.RUN;
+                NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.ZOMBIE_AXE_RUN);
                 until=now+MAX_RUN;
             }
             return;
@@ -149,6 +152,7 @@ final class NativeZombieAssault extends NativeProfessionGoal {
     @Override void interrupt(){
         if(charge==null||phase==Phase.RECOVERY)return;
         phase=Phase.RECOVERY;
+        NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.ZOMBIE_AXE_RECOVER);
         until=mob.level().getGameTime()+RECOVERY;
         releaseMovement();
     }
@@ -162,6 +166,7 @@ final class NativeZombieAssault extends NativeProfessionGoal {
 
     @Override public void stop(){
         releaseMovement();
+        if(charge!=null)NativeProfessionVisuals.phase(mob, NativeProfessionVisuals.Phase.IDLE);
         charge=null;
         phase=null;
     }

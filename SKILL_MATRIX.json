@@ -16,7 +16,7 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 6,
+    "rolesImplemented": 7,
     "clientAccepted": 0,
     "implemented": {
       "minecraft:drowned/guard": {
@@ -24,6 +24,13 @@
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/drowned_guard.png",
         "animation": "服务端同步举盾、格挡、盾击前摇、命中、收势和中断",
         "serverGameTests": ["nativeDrownedGuardVisualSnapshot", "nativeDrownedShieldBash", "nativeDrownedShieldRearDamage"],
+        "acceptance": "客户端完整动作和多人待验收"
+      },
+      "minecraft:zombie/assault": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/zombie_assault.png",
+        "animation": "真实斧冲锋前摇、推进、挥斧和收势，受击中断同步回退",
+        "serverGameTests": ["nativeZombieAssaultCharge", "nativeZombieAssaultInterrupt", "nativeZombieAssaultDodge"],
         "acceptance": "客户端完整动作和多人待验收"
       },
       "minecraft:zombie/captain": {

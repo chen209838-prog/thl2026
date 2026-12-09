@@ -40,6 +40,7 @@ public final class DrownedProfessionClient {
     private static final ModelLayerLocation BREACH = modelLayer("drowned_breach");
     private static final ModelLayerLocation CAPTAIN = modelLayer("drowned_captain");
     private static final ModelLayerLocation ZOMBIE_CAPTAIN = modelLayer("zombie_captain");
+    private static final ModelLayerLocation ZOMBIE_ASSAULT = modelLayer("zombie_assault");
     private static final ModelLayerLocation INSIGNIA = modelLayer("drowned_armor_insignia");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
     private static final ResourceLocation ASSAULT_TEXTURE = texture("drowned_assault");
@@ -63,6 +64,7 @@ public final class DrownedProfessionClient {
         event.registerLayerDefinition(BREACH, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(CAPTAIN, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(ZOMBIE_CAPTAIN, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(ZOMBIE_ASSAULT, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(INSIGNIA, DrownedProfessionClient::insigniaModel);
     }
 
@@ -85,6 +87,8 @@ public final class DrownedProfessionClient {
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_CAPTAIN),
                     Outfit.ZOMBIE_CAPTAIN, texture("zombie_captain"));
+            addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_ASSAULT),
+                    Outfit.ZOMBIE_ASSAULT, texture("zombie_assault"));
             addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
         }
     }
@@ -123,7 +127,7 @@ public final class DrownedProfessionClient {
             role.addOrReplaceChild("boot", CubeListBuilder.create()
                     .texOffs(0, y + 48).addBox(-2, 0, -2, 4, 12, 4, outer), PartPose.ZERO);
         }
-        return LayerDefinition.create(mesh, 32, 384);
+        return LayerDefinition.create(mesh, 32, (Outfit.values().length - 1) * 64);
     }
 
     @SuppressWarnings("unchecked")

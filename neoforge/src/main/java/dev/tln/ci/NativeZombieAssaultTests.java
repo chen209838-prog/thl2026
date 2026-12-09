@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -43,8 +44,13 @@ public final class NativeZombieAssaultTests {
         h.assertTrue(goal.getGoal().canUse(), "the registry dispatches the equipped zombie to its assault goal");
         h.startSequence().thenExecuteAfter(6, () -> {
             h.assertTrue(goal.isRunning() && source.isAggressive() && source.getNavigation().isDone(), "windup locks movement and raises the arms");
+            h.assertTrue(NativeProfessionVisuals.state(source).outfit() == NativeProfessionVisuals.Outfit.ZOMBIE_ASSAULT
+                            && NativeProfessionVisuals.state(source).phase() == NativeProfessionVisuals.Phase.ZOMBIE_AXE_READY,
+                    "the equipped assault publishes its outfit and axe windup");
             h.assertTrue(source.distanceToSqr(origin) < .04 && target.getHealth() == health, "windup neither moves nor hits");
-        }).thenWaitUntil(() -> h.assertTrue(target.getHealth() < health, "the approach ends with real melee damage"))
+        }).thenWaitUntil(() -> h.assertTrue(NativeProfessionVisuals.state(source).phase() == NativeProfessionVisuals.Phase.ZOMBIE_AXE_RUN,
+                "successful navigation publishes the run pose"))
+                .thenWaitUntil(() -> h.assertTrue(target.getHealth() < health, "the approach ends with real melee damage"))
                 .thenExecute(() -> {
                     hitHealth.setValue(target.getHealth());
                     h.assertTrue(source.distanceToSqr(origin) >= 2.25 && goal.isRunning() && source.getNavigation().isDone(),
@@ -97,6 +103,8 @@ public final class NativeZombieAssaultTests {
             }
             h.assertTrue(goal.isRunning() && !source.isAggressive() && source.getNavigation().isDone(),
                     "interruption stops the windup and enters recovery");
+            h.assertTrue(NativeProfessionVisuals.state(source).phase() == NativeProfessionVisuals.Phase.ZOMBIE_AXE_RECOVER,
+                    "the interruption releases the raised axe pose");
             h.assertTrue(!skills.begin(source, target, "advance", 0), "the interrupted charge cannot restart");
             var reloaded = EntityType.ZOMBIE.create(h.getLevel());
             reloaded.load(source.saveWithoutId(new CompoundTag()));
@@ -128,7 +136,7 @@ public final class NativeZombieAssaultTests {
                 }).thenSucceed();
     }
 
-    private static Mob assault(GameTestHelper h) {
+    private static Zombie assault(GameTestHelper h) {
         for (int x = 0; x < 5; x++) {
             for (int z = 0; z < 5; z++) {
                 h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
