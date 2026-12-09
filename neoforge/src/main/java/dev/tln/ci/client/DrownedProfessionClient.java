@@ -97,6 +97,19 @@ public final class DrownedProfessionClient {
         }
     }
 
+    @SubscribeEvent
+    public static void addHuskLayers(EntityRenderersEvent.AddLayers event) {
+        if (event.getRenderer(EntityType.HUSK) instanceof LivingEntityRenderer<?, ?> renderer
+                && renderer.getModel() instanceof HumanoidModel<?>) {
+            for (Outfit outfit : new Outfit[]{Outfit.HUSK_CAPTAIN, Outfit.HUSK_ASSAULT, Outfit.HUSK_GUARD,
+                    Outfit.HUSK_CONTROL, Outfit.HUSK_BREACH}) {
+                addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_ASSAULT), outfit,
+                        texture(outfit.name().toLowerCase(java.util.Locale.ROOT)));
+            }
+            addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
+        }
+    }
+
     // The humanoid renderer type and model shape were both checked, including replacements from other mods.
     @SuppressWarnings("unchecked")
     private static void addUniform(LivingEntityRenderer<?, ?> renderer, ModelPart garment, Outfit outfit,
@@ -270,7 +283,7 @@ public final class DrownedProfessionClient {
     }
 
     private static final class Uniform extends RenderLayer<Zombie, HumanoidModel<Zombie>> {
-        private final ModelPart right, left, body, head;
+        private final ModelPart right, left, body, head, rightLeg, leftLeg;
         private final Outfit outfit;
         private final ResourceLocation texture;
 
@@ -281,6 +294,8 @@ public final class DrownedProfessionClient {
             left = garment.getChild("left_arm");
             body = garment.getChild("body");
             head = garment.hasChild("head") ? garment.getChild("head") : null;
+            rightLeg = outfit.name().startsWith("HUSK_") ? garment.getChild("right_leg") : null;
+            leftLeg = rightLeg == null ? null : garment.getChild("left_leg");
             this.outfit = outfit;
             this.texture = texture;
         }
@@ -298,6 +313,12 @@ public final class DrownedProfessionClient {
             right.render(pose, buffer, light, overlay);
             left.render(pose, buffer, light, overlay);
             body.render(pose, buffer, light, overlay);
+            if (rightLeg != null) {
+                rightLeg.copyFrom(model.rightLeg);
+                leftLeg.copyFrom(model.leftLeg);
+                rightLeg.render(pose, buffer, light, overlay);
+                leftLeg.render(pose, buffer, light, overlay);
+            }
             if (head != null) {
                 head.copyFrom(model.head);
                 head.render(pose, buffer, light, overlay);

@@ -17,6 +17,34 @@ import java.util.Optional;
 @GameTestHolder(CombatBootstrap.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class NativeProfessionVisualTests {
+    private static void testHuskUniforms(GameTestHelper h, Drowned drowned) {
+        var husk = EntityType.HUSK.create(h.getLevel());
+        var zombie = EntityType.ZOMBIE.create(h.getLevel());
+        husk.setBaby(false);
+        var data = husk.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var outfits = Map.of("captain", NativeProfessionVisuals.Outfit.HUSK_CAPTAIN,
+                "assault", NativeProfessionVisuals.Outfit.HUSK_ASSAULT, "guard", NativeProfessionVisuals.Outfit.HUSK_GUARD,
+                "control", NativeProfessionVisuals.Outfit.HUSK_CONTROL, "breach", NativeProfessionVisuals.Outfit.HUSK_BREACH);
+        long time = h.getLevel().getGameTime();
+        for (var entry : outfits.entrySet()) {
+            new MobState("minecraft:husk", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(husk)
+                    && NativeProfessionVisuals.state(husk).outfit() == entry.getValue(), "husk role outfit applied");
+            var snapshot = NativeProfessionVisuals.snapshot(husk);
+            h.assertTrue(snapshot.apply(husk, time), "husk accepts its visual snapshot");
+            for (var other : new net.minecraft.world.entity.monster.Zombie[]{zombie, drowned}) {
+                var wrongSpecies = new NativeProfessionVisuals.Snapshot(other.getId(), other.getUUID(),
+                        snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+                h.assertTrue(!wrongSpecies.apply(other, time), "other species rejects husk outfit");
+            }
+        }
+        new MobState("minecraft:zombie", "guard", 1, 2, Optional.empty(), false).write(data);
+        h.assertTrue(NativeProfessionVisuals.refresh(husk)
+                && NativeProfessionVisuals.state(husk).outfit() == NativeProfessionVisuals.Outfit.NONE, "stale role clears outfit");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeHuskUniforms");
+    }
+
     private static void testZombieUniforms(GameTestHelper h, Drowned drowned) {
         var zombie = EntityType.ZOMBIE.create(h.getLevel());
         zombie.setBaby(false);
@@ -73,6 +101,7 @@ public final class NativeProfessionVisualTests {
         h.assertTrue(NativeProfessionVisuals.snapshot(drowned).outfit() == NativeProfessionVisuals.Outfit.NONE.ordinal(),
                 "new trackers get the current role");
         testZombieUniforms(h, drowned);
+        testHuskUniforms(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();
     }

@@ -20,12 +20,14 @@ abstract class ZombieProfessionModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/monster/Monster;FFFFF)V", at = @At("TAIL"))
     private void tln$poseProfession(Monster entity, float limbSwing, float limbAmount, float age,
                               float yaw, float pitch, CallbackInfo ci) {
-        if (!(entity instanceof Zombie zombie) || zombie.getType() != EntityType.ZOMBIE || zombie.isBaby()) return;
+        if (!(entity instanceof Zombie zombie) || zombie.isBaby()
+                || (zombie.getType() != EntityType.ZOMBIE && zombie.getType() != EntityType.HUSK)) return;
         var visual = NativeProfessionVisuals.state(zombie);
         var model = (AbstractZombieModel<?>) (Object) this;
         boolean left = zombie.getMainArm() == HumanoidArm.LEFT;
         var weaponArm = left ? model.leftArm : model.rightArm;
-        if (visual.outfit() == NativeProfessionVisuals.Outfit.ZOMBIE_GUARD && zombie.isUsingItem()
+        if ((visual.outfit() == NativeProfessionVisuals.Outfit.ZOMBIE_GUARD
+                || visual.outfit() == NativeProfessionVisuals.Outfit.HUSK_GUARD) && zombie.isUsingItem()
                 && zombie.getUsedItemHand() == InteractionHand.OFF_HAND && zombie.getUseItem().is(Items.SHIELD)) {
             var shieldArm = left ? model.rightArm : model.leftArm;
             shieldArm.xRot = -.94f + Math.clamp(model.head.xRot, -.45f, .45f);

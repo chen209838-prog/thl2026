@@ -16,9 +16,45 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 10,
+    "rolesImplemented": 15,
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:husk/captain": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/husk_captain.png",
+        "animation": "沿用现有动作",
+        "serverGameTests": ["nativeHuskUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:husk/assault": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/husk_assault.png",
+        "animation": "沿用现有动作",
+        "serverGameTests": ["nativeHuskUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:husk/guard": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/husk_guard.png",
+        "animation": "实际副手盾举盾姿态",
+        "serverGameTests": ["nativeHuskUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:husk/control": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/husk_control.png",
+        "animation": "沿用现有动作",
+        "serverGameTests": ["nativeHuskUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:husk/breach": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/husk_breach.png",
+        "animation": "沿用现有动作",
+        "serverGameTests": ["nativeHuskUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:zombie/guard": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/zombie_guard.png",

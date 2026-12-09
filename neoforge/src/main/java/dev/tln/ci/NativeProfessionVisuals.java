@@ -21,12 +21,16 @@ import java.util.UUID;
 
 /** Sends role and phase changes only to clients tracking the entity with the visual channel. */
 public final class NativeProfessionVisuals {
-    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN, ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH;
+    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN, ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH,
+        HUSK_CAPTAIN, HUSK_ASSAULT, HUSK_GUARD, HUSK_CONTROL, HUSK_BREACH;
 
-        boolean isZombieOutfit() { return switch (this) {
-            case ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH -> true;
-            default -> false;
-        }; }
+        boolean supports(EntityType<?> type) {
+            return switch (this) {
+                case NONE -> true;
+                case ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH -> type == EntityType.ZOMBIE;
+                case HUSK_CAPTAIN, HUSK_ASSAULT, HUSK_GUARD, HUSK_CONTROL, HUSK_BREACH -> type == EntityType.HUSK;
+                case GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN -> type == EntityType.DROWNED;
+            }; }
     }
     public enum Phase {
         IDLE(Outfit.NONE),
@@ -64,7 +68,7 @@ public final class NativeProfessionVisuals {
             if (!(entity instanceof Zombie drowned) || !supports(drowned) || id != drowned.getId() || !uuid.equals(drowned.getUUID())
                     || outfit < 0 || outfit >= OUTFITS.length || phase < 0 || phase >= PHASES.length
                     || elapsed < 0 || elapsed > MAX_AGE || !PHASES[phase].appliesTo(OUTFITS[outfit])
-                    || (outfit != 0 && OUTFITS[outfit].isZombieOutfit() != (drowned.getType() == EntityType.ZOMBIE))) return false;
+                    || !OUTFITS[outfit].supports(drowned.getType())) return false;
             access(drowned).tln$setProfessionVisual(outfit == Outfit.NONE.ordinal() ? State.NONE
                     : new State(OUTFITS[outfit], PHASES[phase], time - elapsed));
             return true;
@@ -103,7 +107,8 @@ public final class NativeProfessionVisuals {
     }
 
     static boolean supports(Entity entity) {
-        return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED;
+        return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED
+                || entity.getType() == EntityType.HUSK;
     }
 
     static boolean refresh(Zombie drowned) {
@@ -123,6 +128,15 @@ public final class NativeProfessionVisuals {
                 case "guard" -> Outfit.ZOMBIE_GUARD;
                 case "control" -> Outfit.ZOMBIE_CONTROL;
                 case "breach" -> Outfit.ZOMBIE_BREACH;
+                default -> Outfit.NONE;
+            }).orElse(Outfit.NONE);
+        if (drowned.getType() == EntityType.HUSK)
+            return MobState.read(nbt).filter(role -> role.species().equals("minecraft:husk")).map(role -> switch (role.role()) {
+                case "captain" -> Outfit.HUSK_CAPTAIN;
+                case "assault" -> Outfit.HUSK_ASSAULT;
+                case "guard" -> Outfit.HUSK_GUARD;
+                case "control" -> Outfit.HUSK_CONTROL;
+                case "breach" -> Outfit.HUSK_BREACH;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
         if (drowned.getType() != EntityType.DROWNED) return Outfit.NONE;
