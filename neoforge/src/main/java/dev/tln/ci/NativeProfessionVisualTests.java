@@ -44,6 +44,35 @@ public final class NativeProfessionVisualTests {
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSpiderColors");
     }
 
+    private static void testZombifiedPiglinUniforms(GameTestHelper h) {
+        var mob = EntityType.ZOMBIFIED_PIGLIN.create(h.getLevel());
+        var other = EntityType.PIGLIN.create(h.getLevel());
+        mob.setBaby(false);
+        var data = mob.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var roles = Map.of(
+                "captain", NativeProfessionVisuals.Outfit.ZOMBIFIED_PIGLIN_CAPTAIN,
+                "revenge", NativeProfessionVisuals.Outfit.ZOMBIFIED_PIGLIN_REVENGE,
+                "blood", NativeProfessionVisuals.Outfit.ZOMBIFIED_PIGLIN_BLOOD,
+                "guard", NativeProfessionVisuals.Outfit.ZOMBIFIED_PIGLIN_GUARD,
+                "hunter", NativeProfessionVisuals.Outfit.ZOMBIFIED_PIGLIN_HUNTER);
+        long time = h.getLevel().getGameTime();
+        for (var entry : roles.entrySet()) {
+            new MobState("minecraft:zombified_piglin", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(mob)
+                    && NativeProfessionVisuals.state(mob).outfit() == entry.getValue(), "zombified piglin selects its outfit");
+            var snapshot = NativeProfessionVisuals.snapshot(mob);
+            var wrongType = new NativeProfessionVisuals.Snapshot(other.getId(), other.getUUID(),
+                    snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+            h.assertTrue(snapshot.apply(mob, time) && !wrongType.apply(other, time), "snapshot is species-specific");
+            h.assertTrue(!mob.isAngry() && mob.getTarget() == null, "outfit does not start combat");
+        }
+        data.putBoolean(NativeEquipment.DONE, false);
+        h.assertTrue(NativeProfessionVisuals.refresh(mob)
+                && NativeProfessionVisuals.state(mob).outfit() == NativeProfessionVisuals.Outfit.NONE, "cleared role clears outfit");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeZombifiedPiglinUniforms");
+    }
+
     private static void testZombieVillagerUniforms(GameTestHelper h) {
         var mob = EntityType.ZOMBIE_VILLAGER.create(h.getLevel());
         var other = EntityType.ZOMBIE.create(h.getLevel());
@@ -261,6 +290,7 @@ public final class NativeProfessionVisualTests {
         testBoggedUniforms(h);
         testWitherSkeletonUniforms(h);
         testZombieVillagerUniforms(h);
+        testZombifiedPiglinUniforms(h);
         testSpiderColors(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();

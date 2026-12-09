@@ -29,11 +29,13 @@ public final class NativeProfessionVisuals {
         STRAY_CAPTAIN, STRAY_SNIPER, STRAY_SUPPRESS, STRAY_SKIRMISH, STRAY_TACTICAL,
         BOGGED_CAPTAIN, BOGGED_SNIPER, BOGGED_SUPPRESS, BOGGED_SKIRMISH, BOGGED_TACTICAL,
         WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE,
-        ZOMBIE_VILLAGER_CAPTAIN, ZOMBIE_VILLAGER_ASSAULT, ZOMBIE_VILLAGER_CONTROL, ZOMBIE_VILLAGER_GUARD, ZOMBIE_VILLAGER_BREACH;
+        ZOMBIE_VILLAGER_CAPTAIN, ZOMBIE_VILLAGER_ASSAULT, ZOMBIE_VILLAGER_CONTROL, ZOMBIE_VILLAGER_GUARD, ZOMBIE_VILLAGER_BREACH,
+        ZOMBIFIED_PIGLIN_CAPTAIN, ZOMBIFIED_PIGLIN_REVENGE, ZOMBIFIED_PIGLIN_BLOOD, ZOMBIFIED_PIGLIN_GUARD, ZOMBIFIED_PIGLIN_HUNTER;
 
         public boolean supports(EntityType<?> type) {
             return switch (this) {
                 case NONE -> true;
+                case ZOMBIFIED_PIGLIN_CAPTAIN, ZOMBIFIED_PIGLIN_REVENGE, ZOMBIFIED_PIGLIN_BLOOD, ZOMBIFIED_PIGLIN_GUARD, ZOMBIFIED_PIGLIN_HUNTER -> type == EntityType.ZOMBIFIED_PIGLIN;
                 case ZOMBIE_VILLAGER_CAPTAIN, ZOMBIE_VILLAGER_ASSAULT, ZOMBIE_VILLAGER_CONTROL, ZOMBIE_VILLAGER_GUARD, ZOMBIE_VILLAGER_BREACH -> type == EntityType.ZOMBIE_VILLAGER;
                 case WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE -> type == EntityType.WITHER_SKELETON;
                 case BOGGED_CAPTAIN, BOGGED_SNIPER, BOGGED_SUPPRESS, BOGGED_SKIRMISH, BOGGED_TACTICAL -> type == EntityType.BOGGED;
@@ -123,6 +125,7 @@ public final class NativeProfessionVisuals {
     static boolean supports(Entity entity) {
         return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED
                 || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON || entity.getType() == EntityType.STRAY || entity.getType() == EntityType.BOGGED || entity.getType() == EntityType.WITHER_SKELETON || entity.getType() == EntityType.ZOMBIE_VILLAGER
+                || entity.getType() == EntityType.ZOMBIFIED_PIGLIN
                 || entity.getType() == EntityType.SPIDER || entity.getType() == EntityType.CAVE_SPIDER;
     }
 
@@ -152,6 +155,15 @@ public final class NativeProfessionVisuals {
                 case "guard" -> Outfit.HUSK_GUARD;
                 case "control" -> Outfit.HUSK_CONTROL;
                 case "breach" -> Outfit.HUSK_BREACH;
+                default -> Outfit.NONE;
+            }).orElse(Outfit.NONE);
+        if (mob.getType() == EntityType.ZOMBIFIED_PIGLIN)
+            return MobState.read(nbt).filter(role -> role.species().equals("minecraft:zombified_piglin")).map(role -> switch (role.role()) {
+                case "captain" -> Outfit.ZOMBIFIED_PIGLIN_CAPTAIN;
+                case "revenge" -> Outfit.ZOMBIFIED_PIGLIN_REVENGE;
+                case "blood" -> Outfit.ZOMBIFIED_PIGLIN_BLOOD;
+                case "guard" -> Outfit.ZOMBIFIED_PIGLIN_GUARD;
+                case "hunter" -> Outfit.ZOMBIFIED_PIGLIN_HUNTER;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
         if (mob instanceof ZombieVillager villager && mob.getType() == EntityType.ZOMBIE_VILLAGER) {

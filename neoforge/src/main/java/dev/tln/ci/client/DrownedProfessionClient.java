@@ -141,15 +141,21 @@ public final class DrownedProfessionClient {
     }
 
     @SubscribeEvent
-    public static void addZombieVillagerLayers(EntityRenderersEvent.AddLayers event) {
-        if (event.getRenderer(EntityType.ZOMBIE_VILLAGER) instanceof LivingEntityRenderer<?, ?> renderer
+    public static void addAdditionalHumanoidLayers(EntityRenderersEvent.AddLayers event) {
+        addHumanoidUniforms(event, EntityType.ZOMBIE_VILLAGER, ZOMBIE_VILLAGER, false);
+        addHumanoidUniforms(event, EntityType.ZOMBIFIED_PIGLIN, ZOMBIE_ASSAULT, true);
+    }
+
+    private static void addHumanoidUniforms(EntityRenderersEvent.AddLayers event, EntityType<? extends Mob> species,
+                                             ModelLayerLocation model, boolean renderLegs) {
+        if (event.getRenderer(species) instanceof LivingEntityRenderer<?, ?> renderer
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             var textures = new EnumMap<Outfit, ResourceLocation>(Outfit.class);
             for (Outfit outfit : Outfit.values()) {
-                if (outfit != Outfit.NONE && outfit.supports(EntityType.ZOMBIE_VILLAGER))
+                if (outfit != Outfit.NONE && outfit.supports(species))
                     textures.put(outfit, texture(outfit.name().toLowerCase(Locale.ROOT)));
             }
-            addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_VILLAGER), textures, false);
+            addUniform(renderer, event.getEntityModels().bakeLayer(model), textures, renderLegs);
             addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
         }
     }
