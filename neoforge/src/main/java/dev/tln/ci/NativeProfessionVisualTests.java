@@ -7,14 +7,40 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Drowned;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.Map;
 import java.util.Optional;
 
 @GameTestHolder(CombatBootstrap.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class NativeProfessionVisualTests {
+    private static void testZombieUniforms(GameTestHelper h, Drowned drowned) {
+        var zombie = EntityType.ZOMBIE.create(h.getLevel());
+        zombie.setBaby(false);
+        var data = zombie.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var outfits = Map.of("guard", NativeProfessionVisuals.Outfit.ZOMBIE_GUARD,
+                "control", NativeProfessionVisuals.Outfit.ZOMBIE_CONTROL,
+                "breach", NativeProfessionVisuals.Outfit.ZOMBIE_BREACH);
+        for (var entry : outfits.entrySet()) {
+            new MobState("minecraft:zombie", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(zombie)
+                    && NativeProfessionVisuals.state(zombie).outfit() == entry.getValue(), "role outfit applied");
+            var snapshot = NativeProfessionVisuals.snapshot(zombie);
+            h.assertTrue(snapshot.apply(zombie, h.getLevel().getGameTime()), "zombie accepts role snapshot");
+            var wrongSpecies = new NativeProfessionVisuals.Snapshot(drowned.getId(), drowned.getUUID(),
+                    snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+            h.assertTrue(!wrongSpecies.apply(drowned, h.getLevel().getGameTime()), "drowned rejects zombie outfit");
+        }
+        zombie.setBaby(true);
+        h.assertTrue(NativeProfessionVisuals.refresh(zombie)
+                && NativeProfessionVisuals.state(zombie).outfit() == NativeProfessionVisuals.Outfit.NONE, "baby render scale is excluded");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeZombieUniforms");
+    }
+
     @GameTest(template = "smoke")
     public static void nativeDrownedGuardVisualSnapshot(GameTestHelper h) {
         var drowned = h.spawnWithNoFreeWill(EntityType.DROWNED, new BlockPos(2, 1, 2));
@@ -46,6 +72,7 @@ public final class NativeProfessionVisualTests {
                 "a role change removes both the outfit and any pending shield pose");
         h.assertTrue(NativeProfessionVisuals.snapshot(drowned).outfit() == NativeProfessionVisuals.Outfit.NONE.ordinal(),
                 "new trackers get the current role");
+        testZombieUniforms(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();
     }

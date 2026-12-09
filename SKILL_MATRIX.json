@@ -16,9 +16,31 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 7,
+    "rolesImplemented": 10,
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:zombie/guard": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/zombie_guard.png",
+        "animation": "实际副手盾举盾姿态",
+        "serverGameTests": ["nativeZombieUniforms"],
+        "acceptance": "客户端与多人待验收"
+      },
+      "minecraft:zombie/control": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/zombie_control.png",
+        "animation": "沿用已有动作，职业专属动作待验收",
+        "serverGameTests": ["nativeZombieUniforms"],
+        "acceptance": "客户端与多人待验收"
+      },
+      "minecraft:zombie/breach": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/zombie_breach.png",
+        "animation": "沿用已有动作，职业专属动作待验收",
+        "serverGameTests": ["nativeZombieUniforms"],
+        "acceptance": "客户端与多人待验收"
+      },
+
       "minecraft:drowned/guard": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/drowned_guard.png",

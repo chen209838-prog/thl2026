@@ -89,6 +89,10 @@ public final class DrownedProfessionClient {
                     Outfit.ZOMBIE_CAPTAIN, texture("zombie_captain"));
             addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_ASSAULT),
                     Outfit.ZOMBIE_ASSAULT, texture("zombie_assault"));
+            for (Outfit outfit : new Outfit[]{Outfit.ZOMBIE_GUARD, Outfit.ZOMBIE_CONTROL, Outfit.ZOMBIE_BREACH}) {
+                addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_ASSAULT), outfit,
+                        texture(outfit.name().toLowerCase(java.util.Locale.ROOT)));
+            }
             addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
         }
     }

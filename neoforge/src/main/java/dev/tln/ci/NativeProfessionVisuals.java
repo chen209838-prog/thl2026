@@ -21,9 +21,12 @@ import java.util.UUID;
 
 /** Sends role and phase changes only to clients tracking the entity with the visual channel. */
 public final class NativeProfessionVisuals {
-    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN, ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT;
+    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN, ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH;
 
-        boolean isZombieOutfit() { return this == ZOMBIE_CAPTAIN || this == ZOMBIE_ASSAULT; }
+        boolean isZombieOutfit() { return switch (this) {
+            case ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH -> true;
+            default -> false;
+        }; }
     }
     public enum Phase {
         IDLE(Outfit.NONE),
@@ -117,6 +120,9 @@ public final class NativeProfessionVisuals {
             return MobState.read(nbt).filter(role -> role.species().equals("minecraft:zombie")).map(role -> switch (role.role()) {
                 case "captain" -> Outfit.ZOMBIE_CAPTAIN;
                 case "assault" -> Outfit.ZOMBIE_ASSAULT;
+                case "guard" -> Outfit.ZOMBIE_GUARD;
+                case "control" -> Outfit.ZOMBIE_CONTROL;
+                case "breach" -> Outfit.ZOMBIE_BREACH;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
         if (drowned.getType() != EntityType.DROWNED) return Outfit.NONE;
