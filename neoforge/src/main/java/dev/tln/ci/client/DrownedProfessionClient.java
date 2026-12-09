@@ -46,6 +46,7 @@ public final class DrownedProfessionClient {
     private static final ModelLayerLocation CAPTAIN = modelLayer("drowned_captain");
     private static final ModelLayerLocation ZOMBIE_CAPTAIN = modelLayer("zombie_captain");
     private static final ModelLayerLocation ZOMBIE_ASSAULT = modelLayer("zombie_assault");
+    private static final ModelLayerLocation ZOMBIE_VILLAGER = modelLayer("zombie_villager_uniform");
     private static final ModelLayerLocation SKELETON = modelLayer("skeleton_uniform");
     private static final ModelLayerLocation INSIGNIA = modelLayer("drowned_armor_insignia");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
@@ -71,6 +72,7 @@ public final class DrownedProfessionClient {
         event.registerLayerDefinition(CAPTAIN, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(ZOMBIE_CAPTAIN, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(ZOMBIE_ASSAULT, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(ZOMBIE_VILLAGER, DrownedProfessionClient::villagerSkinModel);
         event.registerLayerDefinition(SKELETON, DrownedProfessionClient::skeletonSkinModel);
         event.registerLayerDefinition(INSIGNIA, DrownedProfessionClient::insigniaModel);
     }
@@ -138,6 +140,27 @@ public final class DrownedProfessionClient {
         }
     }
 
+    @SubscribeEvent
+    public static void addZombieVillagerLayers(EntityRenderersEvent.AddLayers event) {
+        if (event.getRenderer(EntityType.ZOMBIE_VILLAGER) instanceof LivingEntityRenderer<?, ?> renderer
+                && renderer.getModel() instanceof HumanoidModel<?>) {
+            var textures = new EnumMap<Outfit, ResourceLocation>(Outfit.class);
+            for (Outfit outfit : Outfit.values()) {
+                if (outfit != Outfit.NONE && outfit.supports(EntityType.ZOMBIE_VILLAGER))
+                    textures.put(outfit, texture(outfit.name().toLowerCase(Locale.ROOT)));
+            }
+            addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_VILLAGER), textures, false);
+            addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
+        }
+    }
+
+    private static LayerDefinition villagerSkinModel() {
+        var mesh = HumanoidModel.createMesh(new CubeDeformation(.28f), 0);
+        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 32)
+                .addBox(-4, 0, -3, 8, 12, 6, new CubeDeformation(.09f)), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64);
+    }
+
     private static LayerDefinition skeletonSkinModel() {
         var mesh = HumanoidModel.createMesh(new CubeDeformation(.12f), 0);
         var root = mesh.getRoot();
@@ -181,18 +204,21 @@ public final class DrownedProfessionClient {
             var role = mesh.getRoot().addOrReplaceChild(outfit.name(), CubeListBuilder.create(), PartPose.ZERO);
             var outer = new CubeDeformation(1.025f);
             var inner = new CubeDeformation(.525f);
+            boolean villager = outfit.supports(EntityType.ZOMBIE_VILLAGER);
+            var bodyOuter = villager ? outer.extend(.1f) : outer;
+            var legInner = villager ? inner.extend(.1f) : inner;
             role.addOrReplaceChild("body", CubeListBuilder.create()
-                    .texOffs(0, y).addBox(-4, 0, -2, 8, 12, 4, outer), PartPose.ZERO);
+                    .texOffs(0, y).addBox(-4, 0, -2, 8, 12, 4, bodyOuter), PartPose.ZERO);
             role.addOrReplaceChild("head", CubeListBuilder.create()
-                    .texOffs(0, y + 16).addBox(-4, -8, -4, 8, 8, 8, outer), PartPose.ZERO);
+                    .texOffs(0, y + 16).addBox(-4, villager ? -10 : -8, -4, 8, 8, 8, outer), PartPose.ZERO);
             role.addOrReplaceChild("right_arm", CubeListBuilder.create()
                     .texOffs(0, y + 32).addBox(-3, -2, -2, 4, 12, 4, outer), PartPose.ZERO);
             role.addOrReplaceChild("left_arm", CubeListBuilder.create()
                     .texOffs(0, y + 32).addBox(-1, -2, -2, 4, 12, 4, outer), PartPose.ZERO);
             role.addOrReplaceChild("leg", CubeListBuilder.create()
-                    .texOffs(16, y + 32).addBox(-2, 0, -2, 4, 12, 4, inner), PartPose.ZERO);
+                    .texOffs(16, y + 32).addBox(-2, 0, -2, 4, 12, 4, legInner), PartPose.ZERO);
             role.addOrReplaceChild("boot", CubeListBuilder.create()
-                    .texOffs(0, y + 48).addBox(-2, 0, -2, 4, 12, 4, outer), PartPose.ZERO);
+                    .texOffs(0, y + 48).addBox(-2, 0, -2, 4, 12, 4, bodyOuter), PartPose.ZERO);
         }
         return LayerDefinition.create(mesh, 32, height);
     }

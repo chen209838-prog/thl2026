@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.ZombieVillager;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -27,11 +28,13 @@ public final class NativeProfessionVisuals {
         SPIDER_CHIEF, SPIDER_HUNTER, SPIDER_WEB, SPIDER_VENOM, SPIDER_MOUNT,
         STRAY_CAPTAIN, STRAY_SNIPER, STRAY_SUPPRESS, STRAY_SKIRMISH, STRAY_TACTICAL,
         BOGGED_CAPTAIN, BOGGED_SNIPER, BOGGED_SUPPRESS, BOGGED_SKIRMISH, BOGGED_TACTICAL,
-        WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE;
+        WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE,
+        ZOMBIE_VILLAGER_CAPTAIN, ZOMBIE_VILLAGER_ASSAULT, ZOMBIE_VILLAGER_CONTROL, ZOMBIE_VILLAGER_GUARD, ZOMBIE_VILLAGER_BREACH;
 
         public boolean supports(EntityType<?> type) {
             return switch (this) {
                 case NONE -> true;
+                case ZOMBIE_VILLAGER_CAPTAIN, ZOMBIE_VILLAGER_ASSAULT, ZOMBIE_VILLAGER_CONTROL, ZOMBIE_VILLAGER_GUARD, ZOMBIE_VILLAGER_BREACH -> type == EntityType.ZOMBIE_VILLAGER;
                 case WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE -> type == EntityType.WITHER_SKELETON;
                 case BOGGED_CAPTAIN, BOGGED_SNIPER, BOGGED_SUPPRESS, BOGGED_SKIRMISH, BOGGED_TACTICAL -> type == EntityType.BOGGED;
                 case STRAY_CAPTAIN, STRAY_SNIPER, STRAY_SUPPRESS, STRAY_SKIRMISH, STRAY_TACTICAL -> type == EntityType.STRAY;
@@ -119,7 +122,7 @@ public final class NativeProfessionVisuals {
 
     static boolean supports(Entity entity) {
         return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED
-                || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON || entity.getType() == EntityType.STRAY || entity.getType() == EntityType.BOGGED || entity.getType() == EntityType.WITHER_SKELETON
+                || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON || entity.getType() == EntityType.STRAY || entity.getType() == EntityType.BOGGED || entity.getType() == EntityType.WITHER_SKELETON || entity.getType() == EntityType.ZOMBIE_VILLAGER
                 || entity.getType() == EntityType.SPIDER || entity.getType() == EntityType.CAVE_SPIDER;
     }
 
@@ -151,6 +154,17 @@ public final class NativeProfessionVisuals {
                 case "breach" -> Outfit.HUSK_BREACH;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
+        if (mob instanceof ZombieVillager villager && mob.getType() == EntityType.ZOMBIE_VILLAGER) {
+            if (villager.isConverting()) return Outfit.NONE;
+            return MobState.read(nbt).filter(role -> role.species().equals("minecraft:zombie_villager")).map(role -> switch (role.role()) {
+                case "captain" -> Outfit.ZOMBIE_VILLAGER_CAPTAIN;
+                case "assault" -> Outfit.ZOMBIE_VILLAGER_ASSAULT;
+                case "control" -> Outfit.ZOMBIE_VILLAGER_CONTROL;
+                case "guard" -> Outfit.ZOMBIE_VILLAGER_GUARD;
+                case "breach" -> Outfit.ZOMBIE_VILLAGER_BREACH;
+                default -> Outfit.NONE;
+            }).orElse(Outfit.NONE);
+        }
         if (mob.getType() == EntityType.WITHER_SKELETON)
             return MobState.read(nbt).filter(role -> role.species().equals("minecraft:wither_skeleton")).map(role -> switch (role.role()) {
                 case "captain" -> Outfit.WITHER_SKELETON_CAPTAIN;

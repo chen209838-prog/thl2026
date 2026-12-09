@@ -138,6 +138,10 @@ public final class NativeVillagerCaptainTests {
     public static void nativeVillagerCaptainCuring(GameTestHelper h) {
         var s = setup(h, "guard");
         var skills = new NativeSkills((level, pos) -> true);
+        NativeProfessionVisuals.refresh(s.captain());
+        h.assertTrue(NativeProfessionVisuals.state(s.captain()).outfit() == NativeProfessionVisuals.Outfit.ZOMBIE_VILLAGER_CAPTAIN,
+                "uncured captain has its battle outfit");
+        var oldOutfit = NativeProfessionVisuals.snapshot(s.captain());
         Consumer<LivingConversionEvent.Post> convert = event -> {
             if (event.getEntity() != s.captain() || !(event.getOutcome() instanceof Villager cured)) return;
             skills.leave(s.captain());
@@ -153,6 +157,9 @@ public final class NativeVillagerCaptainTests {
                     s.captain().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100));
                     s.captain().mobInteract(player, InteractionHand.MAIN_HAND);
                     h.assertTrue(s.captain().isConverting(), "vanilla consumes the golden apple to start curing");
+                    NativeProfessionVisuals.refresh(s.captain());
+                    h.assertTrue(NativeProfessionVisuals.state(s.captain()).outfit() == NativeProfessionVisuals.Outfit.NONE,
+                            "curing clears the battle outfit while keeping the zombie villager");
                 })
                 .thenWaitUntil(() -> h.assertTrue(!NativeVillagerCaptain.withdrawing(s.member())
                                 && s.member().getNavigation().isDone(),
@@ -172,6 +179,10 @@ public final class NativeVillagerCaptainTests {
                                     && !s.ledger().hasSquad(s.captain().getUUID())
                                     && s.ledger().owns(s.captain().getUUID(), "assault", s.member().getUUID()),
                             "the cured villager inherits no combat profession and the retired squad retains its seat budget");
+                    var villager = cured.getFirst();
+                    var stale = new NativeProfessionVisuals.Snapshot(villager.getId(), villager.getUUID(),
+                            oldOutfit.outfit(), oldOutfit.phase(), oldOutfit.elapsed());
+                    h.assertTrue(!stale.apply(villager, h.getLevel().getGameTime()), "cured villager rejects battle outfits");
                     finish(h, s, "nativeVillagerCaptainCuring");
                 });
         });
