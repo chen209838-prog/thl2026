@@ -50,8 +50,12 @@ public final class NativeRecruitmentSignalTests {
         try {
             h.assertTrue(orders.consider(captain,species,data,SETTINGS,now),"starts flag windup");
             var flag = flag(h,captain);
-            h.assertTrue(flag.saveWithoutId(new CompoundTag()).getCompound("item").getString("id").equals("minecraft:red_banner")
-                    &&flag.getY()>captain.getEyeY(),"real banner is raised");
+            var item = flag.saveWithoutId(new CompoundTag()).getCompound("item");
+            var patterns = item.getCompound("components").getList("minecraft:banner_patterns", 10);
+            h.assertTrue(item.getString("id").equals("minecraft:red_banner")
+                    && flag.getY()>captain.getBoundingBox().maxY && patterns.size()==3
+                    && patterns.getCompound(2).getString("pattern").equals("minecraft:triangle_bottom"),
+                    "the raised banner carries the captain's actual woven pattern");
             orders.tick(now+4);
             h.assertTrue(data.memberCount()==0&&MobState.read(first.getPersistentData()).orElseThrow().equals(original)
                     &&recruited.isEmpty()&&orders.signalling(captain),"no role or seat change before due tick");
@@ -61,8 +65,10 @@ public final class NativeRecruitmentSignalTests {
             selected.removeAll(recruited);
             h.assertTrue(recruited.size()==2&&selected.size()==1&&data.memberCount()==2
                     &&!data.vacant(id,"guard")&&!data.vacant(id,"guard#2"),"fills only two highest-priority seats on completion");
-            h.assertTrue(flag(h,captain)==flag&&flag.getY()<captain.getEyeY()&&!orders.signalling(captain),
-                    "same banner returns to idle pose");
+            h.assertTrue(flag(h,captain)==flag && flag.getY()>captain.getBoundingBox().maxY
+                    && flag.getY()<captain.getBoundingBox().maxY+.2 && !orders.signalling(captain)
+                    && item.equals(flag.saveWithoutId(new CompoundTag()).getCompound("item")),
+                    "the same patterned banner returns to its overhead mount");
             orders.tick(now+6);
             h.assertTrue(recruited.size()==2&&data.memberCount()==2,"completion cannot repeat");
             h.assertTrue(!orders.consider(captain,species,data,SETTINGS,now+24),"post-signal cooldown applies");
@@ -101,7 +107,7 @@ public final class NativeRecruitmentSignalTests {
             NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class,damage);
             try {
                 h.assertTrue(captain.hurt(h.getLevel().damageSources().generic(),1),"genuine incoming damage");
-                h.assertTrue(!orders.signalling(captain)&&flag(h,captain).getY()<captain.getEyeY(),
+                h.assertTrue(!orders.signalling(captain)&&flag(h,captain).getY()<captain.getBoundingBox().maxY+.2,
                         "damage interruption lowers the flag");
             } finally { NeoForge.EVENT_BUS.unregister(damage); }
             orders.tick(second+5);

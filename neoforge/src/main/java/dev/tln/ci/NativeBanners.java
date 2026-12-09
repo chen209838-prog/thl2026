@@ -31,6 +31,36 @@ public final class NativeBanners {
         Map.entry("minecraft:wither_skeleton","black"),Map.entry("minecraft:blaze","orange"),Map.entry("minecraft:hoglin","red"),
         Map.entry("minecraft:zoglin","brown"),Map.entry("minecraft:zombified_piglin","brown"),Map.entry("minecraft:guardian","cyan"),
         Map.entry("minecraft:shulker","magenta"),Map.entry("minecraft:breeze","light_gray"));
+    private static CompoundTag bannerItem(String species) {
+        String base = COLORS.getOrDefault(species, "gray");
+        boolean light = Set.of("white", "yellow", "light_gray", "light_blue", "orange").contains(base);
+        String edge = light ? "gray" : "black";
+        String accent = light ? "brown" : "white";
+        String crest = switch (species) {
+            case "minecraft:drowned", "minecraft:guardian" -> "stripe_downleft";
+            case "minecraft:skeleton", "minecraft:stray", "minecraft:bogged", "minecraft:wither_skeleton" -> "rhombus";
+            case "minecraft:piglin", "minecraft:piglin_brute", "minecraft:zombified_piglin" -> "half_vertical";
+            default -> "triangle_bottom";
+        };
+        var layers = new ListTag();
+        layers.add(pattern("border", edge));
+        layers.add(pattern("stripe_center", light ? "orange" : "light_gray"));
+        layers.add(pattern(crest, accent));
+        var components = new CompoundTag();
+        components.put("minecraft:banner_patterns", layers);
+        var item = new CompoundTag();
+        item.putString("id", "minecraft:" + base + "_banner");
+        item.putInt("count", 1);
+        item.put("components", components);
+        return item;
+    }
+
+    private static CompoundTag pattern(String name, String color) {
+        var layer = new CompoundTag();
+        layer.putString("pattern", "minecraft:" + name);
+        layer.putString("color", color);
+        return layer;
+    }
     static boolean captain(Mob mob,RoleRegistry registry){
         var s=MobState.read(mob.getPersistentData()).orElse(null);
         return s!=null&&!s.extra()&&!mob.isBaby()&&registry.species(s.species()).filter(x->!x.leader().isEmpty()&&x.leader().equals(s.role())).isPresent();
@@ -54,8 +84,8 @@ public final class NativeBanners {
         if(flags.size()>=64)return null;
         var display=EntityType.ITEM_DISPLAY.create(level);if(display==null)return null;
         try{
-            var n=new CompoundTag();var item=new CompoundTag();item.putString("id","minecraft:"+COLORS.getOrDefault(NativeBosses.id(mob),"gray")+"_banner");item.putInt("count",1);
-            n.put("item",item);n.putString("item_display","fixed");n.putString("billboard","fixed");n.putInt("teleport_duration",5);n.putFloat("view_range",.75f);
+            var n=new CompoundTag();
+            n.put("item",bannerItem(NativeBosses.id(mob)));n.putString("item_display","fixed");n.putString("billboard","fixed");n.putInt("teleport_duration",5);n.putFloat("view_range",.75f);
             display.load(n);display.getPersistentData().putUUID(OWNER,mob.getUUID());
             var flag=new Flag(mob,display,0,0);
             pose(flag,level.getGameTime());creating.add(display.getUUID());
@@ -88,17 +118,17 @@ public final class NativeBanners {
     private static void pose(Flag flag,long now){
         var mob=flag.captain();
         var display=flag.display();
-        double a=Math.toRadians(mob.getYRot()),back=Math.max(.34,mob.getBbWidth()*.48);
+        double a=Math.toRadians(mob.getYRot()),back=Math.min(.24,mob.getBbWidth()*.33);
         if(flag.signalling()){
             double progress=Math.clamp((double)(now-flag.raised())/(flag.lower()-flag.raised()),0,1);
             double sweep=Math.sin(progress*Math.PI*2);
             double side=Math.max(.45,mob.getBbWidth()*.6)+sweep*.15;
             display.moveTo(mob.getX()+Math.cos(a)*side-Math.sin(a)*.24,
-                    mob.getY()+mob.getBbHeight()*.96+.22,mob.getZ()+Math.sin(a)*side+Math.cos(a)*.24,
+                    mob.getY()+mob.getBbHeight()+.29,mob.getZ()+Math.sin(a)*side+Math.cos(a)*.24,
                     mob.getYRot()+(float)(35*sweep),-25);
             return;
         }
-        display.moveTo(mob.getX()+Math.sin(a)*back,mob.getY()+mob.getBbHeight()*.78,mob.getZ()-Math.cos(a)*back,mob.getYRot(),0);
+        display.moveTo(mob.getX()+Math.sin(a)*back,mob.getY()+mob.getBbHeight()+.08,mob.getZ()-Math.cos(a)*back,mob.getYRot(),0);
     }
     void tick(int tick){
         for(int i=0;i<64&&!stale.isEmpty();i++){var e=stale.removeLast();if(!e.isRemoved())e.discard();}
