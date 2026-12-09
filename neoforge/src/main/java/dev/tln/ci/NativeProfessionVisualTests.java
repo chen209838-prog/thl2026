@@ -44,6 +44,33 @@ public final class NativeProfessionVisualTests {
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSpiderColors");
     }
 
+    private static void testBoggedUniforms(GameTestHelper h) {
+        var bogged = EntityType.BOGGED.create(h.getLevel());
+        var stray = EntityType.STRAY.create(h.getLevel());
+        var data = bogged.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var roles = Map.of("captain", NativeProfessionVisuals.Outfit.BOGGED_CAPTAIN, "sniper", NativeProfessionVisuals.Outfit.BOGGED_SNIPER,
+                "suppress", NativeProfessionVisuals.Outfit.BOGGED_SUPPRESS, "skirmish", NativeProfessionVisuals.Outfit.BOGGED_SKIRMISH,
+                "tactical", NativeProfessionVisuals.Outfit.BOGGED_TACTICAL);
+        long time = h.getLevel().getGameTime();
+        for (var entry : roles.entrySet()) {
+            new MobState("minecraft:bogged", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(bogged)
+                    && NativeProfessionVisuals.state(bogged).outfit() == entry.getValue(), "bogged role selects its outfit");
+            var snapshot = NativeProfessionVisuals.snapshot(bogged);
+            var wrongType = new NativeProfessionVisuals.Snapshot(stray.getId(), stray.getUUID(),
+                    snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+            h.assertTrue(snapshot.apply(bogged, time) && !wrongType.apply(stray, time), "snapshot is species-specific");
+        }
+        h.assertTrue(!bogged.isSheared(), "outfits leave mushrooms visible");
+        bogged.shear(net.minecraft.sounds.SoundSource.HOSTILE);
+        h.assertTrue(bogged.isSheared() && !NativeProfessionVisuals.refresh(bogged), "vanilla shearing preserves outfit");
+        data.putBoolean(NativeEquipment.DONE, false);
+        h.assertTrue(NativeProfessionVisuals.refresh(bogged) && bogged.isSheared()
+                && NativeProfessionVisuals.state(bogged).outfit() == NativeProfessionVisuals.Outfit.NONE, "cleared role preserves sheared state");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeBoggedUniforms");
+    }
+
     private static void testStrayUniforms(GameTestHelper h) {
         var stray = EntityType.STRAY.create(h.getLevel());
         var skeleton = EntityType.SKELETON.create(h.getLevel());
@@ -179,6 +206,7 @@ public final class NativeProfessionVisualTests {
         testHuskUniforms(h, drowned);
         testSkeletonUniforms(h, drowned);
         testStrayUniforms(h);
+        testBoggedUniforms(h);
         testSpiderColors(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();

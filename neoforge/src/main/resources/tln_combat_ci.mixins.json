@@ -16,6 +16,6 @@
     "ZombieProfessionModelMixin",
     "ProfessionBodyTintMixin",
     "ProfessionEyesTintMixin",
-    "StrayProfessionClothingMixin"
+    "SkeletonProfessionClothingMixin"
   ]
 }

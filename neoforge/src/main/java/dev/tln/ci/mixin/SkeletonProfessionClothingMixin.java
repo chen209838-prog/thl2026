@@ -12,13 +12,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SkeletonClothingLayer.class)
-abstract class StrayProfessionClothingMixin {
+abstract class SkeletonProfessionClothingMixin {
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/Mob;FFFFFF)V",
             at = @At("HEAD"), cancellable = true)
-    private void tln$replaceStrayClothing(PoseStack pose, MultiBufferSource buffers, int light, Mob mob,
+    private void tln$replaceSpeciesClothing(PoseStack pose, MultiBufferSource buffers, int light, Mob mob,
                                           float limbSwing, float limbAmount, float partialTick, float age,
                                           float yaw, float pitch, CallbackInfo ci) {
-        if (mob.getType() == EntityType.STRAY &&
+        if ((mob.getType() == EntityType.STRAY || mob.getType() == EntityType.BOGGED) &&
                 NativeProfessionVisuals.state(mob).outfit() != NativeProfessionVisuals.Outfit.NONE) ci.cancel();
     }
 }
