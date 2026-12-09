@@ -80,6 +80,9 @@ public final class NativeZombieCaptainTests {
         registerMember(setup, setup.ally());
         var engine = new NativeSkills((level, pos) -> true);
         h.assertTrue(engine.begin(setup.captain(), setup.target(), "rally", 0), "valid rally starts");
+        var zombie = (net.minecraft.world.entity.monster.Zombie) setup.captain();
+        h.assertTrue(NativeProfessionVisuals.state(zombie).phase() == NativeProfessionVisuals.Phase.ZOMBIE_RALLY,
+                "the sword pose starts with the real rally");
         Consumer<LivingDamageEvent.Post> interrupt = event -> {
             if (event.getEntity() == setup.captain() && event.getNewDamage() > 0)
                 engine.interrupt(setup.captain());

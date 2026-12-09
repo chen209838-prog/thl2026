@@ -172,6 +172,8 @@ public final class NativeSkills {
             if(!NativeZombieCaptain.eligible(source,target,squads,region))return false;
             source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeZombieCaptain.COOLDOWN);
             casts.put(id,new Cast(source,target,profile,tick+NativeZombieCaptain.WINDUP,false));
+            if(source instanceof net.minecraft.world.entity.monster.Zombie zombie)
+                NativeProfessionVisuals.phase(zombie, NativeProfessionVisuals.Phase.ZOMBIE_RALLY);
             source.swing(InteractionHand.MAIN_HAND,true);
             particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
             return true;
@@ -274,8 +276,9 @@ public final class NativeSkills {
         if(profession!=null)profession.interrupt();
     }
     private static void clearSignalPose(Cast cast){
-        if(cast!=null && cast.source() instanceof net.minecraft.world.entity.monster.Drowned drowned
-                && NativeProfessionVisuals.state(drowned).phase()==NativeProfessionVisuals.Phase.CAPTAIN_SIGNAL)
+        if(cast!=null && cast.source() instanceof net.minecraft.world.entity.monster.Zombie drowned
+                                && (NativeProfessionVisuals.state(drowned).phase()==NativeProfessionVisuals.Phase.CAPTAIN_SIGNAL
+                || NativeProfessionVisuals.state(drowned).phase()==NativeProfessionVisuals.Phase.ZOMBIE_RALLY))
             NativeProfessionVisuals.phase(drowned, NativeProfessionVisuals.Phase.IDLE);
     }
     void shieldBlock(LivingShieldBlockEvent event){

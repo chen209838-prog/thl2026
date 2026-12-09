@@ -5,12 +5,14 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "DrownedGuardNavigationMixin",
-    "DrownedGuardSurfaceMixin"
+    "DrownedGuardSurfaceMixin",
+    "ZombieProfessionVisualMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
-    "DrownedProfessionModelMixin"
+    "DrownedProfessionModelMixin",
+    "ZombieProfessionModelMixin"
   ]
 }

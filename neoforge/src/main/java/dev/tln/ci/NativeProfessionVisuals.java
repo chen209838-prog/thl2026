@@ -8,7 +8,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -20,13 +21,13 @@ import java.util.UUID;
 
 /** Sends role and phase changes only to clients tracking the entity with the visual channel. */
 public final class NativeProfessionVisuals {
-    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN }
+    public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN, ZOMBIE_CAPTAIN }
     public enum Phase {
         IDLE(Outfit.NONE),
         RAISE(Outfit.GUARD), BLOCK(Outfit.GUARD), BASH_WINDUP(Outfit.GUARD), BASH(Outfit.GUARD), RECOVER(Outfit.GUARD),
         CHARGE_READY(Outfit.ASSAULT), CHARGING(Outfit.ASSAULT), CHARGE_HIT(Outfit.ASSAULT), CHARGE_RECOVER(Outfit.ASSAULT),
         CHAIN_READY(Outfit.CONTROL), CHAIN_RELEASE(Outfit.CONTROL),
-        BREACH_AXE(Outfit.BREACH), BREACH_PICK(Outfit.BREACH), BREACH_RECOVER(Outfit.BREACH), CAPTAIN_SIGNAL(Outfit.CAPTAIN);
+        BREACH_AXE(Outfit.BREACH), BREACH_PICK(Outfit.BREACH), BREACH_RECOVER(Outfit.BREACH), CAPTAIN_SIGNAL(Outfit.CAPTAIN), ZOMBIE_RALLY(Outfit.ZOMBIE_CAPTAIN);
 
         private final Outfit outfit;
 
@@ -52,9 +53,10 @@ public final class NativeProfessionVisuals {
         @Override public Type<Snapshot> type() { return TYPE; }
 
         boolean apply(Entity entity, long time) {
-            if (!(entity instanceof Drowned drowned) || id != drowned.getId() || !uuid.equals(drowned.getUUID())
+            if (!(entity instanceof Zombie drowned) || !supports(drowned) || id != drowned.getId() || !uuid.equals(drowned.getUUID())
                     || outfit < 0 || outfit >= OUTFITS.length || phase < 0 || phase >= PHASES.length
-                    || elapsed < 0 || elapsed > MAX_AGE || !PHASES[phase].appliesTo(OUTFITS[outfit])) return false;
+                    || elapsed < 0 || elapsed > MAX_AGE || !PHASES[phase].appliesTo(OUTFITS[outfit])
+                    || (outfit != 0 && (OUTFITS[outfit] == Outfit.ZOMBIE_CAPTAIN) != (drowned.getType() == EntityType.ZOMBIE))) return false;
             access(drowned).tln$setProfessionVisual(outfit == Outfit.NONE.ordinal() ? State.NONE
                     : new State(OUTFITS[outfit], PHASES[phase], time - elapsed));
             return true;
@@ -64,7 +66,7 @@ public final class NativeProfessionVisuals {
     private static final int MAX_AGE = 80;
     private static final Phase[] PHASES = Phase.values();
     private static final Outfit[] OUTFITS = Outfit.values();
-    private static final Map<Drowned, Set<ServerPlayer>> TRACKERS = new HashMap<>();
+    private static final Map<Zombie, Set<ServerPlayer>> TRACKERS = new HashMap<>();
 
     private NativeProfessionVisuals() {}
 
@@ -75,11 +77,11 @@ public final class NativeProfessionVisuals {
         });
     }
 
-    public static State state(Drowned drowned) { return access(drowned).tln$professionVisual(); }
+    public static State state(Zombie drowned) { return access(drowned).tln$professionVisual(); }
 
     static void startTracking(PlayerEvent.StartTracking event) {
-        if (!(event.getTarget() instanceof Drowned drowned) || !(event.getEntity() instanceof ServerPlayer player)
-                || !player.connection.hasChannel(Snapshot.TYPE)) return;
+        if (!(event.getTarget() instanceof Zombie drowned) || !(event.getEntity() instanceof ServerPlayer player)
+                || !supports(drowned) || !player.connection.hasChannel(Snapshot.TYPE)) return;
         var watchers = TRACKERS.computeIfAbsent(drowned, ignored -> new HashSet<>());
         if (!watchers.add(player)) return;
         // StartTracking follows the entity spawn packet. A committed role change also refreshes current viewers.
@@ -87,21 +89,29 @@ public final class NativeProfessionVisuals {
     }
 
     static void stopTracking(PlayerEvent.StopTracking event) {
-        if (!(event.getTarget() instanceof Drowned drowned)) return;
+        if (!(event.getTarget() instanceof Zombie drowned)) return;
         var watchers = TRACKERS.get(drowned);
         if (watchers != null && watchers.remove(event.getEntity()) && watchers.isEmpty()) TRACKERS.remove(drowned);
     }
 
-    static boolean refresh(Drowned drowned) {
+    static boolean supports(Entity entity) {
+        return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED;
+    }
+
+    static boolean refresh(Zombie drowned) {
         Outfit outfit = equippedOutfit(drowned);
         if (state(drowned).outfit() == outfit) return false;
         publish(drowned, outfit == Outfit.NONE ? State.NONE : new State(outfit, Phase.IDLE, drowned.level().getGameTime()));
         return true;
     }
 
-    private static Outfit equippedOutfit(Drowned drowned) {
+    private static Outfit equippedOutfit(Zombie drowned) {
         var nbt = drowned.getPersistentData();
         if (drowned.isBaby() || !nbt.getBoolean(NativeEquipment.DONE)) return Outfit.NONE;
+        if (drowned.getType() == EntityType.ZOMBIE)
+            return MobState.read(nbt).filter(role -> role.species().equals("minecraft:zombie")
+                    && role.role().equals("captain")).isPresent() ? Outfit.ZOMBIE_CAPTAIN : Outfit.NONE;
+        if (drowned.getType() != EntityType.DROWNED) return Outfit.NONE;
         return MobState.read(nbt).filter(role -> role.species().equals("minecraft:drowned")).map(role ->
                 switch (role.role()) {
                     case "guard" -> Outfit.GUARD;
@@ -113,7 +123,7 @@ public final class NativeProfessionVisuals {
                 }).orElse(Outfit.NONE);
     }
 
-    static void phase(Drowned drowned, Phase phase) {
+    static void phase(Zombie drowned, Phase phase) {
         refresh(drowned);
         var state = state(drowned);
         if (state.outfit() != Outfit.NONE && phase.appliesTo(state.outfit()) && state.phase() != phase)
@@ -121,22 +131,22 @@ public final class NativeProfessionVisuals {
     }
 
     static void leave(Entity entity) {
-        if (entity instanceof Drowned drowned) TRACKERS.remove(drowned);
+        if (entity instanceof Zombie drowned) TRACKERS.remove(drowned);
         else if (entity instanceof ServerPlayer player)
             TRACKERS.values().removeIf(watchers -> watchers.remove(player) && watchers.isEmpty());
     }
 
     static void clear() { TRACKERS.clear(); }
 
-    static Snapshot snapshot(Drowned drowned) {
+    static Snapshot snapshot(Zombie drowned) {
         State state = state(drowned);
         int age = (int) Math.clamp(drowned.level().getGameTime() - state.since(), 0, MAX_AGE);
         return new Snapshot(drowned.getId(), drowned.getUUID(), state.outfit().ordinal(), state.phase().ordinal(), age);
     }
 
-    private static DrownedVisualAccess access(Drowned drowned) { return (DrownedVisualAccess) drowned; }
+    private static ProfessionVisualAccess access(Zombie drowned) { return (ProfessionVisualAccess) drowned; }
 
-    private static void publish(Drowned drowned, State state) {
+    private static void publish(Zombie drowned, State state) {
         access(drowned).tln$setProfessionVisual(state);
         var watchers = TRACKERS.get(drowned);
         if (watchers == null) return;

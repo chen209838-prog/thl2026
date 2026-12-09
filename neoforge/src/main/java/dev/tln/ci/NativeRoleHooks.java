@@ -209,7 +209,7 @@ public final class NativeRoleHooks {
             if(Math.floorMod(tick+mob.getUUID().hashCode(),40)==0&&NativeBrainTactics.supports(NativeBosses.id(mob)))
                 MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
         }
-        if(mob instanceof net.minecraft.world.entity.monster.Drowned drowned
+        if(mob instanceof net.minecraft.world.entity.monster.Zombie drowned && NativeProfessionVisuals.supports(drowned)
                 &&Math.floorMod(tick+mob.getUUID().hashCode(),20)==0)NativeProfessionVisuals.refresh(drowned);
         if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
     }
@@ -217,7 +217,7 @@ public final class NativeRoleHooks {
         brainGuards.clearPost(mob);
         skills.interrupt(mob);
         skills.recoverGuard(mob);
-        if(mob instanceof net.minecraft.world.entity.monster.Drowned drowned)NativeProfessionVisuals.refresh(drowned);
+        if(mob instanceof net.minecraft.world.entity.monster.Zombie drowned && NativeProfessionVisuals.supports(drowned))NativeProfessionVisuals.refresh(drowned);
     }
     private void stopped(ServerStoppedEvent event){
         NativeProfessionVisuals.clear();

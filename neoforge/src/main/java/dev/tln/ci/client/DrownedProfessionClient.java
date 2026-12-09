@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ArmorItem;
 import net.neoforged.api.distmarker.Dist;
@@ -38,6 +39,7 @@ public final class DrownedProfessionClient {
     private static final ModelLayerLocation CONTROL = modelLayer("drowned_control");
     private static final ModelLayerLocation BREACH = modelLayer("drowned_breach");
     private static final ModelLayerLocation CAPTAIN = modelLayer("drowned_captain");
+    private static final ModelLayerLocation ZOMBIE_CAPTAIN = modelLayer("zombie_captain");
     private static final ModelLayerLocation INSIGNIA = modelLayer("drowned_armor_insignia");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
     private static final ResourceLocation ASSAULT_TEXTURE = texture("drowned_assault");
@@ -60,6 +62,7 @@ public final class DrownedProfessionClient {
         event.registerLayerDefinition(CONTROL, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(BREACH, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(CAPTAIN, DrownedProfessionClient::skinModel);
+        event.registerLayerDefinition(ZOMBIE_CAPTAIN, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(INSIGNIA, DrownedProfessionClient::insigniaModel);
     }
 
@@ -76,11 +79,21 @@ public final class DrownedProfessionClient {
         }
     }
 
-    // The Drowned renderer type and model shape were both checked, including replacements from other mods.
+    @SubscribeEvent
+    public static void addZombieLayers(EntityRenderersEvent.AddLayers event) {
+        if (event.getRenderer(EntityType.ZOMBIE) instanceof LivingEntityRenderer<?, ?> renderer
+                && renderer.getModel() instanceof HumanoidModel<?>) {
+            addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_CAPTAIN),
+                    Outfit.ZOMBIE_CAPTAIN, texture("zombie_captain"));
+            addInsignia(renderer, event.getEntityModels().bakeLayer(INSIGNIA));
+        }
+    }
+
+    // The humanoid renderer type and model shape were both checked, including replacements from other mods.
     @SuppressWarnings("unchecked")
     private static void addUniform(LivingEntityRenderer<?, ?> renderer, ModelPart garment, Outfit outfit,
                                    ResourceLocation texture) {
-        var humanoid = (LivingEntityRenderer<Drowned, HumanoidModel<Drowned>>) renderer;
+        var humanoid = (LivingEntityRenderer<Zombie, HumanoidModel<Zombie>>) renderer;
         humanoid.addLayer(new Uniform(humanoid, garment, outfit, texture));
     }
 
@@ -110,24 +123,24 @@ public final class DrownedProfessionClient {
             role.addOrReplaceChild("boot", CubeListBuilder.create()
                     .texOffs(0, y + 48).addBox(-2, 0, -2, 4, 12, 4, outer), PartPose.ZERO);
         }
-        return LayerDefinition.create(mesh, 32, 320);
+        return LayerDefinition.create(mesh, 32, 384);
     }
 
     @SuppressWarnings("unchecked")
     private static void addInsignia(LivingEntityRenderer<?, ?> renderer, ModelPart root) {
-        var humanoid = (LivingEntityRenderer<Drowned, HumanoidModel<Drowned>>) renderer;
+        var humanoid = (LivingEntityRenderer<Zombie, HumanoidModel<Zombie>>) renderer;
         humanoid.addLayer(new ArmorInsignia(humanoid, root));
     }
 
-    private static final class ArmorInsignia extends RenderLayer<Drowned, HumanoidModel<Drowned>> {
+    private static final class ArmorInsignia extends RenderLayer<Zombie, HumanoidModel<Zombie>> {
         private final ModelPart root;
 
-        ArmorInsignia(LivingEntityRenderer<Drowned, HumanoidModel<Drowned>> renderer, ModelPart root) {
+        ArmorInsignia(LivingEntityRenderer<Zombie, HumanoidModel<Zombie>> renderer, ModelPart root) {
             super(renderer);
             this.root = root;
         }
 
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Drowned drowned,
+        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Zombie drowned,
                                      float limbSwing, float limbAmount, float partialTick, float age,
                                      float yaw, float pitch) {
             var outfit = NativeProfessionVisuals.state(drowned).outfit();
@@ -153,7 +166,7 @@ public final class DrownedProfessionClient {
             }
         }
 
-        private static boolean wearsArmor(Drowned drowned, EquipmentSlot slot) {
+        private static boolean wearsArmor(Zombie drowned, EquipmentSlot slot) {
             return drowned.getItemBySlot(slot).getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == slot;
         }
 
@@ -248,12 +261,12 @@ public final class DrownedProfessionClient {
         free.xRot = Mth.lerp(blend, free.xRot, .12f);
     }
 
-    private static final class Uniform extends RenderLayer<Drowned, HumanoidModel<Drowned>> {
+    private static final class Uniform extends RenderLayer<Zombie, HumanoidModel<Zombie>> {
         private final ModelPart right, left, body, head;
         private final Outfit outfit;
         private final ResourceLocation texture;
 
-        Uniform(LivingEntityRenderer<Drowned, HumanoidModel<Drowned>> renderer, ModelPart garment,
+        Uniform(LivingEntityRenderer<Zombie, HumanoidModel<Zombie>> renderer, ModelPart garment,
                 Outfit outfit, ResourceLocation texture) {
             super(renderer);
             right = garment.getChild("right_arm");
@@ -264,7 +277,7 @@ public final class DrownedProfessionClient {
             this.texture = texture;
         }
 
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Drowned drowned,
+        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Zombie drowned,
                                       float limbSwing, float limbAmount, float partialTick, float age,
                                       float yaw, float pitch) {
             if (drowned.isInvisible() || drowned.isBaby() || NativeProfessionVisuals.state(drowned).outfit() != outfit) return;
