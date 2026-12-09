@@ -16,9 +16,45 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 15,
+    "rolesImplemented": 20,
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:skeleton/captain": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/skeleton_captain.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:skeleton/sniper": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/skeleton_sniper.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:skeleton/suppress": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/skeleton_suppress.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:skeleton/skirmish": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/skeleton_skirmish.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:skeleton/tactical": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/skeleton_tactical.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:husk/captain": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/husk_captain.png",

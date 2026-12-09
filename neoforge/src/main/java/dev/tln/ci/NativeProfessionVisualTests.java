@@ -17,6 +17,30 @@ import java.util.Optional;
 @GameTestHolder(CombatBootstrap.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class NativeProfessionVisualTests {
+    private static void testSkeletonUniforms(GameTestHelper h, Drowned drowned) {
+        var skeleton = EntityType.SKELETON.create(h.getLevel());
+        var data = skeleton.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var outfits = Map.of("captain", NativeProfessionVisuals.Outfit.SKELETON_CAPTAIN,
+                "sniper", NativeProfessionVisuals.Outfit.SKELETON_SNIPER, "suppress", NativeProfessionVisuals.Outfit.SKELETON_SUPPRESS,
+                "skirmish", NativeProfessionVisuals.Outfit.SKELETON_SKIRMISH, "tactical", NativeProfessionVisuals.Outfit.SKELETON_TACTICAL);
+        long time = h.getLevel().getGameTime();
+        for (var entry : outfits.entrySet()) {
+            new MobState("minecraft:skeleton", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(skeleton)
+                    && NativeProfessionVisuals.state(skeleton).outfit() == entry.getValue(), "skeleton role selects its outfit");
+            var snapshot = NativeProfessionVisuals.snapshot(skeleton);
+            h.assertTrue(snapshot.apply(skeleton, time), "skeleton accepts its outfit");
+            var wrongSpecies = new NativeProfessionVisuals.Snapshot(drowned.getId(), drowned.getUUID(),
+                    snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+            h.assertTrue(!wrongSpecies.apply(drowned, time), "drowned rejects a skeleton outfit");
+        }
+        data.putBoolean(NativeEquipment.DONE, false);
+        h.assertTrue(NativeProfessionVisuals.refresh(skeleton)
+                && NativeProfessionVisuals.state(skeleton).outfit() == NativeProfessionVisuals.Outfit.NONE, "role reset clears outfit");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSkeletonUniforms");
+    }
+
     private static void testHuskUniforms(GameTestHelper h, Drowned drowned) {
         var husk = EntityType.HUSK.create(h.getLevel());
         var zombie = EntityType.ZOMBIE.create(h.getLevel());
@@ -102,6 +126,7 @@ public final class NativeProfessionVisualTests {
                 "new trackers get the current role");
         testZombieUniforms(h, drowned);
         testHuskUniforms(h, drowned);
+        testSkeletonUniforms(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();
     }
