@@ -122,6 +122,7 @@ public final class DrownedProfessionClient {
         addSkeletonUniform(event, EntityType.SKELETON);
         addSkeletonUniform(event, EntityType.STRAY);
         addSkeletonUniform(event, EntityType.BOGGED);
+        addSkeletonUniform(event, EntityType.WITHER_SKELETON);
     }
 
     private static void addSkeletonUniform(EntityRenderersEvent.AddLayers event, EntityType<? extends AbstractSkeleton> species) {

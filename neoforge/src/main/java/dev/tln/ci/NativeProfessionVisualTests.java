@@ -44,6 +44,33 @@ public final class NativeProfessionVisualTests {
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSpiderColors");
     }
 
+    private static void testWitherSkeletonUniforms(GameTestHelper h) {
+        var mob = EntityType.WITHER_SKELETON.create(h.getLevel());
+        var other = EntityType.SKELETON.create(h.getLevel());
+        var data = mob.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var roles = Map.of(
+                "captain", NativeProfessionVisuals.Outfit.WITHER_SKELETON_CAPTAIN,
+                "knight", NativeProfessionVisuals.Outfit.WITHER_SKELETON_KNIGHT,
+                "lancer", NativeProfessionVisuals.Outfit.WITHER_SKELETON_LANCER,
+                "soul", NativeProfessionVisuals.Outfit.WITHER_SKELETON_SOUL,
+                "curse", NativeProfessionVisuals.Outfit.WITHER_SKELETON_CURSE);
+        long time = h.getLevel().getGameTime();
+        for (var entry : roles.entrySet()) {
+            new MobState("minecraft:wither_skeleton", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(mob)
+                    && NativeProfessionVisuals.state(mob).outfit() == entry.getValue(), "wither skeleton selects its outfit");
+            var snapshot = NativeProfessionVisuals.snapshot(mob);
+            var wrongType = new NativeProfessionVisuals.Snapshot(other.getId(), other.getUUID(),
+                    snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+            h.assertTrue(snapshot.apply(mob, time) && !wrongType.apply(other, time), "snapshot is species-specific");
+        }
+        data.putBoolean(NativeEquipment.DONE, false);
+        h.assertTrue(NativeProfessionVisuals.refresh(mob)
+                && NativeProfessionVisuals.state(mob).outfit() == NativeProfessionVisuals.Outfit.NONE, "cleared role clears outfit");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeWitherSkeletonUniforms");
+    }
+
     private static void testBoggedUniforms(GameTestHelper h) {
         var bogged = EntityType.BOGGED.create(h.getLevel());
         var stray = EntityType.STRAY.create(h.getLevel());
@@ -207,6 +234,7 @@ public final class NativeProfessionVisualTests {
         testSkeletonUniforms(h, drowned);
         testStrayUniforms(h);
         testBoggedUniforms(h);
+        testWitherSkeletonUniforms(h);
         testSpiderColors(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();

@@ -26,11 +26,13 @@ public final class NativeProfessionVisuals {
         SKELETON_CAPTAIN, SKELETON_SNIPER, SKELETON_SUPPRESS, SKELETON_SKIRMISH, SKELETON_TACTICAL,
         SPIDER_CHIEF, SPIDER_HUNTER, SPIDER_WEB, SPIDER_VENOM, SPIDER_MOUNT,
         STRAY_CAPTAIN, STRAY_SNIPER, STRAY_SUPPRESS, STRAY_SKIRMISH, STRAY_TACTICAL,
-        BOGGED_CAPTAIN, BOGGED_SNIPER, BOGGED_SUPPRESS, BOGGED_SKIRMISH, BOGGED_TACTICAL;
+        BOGGED_CAPTAIN, BOGGED_SNIPER, BOGGED_SUPPRESS, BOGGED_SKIRMISH, BOGGED_TACTICAL,
+        WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE;
 
         public boolean supports(EntityType<?> type) {
             return switch (this) {
                 case NONE -> true;
+                case WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE -> type == EntityType.WITHER_SKELETON;
                 case BOGGED_CAPTAIN, BOGGED_SNIPER, BOGGED_SUPPRESS, BOGGED_SKIRMISH, BOGGED_TACTICAL -> type == EntityType.BOGGED;
                 case STRAY_CAPTAIN, STRAY_SNIPER, STRAY_SUPPRESS, STRAY_SKIRMISH, STRAY_TACTICAL -> type == EntityType.STRAY;
                 case SPIDER_CHIEF, SPIDER_HUNTER, SPIDER_WEB, SPIDER_VENOM, SPIDER_MOUNT ->
@@ -117,7 +119,7 @@ public final class NativeProfessionVisuals {
 
     static boolean supports(Entity entity) {
         return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED
-                || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON || entity.getType() == EntityType.STRAY || entity.getType() == EntityType.BOGGED
+                || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON || entity.getType() == EntityType.STRAY || entity.getType() == EntityType.BOGGED || entity.getType() == EntityType.WITHER_SKELETON
                 || entity.getType() == EntityType.SPIDER || entity.getType() == EntityType.CAVE_SPIDER;
     }
 
@@ -147,6 +149,15 @@ public final class NativeProfessionVisuals {
                 case "guard" -> Outfit.HUSK_GUARD;
                 case "control" -> Outfit.HUSK_CONTROL;
                 case "breach" -> Outfit.HUSK_BREACH;
+                default -> Outfit.NONE;
+            }).orElse(Outfit.NONE);
+        if (mob.getType() == EntityType.WITHER_SKELETON)
+            return MobState.read(nbt).filter(role -> role.species().equals("minecraft:wither_skeleton")).map(role -> switch (role.role()) {
+                case "captain" -> Outfit.WITHER_SKELETON_CAPTAIN;
+                case "knight" -> Outfit.WITHER_SKELETON_KNIGHT;
+                case "lancer" -> Outfit.WITHER_SKELETON_LANCER;
+                case "soul" -> Outfit.WITHER_SKELETON_SOUL;
+                case "curse" -> Outfit.WITHER_SKELETON_CURSE;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
         if (mob.getType() == EntityType.BOGGED)

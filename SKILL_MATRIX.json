@@ -16,13 +16,49 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 30,
+    "rolesImplemented": 35,
     "colorRolesImplemented": {
       "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
       "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
     },
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:wither_skeleton/captain": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/wither_skeleton_captain.png",
+        "animation": "沿用实际持剑动作与队长旗帜",
+        "serverGameTests": ["nativeWitherSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:wither_skeleton/knight": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/wither_skeleton_knight.png",
+        "animation": "沿用实际持剑动作与队长旗帜",
+        "serverGameTests": ["nativeWitherSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:wither_skeleton/lancer": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/wither_skeleton_lancer.png",
+        "animation": "沿用实际持剑动作与队长旗帜",
+        "serverGameTests": ["nativeWitherSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:wither_skeleton/soul": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/wither_skeleton_soul.png",
+        "animation": "沿用实际持剑动作与队长旗帜",
+        "serverGameTests": ["nativeWitherSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:wither_skeleton/curse": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/wither_skeleton_curse.png",
+        "animation": "沿用实际持剑动作与队长旗帜",
+        "serverGameTests": ["nativeWitherSkeletonUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:bogged/captain": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/bogged_captain.png",
