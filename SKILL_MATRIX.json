@@ -17,6 +17,10 @@
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
     "rolesImplemented": 20,
+    "colorRolesImplemented": {
+      "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
+      "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
+    },
     "clientAccepted": 0,
     "implemented": {
       "minecraft:skeleton/captain": {

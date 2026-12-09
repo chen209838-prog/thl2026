@@ -23,11 +23,14 @@ import java.util.UUID;
 public final class NativeProfessionVisuals {
     public enum Outfit { NONE, GUARD, ASSAULT, CONTROL, BREACH, CAPTAIN, ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH,
         HUSK_CAPTAIN, HUSK_ASSAULT, HUSK_GUARD, HUSK_CONTROL, HUSK_BREACH,
-        SKELETON_CAPTAIN, SKELETON_SNIPER, SKELETON_SUPPRESS, SKELETON_SKIRMISH, SKELETON_TACTICAL;
+        SKELETON_CAPTAIN, SKELETON_SNIPER, SKELETON_SUPPRESS, SKELETON_SKIRMISH, SKELETON_TACTICAL,
+        SPIDER_CHIEF, SPIDER_HUNTER, SPIDER_WEB, SPIDER_VENOM, SPIDER_MOUNT;
 
         public boolean supports(EntityType<?> type) {
             return switch (this) {
                 case NONE -> true;
+                case SPIDER_CHIEF, SPIDER_HUNTER, SPIDER_WEB, SPIDER_VENOM, SPIDER_MOUNT ->
+                        type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER;
                 case ZOMBIE_CAPTAIN, ZOMBIE_ASSAULT, ZOMBIE_GUARD, ZOMBIE_CONTROL, ZOMBIE_BREACH -> type == EntityType.ZOMBIE;
                 case HUSK_CAPTAIN, HUSK_ASSAULT, HUSK_GUARD, HUSK_CONTROL, HUSK_BREACH -> type == EntityType.HUSK;
                 case SKELETON_CAPTAIN, SKELETON_SNIPER, SKELETON_SUPPRESS, SKELETON_SKIRMISH, SKELETON_TACTICAL -> type == EntityType.SKELETON;
@@ -110,7 +113,8 @@ public final class NativeProfessionVisuals {
 
     static boolean supports(Entity entity) {
         return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED
-                || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON;
+                || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON
+                || entity.getType() == EntityType.SPIDER || entity.getType() == EntityType.CAVE_SPIDER;
     }
 
     static boolean refresh(Mob mob) {
@@ -150,6 +154,17 @@ public final class NativeProfessionVisuals {
                 case "tactical" -> Outfit.SKELETON_TACTICAL;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
+        if (mob.getType() == EntityType.SPIDER || mob.getType() == EntityType.CAVE_SPIDER) {
+            var species = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+            return MobState.read(nbt).filter(role -> role.species().equals(species)).map(role -> switch (role.role()) {
+                case "chief" -> Outfit.SPIDER_CHIEF;
+                case "hunter" -> Outfit.SPIDER_HUNTER;
+                case "web" -> Outfit.SPIDER_WEB;
+                case "venom" -> Outfit.SPIDER_VENOM;
+                case "mount" -> Outfit.SPIDER_MOUNT;
+                default -> Outfit.NONE;
+            }).orElse(Outfit.NONE);
+        }
         if (mob.getType() != EntityType.DROWNED) return Outfit.NONE;
         return MobState.read(nbt).filter(role -> role.species().equals("minecraft:drowned")).map(role ->
                 switch (role.role()) {

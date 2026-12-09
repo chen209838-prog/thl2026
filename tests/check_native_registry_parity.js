@@ -24,4 +24,10 @@ for (const [key, entry] of Object.entries(matrix.implemented)) {
     checkPng(path,64,64);
 }
 checkPng(textureRoot+'drowned_armor_insignia.png',32,64*matrix.rolesImplemented);
+for (const [species, roles] of Object.entries(matrix.colorRolesImplemented ?? {})) {
+    assert.equal(new Set(roles).size,roles.length,species+' duplicate color role');
+    for (const role of roles) {
+        assert.ok(java.roles[species]?.roles.some(row=>row.id===role),species+'/'+role+' registered color role');
+    }
+}
 console.log('TLN_NATIVE_REGISTRY_PARITY_PASS');

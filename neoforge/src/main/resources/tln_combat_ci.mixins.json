@@ -13,6 +13,8 @@
   },
   "client": [
     "DrownedProfessionModelMixin",
-    "ZombieProfessionModelMixin"
+    "ZombieProfessionModelMixin",
+    "ProfessionBodyTintMixin",
+    "ProfessionEyesTintMixin"
   ]
 }

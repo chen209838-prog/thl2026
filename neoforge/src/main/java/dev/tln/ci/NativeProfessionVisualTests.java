@@ -17,6 +17,33 @@ import java.util.Optional;
 @GameTestHolder(CombatBootstrap.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class NativeProfessionVisualTests {
+    private static void testSpiderColors(GameTestHelper h, Drowned drowned) {
+        var roles = Map.of("chief", NativeProfessionVisuals.Outfit.SPIDER_CHIEF, "hunter", NativeProfessionVisuals.Outfit.SPIDER_HUNTER,
+                "web", NativeProfessionVisuals.Outfit.SPIDER_WEB, "venom", NativeProfessionVisuals.Outfit.SPIDER_VENOM,
+                "mount", NativeProfessionVisuals.Outfit.SPIDER_MOUNT);
+        long time = h.getLevel().getGameTime();
+        for (var type : java.util.List.of(EntityType.SPIDER, EntityType.CAVE_SPIDER)) {
+            var spider = type.create(h.getLevel());
+            String species = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+            var data = spider.getPersistentData();
+            data.putBoolean(NativeEquipment.DONE, true);
+            for (var entry : roles.entrySet()) {
+                new MobState(species, entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+                h.assertTrue(NativeProfessionVisuals.refresh(spider)
+                        && NativeProfessionVisuals.state(spider).outfit() == entry.getValue(), "spider role selects its palette");
+                var snapshot = NativeProfessionVisuals.snapshot(spider);
+                h.assertTrue(snapshot.apply(spider, time), "spider accepts a palette snapshot");
+                var wrongType = new NativeProfessionVisuals.Snapshot(drowned.getId(), drowned.getUUID(),
+                        snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+                h.assertTrue(!wrongType.apply(drowned, time), "drowned rejects spider palette");
+            }
+            new MobState("minecraft:skeleton", "hunter", 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(spider)
+                    && NativeProfessionVisuals.state(spider).outfit() == NativeProfessionVisuals.Outfit.NONE, "invalid species clears palette");
+        }
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSpiderColors");
+    }
+
     private static void testSkeletonUniforms(GameTestHelper h, Drowned drowned) {
         var skeleton = EntityType.SKELETON.create(h.getLevel());
         var data = skeleton.getPersistentData();
@@ -127,6 +154,7 @@ public final class NativeProfessionVisualTests {
         testZombieUniforms(h, drowned);
         testHuskUniforms(h, drowned);
         testSkeletonUniforms(h, drowned);
+        testSpiderColors(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();
     }
