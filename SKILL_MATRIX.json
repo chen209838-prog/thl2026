@@ -16,13 +16,49 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 20,
+    "rolesImplemented": 25,
     "colorRolesImplemented": {
       "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
       "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
     },
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:stray/captain": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/stray_captain.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeStrayUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:stray/sniper": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/stray_sniper.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeStrayUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:stray/suppress": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/stray_suppress.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeStrayUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:stray/skirmish": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/stray_skirmish.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeStrayUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:stray/tactical": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/stray_tactical.png",
+        "animation": "沿用实际原版持弓动作",
+        "serverGameTests": ["nativeStrayUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:skeleton/captain": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/skeleton_captain.png",

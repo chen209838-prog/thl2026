@@ -15,6 +15,7 @@
     "DrownedProfessionModelMixin",
     "ZombieProfessionModelMixin",
     "ProfessionBodyTintMixin",
-    "ProfessionEyesTintMixin"
+    "ProfessionEyesTintMixin",
+    "StrayProfessionClothingMixin"
   ]
 }

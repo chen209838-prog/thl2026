@@ -44,6 +44,30 @@ public final class NativeProfessionVisualTests {
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSpiderColors");
     }
 
+    private static void testStrayUniforms(GameTestHelper h) {
+        var stray = EntityType.STRAY.create(h.getLevel());
+        var skeleton = EntityType.SKELETON.create(h.getLevel());
+        var data = stray.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var roles = Map.of("captain", NativeProfessionVisuals.Outfit.STRAY_CAPTAIN, "sniper", NativeProfessionVisuals.Outfit.STRAY_SNIPER,
+                "suppress", NativeProfessionVisuals.Outfit.STRAY_SUPPRESS, "skirmish", NativeProfessionVisuals.Outfit.STRAY_SKIRMISH, "tactical", NativeProfessionVisuals.Outfit.STRAY_TACTICAL);
+        long time = h.getLevel().getGameTime();
+        for (var entry : roles.entrySet()) {
+            new MobState("minecraft:stray", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(stray)
+                    && NativeProfessionVisuals.state(stray).outfit() == entry.getValue(), "stray role selects its outfit");
+            var snapshot = NativeProfessionVisuals.snapshot(stray);
+            h.assertTrue(snapshot.apply(stray, time), "stray accepts its outfit");
+            var wrongType = new NativeProfessionVisuals.Snapshot(skeleton.getId(), skeleton.getUUID(),
+                    snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+            h.assertTrue(!wrongType.apply(skeleton, time), "skeleton rejects stray outfit");
+        }
+        data.putBoolean(NativeEquipment.DONE, false);
+        h.assertTrue(NativeProfessionVisuals.refresh(stray)
+                && NativeProfessionVisuals.state(stray).outfit() == NativeProfessionVisuals.Outfit.NONE, "cleared role restores vanilla clothing");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeStrayUniforms");
+    }
+
     private static void testSkeletonUniforms(GameTestHelper h, Drowned drowned) {
         var skeleton = EntityType.SKELETON.create(h.getLevel());
         var data = skeleton.getPersistentData();
@@ -154,6 +178,7 @@ public final class NativeProfessionVisualTests {
         testZombieUniforms(h, drowned);
         testHuskUniforms(h, drowned);
         testSkeletonUniforms(h, drowned);
+        testStrayUniforms(h);
         testSpiderColors(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();

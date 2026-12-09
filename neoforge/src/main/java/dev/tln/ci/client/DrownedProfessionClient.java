@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.Mob;
 
 import java.util.EnumMap;
@@ -118,11 +119,16 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void addSkeletonLayers(EntityRenderersEvent.AddLayers event) {
-        if (event.getRenderer(EntityType.SKELETON) instanceof LivingEntityRenderer<?, ?> renderer
+        addSkeletonUniform(event, EntityType.SKELETON);
+        addSkeletonUniform(event, EntityType.STRAY);
+    }
+
+    private static void addSkeletonUniform(EntityRenderersEvent.AddLayers event, EntityType<? extends AbstractSkeleton> species) {
+        if (event.getRenderer(species) instanceof LivingEntityRenderer<?, ?> renderer
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             var textures = new EnumMap<Outfit, ResourceLocation>(Outfit.class);
             for (Outfit outfit : Outfit.values()) {
-                if (outfit != Outfit.NONE && outfit.supports(EntityType.SKELETON))
+                if (outfit != Outfit.NONE && outfit.supports(species))
                     textures.put(outfit, texture(outfit.name().toLowerCase(Locale.ROOT)));
             }
             addUniform(renderer, event.getEntityModels().bakeLayer(SKELETON), textures, true);
@@ -165,9 +171,11 @@ public final class DrownedProfessionClient {
 
     private static LayerDefinition insigniaModel() {
         var mesh = new MeshDefinition();
+        int height = 0;
         for (var outfit : Outfit.values()) {
-            if (outfit == Outfit.NONE) continue;
-            int y = (outfit.ordinal() - 1) * 64;
+            if (outfit == Outfit.NONE || outfit.supports(EntityType.SPIDER)) continue;
+            int y = height;
+            height += 64;
             var role = mesh.getRoot().addOrReplaceChild(outfit.name(), CubeListBuilder.create(), PartPose.ZERO);
             var outer = new CubeDeformation(1.025f);
             var inner = new CubeDeformation(.525f);
@@ -184,7 +192,7 @@ public final class DrownedProfessionClient {
             role.addOrReplaceChild("boot", CubeListBuilder.create()
                     .texOffs(0, y + 48).addBox(-2, 0, -2, 4, 12, 4, outer), PartPose.ZERO);
         }
-        return LayerDefinition.create(mesh, 32, (Outfit.values().length - 1) * 64);
+        return LayerDefinition.create(mesh, 32, height);
     }
 
     @SuppressWarnings("unchecked")
