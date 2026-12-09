@@ -5,10 +5,11 @@ import dev.tln.ci.ProfessionVisualAccess;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-@Mixin({Zombie.class, AbstractSkeleton.class, Spider.class})
+@Mixin({Zombie.class, AbstractSkeleton.class, Spider.class, Piglin.class})
 abstract class ZombieProfessionVisualMixin implements ProfessionVisualAccess {
     @Unique private NativeProfessionVisuals.State tln$visual = NativeProfessionVisuals.State.NONE;
 

@@ -16,13 +16,49 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 45,
+    "rolesImplemented": 50,
     "colorRolesImplemented": {
       "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
       "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
     },
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:piglin/captain": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_captain.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin/assault": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_assault.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin/crossbow": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_crossbow.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin/heavy": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_heavy.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin/hunter": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_hunter.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:zombified_piglin/captain": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/zombified_piglin_captain.png",
