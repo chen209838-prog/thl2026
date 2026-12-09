@@ -16,13 +16,49 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 60,
+    "rolesImplemented": 65,
     "colorRolesImplemented": {
       "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
       "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
     },
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:vindicator/berserker": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/vindicator_berserker.png",
+        "animation": "渲染层沿用原版灾厄村民的抱臂与持斧姿势",
+        "serverGameTests": ["nativeVindicatorUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:vindicator/heavy": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/vindicator_heavy.png",
+        "animation": "渲染层沿用原版灾厄村民的抱臂与持斧姿势",
+        "serverGameTests": ["nativeVindicatorUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:vindicator/executioner": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/vindicator_executioner.png",
+        "animation": "渲染层沿用原版灾厄村民的抱臂与持斧姿势",
+        "serverGameTests": ["nativeVindicatorUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:vindicator/engineer": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/vindicator_engineer.png",
+        "animation": "渲染层沿用原版灾厄村民的抱臂与持斧姿势",
+        "serverGameTests": ["nativeVindicatorUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:vindicator/guard": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/vindicator_guard.png",
+        "animation": "渲染层沿用原版灾厄村民的抱臂与持斧姿势",
+        "serverGameTests": ["nativeVindicatorUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:pillager/captain": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/pillager_captain.png",

@@ -7,10 +7,10 @@ import dev.tln.ci.NativeProfessionVisuals.Outfit;
 import dev.tln.ci.NativeProfessionVisuals.Phase;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.IllagerModel;
-import net.minecraft.client.renderer.entity.PillagerRenderer;
+import net.minecraft.client.renderer.entity.IllagerRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -52,9 +52,9 @@ public final class DrownedProfessionClient {
     private static final ModelLayerLocation ZOMBIE_CAPTAIN = modelLayer("zombie_captain");
     private static final ModelLayerLocation ZOMBIE_ASSAULT = modelLayer("zombie_assault");
     private static final ModelLayerLocation ZOMBIE_VILLAGER = modelLayer("zombie_villager_uniform");
-    private static final ModelLayerLocation PILLAGER_SKIN = modelLayer("pillager_uniform");
-    private static final ModelLayerLocation PILLAGER_INNER = modelLayer("pillager_inner");
-    private static final ModelLayerLocation PILLAGER_OUTER = modelLayer("pillager_outer");
+    private static final ModelLayerLocation ILLAGER_SKIN = modelLayer("illager_uniform");
+    private static final ModelLayerLocation ILLAGER_INNER = modelLayer("illager_inner");
+    private static final ModelLayerLocation ILLAGER_OUTER = modelLayer("illager_outer");
     private static final ModelLayerLocation SKELETON = modelLayer("skeleton_uniform");
     private static final ModelLayerLocation INSIGNIA = modelLayer("drowned_armor_insignia");
     private static final ResourceLocation GUARD_TEXTURE = texture("drowned_guard");
@@ -81,9 +81,9 @@ public final class DrownedProfessionClient {
         event.registerLayerDefinition(ZOMBIE_CAPTAIN, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(ZOMBIE_ASSAULT, DrownedProfessionClient::skinModel);
         event.registerLayerDefinition(ZOMBIE_VILLAGER, DrownedProfessionClient::villagerSkinModel);
-        event.registerLayerDefinition(PILLAGER_SKIN, DrownedProfessionClient::pillagerSkinModel);
-        event.registerLayerDefinition(PILLAGER_INNER, () -> pillagerArmorModel(.5f));
-        event.registerLayerDefinition(PILLAGER_OUTER, () -> pillagerArmorModel(1f));
+        event.registerLayerDefinition(ILLAGER_SKIN, DrownedProfessionClient::illagerSkinModel);
+        event.registerLayerDefinition(ILLAGER_INNER, () -> illagerArmorModel(.5f));
+        event.registerLayerDefinition(ILLAGER_OUTER, () -> illagerArmorModel(1f));
         event.registerLayerDefinition(SKELETON, DrownedProfessionClient::skeletonSkinModel);
         event.registerLayerDefinition(INSIGNIA, DrownedProfessionClient::insigniaModel);
     }
@@ -174,19 +174,29 @@ public final class DrownedProfessionClient {
     }
 
     @SubscribeEvent
-    public static void addPillagerLayers(EntityRenderersEvent.AddLayers event) {
-        if (event.getRenderer(EntityType.PILLAGER) instanceof PillagerRenderer renderer)
-            renderer.addLayer(new PillagerUniform(renderer, event));
+    public static void addIllagerLayers(EntityRenderersEvent.AddLayers event) {
+        addIllagerUniform(event, EntityType.PILLAGER);
+        addIllagerUniform(event, EntityType.VINDICATOR);
     }
 
-    private static LayerDefinition pillagerSkinModel() {
+    private static void addIllagerUniform(EntityRenderersEvent.AddLayers event, EntityType<? extends AbstractIllager> species) {
+        if (event.getRenderer(species) instanceof IllagerRenderer<?> renderer)
+            addIllagerLayer(renderer, event, species);
+    }
+
+    private static <T extends AbstractIllager> void addIllagerLayer(IllagerRenderer<T> renderer,
+            EntityRenderersEvent.AddLayers event, EntityType<? extends AbstractIllager> species) {
+        renderer.addLayer(new IllagerUniform<>(renderer, event, species));
+    }
+
+    private static LayerDefinition illagerSkinModel() {
         var mesh = HumanoidModel.createMesh(new CubeDeformation(.28f), 0);
         mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 32)
                 .addBox(-4, 0, -3, 8, 12, 6, new CubeDeformation(.525f)), PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    private static LayerDefinition pillagerArmorModel(float dilation) {
+    private static LayerDefinition illagerArmorModel(float dilation) {
         var armor = new CubeDeformation(dilation);
         var mesh = HumanoidModel.createMesh(armor, 0);
         var root = mesh.getRoot();
@@ -229,7 +239,7 @@ public final class DrownedProfessionClient {
     private static void addUniform(LivingEntityRenderer<?, ?> renderer, ModelPart garment,
                                    Map<Outfit, ResourceLocation> textures, boolean renderLegs) {
         var humanoid = (LivingEntityRenderer<Mob, HumanoidModel<Mob>>) renderer;
-        humanoid.addLayer(new Uniform(humanoid, garment, textures, renderLegs));
+        humanoid.addLayer(new Uniform<>(humanoid, garment, textures, renderLegs));
     }
 
     private static LayerDefinition skinModel() {
@@ -248,14 +258,14 @@ public final class DrownedProfessionClient {
             var outer = new CubeDeformation(1.025f);
             var inner = new CubeDeformation(.525f);
             boolean villager = outfit.supports(EntityType.ZOMBIE_VILLAGER);
-            boolean pillager = outfit.supports(EntityType.PILLAGER);
+            boolean illager = outfit.supports(EntityType.PILLAGER) || outfit.supports(EntityType.VINDICATOR);
             var bodyOuter = villager ? outer.extend(.1f) : outer;
-            var chestOuter = pillager ? new CubeDeformation(1.025f, 1.025f, 1.625f) : bodyOuter;
+            var chestOuter = illager ? new CubeDeformation(1.025f, 1.025f, 1.625f) : bodyOuter;
             var legInner = villager ? inner.extend(.1f) : inner;
             role.addOrReplaceChild("body", CubeListBuilder.create()
                     .texOffs(0, y).addBox(-4, 0, -2, 8, 12, 4, chestOuter), PartPose.ZERO);
             role.addOrReplaceChild("head", CubeListBuilder.create()
-                    .texOffs(0, y + 16).addBox(-4, villager || pillager ? -10 : -8, -4, 8, 8, 8, outer), PartPose.ZERO);
+                    .texOffs(0, y + 16).addBox(-4, villager || illager ? -10 : -8, -4, 8, 8, 8, outer), PartPose.ZERO);
             role.addOrReplaceChild("right_arm", CubeListBuilder.create()
                     .texOffs(0, y + 32).addBox(-3, -2, -2, 4, 12, 4, outer), PartPose.ZERO);
             role.addOrReplaceChild("left_arm", CubeListBuilder.create()
@@ -271,18 +281,18 @@ public final class DrownedProfessionClient {
     @SuppressWarnings("unchecked")
     private static void addInsignia(LivingEntityRenderer<?, ?> renderer, ModelPart root) {
         var humanoid = (LivingEntityRenderer<Mob, HumanoidModel<Mob>>) renderer;
-        humanoid.addLayer(new ArmorInsignia(humanoid, root));
+        humanoid.addLayer(new ArmorInsignia<>(humanoid, root));
     }
 
-    private static final class ArmorInsignia extends RenderLayer<Mob, HumanoidModel<Mob>> {
+    private static final class ArmorInsignia<T extends Mob> extends RenderLayer<T, HumanoidModel<T>> {
         private final ModelPart root;
 
-        ArmorInsignia(RenderLayerParent<Mob, HumanoidModel<Mob>> renderer, ModelPart root) {
+        ArmorInsignia(RenderLayerParent<T, HumanoidModel<T>> renderer, ModelPart root) {
             super(renderer);
             this.root = root;
         }
 
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Mob drowned,
+        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T drowned,
                                      float limbSwing, float limbAmount, float partialTick, float age,
                                      float yaw, float pitch) {
             var outfit = NativeProfessionVisuals.state(drowned).outfit();
@@ -404,43 +414,43 @@ public final class DrownedProfessionClient {
         free.xRot = Mth.lerp(blend, free.xRot, .12f);
     }
 
-    private static final class PillagerUniform extends RenderLayer<Pillager, IllagerModel<Pillager>> {
-        private final HumanoidModel<Mob> poseModel;
-        private final Uniform uniform;
-        private final HumanoidArmorLayer<Mob, HumanoidModel<Mob>, HumanoidModel<Mob>> armor;
-        private final ArmorInsignia insignia;
+    private static final class IllagerUniform<T extends AbstractIllager> extends RenderLayer<T, IllagerModel<T>> {
+        private final HumanoidModel<T> poseModel;
+        private final Uniform<T> uniform;
+        private final HumanoidArmorLayer<T, HumanoidModel<T>, HumanoidModel<T>> armor;
+        private final ArmorInsignia<T> insignia;
 
-        PillagerUniform(PillagerRenderer renderer, EntityRenderersEvent.AddLayers event) {
+        IllagerUniform(IllagerRenderer<T> renderer, EntityRenderersEvent.AddLayers event, EntityType<? extends AbstractIllager> species) {
             super(renderer);
             var models = event.getEntityModels();
-            poseModel = new HumanoidModel<>(models.bakeLayer(PILLAGER_OUTER));
-            var parent = new RenderLayerParent<Mob, HumanoidModel<Mob>>() {
-                @Override public HumanoidModel<Mob> getModel() { return poseModel; }
-                @Override public ResourceLocation getTextureLocation(Mob entity) {
-                    return renderer.getTextureLocation((Pillager) entity);
+            poseModel = new HumanoidModel<>(models.bakeLayer(ILLAGER_OUTER));
+            var parent = new RenderLayerParent<T, HumanoidModel<T>>() {
+                @Override public HumanoidModel<T> getModel() { return poseModel; }
+                @Override public ResourceLocation getTextureLocation(T entity) {
+                    return renderer.getTextureLocation(entity);
                 }
             };
             var textures = new EnumMap<Outfit, ResourceLocation>(Outfit.class);
             for (Outfit outfit : Outfit.values()) {
-                if (outfit != Outfit.NONE && outfit.supports(EntityType.PILLAGER))
+                if (outfit != Outfit.NONE && outfit.supports(species))
                     textures.put(outfit, texture(outfit.name().toLowerCase(Locale.ROOT)));
             }
-            uniform = new Uniform(parent, models.bakeLayer(PILLAGER_SKIN), textures, true);
-            armor = new HumanoidArmorLayer<>(parent, new HumanoidModel<>(models.bakeLayer(PILLAGER_INNER)),
-                    new HumanoidModel<>(models.bakeLayer(PILLAGER_OUTER)),
+            uniform = new Uniform<>(parent, models.bakeLayer(ILLAGER_SKIN), textures, true);
+            armor = new HumanoidArmorLayer<>(parent, new HumanoidModel<>(models.bakeLayer(ILLAGER_INNER)),
+                    new HumanoidModel<>(models.bakeLayer(ILLAGER_OUTER)),
                     net.minecraft.client.Minecraft.getInstance().getModelManager()) {
-                @Override protected void setPartVisibility(HumanoidModel<Mob> model, EquipmentSlot slot) {
+                @Override protected void setPartVisibility(HumanoidModel<T> model, EquipmentSlot slot) {
                     super.setPartVisibility(model, slot);
                     model.rightArm.visible &= poseModel.rightArm.visible;
                     model.leftArm.visible &= poseModel.leftArm.visible;
                 }
             };
-            insignia = new ArmorInsignia(parent, models.bakeLayer(INSIGNIA));
+            insignia = new ArmorInsignia<>(parent, models.bakeLayer(INSIGNIA));
         }
 
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Pillager pillager,
+        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T illager,
                                      float limbSwing, float limbAmount, float partialTick, float age, float yaw, float pitch) {
-            if (pillager.isInvisible() || NativeProfessionVisuals.state(pillager).outfit() == Outfit.NONE) return;
+            if (illager.isInvisible() || NativeProfessionVisuals.state(illager).outfit() == Outfit.NONE) return;
             var root = getParentModel().root();
             poseModel.head.copyFrom(root.getChild("head"));
             poseModel.hat.copyFrom(poseModel.head);
@@ -451,17 +461,17 @@ public final class DrownedProfessionClient {
             poseModel.leftArm.visible = root.getChild("left_arm").visible;
             poseModel.rightLeg.copyFrom(root.getChild("right_leg"));
             poseModel.leftLeg.copyFrom(root.getChild("left_leg"));
-            uniform.render(pose, buffers, light, pillager, limbSwing, limbAmount, partialTick, age, yaw, pitch);
-            armor.render(pose, buffers, light, pillager, limbSwing, limbAmount, partialTick, age, yaw, pitch);
-            insignia.render(pose, buffers, light, pillager, limbSwing, limbAmount, partialTick, age, yaw, pitch);
+            uniform.render(pose, buffers, light, illager, limbSwing, limbAmount, partialTick, age, yaw, pitch);
+            armor.render(pose, buffers, light, illager, limbSwing, limbAmount, partialTick, age, yaw, pitch);
+            insignia.render(pose, buffers, light, illager, limbSwing, limbAmount, partialTick, age, yaw, pitch);
         }
     }
 
-    private static final class Uniform extends RenderLayer<Mob, HumanoidModel<Mob>> {
+    private static final class Uniform<T extends Mob> extends RenderLayer<T, HumanoidModel<T>> {
         private final ModelPart right, left, body, head, rightLeg, leftLeg;
         private final Map<Outfit, ResourceLocation> textures;
 
-        Uniform(RenderLayerParent<Mob, HumanoidModel<Mob>> renderer, ModelPart garment,
+        Uniform(RenderLayerParent<T, HumanoidModel<T>> renderer, ModelPart garment,
                 Map<Outfit, ResourceLocation> textures, boolean renderLegs) {
             super(renderer);
             right = garment.getChild("right_arm");
@@ -473,7 +483,7 @@ public final class DrownedProfessionClient {
             this.textures = Map.copyOf(textures);
         }
 
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, Mob drowned,
+        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T drowned,
                                       float limbSwing, float limbAmount, float partialTick, float age,
                                       float yaw, float pitch) {
             if (drowned.isInvisible() || drowned.isBaby()) return;
