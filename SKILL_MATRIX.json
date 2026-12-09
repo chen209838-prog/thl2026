@@ -16,13 +16,49 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 50,
+    "rolesImplemented": 55,
     "colorRolesImplemented": {
       "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
       "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
     },
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:piglin_brute/captain": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_brute_captain.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinBruteUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin_brute/berserker": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_brute_berserker.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinBruteUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin_brute/guard": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_brute_guard.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinBruteUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin_brute/breaker": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_brute_breaker.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinBruteUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:piglin_brute/executioner": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_brute_executioner.png",
+        "animation": "沿用原版耳部和实际持械动作",
+        "serverGameTests": ["nativePiglinBruteUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:piglin/captain": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/piglin_captain.png",

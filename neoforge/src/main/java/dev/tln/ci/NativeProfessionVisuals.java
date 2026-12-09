@@ -31,11 +31,13 @@ public final class NativeProfessionVisuals {
         WITHER_SKELETON_CAPTAIN, WITHER_SKELETON_KNIGHT, WITHER_SKELETON_LANCER, WITHER_SKELETON_SOUL, WITHER_SKELETON_CURSE,
         ZOMBIE_VILLAGER_CAPTAIN, ZOMBIE_VILLAGER_ASSAULT, ZOMBIE_VILLAGER_CONTROL, ZOMBIE_VILLAGER_GUARD, ZOMBIE_VILLAGER_BREACH,
         ZOMBIFIED_PIGLIN_CAPTAIN, ZOMBIFIED_PIGLIN_REVENGE, ZOMBIFIED_PIGLIN_BLOOD, ZOMBIFIED_PIGLIN_GUARD, ZOMBIFIED_PIGLIN_HUNTER,
-        PIGLIN_CAPTAIN, PIGLIN_ASSAULT, PIGLIN_CROSSBOW, PIGLIN_HEAVY, PIGLIN_HUNTER;
+        PIGLIN_CAPTAIN, PIGLIN_ASSAULT, PIGLIN_CROSSBOW, PIGLIN_HEAVY, PIGLIN_HUNTER,
+        PIGLIN_BRUTE_CAPTAIN, PIGLIN_BRUTE_BERSERKER, PIGLIN_BRUTE_GUARD, PIGLIN_BRUTE_BREAKER, PIGLIN_BRUTE_EXECUTIONER;
 
         public boolean supports(EntityType<?> type) {
             return switch (this) {
                 case NONE -> true;
+                case PIGLIN_BRUTE_CAPTAIN, PIGLIN_BRUTE_BERSERKER, PIGLIN_BRUTE_GUARD, PIGLIN_BRUTE_BREAKER, PIGLIN_BRUTE_EXECUTIONER -> type == EntityType.PIGLIN_BRUTE;
                 case PIGLIN_CAPTAIN, PIGLIN_ASSAULT, PIGLIN_CROSSBOW, PIGLIN_HEAVY, PIGLIN_HUNTER -> type == EntityType.PIGLIN;
                 case ZOMBIFIED_PIGLIN_CAPTAIN, ZOMBIFIED_PIGLIN_REVENGE, ZOMBIFIED_PIGLIN_BLOOD, ZOMBIFIED_PIGLIN_GUARD, ZOMBIFIED_PIGLIN_HUNTER -> type == EntityType.ZOMBIFIED_PIGLIN;
                 case ZOMBIE_VILLAGER_CAPTAIN, ZOMBIE_VILLAGER_ASSAULT, ZOMBIE_VILLAGER_CONTROL, ZOMBIE_VILLAGER_GUARD, ZOMBIE_VILLAGER_BREACH -> type == EntityType.ZOMBIE_VILLAGER;
@@ -128,6 +130,7 @@ public final class NativeProfessionVisuals {
         return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED
                 || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON || entity.getType() == EntityType.STRAY || entity.getType() == EntityType.BOGGED || entity.getType() == EntityType.WITHER_SKELETON || entity.getType() == EntityType.ZOMBIE_VILLAGER
                 || entity.getType() == EntityType.ZOMBIFIED_PIGLIN || entity.getType() == EntityType.PIGLIN
+                || entity.getType() == EntityType.PIGLIN_BRUTE
                 || entity.getType() == EntityType.SPIDER || entity.getType() == EntityType.CAVE_SPIDER;
     }
 
@@ -157,6 +160,15 @@ public final class NativeProfessionVisuals {
                 case "guard" -> Outfit.HUSK_GUARD;
                 case "control" -> Outfit.HUSK_CONTROL;
                 case "breach" -> Outfit.HUSK_BREACH;
+                default -> Outfit.NONE;
+            }).orElse(Outfit.NONE);
+        if (mob.getType() == EntityType.PIGLIN_BRUTE)
+            return MobState.read(nbt).filter(role -> role.species().equals("minecraft:piglin_brute")).map(role -> switch (role.role()) {
+                case "captain" -> Outfit.PIGLIN_BRUTE_CAPTAIN;
+                case "berserker" -> Outfit.PIGLIN_BRUTE_BERSERKER;
+                case "guard" -> Outfit.PIGLIN_BRUTE_GUARD;
+                case "breaker" -> Outfit.PIGLIN_BRUTE_BREAKER;
+                case "executioner" -> Outfit.PIGLIN_BRUTE_EXECUTIONER;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
         if (mob.getType() == EntityType.PIGLIN)

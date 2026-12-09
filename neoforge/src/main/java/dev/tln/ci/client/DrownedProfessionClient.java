@@ -145,6 +145,7 @@ public final class DrownedProfessionClient {
         addHumanoidUniforms(event, EntityType.ZOMBIE_VILLAGER, ZOMBIE_VILLAGER, false);
         addHumanoidUniforms(event, EntityType.ZOMBIFIED_PIGLIN, ZOMBIE_ASSAULT, true);
         addHumanoidUniforms(event, EntityType.PIGLIN, ZOMBIE_ASSAULT, true);
+        addHumanoidUniforms(event, EntityType.PIGLIN_BRUTE, ZOMBIE_ASSAULT, true);
     }
 
     private static void addHumanoidUniforms(EntityRenderersEvent.AddLayers event, EntityType<? extends Mob> species,
