@@ -44,6 +44,33 @@ public final class NativeProfessionVisualTests {
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSpiderColors");
     }
 
+    private static void testEvokerUniforms(GameTestHelper h) {
+        var mob = EntityType.EVOKER.create(h.getLevel());
+        var other = EntityType.VINDICATOR.create(h.getLevel());
+        var data = mob.getPersistentData();
+        data.putBoolean(NativeEquipment.DONE, true);
+        var roles = Map.of(
+                "summoner", NativeProfessionVisuals.Outfit.EVOKER_SUMMONER,
+                "earth", NativeProfessionVisuals.Outfit.EVOKER_EARTH,
+                "illusion", NativeProfessionVisuals.Outfit.EVOKER_ILLUSION,
+                "seal", NativeProfessionVisuals.Outfit.EVOKER_SEAL,
+                "ward", NativeProfessionVisuals.Outfit.EVOKER_WARD);
+        long time = h.getLevel().getGameTime();
+        for (var entry : roles.entrySet()) {
+            new MobState("minecraft:evoker", entry.getKey(), 1, 2, Optional.empty(), false).write(data);
+            h.assertTrue(NativeProfessionVisuals.refresh(mob)
+                    && NativeProfessionVisuals.state(mob).outfit() == entry.getValue(), "evoker selects its outfit");
+            var snapshot = NativeProfessionVisuals.snapshot(mob);
+            var wrongType = new NativeProfessionVisuals.Snapshot(other.getId(), other.getUUID(),
+                    snapshot.outfit(), snapshot.phase(), snapshot.elapsed());
+            h.assertTrue(snapshot.apply(mob, time) && !wrongType.apply(other, time), "snapshot is species-specific");
+        }
+        data.putBoolean(NativeEquipment.DONE, false);
+        h.assertTrue(NativeProfessionVisuals.refresh(mob)
+                && NativeProfessionVisuals.state(mob).outfit() == NativeProfessionVisuals.Outfit.NONE, "cleared role clears outfit");
+        LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeEvokerUniforms");
+    }
+
     private static void testVindicatorUniforms(GameTestHelper h) {
         var mob = EntityType.VINDICATOR.create(h.getLevel());
         var other = EntityType.PILLAGER.create(h.getLevel());
@@ -404,6 +431,7 @@ public final class NativeProfessionVisualTests {
         testPiglinBruteUniforms(h);
         testPillagerUniforms(h);
         testVindicatorUniforms(h);
+        testEvokerUniforms(h);
         testSpiderColors(h, drowned);
         LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot");
         h.succeed();

@@ -16,13 +16,49 @@
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
-    "rolesImplemented": 65,
+    "rolesImplemented": 70,
     "colorRolesImplemented": {
       "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
       "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
     },
     "clientAccepted": 0,
     "implemented": {
+      "minecraft:evoker/summoner": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/evoker_summoner.png",
+        "animation": "沿用原版法袍和施法姿态",
+        "serverGameTests": ["nativeEvokerUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:evoker/earth": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/evoker_earth.png",
+        "animation": "沿用原版法袍和施法姿态",
+        "serverGameTests": ["nativeEvokerUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:evoker/illusion": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/evoker_illusion.png",
+        "animation": "沿用原版法袍和施法姿态",
+        "serverGameTests": ["nativeEvokerUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:evoker/seal": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/evoker_seal.png",
+        "animation": "沿用原版法袍和施法姿态",
+        "serverGameTests": ["nativeEvokerUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+      "minecraft:evoker/ward": {
+        "source": "DrownedProfessionClient.java",
+        "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/evoker_ward.png",
+        "animation": "沿用原版法袍和施法姿态",
+        "serverGameTests": ["nativeEvokerUniforms"],
+        "acceptance": "完整动作、多角度及多人待验收"
+      },
+
       "minecraft:vindicator/berserker": {
         "source": "DrownedProfessionClient.java",
         "texture": "neoforge/src/main/resources/assets/tln_combat_ci/textures/entity/role/vindicator_berserker.png",

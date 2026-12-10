@@ -177,6 +177,7 @@ public final class DrownedProfessionClient {
     public static void addIllagerLayers(EntityRenderersEvent.AddLayers event) {
         addIllagerUniform(event, EntityType.PILLAGER);
         addIllagerUniform(event, EntityType.VINDICATOR);
+        addIllagerUniform(event, EntityType.EVOKER);
     }
 
     private static void addIllagerUniform(EntityRenderersEvent.AddLayers event, EntityType<? extends AbstractIllager> species) {
@@ -258,7 +259,8 @@ public final class DrownedProfessionClient {
             var outer = new CubeDeformation(1.025f);
             var inner = new CubeDeformation(.525f);
             boolean villager = outfit.supports(EntityType.ZOMBIE_VILLAGER);
-            boolean illager = outfit.supports(EntityType.PILLAGER) || outfit.supports(EntityType.VINDICATOR);
+            boolean illager = outfit.supports(EntityType.PILLAGER) || outfit.supports(EntityType.VINDICATOR)
+                    || outfit.supports(EntityType.EVOKER);
             var bodyOuter = villager ? outer.extend(.1f) : outer;
             var chestOuter = illager ? new CubeDeformation(1.025f, 1.025f, 1.625f) : bodyOuter;
             var legInner = villager ? inner.extend(.1f) : inner;
@@ -451,7 +453,11 @@ public final class DrownedProfessionClient {
         @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, T illager,
                                      float limbSwing, float limbAmount, float partialTick, float age, float yaw, float pitch) {
             if (illager.isInvisible() || NativeProfessionVisuals.state(illager).outfit() == Outfit.NONE) return;
-            var root = getParentModel().root();
+            var model = getParentModel();
+            poseModel.young = model.young;
+            poseModel.riding = model.riding;
+            poseModel.attackTime = model.attackTime;
+            var root = model.root();
             poseModel.head.copyFrom(root.getChild("head"));
             poseModel.hat.copyFrom(poseModel.head);
             poseModel.body.copyFrom(root.getChild("body"));

@@ -134,6 +134,11 @@ jobs:
           grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_executioner.png' jar-contents.txt
           grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_engineer.png' jar-contents.txt
           grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_summoner.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_earth.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_illusion.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_seal.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_ward.png' jar-contents.txt
           grep -Fx 'assets/tln_combat_ci/textures/entity/role/drowned_armor_insignia.png' jar-contents.txt
           grep -Fx 'dev/tln/ci/client/DrownedProfessionClient.class' jar-contents.txt
           grep -Fx 'data/tln_combat_ci/tags/block/breachable_barricades.json' jar-contents.txt
@@ -179,6 +184,7 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativePiglinBruteUniforms' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativePillagerUniforms' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeVindicatorUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeEvokerUniforms' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSpiderColors' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeDrownedAssaultVisualSnapshot' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainWithdrawal' gametest-output.log

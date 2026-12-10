@@ -34,11 +34,13 @@ public final class NativeProfessionVisuals {
         PIGLIN_CAPTAIN, PIGLIN_ASSAULT, PIGLIN_CROSSBOW, PIGLIN_HEAVY, PIGLIN_HUNTER,
         PIGLIN_BRUTE_CAPTAIN, PIGLIN_BRUTE_BERSERKER, PIGLIN_BRUTE_GUARD, PIGLIN_BRUTE_BREAKER, PIGLIN_BRUTE_EXECUTIONER,
         PILLAGER_CAPTAIN, PILLAGER_MARKSMAN, PILLAGER_GUNNER, PILLAGER_DEMOLITION, PILLAGER_SCOUT,
-        VINDICATOR_BERSERKER, VINDICATOR_HEAVY, VINDICATOR_EXECUTIONER, VINDICATOR_ENGINEER, VINDICATOR_GUARD;
+        VINDICATOR_BERSERKER, VINDICATOR_HEAVY, VINDICATOR_EXECUTIONER, VINDICATOR_ENGINEER, VINDICATOR_GUARD,
+        EVOKER_SUMMONER, EVOKER_EARTH, EVOKER_ILLUSION, EVOKER_SEAL, EVOKER_WARD;
 
         public boolean supports(EntityType<?> type) {
             return switch (this) {
                 case NONE -> true;
+                case EVOKER_SUMMONER, EVOKER_EARTH, EVOKER_ILLUSION, EVOKER_SEAL, EVOKER_WARD -> type == EntityType.EVOKER;
                 case VINDICATOR_BERSERKER, VINDICATOR_HEAVY, VINDICATOR_EXECUTIONER, VINDICATOR_ENGINEER, VINDICATOR_GUARD -> type == EntityType.VINDICATOR;
                 case PILLAGER_CAPTAIN, PILLAGER_MARKSMAN, PILLAGER_GUNNER, PILLAGER_DEMOLITION, PILLAGER_SCOUT -> type == EntityType.PILLAGER;
                 case PIGLIN_BRUTE_CAPTAIN, PIGLIN_BRUTE_BERSERKER, PIGLIN_BRUTE_GUARD, PIGLIN_BRUTE_BREAKER, PIGLIN_BRUTE_EXECUTIONER -> type == EntityType.PIGLIN_BRUTE;
@@ -134,7 +136,7 @@ public final class NativeProfessionVisuals {
         return entity.getType() == EntityType.ZOMBIE || entity.getType() == EntityType.DROWNED
                 || entity.getType() == EntityType.HUSK || entity.getType() == EntityType.SKELETON || entity.getType() == EntityType.STRAY || entity.getType() == EntityType.BOGGED || entity.getType() == EntityType.WITHER_SKELETON || entity.getType() == EntityType.ZOMBIE_VILLAGER
                 || entity.getType() == EntityType.ZOMBIFIED_PIGLIN || entity.getType() == EntityType.PIGLIN
-                || entity.getType() == EntityType.PIGLIN_BRUTE || entity.getType() == EntityType.PILLAGER || entity.getType() == EntityType.VINDICATOR
+                || entity.getType() == EntityType.PIGLIN_BRUTE || entity.getType() == EntityType.PILLAGER || entity.getType() == EntityType.VINDICATOR || entity.getType() == EntityType.EVOKER
                 || entity.getType() == EntityType.SPIDER || entity.getType() == EntityType.CAVE_SPIDER;
     }
 
@@ -164,6 +166,15 @@ public final class NativeProfessionVisuals {
                 case "guard" -> Outfit.HUSK_GUARD;
                 case "control" -> Outfit.HUSK_CONTROL;
                 case "breach" -> Outfit.HUSK_BREACH;
+                default -> Outfit.NONE;
+            }).orElse(Outfit.NONE);
+        if (mob.getType() == EntityType.EVOKER)
+            return MobState.read(nbt).filter(role -> role.species().equals("minecraft:evoker")).map(role -> switch (role.role()) {
+                case "summoner" -> Outfit.EVOKER_SUMMONER;
+                case "earth" -> Outfit.EVOKER_EARTH;
+                case "illusion" -> Outfit.EVOKER_ILLUSION;
+                case "seal" -> Outfit.EVOKER_SEAL;
+                case "ward" -> Outfit.EVOKER_WARD;
                 default -> Outfit.NONE;
             }).orElse(Outfit.NONE);
         if (mob.getType() == EntityType.VINDICATOR)
