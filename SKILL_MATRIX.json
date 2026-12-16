@@ -10,13 +10,14 @@
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 16,
+    "serverVerifiedIndependentSkills": 17,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
     "document": "ROLE_OUTFITS.md",
     "rolesSpecified": 146,
     "rolesImplemented": 70,
+    "defaultEnabled": false,
     "colorRolesImplemented": {
       "minecraft:spider": ["chief", "hunter", "web", "venom", "mount"],
       "minecraft:cave_spider": ["chief", "hunter", "web", "venom", "mount"]
@@ -537,6 +538,10 @@
     "land_maneuver": {
       "source": "NativeTactics.java",
       "behavior": "地面 MOVE Goal，多个动作共享站位计算"
+    },
+    "skeleton_sniper_shot": {
+      "source": "NativeSkeletonSniper.java",
+      "behavior": "骷髅狙击停步拉弓，出口无遮挡时发射一支原版箭。支持中断、前后摇和持久冷却"
     },
     "zombie_assault_charge": {
       "source": "NativeZombieAssault.java",
@@ -1122,9 +1127,9 @@
       },
       "weight": 15,
       "leader": false,
-      "route": "land_maneuver",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "skeleton_sniper_shot",
+      "independentSkill": "server_verified",
+      "componentGameTests": ["nativeSkeletonSniper"]
     },
     {
       "species": "minecraft:skeleton",

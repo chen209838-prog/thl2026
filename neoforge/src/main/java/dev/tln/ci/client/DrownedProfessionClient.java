@@ -90,6 +90,7 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
+        if (!NativeProfessionVisuals.ENABLED) return;
         if (event.getRenderer(EntityType.DROWNED) instanceof LivingEntityRenderer<?, ?> renderer
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             addUniform(renderer, event.getEntityModels().bakeLayer(GUARD), Outfit.GUARD, GUARD_TEXTURE);
@@ -103,6 +104,7 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void addZombieLayers(EntityRenderersEvent.AddLayers event) {
+        if (!NativeProfessionVisuals.ENABLED) return;
         if (event.getRenderer(EntityType.ZOMBIE) instanceof LivingEntityRenderer<?, ?> renderer
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             addUniform(renderer, event.getEntityModels().bakeLayer(ZOMBIE_CAPTAIN),
@@ -119,6 +121,7 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void addHuskLayers(EntityRenderersEvent.AddLayers event) {
+        if (!NativeProfessionVisuals.ENABLED) return;
         if (event.getRenderer(EntityType.HUSK) instanceof LivingEntityRenderer<?, ?> renderer
                 && renderer.getModel() instanceof HumanoidModel<?>) {
             for (Outfit outfit : new Outfit[]{Outfit.HUSK_CAPTAIN, Outfit.HUSK_ASSAULT, Outfit.HUSK_GUARD,
@@ -132,6 +135,7 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void addSkeletonLayers(EntityRenderersEvent.AddLayers event) {
+        if (!NativeProfessionVisuals.ENABLED) return;
         addSkeletonUniform(event, EntityType.SKELETON);
         addSkeletonUniform(event, EntityType.STRAY);
         addSkeletonUniform(event, EntityType.BOGGED);
@@ -153,6 +157,7 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void addAdditionalHumanoidLayers(EntityRenderersEvent.AddLayers event) {
+        if (!NativeProfessionVisuals.ENABLED) return;
         addHumanoidUniforms(event, EntityType.ZOMBIE_VILLAGER, ZOMBIE_VILLAGER, false);
         addHumanoidUniforms(event, EntityType.ZOMBIFIED_PIGLIN, ZOMBIE_ASSAULT, true);
         addHumanoidUniforms(event, EntityType.PIGLIN, ZOMBIE_ASSAULT, true);
@@ -175,6 +180,7 @@ public final class DrownedProfessionClient {
 
     @SubscribeEvent
     public static void addIllagerLayers(EntityRenderersEvent.AddLayers event) {
+        if (!NativeProfessionVisuals.ENABLED) return;
         addIllagerUniform(event, EntityType.PILLAGER);
         addIllagerUniform(event, EntityType.VINDICATOR);
         addIllagerUniform(event, EntityType.EVOKER);

@@ -50,6 +50,7 @@ public final class SpiderProfessionColors {
 
     @SubscribeEvent
     public static void registerReload(RegisterClientReloadListenersEvent event) {
+        if (!NativeProfessionVisuals.ENABLED) return;
         event.registerReloadListener((ResourceManagerReloadListener) resources -> {
             var textures = Minecraft.getInstance().getTextureManager();
             if (eyesLayer != null) textures.release(EYE_MASK);

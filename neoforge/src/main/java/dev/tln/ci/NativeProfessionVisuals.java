@@ -101,6 +101,8 @@ public final class NativeProfessionVisuals {
         }
     }
 
+    public static final boolean ENABLED = Boolean.getBoolean("tln.ci.professionVisuals");
+
     private static final int MAX_AGE = 80;
     private static final Phase[] PHASES = Phase.values();
     private static final Outfit[] OUTFITS = Outfit.values();
@@ -111,13 +113,14 @@ public final class NativeProfessionVisuals {
     static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("2").optional().playToClient(Snapshot.TYPE, Snapshot.CODEC, (message, context) -> {
             var level = context.player().level();
-            if (level.isClientSide()) message.apply(level.getEntity(message.id()), level.getGameTime());
+            if (ENABLED && level.isClientSide()) message.apply(level.getEntity(message.id()), level.getGameTime());
         });
     }
 
     public static State state(Mob mob) { return access(mob).tln$professionVisual(); }
 
     static void startTracking(PlayerEvent.StartTracking event) {
+        if (!ENABLED) return;
         if (!(event.getTarget() instanceof Mob mob) || !(event.getEntity() instanceof ServerPlayer player)
                 || !supports(mob) || !player.connection.hasChannel(Snapshot.TYPE)) return;
         var watchers = TRACKERS.computeIfAbsent(mob, ignored -> new HashSet<>());
