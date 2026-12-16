@@ -198,10 +198,10 @@ public final class NativeSkills {
             particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
             return true;
         }
-        if(source instanceof net.minecraft.world.entity.monster.Skeleton skeleton && NativeSkeletonSniper.handles(skeleton,profile)
+        if(source instanceof net.minecraft.world.entity.monster.Skeleton skeleton && NativeSkeletonBowSkill.handles(skeleton,profile)
                 && source.level() instanceof ServerLevel level)
-            return beginProfession(source,target,NativeSkeletonSniper.class,
-                    ()->new NativeSkeletonSniper(skeleton,pos->region.test(level,pos)));
+            return beginProfession(source,target,NativeSkeletonBowSkill.class,
+                    ()->new NativeSkeletonBowSkill(skeleton,pos->region.test(level,pos)));
         if(NativeHuskAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
             return beginProfession(source,target,NativeHuskAssault.class,
                     ()->new NativeHuskAssault(source,pos->region.test(level,pos)));

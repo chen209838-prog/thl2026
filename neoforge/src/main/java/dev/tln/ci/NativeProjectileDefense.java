@@ -38,6 +38,12 @@ public final class NativeProjectileDefense {
             !(hit.getEntity() instanceof LivingEntity victim)||!(projectile.getOwner() instanceof LivingEntity owner)||
             !victim.isAlive()||!owner.isAlive()||victim.level()!=level||owner.level()!=level)return;
         String projectileId=BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).toString();
+        if (projectile.getPersistentData().hasUUID(NativeSkeletonBowSkill.SUPPRESSION_TARGET)
+                && owner instanceof Mob shooter && !NativeSkills.hostile(shooter, victim)) {
+            event.setCanceled(true);
+            projectile.discard();
+            return;
+        }
         if(NativeBosses.enabled()&&victim instanceof Mob boss&&NativeBosses.MUTANT_SKELETON.equals(NativeBosses.id(boss))&&charges(boss)>0){
             if((projectileId.equals("minecraft:snowball")||projectileId.equals(NativeMutantCompat.ICE))&&owner instanceof Mob snow&&protectorType.test(snow)&&snow.getTarget()==boss&&NativeSkills.enemy(snow,boss)){
                 boss.getPersistentData().putInt(BONE_COUNT,0);tell(boss,false);return;

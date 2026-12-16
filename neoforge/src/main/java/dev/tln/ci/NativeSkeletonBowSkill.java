@@ -6,11 +6,15 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.sounds.SoundEvents;
 
 import java.util.function.Predicate;
 
-final class NativeSkeletonSniper extends NativeProfessionGoal {
-    static final int WINDUP = 24;
+final class NativeSkeletonBowSkill extends NativeProfessionGoal {
+    static final String SUPPRESSION_TARGET = "tln_ci_suppression_target";
+    private static final int SNIPER_WINDUP = 24, SUPPRESSION_WINDUP = 16;
     private static final int RECOVERY = 12;
     private final Skeleton skeleton;
     private final Predicate<BlockPos> region;
@@ -19,16 +23,25 @@ final class NativeSkeletonSniper extends NativeProfessionGoal {
     private long endAt;
     private boolean drawing;
     private boolean previousAggression;
+    private boolean suppressing;
 
-    NativeSkeletonSniper(Skeleton skeleton, Predicate<BlockPos> region) {
+    NativeSkeletonBowSkill(Skeleton skeleton, Predicate<BlockPos> region) {
         this.skeleton = skeleton;
         this.region = region;
     }
 
     static boolean handles(Skeleton skeleton, String profile) {
-        return profile.equals("retreat") && skeleton.getType() == EntityType.SKELETON
+        return switch (profile) {
+            case "retreat" -> hasRole(skeleton, "sniper");
+            case "cover" -> hasRole(skeleton, "suppress");
+            default -> false;
+        };
+    }
+
+    static boolean hasRole(Skeleton skeleton, String name) {
+        return skeleton.getType() == EntityType.SKELETON
                 && MobState.read(skeleton.getPersistentData()).filter(role ->
-                role.species().equals("minecraft:skeleton") && role.role().equals("sniper")).isPresent();
+                role.species().equals("minecraft:skeleton") && role.role().equals(name)).isPresent();
     }
 
     @Override int cooldown() { return 200; }
@@ -39,7 +52,7 @@ final class NativeSkeletonSniper extends NativeProfessionGoal {
                 || skeleton.isPassenger() || skeleton.isInWater() || skeleton.isInLava()
                 || !region.test(skeleton.blockPosition()) || !region.test(enemy.blockPosition())) return false;
         double distance = skeleton.distanceToSqr(enemy);
-        return distance >= 16 && distance <= 324 && Math.abs(skeleton.getY() - enemy.getY()) <= 4
+        return distance >= 16 && distance <= (suppressing ? 144 : 324) && Math.abs(skeleton.getY() - enemy.getY()) <= 4
                 && skeleton.hasLineOfSight(enemy);
     }
 
@@ -53,16 +66,18 @@ final class NativeSkeletonSniper extends NativeProfessionGoal {
     }
 
     @Override boolean offer(LivingEntity enemy) {
-        if (active() || skeleton.isNoAi() || !canAim(enemy) || !clearLane(enemy)) return false;
+        if (active() || skeleton.isNoAi()) return false;
+        suppressing = hasRole(skeleton, "suppress");
+        if (!canAim(enemy) || !clearLane(enemy)) return false;
         target = enemy;
-        releaseAt = skeleton.level().getGameTime() + WINDUP;
+        releaseAt = skeleton.level().getGameTime() + (suppressing ? SUPPRESSION_WINDUP : SNIPER_WINDUP);
         endAt = releaseAt + RECOVERY;
         return true;
     }
 
     @Override boolean active() {
         if (endAt == 0) return false;
-        if (!skeleton.isAlive() || skeleton.isRemoved() || skeleton.isNoAi() || !handles(skeleton, "retreat")
+        if (!skeleton.isAlive() || skeleton.isRemoved() || skeleton.isNoAi() || !hasRole(skeleton, suppressing ? "suppress" : "sniper")
                 || skeleton.level().getGameTime() >= endAt) {
             stop();
             return false;
@@ -90,7 +105,22 @@ final class NativeSkeletonSniper extends NativeProfessionGoal {
         var enemy = target;
         boolean canFire = clearLane(enemy);
         interrupt();
-        if (canFire) skeleton.performRangedAttack(enemy, 1);
+        if (!canFire) return;
+        if (suppressing) fireSuppressionArrow(enemy);
+        else skeleton.performRangedAttack(enemy, 1);
+    }
+
+    private void fireSuppressionArrow(LivingEntity enemy) {
+        var bow = skeleton.getMainHandItem();
+        var ammo = skeleton.getProjectile(bow);
+        if (!(bow.getItem() instanceof BowItem item) || ammo.isEmpty()) return;
+        var arrow = item.customArrow(ProjectileUtil.getMobArrow(skeleton, ammo, 1, bow), ammo, bow);
+        arrow.getPersistentData().putUUID(SUPPRESSION_TARGET, enemy.getUUID());
+        double dx = enemy.getX() - arrow.getX();
+        double dz = enemy.getZ() - arrow.getZ();
+        double dy = enemy.getY(1.0 / 3) - arrow.getY();
+        arrow.shoot(dx, dy + Math.hypot(dx, dz) * .18, dz, 1.6f, 1f);
+        if (skeleton.level().addFreshEntity(arrow)) skeleton.playSound(SoundEvents.SKELETON_SHOOT, 1, 1);
     }
 
     @Override void interrupt() {

@@ -10,7 +10,7 @@
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 17,
+    "serverVerifiedIndependentSkills": 18,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -540,8 +540,12 @@
       "behavior": "地面 MOVE Goal，多个动作共享站位计算"
     },
     "skeleton_sniper_shot": {
-      "source": "NativeSkeletonSniper.java",
+      "source": "NativeSkeletonBowSkill.java",
       "behavior": "骷髅狙击停步拉弓，出口无遮挡时发射一支原版箭。支持中断、前后摇和持久冷却"
+    },
+    "skeleton_suppression_arrow": {
+      "source": "NativeSkeletonBowSkill.java",
+      "behavior": "停步拉弓并发射绑定当前目标的真实压制箭。有效命中后减速，受击可中断，友军碰撞被拦截"
     },
     "zombie_assault_charge": {
       "source": "NativeZombieAssault.java",
@@ -1144,9 +1148,9 @@
       },
       "weight": 20,
       "leader": false,
-      "route": "land_maneuver",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "skeleton_suppression_arrow",
+      "independentSkill": "server_verified",
+      "componentGameTests": ["nativeSkeletonSuppression"]
     },
     {
       "species": "minecraft:skeleton",
