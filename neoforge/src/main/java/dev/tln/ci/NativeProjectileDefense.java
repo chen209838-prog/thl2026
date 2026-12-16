@@ -38,7 +38,8 @@ public final class NativeProjectileDefense {
             !(hit.getEntity() instanceof LivingEntity victim)||!(projectile.getOwner() instanceof LivingEntity owner)||
             !victim.isAlive()||!owner.isAlive()||victim.level()!=level||owner.level()!=level)return;
         String projectileId=BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).toString();
-        if (projectile.getPersistentData().hasUUID(NativeSkeletonBowSkill.SUPPRESSION_TARGET)
+        if ((projectile.getPersistentData().hasUUID(NativeSkeletonBowSkill.SUPPRESSION_TARGET)
+                || projectile.getPersistentData().getBoolean(NativeSkeletonBowSkill.SKIRMISH_ARROW))
                 && owner instanceof Mob shooter && !NativeSkills.hostile(shooter, victim)) {
             event.setCanceled(true);
             projectile.discard();

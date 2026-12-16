@@ -187,6 +187,7 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeEvokerUniforms' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkeletonSniper' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkeletonSuppression' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeSkeletonSkirmish' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSpiderColors' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeDrownedAssaultVisualSnapshot' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainWithdrawal' gametest-output.log

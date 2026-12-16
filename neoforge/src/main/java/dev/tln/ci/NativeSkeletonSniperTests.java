@@ -22,6 +22,41 @@ import java.util.Optional;
 @GameTestHolder(CombatBootstrap.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class NativeSkeletonSniperTests {
+    @GameTest(template = "smoke", timeoutTicks = 65)
+    public static void nativeSkeletonSkirmish(GameTestHelper h) {
+        for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) {
+            h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            h.setBlock(new BlockPos(x, 1, z), Blocks.AIR);
+            h.setBlock(new BlockPos(x, 2, z), Blocks.AIR);
+            h.setBlock(new BlockPos(x, 3, z), Blocks.STONE);
+        }
+        var skeleton = h.spawn(EntityType.SKELETON, new BlockPos(0, 1, 1));
+        var target = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(4, 1, 1));
+        skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        skeleton.goalSelector.removeAllGoals(goal -> true);
+        skeleton.targetSelector.removeAllGoals(goal -> true);
+        skeleton.setTarget(target);
+        new MobState("minecraft:skeleton", "skirmish", 0, 1, Optional.empty(), false).write(skeleton.getPersistentData());
+        h.runAfterDelay(3, () -> {
+            int lane = skeleton.blockPosition().getZ();
+            var blocked = new NativeSkills((level, pos) -> pos.getZ() == lane);
+            h.assertTrue(!blocked.begin(skeleton, target, "flank", 0), "the goal refuses a forbidden flank");
+            var start = skeleton.position();
+            var skills = new NativeSkills((level, pos) -> true);
+            h.assertTrue(skills.begin(skeleton, target, "flank", 0), "a supported lateral path starts the skill");
+            h.startSequence().thenWaitUntil(() -> {
+                var arrows = h.getLevel().getEntitiesOfClass(AbstractArrow.class, skeleton.getBoundingBox().inflate(8),
+                        arrow -> arrow.getOwner() == skeleton && arrow.getPersistentData().getBoolean(NativeSkeletonBowSkill.SKIRMISH_ARROW));
+                h.assertTrue(arrows.size() == 1, "the skirmisher releases a real arrow after moving");
+            }).thenExecute(() -> {
+                h.assertTrue(Math.abs(skeleton.getZ() - start.z) >= .75, "the shooter moved laterally before shooting");
+                h.assertTrue(!skeleton.isUsingItem() && !skills.begin(skeleton, target, "flank", 0),
+                        "recovery clears bow use and prevents duplicate fire");
+                LogUtils.getLogger().info("TLN_GAMETEST_PASS nativeSkeletonSkirmish");
+            }).thenSucceed();
+        });
+    }
+
     @GameTest(template = "smoke", timeoutTicks = 55)
     public static void nativeSkeletonSuppression(GameTestHelper h) {
         prepareLane(h);

@@ -42,7 +42,7 @@ public final class NativeSkills {
     private final BiPredicate<ServerLevel,BlockPos> region;
     private final Predicate<BlockState> barricades;
     final NativeIllusions illusions=new NativeIllusions();
-    private int startTick=Integer.MIN_VALUE, starts, assaultProbes, drownedAssaultProbes, drownedControlProbes, drownedBreachProbes, breachProbes;
+    private int startTick=Integer.MIN_VALUE, starts, skirmishProbes, assaultProbes, drownedAssaultProbes, drownedControlProbes, drownedBreachProbes, breachProbes;
 
     public NativeSkills(){this(NativeSquads::withinRegion);}
 
@@ -145,13 +145,15 @@ public final class NativeSkills {
     public void consider(Mob mob,RoleRegistry registry,int tick){
         if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),20)!=0)return;
         if(mob instanceof net.minecraft.world.entity.monster.ZombieVillager&&NativeVillagerCaptain.withdrawing(mob))return;
-        if(startTick!=tick){startTick=tick;starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;}
+        if(startTick!=tick){startTick=tick;starts=0;skirmishProbes=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;}
         if(starts>=MAX_STARTS_PER_TICK||atCapacity())return;
         var n=mob.getPersistentData();
         if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||NativeLegacyImport.blocked(n)||mob.level().getGameTime()<n.getLong(NEXT))return;
         var state=MobState.read(n).orElse(null);if(state==null||!state.species().equals(id(mob)))return;
         var role=registry.species(state.species()).flatMap(s->s.role(state.role())).orElse(null);
         if(role==null||!supports(role.profile())||NativeTactics.movement(role.profile())&&!NativeTactics.supports(state.species(),role.profile())&&!NativeBrainTactics.supports(state.species())&&!NativeDistinctActions.handles(state.species(),role.profile()))return;
+        if(mob instanceof net.minecraft.world.entity.monster.Skeleton skeleton && role.profile().equals("flank")
+                && NativeSkeletonBowSkill.handles(skeleton,role.profile()) && skirmishProbes++>=MAX_STARTS_PER_TICK)return;
         if(NativeZombieAssault.handles(mob,role.profile())&&assaultProbes++>=MAX_STARTS_PER_TICK)return;
         if(NativeDrownedAssault.handles(mob,role.profile())&&drownedAssaultProbes++>=MAX_STARTS_PER_TICK)return;
         if(NativeDrownedControl.handles(mob,role.profile())&&drownedControlProbes++>=MAX_STARTS_PER_TICK)return;
@@ -299,7 +301,7 @@ public final class NativeSkills {
         professions.values().forEach(NativeProfessionGoal::stop);
         professions.clear();
         guards.values().forEach(NativeSkills::releaseGuard);
-        guards.clear();casts.values().forEach(NativeSkills::clearSignalPose);casts.clear();zones.clear();illusions.clear();starts=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
+        guards.clear();casts.values().forEach(NativeSkills::clearSignalPose);casts.clear();zones.clear();illusions.clear();starts=0;skirmishProbes=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
     }
     private static void releaseGuard(Mob mob){
         if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();

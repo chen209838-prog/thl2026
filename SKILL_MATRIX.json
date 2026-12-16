@@ -10,7 +10,7 @@
   "counts": {
     "species": 29,
     "roles": 146,
-    "serverVerifiedIndependentSkills": 18,
+    "serverVerifiedIndependentSkills": 19,
     "independentSkillsAccepted": 0
   },
   "visualDesign": {
@@ -542,6 +542,10 @@
     "skeleton_sniper_shot": {
       "source": "NativeSkeletonBowSkill.java",
       "behavior": "骷髅狙击停步拉弓，出口无遮挡时发射一支原版箭。支持中断、前后摇和持久冷却"
+    },
+    "skeleton_skirmish_shot": {
+      "source": "NativeSkeletonBowSkill.java",
+      "behavior": "验证侧翼路径，边走边拉弓，产生实际横移后发射一支真实箭。受击或路径失效时中断"
     },
     "skeleton_suppression_arrow": {
       "source": "NativeSkeletonBowSkill.java",
@@ -1165,9 +1169,9 @@
       },
       "weight": 10,
       "leader": false,
-      "route": "land_maneuver",
-      "independentSkill": "pending",
-      "componentGameTests": []
+      "route": "skeleton_skirmish_shot",
+      "independentSkill": "server_verified",
+      "componentGameTests": ["nativeSkeletonSkirmish"]
     },
     {
       "species": "minecraft:skeleton",
