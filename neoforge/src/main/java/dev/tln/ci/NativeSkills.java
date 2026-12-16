@@ -14,9 +14,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import org.slf4j.Logger;
 import java.util.*;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /** Bounded experimental utility skill engine. Native attacks and base attributes stay untouched. */
 public final class NativeSkills {
@@ -31,10 +36,22 @@ public final class NativeSkills {
     private record Cast(Mob source,LivingEntity target,String profile,int due,boolean boss){}
     private record Zone(Mob source,LivingEntity target,String profile,Vec3 center,int expires){}
     private final Map<UUID,Cast> casts=new LinkedHashMap<>();
+    private final Map<UUID,NativeProfessionGoal> professions=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
     private final Map<UUID,Mob> guards=new LinkedHashMap<>();
+    private final BiPredicate<ServerLevel,BlockPos> region;
+    private final Predicate<BlockState> barricades;
     final NativeIllusions illusions=new NativeIllusions();
-    private int startTick=Integer.MIN_VALUE, starts;
+    private int startTick=Integer.MIN_VALUE, starts, skirmishProbes, assaultProbes, drownedAssaultProbes, drownedControlProbes, drownedBreachProbes, breachProbes;
+
+    public NativeSkills(){this(NativeSquads::withinRegion);}
+
+    // GameTest structures sit outside the pack's playable overworld regions.
+    NativeSkills(BiPredicate<ServerLevel,BlockPos> region){this(region,state->state.is(NativeZombieBreach.BARRICADES));}
+    NativeSkills(BiPredicate<ServerLevel,BlockPos> region,Predicate<BlockState> barricades){
+        this.region=region;
+        this.barricades=barricades;
+    }
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
@@ -74,10 +91,13 @@ public final class NativeSkills {
     private static boolean valid(Mob source,LivingEntity target){
         return !NativeIllusions.illusion(source)&&source.isAlive()&&!source.isRemoved()&&source.level() instanceof ServerLevel&&target!=null&&target.isAlive()&&!target.isRemoved()&&target.level()==source.level()&&source!=target;
     }
-    static boolean enemy(Mob source,LivingEntity target){
-        return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()))&&source.getSensing().hasLineOfSight(target);
+    static boolean hostile(Mob source,LivingEntity target){
+        return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()));
     }
-    private static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
+    static boolean enemy(Mob source,LivingEntity target){
+        return hostile(source,target)&&source.getSensing().hasLineOfSight(target);
+    }
+    static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
     private static void protectControl(LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+100);}
     static boolean effect(Mob source,LivingEntity target,Holder<MobEffect> effect,int ticks){
         if(!enemy(source,target)||controlled(target)||NativeIllusions.illusion(target))return false;
@@ -93,9 +113,16 @@ public final class NativeSkills {
             default->false;
         };
     }
-    private static boolean eligible(Mob source,LivingEntity target,String profile){
+    private boolean eligible(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||range(profile)<0||source.distanceToSqr(target)>range(profile))return false;
+        if(NativeNeutralGuard.holdsPosition(source))return false;
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
+        if(NativeZombieCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return NativeZombieCaptain.eligible(source,target,CombatWorldData.get(level.getServer()),region);
+        if(NativeHuskCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return NativeHuskCaptain.eligible(source,target,CombatWorldData.get(level.getServer()),region);
+        if(NativeDrownedCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return NativeDrownedCaptain.eligible(source,target,CombatWorldData.get(level.getServer()),region);
         if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
         if(profile.equals("boss_illusion"))return NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)||NativeBosses.id(source).equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility");
         if(NativeBossActions.range(profile)>=0)return NativeBossActions.eligible(source,target,profile);
@@ -117,38 +144,164 @@ public final class NativeSkills {
     }
     public void consider(Mob mob,RoleRegistry registry,int tick){
         if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),20)!=0)return;
-        if(startTick!=tick){startTick=tick;starts=0;}
-        if(starts>=MAX_STARTS_PER_TICK||casts.size()>=MAX_CASTS)return;
+        if(mob instanceof net.minecraft.world.entity.monster.ZombieVillager&&NativeVillagerCaptain.withdrawing(mob))return;
+        if(startTick!=tick){startTick=tick;starts=0;skirmishProbes=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;}
+        if(starts>=MAX_STARTS_PER_TICK||atCapacity())return;
         var n=mob.getPersistentData();
         if(!n.getBoolean(NativeEquipment.DONE)||n.getBoolean(NativeConversion.PENDING)||NativeLegacyImport.blocked(n)||mob.level().getGameTime()<n.getLong(NEXT))return;
         var state=MobState.read(n).orElse(null);if(state==null||!state.species().equals(id(mob)))return;
         var role=registry.species(state.species()).flatMap(s->s.role(state.role())).orElse(null);
         if(role==null||!supports(role.profile())||NativeTactics.movement(role.profile())&&!NativeTactics.supports(state.species(),role.profile())&&!NativeBrainTactics.supports(state.species())&&!NativeDistinctActions.handles(state.species(),role.profile()))return;
+        if(mob instanceof net.minecraft.world.entity.monster.Skeleton skeleton && role.profile().equals("flank")
+                && NativeSkeletonBowSkill.handles(skeleton,role.profile()) && skirmishProbes++>=MAX_STARTS_PER_TICK)return;
+        if(NativeZombieAssault.handles(mob,role.profile())&&assaultProbes++>=MAX_STARTS_PER_TICK)return;
+        if(NativeDrownedAssault.handles(mob,role.profile())&&drownedAssaultProbes++>=MAX_STARTS_PER_TICK)return;
+        if(NativeDrownedControl.handles(mob,role.profile())&&drownedControlProbes++>=MAX_STARTS_PER_TICK)return;
+        if(NativeDrownedBreach.handles(mob,role.profile())&&drownedBreachProbes++>=MAX_STARTS_PER_TICK)return;
         if(begin(mob,select(mob,role.profile()),role.profile(),tick))starts++;
     }
     // The clock argument is server tick, injectable for deterministic GameTest.
     boolean begin(Mob source,LivingEntity target,String profile,int tick){
-        if(casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||source.level().getGameTime()<source.getPersistentData().getLong(NEXT)||!eligible(source,target,profile))return false;
+        var id=source.getUUID();
+        if(atCapacity()||casts.containsKey(id)||professions.containsKey(id)
+                ||source.level().getGameTime()<source.getPersistentData().getLong(NEXT))return false;
+        if(NativeVillagerCaptain.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.ZombieVillager captain
+                &&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeVillagerCaptain.class,
+                    ()->new NativeVillagerCaptain(captain,CombatWorldData.get(level.getServer()),pos->region.test(level,pos)));
+        if(NativeZombieCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level){
+            var squads=CombatWorldData.get(level.getServer());
+            if(!NativeZombieCaptain.eligible(source,target,squads,region))return false;
+            source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeZombieCaptain.COOLDOWN);
+            casts.put(id,new Cast(source,target,profile,tick+NativeZombieCaptain.WINDUP,false));
+            if(source instanceof net.minecraft.world.entity.monster.Zombie zombie)
+                NativeProfessionVisuals.phase(zombie, NativeProfessionVisuals.Phase.ZOMBIE_RALLY);
+            source.swing(InteractionHand.MAIN_HAND,true);
+            particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
+            return true;
+        }
+        if(NativeHuskCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level){
+            var squads=CombatWorldData.get(level.getServer());
+            if(!NativeHuskCaptain.eligible(source,target,squads,region))return false;
+            source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeHuskCaptain.COOLDOWN);
+            casts.put(id,new Cast(source,target,profile,tick+NativeHuskCaptain.WINDUP,false));
+            source.swing(InteractionHand.MAIN_HAND,true);
+            particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
+            return true;
+        }
+        if(NativeDrownedCaptain.handles(source,profile)&&source.level() instanceof ServerLevel level){
+            var squads=CombatWorldData.get(level.getServer());
+            if(!NativeDrownedCaptain.canSignal(source,target,squads,region))return false;
+            source.getPersistentData().putLong(NEXT,source.level().getGameTime()+NativeDrownedCaptain.COOLDOWN);
+            casts.put(id,new Cast(source,target,profile,tick+NativeDrownedCaptain.WINDUP,false));
+            if(source instanceof net.minecraft.world.entity.monster.Drowned drowned)
+                NativeProfessionVisuals.phase(drowned, NativeProfessionVisuals.Phase.CAPTAIN_SIGNAL);
+            source.swing(InteractionHand.MAIN_HAND,true);
+            particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
+            return true;
+        }
+        if(source instanceof net.minecraft.world.entity.monster.Skeleton skeleton && NativeSkeletonBowSkill.handles(skeleton,profile)
+                && source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeSkeletonBowSkill.class,
+                    ()->new NativeSkeletonBowSkill(skeleton,pos->region.test(level,pos)));
+        if(NativeHuskAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeHuskAssault.class,
+                    ()->new NativeHuskAssault(source,pos->region.test(level,pos)));
+        if(NativeDrownedAssault.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.Drowned drowned
+                &&source.level() instanceof ServerLevel level&&drownedAssaultProbes<MAX_STARTS_PER_TICK){
+            drownedAssaultProbes++;
+            return beginProfession(source,target,NativeDrownedAssault.class,
+                    ()->new NativeDrownedAssault(drowned,pos->region.test(level,pos)));
+        }
+        if(NativeDrownedControl.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.Drowned drowned
+                &&source.level() instanceof ServerLevel level&&drownedControlProbes<MAX_STARTS_PER_TICK){
+            drownedControlProbes++;
+            return beginProfession(source,target,NativeDrownedControl.class,
+                    ()->new NativeDrownedControl(drowned,pos->region.test(level,pos)));
+        }
+        if(NativeDrownedBreach.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.Drowned drowned
+                &&source.level() instanceof ServerLevel level&&drownedBreachProbes<MAX_STARTS_PER_TICK){
+            drownedBreachProbes++;
+            return beginProfession(source,target,NativeDrownedBreach.class,
+                    ()->new NativeDrownedBreach(drowned,level,(world,pos)->region.test(world,pos),barricades));
+        }
+        if(NativeHuskControl.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeHuskControl.class,
+                    ()->new NativeHuskControl(source,pos->region.test(level,pos)));
+        if(NativeHuskGuard.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeHuskGuard.class,
+                    ()->new NativeHuskGuard(source,pos->region.test(level,pos)));
+        if(NativeDrownedShield.handles(source,profile)&&source instanceof net.minecraft.world.entity.monster.Drowned drowned
+                &&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeDrownedShield.class,
+                    ()->new NativeDrownedShield(drowned,pos->region.test(level,pos)));
+        if(NativeZombieAssault.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeZombieAssault.class,
+                    ()->new NativeZombieAssault(source,pos->region.test(level,pos)));
+        if(NativeZombieControl.handles(source,profile))
+            return beginProfession(source,target,NativeZombieControl.class,()->new NativeZombieControl(source));
+        if(NativeZombieGuard.handles(source,profile)&&source.level() instanceof ServerLevel level)
+            return beginProfession(source,target,NativeZombieGuard.class,
+                    ()->new NativeZombieGuard(source,(world,pos)->region.test(world,pos)));
+        if(NativeHuskBreach.handles(source,profile)&&source.level() instanceof ServerLevel level&&breachProbes<MAX_STARTS_PER_TICK){
+            breachProbes++;
+            if(beginProfession(source,target,NativeHuskBreach.class,()->new NativeHuskBreach(source,level,region,barricades)))return true;
+        }
+        if(NativeZombieBreach.handles(source,profile)&&source.level() instanceof ServerLevel level&&breachProbes<MAX_STARTS_PER_TICK){
+            breachProbes++;
+            if(beginProfession(source,target,NativeZombieBreach.class,()->new NativeZombieBreach(source,level,region,barricades)))return true;
+        }
+        if(!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NEXT,source.level().getGameTime()+200);
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+20,false));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
         return true;
     }
+    private boolean atCapacity(){return casts.size()+professions.size()>=MAX_CASTS;}
+    private <G extends NativeProfessionGoal> boolean beginProfession(Mob source,LivingEntity target,Class<G> type,Supplier<G> create){
+        var goal=source.goalSelector.getAvailableGoals().stream().map(g->g.getGoal())
+                .filter(type::isInstance).map(type::cast).findFirst().orElse(null);
+        boolean install=goal==null;
+        if(install)goal=create.get();
+        if(!goal.offer(target))return false;
+        if(install)source.goalSelector.addGoal(1,goal);
+        source.getPersistentData().putLong(NEXT,source.level().getGameTime()+goal.cooldown());
+        professions.put(source.getUUID(),goal);
+        return true;
+    }
     boolean beginBoss(Mob source,LivingEntity target,String profile,int tick){
-        if(!NativeBosses.enabled()||!NativeBosses.recognized(id(source))||casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||
+        if(!NativeBosses.enabled()||!NativeBosses.recognized(id(source))||atCapacity()||casts.containsKey(source.getUUID())||professions.containsKey(source.getUUID())||
             source.level().getGameTime()<source.getPersistentData().getLong(NativeBosses.NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+300);
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+30,true));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);return true;
     }
-    public void interrupt(LivingEntity e){casts.remove(e.getUUID());}
+    public void interrupt(LivingEntity e){
+        clearSignalPose(casts.remove(e.getUUID()));
+        var profession=professions.get(e.getUUID());
+        if(profession!=null)profession.interrupt();
+    }
+    private static void clearSignalPose(Cast cast){
+        if(cast!=null && cast.source() instanceof net.minecraft.world.entity.monster.Zombie drowned
+                                && (NativeProfessionVisuals.state(drowned).phase()==NativeProfessionVisuals.Phase.CAPTAIN_SIGNAL
+                || NativeProfessionVisuals.state(drowned).phase()==NativeProfessionVisuals.Phase.ZOMBIE_RALLY))
+            NativeProfessionVisuals.phase(drowned, NativeProfessionVisuals.Phase.IDLE);
+    }
+    void shieldBlock(LivingShieldBlockEvent event){
+        var profession=professions.get(event.getEntity().getUUID());
+        if(profession instanceof NativeHuskGuard guard)guard.onShieldBlock(event);
+        if(profession instanceof NativeDrownedShield guard)guard.onShieldBlock(event);
+    }
     public void leave(LivingEntity e){
         interrupt(e);zones.removeIf(z->z.source()==e||z.target()==e);
+        var profession=professions.remove(e.getUUID());if(profession!=null)profession.stop();
         Mob guard=guards.remove(e.getUUID());if(guard!=null)releaseGuard(guard);
     }
     public void clear(){
+        professions.values().forEach(NativeProfessionGoal::stop);
+        professions.clear();
         guards.values().forEach(NativeSkills::releaseGuard);
-        guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;startTick=Integer.MIN_VALUE;
+        guards.clear();casts.values().forEach(NativeSkills::clearSignalPose);casts.clear();zones.clear();illusions.clear();starts=0;skirmishProbes=0;assaultProbes=0;drownedAssaultProbes=0;drownedControlProbes=0;drownedBreachProbes=0;breachProbes=0;startTick=Integer.MIN_VALUE;
     }
     private static void releaseGuard(Mob mob){
         if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();
@@ -157,13 +310,23 @@ public final class NativeSkills {
     public void recoverGuard(Mob mob){if(mob.getPersistentData().getLong(GUARD)>0)releaseGuard(mob);}
     public void tick(int tick){
         illusions.tick();
+        professions.values().removeIf(profession->!profession.active());
         var it=casts.values().iterator();
         while(it.hasNext()){
             var c=it.next();
-            if(c.boss()&&!NativeBosses.enabled()||!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();continue;}
+            if(c.boss()&&!NativeBosses.enabled()||!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();clearSignalPose(c);continue;}
+            if(NativeZombieCaptain.handles(c.source(),c.profile())&&tick<c.due()
+                    &&Math.floorMod(tick-(c.due()-NativeZombieCaptain.WINDUP),6)==0)
+                c.source().swing(InteractionHand.MAIN_HAND,true);
+            if(NativeHuskCaptain.handles(c.source(),c.profile())&&tick<c.due()
+                    &&Math.floorMod(tick-(c.due()-NativeHuskCaptain.WINDUP),5)==0)
+                c.source().swing(InteractionHand.MAIN_HAND,true);
+            if(NativeDrownedCaptain.handles(c.source(),c.profile())&&tick<c.due()
+                    &&Math.floorMod(tick-(c.due()-NativeDrownedCaptain.WINDUP),6)==0)
+                c.source().swing(InteractionHand.MAIN_HAND,true);
             if(tick<c.due())continue;
             it.remove();
-            try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}
+            clearSignalPose(c);try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}
         }
         var g=guards.values().iterator();
         while(g.hasNext()){
@@ -208,6 +371,18 @@ public final class NativeSkills {
         }
         if(profile.equals("boss_illusion")){illusions.create(m,t);return;}
         if(NativeBossActions.range(profile)>=0){NativeBossActions.execute(m,t,profile);return;}
+        if(NativeZombieCaptain.handles(m,profile)&&m.level() instanceof ServerLevel level){
+            NativeZombieCaptain.execute(m,t,CombatWorldData.get(level.getServer()),region);
+            return;
+        }
+        if(NativeHuskCaptain.handles(m,profile)&&m.level() instanceof ServerLevel level){
+            NativeHuskCaptain.execute(m,t,CombatWorldData.get(level.getServer()),region);
+            return;
+        }
+        if(NativeDrownedCaptain.handles(m,profile)&&m.level() instanceof ServerLevel level){
+            NativeDrownedCaptain.execute(m,t,CombatWorldData.get(level.getServer()),region);
+            return;
+        }
         if(NativeTactics.command(profile)){NativeTactics.issue(m,t,profile);return;}
         if(profile.equals("decoy"))illusions.create(m,t);
         if(NativeDistinctActions.handles(id(m),profile)){NativeDistinctActions.execute(m,t,profile);return;}

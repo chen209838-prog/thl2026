@@ -63,7 +63,16 @@ public final class NativeSquads {
         if(level.dimension().equals(Level.OVERWORLD)&&Math.floorMod(level.getDayTime(),24000)<12000)return false;
         int nearby=level.getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(48),m->m!=captain&&m.getPersistentData().getBoolean(LIVE)).size();
         if(nearby>=2)return false; // two existing captains block a third
-        return assembleAt(captain,state,species,data,spots(captain,species.slots().size()));
+        if(assembleAt(captain,state,species,data,spots(captain,species.seats().size())))return true;
+        // A captain without safe spawn positions can still muster existing units.
+        if(!captain.isAlive()||species.seats().isEmpty()||data.hasSquad(captain.getUUID())||!data.open(captain.getUUID()))return false;
+        activate(captain,state);
+        return true;
+    }
+    private static void activate(Mob captain,MobState state){
+        new MobState(state.species(),state.role(),state.stage(),state.tier(),Optional.of(captain.getUUID()),false)
+                .write(captain.getPersistentData());
+        captain.getPersistentData().putBoolean(LIVE,true);
     }
     static boolean assembleAt(Mob captain,MobState state,RoleRegistry.Species species,CombatWorldData data,List<BlockPos> positions){
         var level=(ServerLevel)captain.level();return assembleChecked(captain,state,species,data,positions,p->withinRegion(level,p));
@@ -71,8 +80,8 @@ public final class NativeSquads {
     // Package-private region predicate is an explicit test seam; physical and budget checks are always enforced.
     static boolean assembleChecked(Mob captain,MobState state,RoleRegistry.Species species,CombatWorldData data,List<BlockPos> positions,Predicate<BlockPos> region){
         if(!supports(state.species())||state.extra()||!state.role().equals(species.leader())||species.leader().isEmpty()||captain.isBaby())return false;
-        var level=(ServerLevel)captain.level();var slots=species.slots();UUID leader=captain.getUUID();
-        if(captain.getPersistentData().getBoolean(LIVE)||slots.isEmpty()||positions.size()!=slots.size()||new HashSet<>(positions).size()!=positions.size()||data.hasSquad(leader)||data.memberCount()+slots.size()>64)return false;
+        var level=(ServerLevel)captain.level();var seats=species.seats();var slots=List.copyOf(seats.keySet());UUID leader=captain.getUUID();
+        if(captain.getPersistentData().getBoolean(LIVE)||slots.isEmpty()||positions.size()!=slots.size()||new HashSet<>(positions).size()!=positions.size()||data.hasSquad(leader)||data.memberCount()+slots.size()>CombatWorldData.MAX_MEMBERS)return false;
         for(var pos:positions){
             if(!region.test(pos))return false;
             String failure=placementFailure(captain,pos);
@@ -86,9 +95,11 @@ public final class NativeSquads {
                 created.add(member);var p=positions.get(i);
                 member.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,captain.getYRot(),0);
                 if(!level.noCollision(member))throw new IllegalStateException("collision");
-                var role=slots.get(i);var memberState=new MobState(state.species(),role,state.stage(),state.tier(),Optional.of(leader),true);
+                String seat=slots.get(i),role=seats.get(seat);
+                var memberState=new MobState(state.species(),role,state.stage(),state.tier(),Optional.of(leader),true);
                 memberState.write(member.getPersistentData());
-                if(!data.claim(leader,role,member.getUUID(),Set.copyOf(slots)))throw new IllegalStateException("reservation");
+                member.getPersistentData().putString(NativeConversion.BUDGET_ROLE,seat);
+                if(!data.claim(leader,seat,member.getUUID(),seats.keySet()))throw new IllegalStateException("reservation");
                 EventHooks.finalizeMobSpawn(member,level,level.getCurrentDifficultyAt(p),MobSpawnType.MOB_SUMMONED,null);
                 if(member instanceof Zombie z)z.setBaby(false);
                 if(member.isBaby())throw new IllegalStateException("baby squad member");
@@ -96,9 +107,8 @@ public final class NativeSquads {
                 NativeEquipment.applyOnce(member,memberState,species);
                 if(!level.addFreshEntity(member))throw new IllegalStateException("join cancelled");
             }
-            new MobState(state.species(),state.role(),state.stage(),state.tier(),Optional.of(leader),false).write(captain.getPersistentData());
+            activate(captain,state);
             for(var member:created)SquadGoals.install(member,data,species);
-            captain.getPersistentData().putBoolean(LIVE,true);
             return true;
         }catch(RuntimeException e){
             for(var m:created)try{if(!m.isRemoved())m.discard();}catch(RuntimeException cleanup){LOGGER.warn("TLN rollback cleanup: {}",cleanup.toString());}

@@ -1,3 +1,5 @@
-# Next task
+# 下一轮唯一优先目标
 
-Verify guard target radius CI, then implement persistent independent escort seats (two guards) without changing permanent role ownership or duplicating equipment. Inspect CombatWorldData, NativeSquads, MobState and conversion/death hooks first.
+## 骷髅战术独立技能
+
+实装有明确触发条件、真实箭矢和限时标记效果的战术射击，并验证队伍与敌友规则。

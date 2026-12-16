@@ -31,14 +31,15 @@ public final class NativeBrainTactics {
             (!profile.equals("cover")||NativeTactics.hasAssaultPartner(mob,target));
     }
     static void formation(Mob mob,RoleRegistry.Species species,CombatWorldData data){
-        if(!supports(species.id())||target(mob)!=null||mob.isPassenger()||mob.isVehicle()||mob.isInWater())return;
+        if(!supports(species.id())||NativeBrainGuards.equipped(mob,species)||target(mob)!=null||mob.isPassenger()||mob.isVehicle()||mob.isInWater())return;
         var brain=mob.getBrain();
         if(!brain.checkMemory(MemoryModuleType.WALK_TARGET,MemoryStatus.VALUE_ABSENT)||brain.checkMemory(MemoryModuleType.AVOID_TARGET,MemoryStatus.VALUE_PRESENT))return;
         var captain=SquadGoals.leader(mob,data,species);
         if(captain==null||target(captain)!=null||captain.isInWater())return;
         var s=MobState.read(mob.getPersistentData()).orElse(null);if(s==null)return;
         var role=species.role(s.role()).orElse(null);if(role==null)return;
-        var level=(ServerLevel)mob.level();var at=captain.position().add(SquadGoals.offset(role.tactic(),captain.getYRot()));
+        var level=(ServerLevel)mob.level();
+        var at=captain.position().add(SquadGoals.offset(role.tactic(),captain.getYRot(),NativeConversion.budgetRole(mob,s)));
         if(mob.distanceToSqr(at)<9)return;
         for(int dy:new int[]{0,-1,1}){
             var pos=BlockPos.containing(at.x,at.y+dy,at.z);

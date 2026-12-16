@@ -1,5 +1,9 @@
 # Remote source and cloud build status
 
+## 2026-12-05 原生战地征召
+
+原生实验模式已接入按缺口补员、双重装近卫席位、持久化征召记录和退役回退。迁移与验证见 [本轮开发与测试记录](neoforge/NATIVE_FIELD_RECRUITMENT.md)。
+
 ## Source import (alpha.6)
 Commit 138492f3466491646015afc1b3c154a1c12caecd imports all 27 files from the local alpha.6 snapshot, verified against exact Git blob hashes. All 14 remote-only files at the prior main commit were preserved. The current complete KubeJS source, all six regression scripts, changelogs and release gate are now available on main. Prior status documents and README sections that describe missing source imports are historical.
 

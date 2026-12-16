@@ -68,6 +68,80 @@ jobs:
           grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
           grep -Fx 'dev/tln/ci/CombatBootstrap.class' jar-contents.txt
           grep -Fx 'tln_combat_ci/roles.json' jar-contents.txt
+          grep -Fx 'tln_combat_ci.mixins.json' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/drowned_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/drowned_assault.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/drowned_control.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/drowned_breach.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/drowned_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_assault.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_control.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_breach.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/husk_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/husk_assault.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/husk_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/husk_control.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/husk_breach.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/skeleton_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/skeleton_sniper.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/skeleton_suppress.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/skeleton_skirmish.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/skeleton_tactical.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/stray_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/stray_sniper.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/stray_suppress.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/stray_skirmish.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/stray_tactical.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/bogged_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/bogged_sniper.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/bogged_suppress.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/bogged_skirmish.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/bogged_tactical.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/wither_skeleton_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/wither_skeleton_knight.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/wither_skeleton_lancer.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/wither_skeleton_soul.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/wither_skeleton_curse.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_villager_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_villager_assault.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_villager_control.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_villager_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombie_villager_breach.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombified_piglin_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombified_piglin_revenge.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombified_piglin_blood.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombified_piglin_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/zombified_piglin_hunter.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_assault.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_crossbow.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_heavy.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_hunter.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_brute_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_brute_berserker.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_brute_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_brute_breaker.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/piglin_brute_executioner.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/pillager_captain.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/pillager_marksman.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/pillager_gunner.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/pillager_demolition.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/pillager_scout.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_berserker.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_heavy.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_executioner.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_engineer.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/vindicator_guard.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_summoner.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_earth.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_illusion.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_seal.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/evoker_ward.png' jar-contents.txt
+          grep -Fx 'assets/tln_combat_ci/textures/entity/role/drowned_armor_insignia.png' jar-contents.txt
+          grep -Fx 'dev/tln/ci/client/DrownedProfessionClient.class' jar-contents.txt
+          grep -Fx 'data/tln_combat_ci/tags/block/breachable_barricades.json' jar-contents.txt
           sha256sum "$jarfile" > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Run real headless NeoForge GameTests
@@ -81,12 +155,112 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativePersistence' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeEquipment' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSquad' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeRecruitment' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeRecruitmentLifecycle' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeCommanderDeathObserve' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeCommanderDeathUnload' gametest-output.log
+          grep -E 'TLN_GAMETEST_PASS nativeRecruitmentSignal$' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeRecruitmentSignalCancellation' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSquadGoals' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeGuardIntercept' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeGuardFormation' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativePiglinGuardBrain' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativePiglinBruteGuardBrain' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedGuardFormation' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedGuardIntercept' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedShieldBash' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedShieldRearDamage' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedShieldWaterRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedGuardVisualSnapshot' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeSkeletonUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeStrayUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeBoggedUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeWitherSkeletonUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieVillagerUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombifiedPiglinUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativePiglinUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativePiglinBruteUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativePillagerUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVindicatorUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeEvokerUniforms' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeSkeletonSniper' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeSkeletonSuppression' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeSkeletonSkirmish' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeSpiderColors' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedAssaultVisualSnapshot' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainWithdrawal' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainBoundaries' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeVillagerCaptainCuring' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombifiedPiglinGuardNeutral' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombifiedPiglinGuardReturn' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeConversion' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkillCasting' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeSkillZoneAndSupport' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieGuardShieldBlock' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieGuardRulesAndRecovery' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieCaptainRally' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieCaptainInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainSandSignal' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainMemberBoundary' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskCaptainInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainTidalSignal' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainWaterBoundary' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainUnreachableSquad' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedCaptainInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedAssaultTidalCharge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedAssaultWaterRulesAndInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedAssaultDodge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedControlChainJab' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedControlWaterAndAllyRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedControlOcclusionAndDodge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedControlWall' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedControlInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultSweep' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultRulesAndInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultDodge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskAssaultTargetLoss' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlSandBind' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlRulesAndInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlDodge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskControlTargetLoss' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardParryRiposte' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardRulesAndAlly' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardDirectionalBlock' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskGuardTargetLoss' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeOrders' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeManeuver' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultCharge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieAssaultDodge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlHit' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlDodge' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlCover' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlWall' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlGap' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlIce' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieControlLegacyPull' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachOpening' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachProtection' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachReplacement' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeZombieBreachDetour' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachOpening' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachProtection' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachReplacement' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeHuskBreachDetour' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachOpening' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachProtection' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachDetour' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachRules' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachInterrupt' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeDrownedBreachDamageInterrupt' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeWaterVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeAirVolume' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeBossPhases' gametest-output.log
