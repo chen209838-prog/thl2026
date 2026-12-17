@@ -197,16 +197,50 @@ public final class NativeSpecialTests {
         var siegeMob=h.spawnWithNoFreeWill(EntityType.RAVAGER,new BlockPos(6,1,3));
         var siegeTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,9));
         siegeMob.setTarget(siegeTarget);
-        h.runAfterDelay(2,()->{
-            // shock raises the native stunned event; vanilla aiStep then owns the private roar and its
-            // native strong knockback. The module writes no damage, knockback or attribute itself.
-            h.assertTrue(NativeDistinctActions.execute(shock,prey,"repel"),"shock unleashes the roar");
-            h.assertTrue(shock.getStunnedTick()==40,"native roar windup raised");
-            h.assertTrue(!NativeDistinctActions.eligible(shock,prey,"repel"),"no second roar while roaring");
-            // ram/siege each issue their own approach; each needs a fresh ravager since one offer busies the MOVE goal.
-            h.assertTrue(NativeDistinctActions.execute(ramMob,ramTarget,"advance"),"ram charges");
-            h.assertTrue(NativeDistinctActions.execute(siegeMob,siegeTarget,"breach"),"siege breaches");
-            h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRavagerRoles");
-        });
+        // Everything runs in the test's own tick, like the creeper test: batching other structures can
+        // rewrite the shared floor during a runAfterDelay window, which made the collision-checked
+        // approach flap. Same-tick execution keeps the dig/floor and the request consistent.
+        // shock raises the native stunned event; vanilla aiStep then owns the private roar and its
+        // native strong knockback. The module writes no damage, knockback or attribute itself.
+        h.assertTrue(NativeDistinctActions.execute(shock,prey,"repel"),"shock unleashes the roar");
+        h.assertTrue(shock.getStunnedTick()==40,"native roar windup raised");
+        h.assertTrue(!NativeDistinctActions.eligible(shock,prey,"repel"),"no second roar while roaring");
+        // ram/siege each issue their own approach; each needs a fresh ravager since one offer busies the MOVE goal.
+        h.assertTrue(NativeDistinctActions.execute(ramMob,ramTarget,"advance"),"ram charges");
+        h.assertTrue(NativeDistinctActions.execute(siegeMob,siegeTarget,"breach"),"siege breaches");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRavagerRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativePillagerRoles(GameTestHelper h){
+        // The pillagers' three mobile roles must be independent, not one shared withdrawal.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:pillager","retreat"),"marksman routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:pillager","cover"),"gunner routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:pillager","flank"),"scout routed");
+        var delta=new Vec3(0,0,6);
+        var marksman=NativeDistinctActions.pillagerApproach("retreat",delta,1);
+        var gunner=NativeDistinctActions.pillagerApproach("cover",delta,1);
+        var scout=NativeDistinctActions.pillagerApproach("flank",delta,1);
+        h.assertTrue(marksman!=null&&gunner!=null&&scout!=null,"role approaches");
+        h.assertTrue(marksman.distanceToSqr(gunner)>1&&gunner.distanceToSqr(scout)>1&&marksman.distanceToSqr(scout)>1,"approach geometries differ");
+        h.assertTrue(NativeDistinctActions.pillagerApproach("retreat",Vec3.ZERO,1)==null,"no approach when coincident");
+        h.assertTrue(NativeDistinctActions.pillagerHoldsCharge("retreat")&&NativeDistinctActions.pillagerHoldsCharge("flank"),"marksman/scout hold the charge");
+        h.assertTrue(!NativeDistinctActions.pillagerHoldsCharge("cover"),"gunner leaves the charge to vanilla");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
+        var marksmanMob=h.spawnWithNoFreeWill(EntityType.PILLAGER,new BlockPos(3,1,5));
+        var marksmanTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,2));
+        marksmanMob.setTarget(marksmanTarget);
+        var scoutMob=h.spawnWithNoFreeWill(EntityType.PILLAGER,new BlockPos(6,1,5));
+        var scoutTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,2));
+        scoutMob.setTarget(scoutTarget);
+        // Each role issues its own relocation and keeps the native crossbow charge held while it moves;
+        // vanilla RangedCrossbowAttackGoal still owns the actual bolt. No projectile is spawned and no
+        // damage or attribute is written by this module. Runs in the test's own tick, like the creeper
+        // test, so a neighbouring structure cannot rewrite the shared floor mid-check.
+        h.assertTrue(NativeDistinctActions.execute(marksmanMob,marksmanTarget,"retreat"),"marksman withdraws");
+        h.assertTrue(marksmanMob.isChargingCrossbow(),"native crossbow charge held on the marksman");
+        h.assertTrue(NativeDistinctActions.execute(scoutMob,scoutTarget,"flank"),"scout flanks");
+        h.assertTrue(scoutMob.isChargingCrossbow(),"native crossbow charge held on the scout");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativePillagerRoles");
     }
 }

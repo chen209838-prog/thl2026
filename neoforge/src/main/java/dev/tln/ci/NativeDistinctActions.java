@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -28,6 +29,7 @@ public final class NativeDistinctActions {
     private static final Set<String> CREEPER_PROFILES=Set.of("native_charge","native_siege","native_ambush");
     private static final Set<String> MAGMA_PROFILES=Set.of("advance","flank");
     private static final Set<String> RAVAGER_PROFILES=Set.of("advance","breach","cover","repel","protect");
+    private static final Set<String> PILLAGER_PROFILES=Set.of("retreat","cover","flank");
     // Vanilla SwellGoal engages its fuse within 3 blocks; outside that the creeper keeps its distance.
     private static final double DETONATE_SQR=9.0;
     private NativeDistinctActions(){}
@@ -125,6 +127,31 @@ public final class NativeDistinctActions {
         ravager.handleEntityEvent((byte)39);
         return true;
     }
+    // The pillagers' three mobile roles each break contact their own way instead of sharing one
+    // retreat: the marksman falls straight back down the firing lane, the gunner sidesteps into cover,
+    // the scout circles out onto a flank. Pure geometry so tests can assert the three lines differ; the
+    // native charge flag the roles hold is the same field vanilla RangedCrossbowAttackGoal drives, and
+    // this module never spawns a projectile, writes arrow damage or changes an attribute.
+    static Vec3 pillagerApproach(String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len;
+        return switch(profile){
+            case "retreat"->new Vec3(-fx*4,0,-fz*4);
+            case "cover"->new Vec3(-fz*3*side,0,fx*3*side);
+            case "flank"->new Vec3(fx*2-fz*3*side,0,fz*2+fx*3*side);
+            default->null;
+        };
+    }
+    // Each role runs its own MOVE primitive, so the relocation is a distinct goal request rather than a
+    // shared withdrawal.
+    static String pillagerMove(String profile){
+        return switch(profile){case "retreat"->"retreat";case "cover"->"cover";case "flank"->"flank";default->"";};
+    }
+    // The marksman keeps the crossbow drawn while withdrawing and the scout keeps it drawn while
+    // circling; the gunner lets vanilla own its own charge cadence. The flag written is the same one
+    // vanilla RangedCrossbowAttackGoal toggles, so the native shot stays authoritative.
+    static boolean pillagerHoldsCharge(String profile){return profile.equals("retreat")||profile.equals("flank");}
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
     static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
@@ -167,6 +194,7 @@ public final class NativeDistinctActions {
         return species.equals("minecraft:creeper")&&CREEPER_PROFILES.contains(profile)||
             species.equals("minecraft:magma_cube")&&MAGMA_PROFILES.contains(profile)||
             species.equals("minecraft:ravager")&&RAVAGER_PROFILES.contains(profile)||
+            species.equals("minecraft:pillager")&&PILLAGER_PROFILES.contains(profile)||
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
@@ -196,6 +224,15 @@ public final class NativeDistinctActions {
             return NativeTactics.requestRoute(creeper,target,creeperMove(profile),at);
         }
         if(mob instanceof MagmaCube){return magmaHop((MagmaCube)mob,target,profile,level,p->NativeSquads.withinRegion(level,p));}
+        if(mob instanceof Pillager p){
+            // The three mobile roles each relocate along their own line; the marksman/scout keep the
+            // native crossbow charge held while they reposition and the gunner leaves it to vanilla.
+            // No projectile is spawned and no damage or attribute is written here.
+            var at=pillagerApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+            if(at==null)return false;
+            if(pillagerHoldsCharge(profile)&&!p.isChargingCrossbow())p.setChargingCrossbow(true);
+            return NativeTactics.requestRoute(p,target,pillagerMove(profile),p.position().add(at));
+        }
         if(mob instanceof Shulker)return shulkerAnchor((Shulker)mob,target);
         if(mob instanceof Ravager r){
             // shock plants and raises the native roar; the four movement roles each run their own

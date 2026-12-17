@@ -65,10 +65,10 @@
 | minecraft:enderman | 守卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:enderman | 放逐 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:pillager | 指挥官 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:pillager | 神射手 | `retreat` | 通用技能原型；非完整职业技能 |
-| minecraft:pillager | 火力手 | `cover` | 通用技能原型；非完整职业技能 |
+| minecraft:pillager | 神射手 | `retreat` | 独立撤离：`retreat` 沿射击线直退并握持原生弩装填；原生箭矢/伤害权威，未实机 |
+| minecraft:pillager | 火力手 | `cover` | 独立掩体：`cover` 侧移入掩体，装填节奏交原生；原生箭矢/伤害权威，未实机 |
 | minecraft:pillager | 爆破手 | `mark` | 通用技能原型；非完整职业技能 |
-| minecraft:pillager | 侦察兵 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:pillager | 侦察兵 | `flank` | 独立侧翼：`flank` 迂回侧翼并握持原生弩装填；原生箭矢/伤害权威，未实机 |
 | minecraft:vindicator | 狂战士 | `advance` | 通用技能原型；非完整职业技能 |
 | minecraft:vindicator | 重装兵 | `shield` | 已有盾牌格挡原型 |
 | minecraft:vindicator | 处决者 | `flank` | 通用技能原型；非完整职业技能 |
