@@ -22,8 +22,34 @@ public final class SquadGoals {
         var cs=MobState.read(captain.getPersistentData()).orElse(null);
         return cs!=null&&!cs.extra()&&cs.species().equals(species.id())&&cs.role().equals(species.leader())&&captain.getPersistentData().getBoolean(NativeSquads.LIVE)?captain:null;
     }
+    // The guard protection radius used to be one fixed 6-block / 3-rise box for every captain, so a
+    // ravager's escort guarded exactly as far as a spider's. Each captain species now protects its own
+    // volume — the heavy beasts (ravager, hoglin, zoglin) and the deep guardian hold the widest ring,
+    // the mid captains (skeleton/stray/bogged, piglin/brute, witch/pillager, evoker, wither skeleton)
+    // a touch wider than the 6-block baseline, and the low crawlers (spider/cave_spider) tuck in
+    // closest — while the vertical rise scales with the species' bulk. Pure mapping so a test can
+    // assert the species differ; the same poached-target guard read only and no attribute is written.
+    record Guard(double radius,double rise){}
+    static Guard guard(String species){
+        double radius=switch(species){
+            case "minecraft:ravager"->9.0;
+            case "minecraft:hoglin","minecraft:zoglin","minecraft:guardian"->8.0;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->7.0;
+            case "minecraft:piglin","minecraft:piglin_brute"->7.0;
+            case "minecraft:witch","minecraft:pillager","minecraft:evoker","minecraft:wither_skeleton"->7.0;
+            case "minecraft:spider","minecraft:cave_spider"->5.0;
+            default->6.0;
+        };
+        double rise=switch(species){
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin","minecraft:guardian"->4.0;
+            case "minecraft:spider","minecraft:cave_spider"->2.0;
+            default->3.0;
+        };
+        return new Guard(radius,rise);
+    }
     static boolean withinGuardRadius(Mob captain,LivingEntity target){
-        return captain.distanceToSqr(target)<=36 && Math.abs(captain.getY()-target.getY())<=3;
+        var guard=guard(NativeBosses.id(captain));
+        return captain.distanceToSqr(target)<=guard.radius()*guard.radius()&&Math.abs(captain.getY()-target.getY())<=guard.rise();
     }
     /**
      * Fixed escort seat index for a role, derived purely from the species registry so it is identical

@@ -42,6 +42,12 @@ public final class SquadGoalTests {
         h.assertTrue(!SquadGoals.withinGuardRadius(captain,target),"guard rejects vertical separation");
         target.setPos(captain.getX()+6,captain.getY(),captain.getZ());
         h.assertTrue(SquadGoals.withinGuardRadius(captain,target),"guard radius inclusive");
+        // The guard protection radius used to be one fixed 6-block box for every captain; each species
+        // now guards its own volume. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(SquadGoals.guard("minecraft:ravager").radius()>SquadGoals.guard("minecraft:zombie").radius(),"the ravager guards wider than the baseline");
+        h.assertTrue(SquadGoals.guard("minecraft:spider").radius()<SquadGoals.guard("minecraft:zombie").radius(),"the spider guards closer than the baseline");
+        h.assertTrue(SquadGoals.guard("minecraft:spider").rise()<SquadGoals.guard("minecraft:ravager").rise(),"the vertical rise is per species");
+        h.assertTrue(SquadGoals.guard("minecraft:zombie").radius()==6.0&&SquadGoals.guard("minecraft:zombie").rise()==3.0,"a species without its own guard keeps the baseline");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");

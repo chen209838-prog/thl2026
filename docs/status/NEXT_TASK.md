@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Forty-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Forty-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -158,6 +158,10 @@ is species-flavoured too — the shared `advance`/`flank`/`cover` step used to b
 every moving species, now a pure `line(species,profile)` mapping scales the profile's base geometry
 per species (the ravager charges furthest and narrowest, the creeper rushes and tucks in, the spiders
 skitter widest, the skeleton family holds back and flares out, the evoker keeps its distance and the
-vindicator edges wide) on the same MOVE Goal primitive (`nativeManeuver`). Remaining
+vindicator edges wide) on the same MOVE Goal primitive (`nativeManeuver`); and the guard protection
+volume is species-flavoured too — the fixed 6-block / 3-rise box every captain shared is now a pure
+`guard(species)` mapping (heavy beasts guard widest and highest, the mid captains a touch wider than
+baseline, the crawlers closest and lowest, unknown species on the baseline) read by `withinGuardRadius`
+(`nativeSquadGoals`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
