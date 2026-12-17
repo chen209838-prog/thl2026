@@ -35,7 +35,7 @@ public final class NativeDistinctActions {
     private static final Set<String> RANGED_SPECIES=Set.of("minecraft:skeleton","minecraft:stray","minecraft:bogged");
     private static final Set<String> RANGED_PROFILES=Set.of("retreat","cover","flank");
     private static final Set<String> ZPIGLIN_SPECIES=Set.of("minecraft:zombified_piglin");
-    private static final Set<String> ZPIGLIN_PROFILES=Set.of("advance","flank");
+    private static final Set<String> ZPIGLIN_PROFILES=Set.of("advance","flank","hunter_flank");
     private static final Set<String> INFANTRY_SPECIES=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager");
     private static final Set<String> INFANTRY_PROFILES=Set.of("advance","dust_advance","breach");
     private static final Set<String> SPIDER_SPECIES=Set.of("minecraft:spider","minecraft:cave_spider");
@@ -219,13 +219,17 @@ public final class NativeDistinctActions {
         return switch(profile){
             case "advance"->new Vec3(fx*3,0,fz*3);
             case "flank"->new Vec3(fx*1-fz*4*side,0,fz*1+fx*4*side);
+            // The soul-hunter used to reuse the revenge role's identical wide flank. It now drives
+            // forward on a tighter lateral of its own. Pure geometry; native melee/fire immunity and
+            // anger stay authoritative.
+            case "hunter_flank"->new Vec3(fx*3-fz*2*side,0,fz*3+fx*2*side);
             default->null;
         };
     }
     // Each role runs its own MOVE primitive, so the closure is a distinct goal request rather than a
     // shared charge.
     static String zombifiedPiglinMove(String profile){
-        return switch(profile){case "advance"->"advance";case "flank"->"flank";default->"";};
+        return switch(profile){case "advance"->"advance";case "flank"->"flank";case "hunter_flank"->"flank";default->"";};
     }
     // The undead infantry's three roles used to collapse onto one forward step; now the assault
     // charges straight into melee, the husk's dust assault (dust_advance) swirls wide, and the breach

@@ -118,7 +118,7 @@
 | minecraft:hoglin | 冲撞 | `advance` | 独立直冲：按疣猪兽触及距离直冲（reach 6.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:hoglin | 狂暴 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
 | minecraft:hoglin | 护幼 | `protect` | 独立钉身：疣猪兽专属钉身（缓慢 70t + 远离击退 0.34，最重），仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:hoglin | 伏击 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
+| minecraft:hoglin | 伏击 | `ambush_flank` | 独立伏击：按疣猪兽触及距离更紧贴近切（前 1 侧 8.5）；原生近战权威，未实机 |
 | minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 围堵 | `repel` | 独立控制：岩浆怪专属推离——原生缓慢 26t + 远离击退 0.60（快而重），仅用原生缓慢+击退、不写伤害，未实机 |
@@ -128,12 +128,12 @@
 | minecraft:zoglin | 破阵 | `advance` | 独立直冲：按僵尸疣猪兽触及距离直冲（reach 8，最远）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:zoglin | 狂乱 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
 | minecraft:zoglin | 震荡 | `repel` | 独立控制：僵尸疣猪兽专属推离——原生缓慢 30t + 远离击退 0.72（最重），仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:zoglin | 猎杀 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
+| minecraft:zoglin | 猎杀 | `hunter_flank` | 独立猎杀：按僵尸疣猪兽触及距离更长更宽横扫（前 3 侧 7）；原生近战权威，未实机 |
 | minecraft:zombified_piglin | 亡灵队长 | `rally` | 独立号令：舰长专属集结（16 格 / 81t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zombified_piglin | 复仇者 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
 | minecraft:zombified_piglin | 血刃战士 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
 | minecraft:zombified_piglin | 不死禁卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
-| minecraft:zombified_piglin | 灵魂猎手 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
+| minecraft:zombified_piglin | 灵魂猎手 | `hunter_flank` | 独立猎杀：`hunter_flank` 更长更宽横扫（前 3 侧 2）；原生近战/伤害权威，未实机 |
 | minecraft:guardian | 队长 | `rally` | 独立号令：舰长专属集结（17 格 / 85t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:guardian | 狙击 | `water_retreat` | 独立水中后撤：后撤最远（前向×2），走原生游泳控制，未实机 |
 | minecraft:guardian | 压制 | `water_cover` | 独立水中掩体：最深侧移（侧移×2），走原生游泳控制，未实机 |

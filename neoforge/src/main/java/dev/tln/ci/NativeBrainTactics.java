@@ -73,6 +73,12 @@ public final class NativeBrainTactics {
             case "decoy"->new Vec3(-fx*Math.max(1,reach-1),0,-fz*Math.max(1,reach-1));
             case "cover"->new Vec3(-fz*reach*side,0,fx*reach*side);
             case "flank"->new Vec3(fx*2-fz*reach*side,0,fz*2+fx*reach*side);
+            // The hoglin's ambush and the zoglin's hunter used to reuse the same `flank` line as their
+            // rage/rage counterpart. Each now peels off on its own: the ambush circles wide and shallow
+            // behind the prey, the hunter drives forward on a tighter lateral. Pure geometry; the
+            // WALK_TARGET memory and native melee/anger stay authoritative.
+            case "ambush_flank"->new Vec3(fx*1-fz*(reach+2)*side,0,fz*1+fx*(reach+2)*side);
+            case "hunter_flank"->new Vec3(fx*3-fz*Math.max(1,reach-1)*side,0,fz*3+fx*Math.max(1,reach-1)*side);
             case "breach"->new Vec3(fx*(reach+2),0,fz*(reach+2));
             default->new Vec3(fx*reach,0,fz*reach);
         };

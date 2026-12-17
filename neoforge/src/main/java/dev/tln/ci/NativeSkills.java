@@ -46,7 +46,7 @@ public final class NativeSkills {
         if(NativeMobility.special(profile))return 256;
         if(ZONES.contains(profile))return 100;
         if(SUPPORT.contains(profile))return 64;
-        return switch(profile){case "pull"->16;case "shield"->100;case "weakness","repel","protect"->64;case "shock"->36;case "advance","dust_advance","breach"->100;case "retreat"->64;case "flank","decoy"->144;case "cover","rally","mark","chain_signal"->256;default->-1;};
+        return switch(profile){case "pull"->16;case "shield"->100;case "weakness","repel","protect"->64;case "shock"->36;case "advance","dust_advance","breach"->100;case "retreat"->64;case "flank","decoy","ambush_flank","hunter_flank"->144;case "cover","rally","mark","chain_signal"->256;default->-1;};
     }
     private static String faction(LivingEntity e){
         String id=id(e);

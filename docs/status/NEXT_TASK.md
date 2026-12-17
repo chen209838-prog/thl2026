@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Twenty-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Twenty-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -90,6 +90,10 @@ only the native order keys (`nativeMarkRoles`); and the four species-shared ling
 (poison/web/void/fire) are independent — they used to pulse for one identical 30 ticks regardless of
 caster, now a per-species `zonePulse` window with the effect holder unchanged (spider vs cave_spider
 venom; spider/cave_spider/evoker web; enderman/shulker/breeze void; blaze/ghast/magma_cube fire),
-writing only the timed effect or fire ticks (`nativeZoneRoles`).
+writing only the timed effect or fire ticks (`nativeZoneRoles`); and the three species that field two
+`flank` roles (hoglin rage/ambush, zoglin rage/hunter, zombified_piglin revenge/soul-hunter) are
+independent — each species' second flank role used to resolve to the identical bare `flank` line, now
+`ambush_flank` (tighter cut-in) and `hunter_flank` (longer, wider sweep) carry their own geometry while
+the rage/revenge roles keep the base `flank` (`nativeDuplicateFlankRoles`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

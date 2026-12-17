@@ -129,4 +129,24 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBrainTactics.brainApproach("minecraft:hoglin","advance",Vec3.ZERO,1)==null,"no line when coincident");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBrainFamilies");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeDuplicateFlankRoles(GameTestHelper h){
+        // hoglin (rage/ambush), zoglin (rage/hunter) and zombified_piglin (revenge/hunter) each field
+        // two flank roles that used to share one identical line because both carried the bare `flank`
+        // profile. The ambush/hunter role now carries its own profile and peels off on its own geometry
+        // while the other flank keeps the base line. Pure, so no world or entity is needed; the
+        // WALK_TARGET memory/MOVE goal and the native melee/anger stay authoritative.
+        var delta=new Vec3(0,0,6);
+        var hoglinRage=NativeBrainTactics.brainApproach("minecraft:hoglin","flank",delta,1);
+        var hoglinAmbush=NativeBrainTactics.brainApproach("minecraft:hoglin","ambush_flank",delta,1);
+        h.assertTrue(hoglinRage!=null&&hoglinAmbush!=null&&hoglinRage.distanceToSqr(hoglinAmbush)>1,"hoglin rage and ambush split");
+        var zoglinRage=NativeBrainTactics.brainApproach("minecraft:zoglin","flank",delta,1);
+        var zoglinHunter=NativeBrainTactics.brainApproach("minecraft:zoglin","hunter_flank",delta,1);
+        h.assertTrue(zoglinRage!=null&&zoglinHunter!=null&&zoglinRage.distanceToSqr(zoglinHunter)>1,"zoglin rage and hunter split");
+        var revenge=NativeDistinctActions.zombifiedPiglinApproach("flank",delta,1);
+        var hunter=NativeDistinctActions.zombifiedPiglinApproach("hunter_flank",delta,1);
+        h.assertTrue(revenge!=null&&hunter!=null&&revenge.distanceToSqr(hunter)>1,"zombified piglin revenge and hunter split");
+        h.assertTrue(NativeTactics.movement("ambush_flank")&&NativeTactics.movement("hunter_flank"),"both stay movement profiles");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeDuplicateFlankRoles");
+    }
 }

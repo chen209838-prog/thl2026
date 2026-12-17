@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 public final class NativeTactics {
     static final String ORDER_TARGET="tln_ci_native_order_target", ORDER_UNTIL="tln_ci_native_order_until";
     private static final Set<String> LAND=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:pillager","minecraft:vindicator","minecraft:wither_skeleton","minecraft:spider","minecraft:cave_spider","minecraft:ravager","minecraft:zombified_piglin","minecraft:evoker","minecraft:creeper");
-    private static final Set<String> MOVES=Set.of("advance","dust_advance","breach","retreat","flank","cover","decoy");
+    private static final Set<String> MOVES=Set.of("advance","dust_advance","breach","retreat","flank","cover","decoy","ambush_flank","hunter_flank");
     private NativeTactics(){}
     static boolean movement(String profile){return MOVES.contains(profile);}
     static boolean command(String profile){return profile.equals("rally")||profile.equals("mark")||profile.equals("chain_signal");}
@@ -110,8 +110,8 @@ public final class NativeTactics {
     static Vec3 vector(String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(!movement(profile)||len<.1)return null;
-        double forward=switch(profile){case "retreat"->-3;case "decoy"->-2;case "cover"->0;case "flank"->2;default->3;};
-        double lateral=switch(profile){case "flank"->3*side;case "cover","decoy"->2*side;default->0;};
+        double forward=switch(profile){case "retreat"->-3;case "decoy"->-2;case "cover"->0;case "flank"->2;case "ambush_flank"->1;case "hunter_flank"->3;default->3;};
+        double lateral=switch(profile){case "flank"->3*side;case "ambush_flank"->4*side;case "hunter_flank"->2*side;case "cover","decoy"->2*side;default->0;};
         return new Vec3(delta.x/len*forward-delta.z/len*lateral,0,delta.z/len*forward+delta.x/len*lateral);
     }
     static Vec3 destination(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){

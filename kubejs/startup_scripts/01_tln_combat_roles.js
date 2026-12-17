@@ -1442,7 +1442,7 @@ global.tlnCombatConfig = {
           "main": "",
           "off": "",
           "armor": "none",
-          "profile": "flank"
+          "profile": "ambush_flank"
         }
       ],
       "leader": "chief",
@@ -1560,7 +1560,7 @@ global.tlnCombatConfig = {
           "main": "",
           "off": "",
           "armor": "none",
-          "profile": "flank"
+          "profile": "hunter_flank"
         }
       ],
       "leader": "chief",
@@ -1619,7 +1619,7 @@ global.tlnCombatConfig = {
           "main": "golden_sword",
           "off": "soul_lantern",
           "armor": "light",
-          "profile": "flank"
+          "profile": "hunter_flank"
         }
       ],
       "leader": "captain",

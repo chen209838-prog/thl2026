@@ -1353,7 +1353,7 @@
           "main": "",
           "off": "",
           "armor": "none",
-          "profile": "flank"
+          "profile": "ambush_flank"
         }
       ],
       "leader": "chief",
@@ -1471,7 +1471,7 @@
           "main": "",
           "off": "",
           "armor": "none",
-          "profile": "flank"
+          "profile": "hunter_flank"
         }
       ],
       "leader": "chief",
@@ -1530,7 +1530,7 @@
           "main": "golden_sword",
           "off": "soul_lantern",
           "armor": "light",
-          "profile": "flank"
+          "profile": "hunter_flank"
         }
       ],
       "leader": "captain",
