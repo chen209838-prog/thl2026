@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirty-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Thirty-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -136,6 +136,11 @@ teleport (`nativeBossPhases`); and the mutant zombie's two undead calls are inde
 inline in two places (horde `horde(…,12,8)` with a 120t hold, guard call `8/4/100`), now a pure
 `call(profile)` mapping (horde radius 12/muster 8/hold 120t idle-inclusive, guard call radius
 8/muster 4/hold 100t in-place), `NativeMutantCompat.horde` taking the hold as an argument, native
-order keys only, no minion created and no damage (`nativeBossPhases`). Remaining
+order keys only, no minion created and no damage (`nativeBossPhases`); and the two boss illusions are
+independent — the mutant skeleton's bone phantom and the elder guardian's doubles used to share the
+enderman/evoker/vex `default` silhouette and lifetime, now `illusionOffset`/`illusionLifetime` give
+the bone phantom a forward fan (120t) and the elder's water doubles a wide lateral station (160t, the
+longest of all) on the same verified vanilla-typed illusion entity, no damage, no AI, no loot
+(`nativeIllusionRoles`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

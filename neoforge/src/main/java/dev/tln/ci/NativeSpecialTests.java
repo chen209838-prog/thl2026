@@ -144,6 +144,11 @@ public final class NativeSpecialTests {
         var eo=NativeIllusions.illusionOffset("minecraft:enderman");var vo=NativeIllusions.illusionOffset("minecraft:evoker");var xo=NativeIllusions.illusionOffset("minecraft:vex");
         h.assertTrue(eo.distanceToSqr(vo)>1&&vo.distanceToSqr(xo)>1&&eo.distanceToSqr(xo)>1,"illusion geometries differ");
         h.assertTrue(NativeIllusions.illusionLifetime("minecraft:enderman")<NativeIllusions.illusionLifetime("minecraft:evoker")&&NativeIllusions.illusionLifetime("minecraft:vex")<NativeIllusions.illusionLifetime("minecraft:evoker"),"illusion lifetimes differ");
+        // The two boss illusions (the mutant skeleton's bone phantom and the elder guardian's doubles)
+        // used to fall through to the same default silhouette and lifetime as each other. Each now
+        // carries its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(!NativeIllusions.illusionOffset(NativeBosses.MUTANT_SKELETON).equals(NativeIllusions.illusionOffset(NativeBosses.ELDER)),"the two boss illusions stand apart");
+        h.assertTrue(NativeIllusions.illusionLifetime(NativeBosses.ELDER)>NativeIllusions.illusionLifetime(NativeBosses.MUTANT_SKELETON),"the elder sustains its doubles longest");
         // The enderman's two blink roles used to resolve to one identical prey-relative flank: the
         // 追猎 hunter's teleport_flank and the 幻影 phantom's decoy both blinked 3 blocks straight out.
         // Each now bolts along its own line. Pure mapping, so the assertion needs no world.

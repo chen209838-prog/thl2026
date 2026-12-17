@@ -20,21 +20,30 @@ public final class NativeIllusions {
     static boolean illusion(Entity e){return e.getPersistentData().hasUUID(OWNER);}
     // Per-species illusion silhouette, in the caster's local frame as (right, up, forward). The
     // enderman blinks its doubles in on the flanks, the evoker fans them forward as a caster, and
-    // the vex scatters them overhead. Pure: no world access, so the roles stay independently testable.
+    // the vex scatters them overhead. The two boss illusions were left on the default silhouette and
+    // so shared one another's; the mutant skeleton now fans its bone phantoms forward as a necromancer
+    // while the elder guardian throws its doubles wide to the water flanks. Pure: no world access, so
+    // the roles stay independently testable.
     static Vec3 illusionOffset(String species){
         return switch(species){
             case "minecraft:enderman"->new Vec3(2.5,0,0);
             case "minecraft:evoker"->new Vec3(2.5,0,1.5);
             case "minecraft:vex"->new Vec3(1.5,1.5,0);
+            case NativeBosses.MUTANT_SKELETON->new Vec3(2.0,0,2.5);
+            case NativeBosses.ELDER->new Vec3(4.0,0,0);
             default->new Vec3(2.5,0,0);
         };
     }
-    // The enderman's doubles fade fast, the evoker sustains its illusion longest, the vex's last a moment.
+    // The enderman's doubles fade fast, the evoker sustains its illusion longest, the vex's last a
+    // moment. The two boss illusions used to share the default lifetime; the bone phantom now lingers
+    // longer and the elder guardian's water doubles last longest of all.
     static int illusionLifetime(String species){
         return switch(species){
             case "minecraft:enderman"->80;
             case "minecraft:evoker"->140;
             case "minecraft:vex"->60;
+            case NativeBosses.MUTANT_SKELETON->120;
+            case NativeBosses.ELDER->160;
             default->100;
         };
     }
