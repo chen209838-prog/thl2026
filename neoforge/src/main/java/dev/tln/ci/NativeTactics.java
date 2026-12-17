@@ -107,17 +107,51 @@ public final class NativeTactics {
     static boolean eligible(Mob mob,LivingEntity target,String profile){
         return movement(profile)&&canMove(mob)&&mob.getTarget()==target&&NativeSkills.enemy(mob,target)&&(!profile.equals("cover")||hasAssaultPartner(mob,target));
     }
-    static Vec3 vector(String profile,Vec3 delta,int side){
+    // The land maneuver used to hand every moving species the identical line: a zombie, a skeleton
+    // kiter, a skittering spider and a charging ravager all stepped forward and flared sideways by the
+    // same constants. Each species now shapes its own line on top of the per-profile base geometry:
+    // the ravager charges furthest forward and narrowest, the creeper rushes its approach and tucks its
+    // flare in, the spiders skitter widest while barely advancing, the skeleton family holds back the
+    // longest range and flares its flank out, the husk pushes a touch harder, the evoker keeps its
+    // casting distance, and the vindicator edges its flank wide. Pure geometry, so tests can assert the
+    // species never collapse; the MOVE Goal and every collision/region check stay authoritative.
+    record Line(double forward,double lateral){}
+    static Line line(String species,String profile){
+        double forward=switch(profile){case "retreat"->-3;case "decoy"->-2;case "cover"->0;case "flank"->2;case "ambush_flank"->1;case "hunter_flank"->3;default->3;};
+        double lateral=switch(profile){case "flank"->3;case "ambush_flank"->4;case "hunter_flank"->2;case "cover","decoy"->2;default->0;};
+        double forwardMul=switch(species){
+            case "minecraft:ravager"->1.4;
+            case "minecraft:creeper"->1.25;
+            case "minecraft:husk"->1.1;
+            case "minecraft:wither_skeleton"->1.05;
+            case "minecraft:spider","minecraft:cave_spider","minecraft:zombie_villager"->.95;
+            case "minecraft:evoker"->.9;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->.85;
+            default->1.0;
+        };
+        double lateralMul=switch(species){
+            case "minecraft:spider","minecraft:cave_spider"->1.5;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->1.3;
+            case "minecraft:vindicator"->1.15;
+            case "minecraft:wither_skeleton"->1.1;
+            case "minecraft:creeper"->.85;
+            case "minecraft:ravager"->.6;
+            default->1.0;
+        };
+        return new Line(forward*forwardMul,lateral*lateralMul);
+    }
+    static Vec3 vector(String profile,Vec3 delta,int side){return vector("",profile,delta,side);}
+    static Vec3 vector(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(!movement(profile)||len<.1)return null;
-        double forward=switch(profile){case "retreat"->-3;case "decoy"->-2;case "cover"->0;case "flank"->2;case "ambush_flank"->1;case "hunter_flank"->3;default->3;};
-        double lateral=switch(profile){case "flank"->3*side;case "ambush_flank"->4*side;case "hunter_flank"->2*side;case "cover","decoy"->2*side;default->0;};
+        var line=line(species,profile);
+        double forward=line.forward(),lateral=line.lateral()*side;
         return new Vec3(delta.x/len*forward-delta.z/len*lateral,0,delta.z/len*forward+delta.x/len*lateral);
     }
     static Vec3 destination(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
         if(!eligible(mob,target,profile))return null;
         int side=(mob.getUUID().hashCode()&1)==0?1:-1;
-        var offset=vector(profile,target.position().subtract(mob.position()),side);if(offset==null)return null;
+        var offset=vector(NativeBosses.id(mob),profile,target.position().subtract(mob.position()),side);if(offset==null)return null;
         var level=(ServerLevel)mob.level();var at=mob.position().add(offset);
         for(int dy:new int[]{0,-1,1}){
             var pos=BlockPos.containing(at.x,at.y+dy,at.z);

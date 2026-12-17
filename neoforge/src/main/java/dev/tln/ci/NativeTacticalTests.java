@@ -43,6 +43,20 @@ public final class NativeTacticalTests {
         NativeTestSupport.floor(h,5,5);
         h.assertTrue(NativeTactics.vector("advance",new Vec3(4,0,0),1).x>0&&NativeTactics.vector("retreat",new Vec3(4,0,0),1).x<0,"opposite movement");
         h.assertTrue(NativeTactics.vector("flank",new Vec3(4,0,0),1).z>0,"flank vector");
+        // The land maneuver used to hand every moving species the identical line. Each now shapes its
+        // own: the charging ravager steps furthest forward and narrowest, the skeleton kiter holds back
+        // and flares widest. Pure geometry, so the assertions need no world and no entities.
+        var delta=new Vec3(0,0,6);
+        var ravager=NativeTactics.vector("minecraft:ravager","advance",delta,1);
+        var skeleton=NativeTactics.vector("minecraft:skeleton","advance",delta,1);
+        var spiderFlank=NativeTactics.vector("minecraft:spider","flank",delta,1);
+        var ravagerFlank=NativeTactics.vector("minecraft:ravager","flank",delta,1);
+        h.assertTrue(ravager!=null&&skeleton!=null&&spiderFlank!=null&&ravagerFlank!=null,"species lines");
+        h.assertTrue(ravager.distanceToSqr(skeleton)>1,"the ravager advances further than the skeleton kiter");
+        h.assertTrue(spiderFlank.z-spiderFlank.x>ravagerFlank.z-ravagerFlank.x,"the spider flanks wider than the ravager");
+        h.assertTrue(NativeTactics.line("minecraft:skeleton","flank").lateral()!=NativeTactics.line("minecraft:ravager","flank").lateral(),"the flank flare is per species");
+        h.assertTrue(NativeTactics.vector("advance",delta,1).equals(NativeTactics.vector("minecraft:zombie","advance",delta,1)),"a species without its own line keeps the base seat");
+        h.assertTrue(NativeTactics.vector("minecraft:ravager","advance",Vec3.ZERO,1)==null,"no line when coincident");
         mob.setTarget(target);
         h.assertTrue(!NativeTactics.requestChecked(mob,target,"advance",p->false),"region denial");
         h.assertTrue(NativeTactics.requestChecked(mob,target,"advance",p->true),"safe move request");
