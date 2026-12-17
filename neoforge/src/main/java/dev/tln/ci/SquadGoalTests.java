@@ -48,6 +48,12 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.guard("minecraft:spider").radius()<SquadGoals.guard("minecraft:zombie").radius(),"the spider guards closer than the baseline");
         h.assertTrue(SquadGoals.guard("minecraft:spider").rise()<SquadGoals.guard("minecraft:ravager").rise(),"the vertical rise is per species");
         h.assertTrue(SquadGoals.guard("minecraft:zombie").radius()==6.0&&SquadGoals.guard("minecraft:zombie").rise()==3.0,"a species without its own guard keeps the baseline");
+        // The squad's shared-target leash used to be one fixed 16 blocks for every species; each
+        // species now holds its own engagement reach. Pure mapping, so the assertions need no world.
+        h.assertTrue(SquadGoals.focus("minecraft:ravager")>SquadGoals.focus("minecraft:zombie"),"the heavy ram engages the shared target furthest");
+        h.assertTrue(SquadGoals.focus("minecraft:skeleton")>SquadGoals.focus("minecraft:husk"),"the ranged family watches wider than the light undead");
+        h.assertTrue(SquadGoals.focus("minecraft:spider")<SquadGoals.focus("minecraft:zombie"),"the crawlers engage closest of the base ranks");
+        h.assertTrue(SquadGoals.focus("minecraft:zombie")==16.0&&SquadGoals.focus("minecraft:zombified_piglin")==16.0,"a species without its own leash keeps the baseline");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");

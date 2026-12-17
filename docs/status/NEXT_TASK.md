@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Fifty-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -197,6 +197,11 @@ toward-mark / .12 sideways blend with hard-coded window ages of a .25 float, a 6
 8..16 seek), now a pure `arc(mode)` mapping gives each mode its own authored arc (the homing bolt
 floats low on a quarter of its launch speed then commits dead straight, the seeker blends a firm
 guide across its own window, the default weave drifts widest the whole flight), read by `tick` and
-writing only the arrow's own delta movement, no damage or arrow count (`nativeBossPhases`). Remaining
+writing only the arrow's own delta movement, no damage or arrow count (`nativeBossPhases`); and the
+squad's shared-target leash is independent — a member used to adopt its captain's target over one
+fixed 16-block radius for every species, now a pure `focus(species)` mapping gives each species its
+own engagement reach (the heavy ram furthest, the ranged family and the piglin rank a wider watch,
+the crawlers and light undead closest) with a 16-block baseline for any other species, while the
+poached-target, guard and line-of-sight checks are unchanged (`nativeSquadGoals`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

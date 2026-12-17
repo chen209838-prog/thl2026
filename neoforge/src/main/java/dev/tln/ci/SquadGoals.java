@@ -51,6 +51,26 @@ public final class SquadGoals {
         var guard=guard(NativeBosses.id(captain));
         return captain.distanceToSqr(target)<=guard.radius()*guard.radius()&&Math.abs(captain.getY()-target.getY())<=guard.rise();
     }
+    // A squad member used to adopt its captain's shared target over one fixed 16-block leash for
+    // every species, so a skeleton member and a ravager member engaged that target at exactly the
+    // same range. Each species now holds its own engagement leash — the heavy beasts reach the
+    // furthest, the ranged family and the piglin rank keep a wider watch, and the crawlers and light
+    // undead engage closest — while the poached-target, guard and line-of-sight checks are unchanged.
+    // Pure mapping so a test can assert the species differ; the goal still only adopts the captain's
+    // existing target and no damage or attribute is written.
+    static double focus(String species){
+        return switch(species){
+            case "minecraft:ravager"->22;                                   // the heavy ram reaches furthest
+            case "minecraft:hoglin","minecraft:zoglin","minecraft:guardian"->20;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->18;   // the ranged family watches widest
+            case "minecraft:piglin","minecraft:piglin_brute"->18;
+            case "minecraft:wither_skeleton"->17;
+            case "minecraft:zombie_villager"->15;
+            case "minecraft:spider","minecraft:cave_spider"->14;            // the crawlers engage closest
+            case "minecraft:husk"->13;                                      // the light undead watch tightest
+            default->16;
+        };
+    }
     /**
      * Fixed escort seat index for a role, derived purely from the species registry so it is identical
      * every time it is queried. Two same-tactic roles (e.g. vindicator heavy/guard, zombified_piglin
@@ -173,8 +193,9 @@ public final class SquadGoals {
         private LivingEntity candidate(){
             if(mob.getTarget()!=null)return null;
             var captain=leader(mob,data,species);if(captain==null)return null;
+            double leash=focus(species.id());
             var t=captain.getTarget();
-            if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||NativeSkills.allied(mob,t)||!mob.canAttack(t)||mob.distanceToSqr(t)>16*16||!mob.getSensing().hasLineOfSight(t))return null;
+            if(t==null||t==mob||t==captain||!t.isAlive()||t.getType()==mob.getType()||NativeSkills.allied(mob,t)||!mob.canAttack(t)||mob.distanceToSqr(t)>leash*leash||!mob.getSensing().hasLineOfSight(t))return null;
             // Guards must not inherit a target outside the captain's protection radius.
             var memberState=MobState.read(mob.getPersistentData()).orElse(null);
             if(memberState!=null&&species.role(memberState.role()).map(r->r.tactic().equals("guard")).orElse(false)
