@@ -36,6 +36,8 @@ public final class NativeDistinctActions {
     private static final Set<String> RANGED_PROFILES=Set.of("retreat","cover","flank");
     private static final Set<String> ZPIGLIN_SPECIES=Set.of("minecraft:zombified_piglin");
     private static final Set<String> ZPIGLIN_PROFILES=Set.of("advance","flank");
+    private static final Set<String> INFANTRY_SPECIES=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager");
+    private static final Set<String> INFANTRY_PROFILES=Set.of("advance","dust_advance","breach");
     // Vanilla SwellGoal engages its fuse within 3 blocks; outside that the creeper keeps its distance.
     private static final double DETONATE_SQR=9.0;
     private NativeDistinctActions(){}
@@ -221,6 +223,26 @@ public final class NativeDistinctActions {
     static String zombifiedPiglinMove(String profile){
         return switch(profile){case "advance"->"advance";case "flank"->"flank";default->"";};
     }
+    // The undead infantry's three roles used to collapse onto one forward step; now the assault
+    // charges straight into melee, the husk's dust assault (dust_advance) swirls wide, and the breach
+    // makes the longest breaching run. Pure geometry so tests can assert the three lines differ; each
+    // runs through its own MOVE primitive and native melee/attributes stay authoritative.
+    static Vec3 infantryApproach(String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len;
+        return switch(profile){
+            case "advance"->new Vec3(fx*3,0,fz*3);
+            case "dust_advance"->new Vec3(fx*3-fz*2*side,0,fz*3+fx*2*side);
+            case "breach"->new Vec3(fx*5,0,fz*5);
+            default->null;
+        };
+    }
+    // Each role runs its own MOVE primitive, so the closure is a distinct goal request rather than a
+    // shared advance.
+    static String infantryMove(String profile){
+        return switch(profile){case "advance"->"advance";case "dust_advance"->"dust_advance";case "breach"->"breach";default->"";};
+    }
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
     static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
@@ -267,6 +289,7 @@ public final class NativeDistinctActions {
             species.equals("minecraft:vindicator")&&VINDICATOR_PROFILES.contains(profile)||
             RANGED_SPECIES.contains(species)&&RANGED_PROFILES.contains(profile)||
             ZPIGLIN_SPECIES.contains(species)&&ZPIGLIN_PROFILES.contains(profile)||
+            INFANTRY_SPECIES.contains(species)&&INFANTRY_PROFILES.contains(profile)||
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
@@ -281,6 +304,7 @@ public final class NativeDistinctActions {
         if(mob instanceof Shulker)return distance<=100;
         if(mob instanceof Ravager r)return !profile.equals("repel")||r.getStunnedTick()==0&&r.getRoarTick()==0;
         if(RANGED_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
+        if(INFANTRY_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
         return true;
     }
     static boolean execute(Mob mob,LivingEntity target,String profile){
@@ -335,6 +359,13 @@ public final class NativeDistinctActions {
             var at=zombifiedPiglinApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
             if(at==null)return false;
             return NativeTactics.requestRoute(mob,target,zombifiedPiglinMove(profile),mob.position().add(at));
+        }
+        if(INFANTRY_SPECIES.contains(NativeBosses.id(mob))){
+            // Assault charges straight, the husk's dust assault swirls wide, breach makes the longest run.
+            // Native melee, equipment and attributes stay authoritative; no damage is written here.
+            var at=infantryApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+            if(at==null)return false;
+            return NativeTactics.requestRoute(mob,target,infantryMove(profile),mob.position().add(at));
         }
         // Decoy particles only, no extra living entities, drops, or target replacement. Each species
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.

@@ -1,29 +1,29 @@
 # Native alpha.10 profile coverage
 
-146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop, the ravager ram/siege/war/shock/guard roles now use four distinct approach lines plus a native `handleEntityEvent((byte)39)` roar windup, and the pillager marksman/gunner/scout roles now break contact along three distinct lines while holding the native `setChargingCrossbow` flag (no bolt spawned, no damage written), and the vindicator berserker/executioner/engineer roles now close along three distinct melee lines (straight charge, wide execution flank, longest breaching run) on the native melee, and the skeleton-family sniper/suppress/skirmish roles now break contact along their own lines with a per-species ranging bias (frost kites furthest, bogged closest) on the native bow, and the zombified-piglin blood/revenge·hunter roles now split its aggression along two distinct lines (straight blood charge, wide revenge flank) on the native melee — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop, the ravager ram/siege/war/shock/guard roles now use four distinct approach lines plus a native `handleEntityEvent((byte)39)` roar windup, and the pillager marksman/gunner/scout roles now break contact along three distinct lines while holding the native `setChargingCrossbow` flag (no bolt spawned, no damage written), and the vindicator berserker/executioner/engineer roles now close along three distinct melee lines (straight charge, wide execution flank, longest breaching run) on the native melee, and the skeleton-family sniper/suppress/skirmish roles now break contact along their own lines with a per-species ranging bias (frost kites furthest, bogged closest) on the native bow, and the zombified-piglin blood/revenge·hunter roles now split its aggression along two distinct lines (straight blood charge, wide revenge flank) on the native melee, and the undead-infantry assault/dust/breach roles now move along three distinct lines (straight charge, wide dust swirl, longest breach) on the native melee — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
 | minecraft:zombie | captain | rally | Scoped command prototype |
-| minecraft:zombie | assault | advance | Land MOVE Goal prototype |
+| minecraft:zombie | assault | advance | Distinct charge prototype |
 | minecraft:zombie | control | pull | Utility prototype |
 | minecraft:zombie | guard | shield | Utility prototype |
-| minecraft:zombie | breach | breach | Land MOVE Goal prototype |
+| minecraft:zombie | breach | breach | Distinct breach prototype |
 | minecraft:husk | captain | rally | Scoped command prototype |
-| minecraft:husk | assault | dust_advance | Land MOVE Goal prototype |
+| minecraft:husk | assault | dust_advance | Distinct dust flank prototype |
 | minecraft:husk | control | sand_zone | Utility prototype |
 | minecraft:husk | guard | shield | Utility prototype |
-| minecraft:husk | breach | breach | Land MOVE Goal prototype |
+| minecraft:husk | breach | breach | Distinct breach prototype |
 | minecraft:drowned | captain | rally | Scoped command prototype |
 | minecraft:drowned | assault | water_advance | Water MOVE Goal prototype |
 | minecraft:drowned | control | pull | Utility prototype |
 | minecraft:drowned | guard | shield | Utility prototype |
 | minecraft:drowned | breach | water_cover | Water MOVE Goal prototype |
 | minecraft:zombie_villager | captain | rally | Scoped command prototype |
-| minecraft:zombie_villager | assault | advance | Land MOVE Goal prototype |
+| minecraft:zombie_villager | assault | advance | Distinct charge prototype |
 | minecraft:zombie_villager | control | pull | Utility prototype |
 | minecraft:zombie_villager | guard | shield | Utility prototype |
-| minecraft:zombie_villager | breach | breach | Land MOVE Goal prototype |
+| minecraft:zombie_villager | breach | breach | Distinct breach prototype |
 | minecraft:skeleton | captain | rally | Scoped command prototype |
 | minecraft:skeleton | sniper | retreat | Distinct withdraw prototype |
 | minecraft:skeleton | suppress | cover | Distinct cover prototype |

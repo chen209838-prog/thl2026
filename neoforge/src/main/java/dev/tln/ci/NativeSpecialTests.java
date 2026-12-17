@@ -338,4 +338,33 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(revengeMob,revengeTarget,"flank"),"revenge flanks");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZombifiedPiglinRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeInfantryRoles(GameTestHelper h){
+        // The infantry assault/dust/breach roles must not collapse onto one shared forward step.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:zombie","advance"),"assault routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:zombie","breach"),"breach routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:husk","dust_advance"),"dust assault routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:zombie_villager","breach"),"zombie villager breach routed");
+        var delta=new Vec3(0,0,6);
+        var assault=NativeDistinctActions.infantryApproach("advance",delta,1);
+        var dust=NativeDistinctActions.infantryApproach("dust_advance",delta,1);
+        var breach=NativeDistinctActions.infantryApproach("breach",delta,1);
+        h.assertTrue(assault!=null&&dust!=null&&breach!=null,"role approaches");
+        h.assertTrue(assault.distanceToSqr(dust)>1&&dust.distanceToSqr(breach)>1&&assault.distanceToSqr(breach)>1,"role geometries differ");
+        h.assertTrue(NativeDistinctActions.infantryApproach("advance",Vec3.ZERO,1)==null,"no approach when coincident");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
+        var assaultMob=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(2,1,5));
+        var assaultTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(2,1,2));
+        assaultMob.setTarget(assaultTarget);
+        var dustMob=h.spawnWithNoFreeWill(EntityType.HUSK,new BlockPos(6,1,5));
+        var dustTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,2));
+        dustMob.setTarget(dustTarget);
+        // Each role issues its own charge along a distinct MOVE primitive; native melee, equipment and
+        // attributes stay authoritative and no damage is written by this module. Same-tick execution,
+        // like the creeper and pillager tests, keeps the shared floor stable.
+        h.assertTrue(NativeDistinctActions.execute(assaultMob,assaultTarget,"advance"),"assault charges");
+        h.assertTrue(NativeDistinctActions.execute(dustMob,dustTarget,"dust_advance"),"husk dust-charges");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeInfantryRoles");
+    }
 }

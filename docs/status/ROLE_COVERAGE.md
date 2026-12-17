@@ -4,25 +4,25 @@
 | 生物ID | 职业 | 行为配置 | 默认专属行为状态 |
 |---|---|---|---|
 | minecraft:zombie | 队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:zombie | 突击 | `advance` | 通用技能原型；非完整职业技能 |
+| minecraft:zombie | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
 | minecraft:zombie | 牵制 | `pull` | 通用技能原型；非完整职业技能 |
 | minecraft:zombie | 护卫 | `shield` | 已有盾牌格挡原型 |
-| minecraft:zombie | 攻坚 | `breach` | 原生/既有行为；不新增破障 |
+| minecraft:zombie | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:husk | 沙漠队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:husk | 沙漠突击 | `dust_advance` | 通用技能原型；非完整职业技能 |
+| minecraft:husk | 沙漠突击 | `dust_advance` | 独立扬尘：`dust_advance` 旋绕扬尘接近线（前 3 侧 2），修复此前与 `advance` 几何重复；原生近战/伤害权威，未实机 |
 | minecraft:husk | 沙漠牵制 | `sand_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:husk | 沙漠护卫 | `shield` | 已有盾牌格挡原型 |
-| minecraft:husk | 沙漠攻坚 | `breach` | 原生/既有行为；不新增破障 |
+| minecraft:husk | 沙漠攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:drowned | 深海队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:drowned | 深海突击 | `water_advance` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:drowned | 深海牵制 | `pull` | 通用技能原型；非完整职业技能 |
 | minecraft:drowned | 深海护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:drowned | 深海攻坚 | `water_cover` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:zombie_villager | 队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:zombie_villager | 突击 | `advance` | 通用技能原型；非完整职业技能 |
+| minecraft:zombie_villager | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
 | minecraft:zombie_villager | 牵制 | `pull` | 通用技能原型；非完整职业技能 |
 | minecraft:zombie_villager | 护卫 | `shield` | 已有盾牌格挡原型 |
-| minecraft:zombie_villager | 攻坚 | `breach` | 原生/既有行为；不新增破障 |
+| minecraft:zombie_villager | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:skeleton | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:skeleton | 狙击 | `retreat` | 独立撤离：沿射击线直退 4 格；原生弓矢/伤害权威，未实机 |
 | minecraft:skeleton | 压制 | `cover` | 独立掩护：侧移 3 格入掩体；原生弓矢/伤害权威，未实机 |

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -30,5 +30,8 @@ each breaks contact along its own line with a per-species ranging bias (frost ki
 closest) on the native bow (`nativeRangedRoles`); and the zombified piglin's blood/revenge·hunter
 roles are independent — the blood role charges straight into melee while revenge/hunter circle wide
 onto a flank (two distinct lines, two MOVE primitives) on the native melee, writing no
-damage/attribute/anger (`nativeZombifiedPiglinRoles`). Remaining slices: the rest of the 146
+damage/attribute/anger (`nativeZombifiedPiglinRoles`); and the undead infantry's assault/dust/breach
+roles are independent — the assault charges straight, the husk's dust assault swirls wide and the
+breach makes the longest run (three distinct lines, three MOVE primitives) on the native melee,
+writing no damage/attribute (`nativeInfantryRoles`). Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
