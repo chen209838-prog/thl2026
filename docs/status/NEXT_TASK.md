@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ten slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eleven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -35,6 +35,11 @@ roles are independent — the assault charges straight, the husk's dust assault 
 breach makes the longest run (three distinct lines, three MOVE primitives) on the native melee,
 writing no damage/attribute (`nativeInfantryRoles`); and the spider family's hunter flank is
 independent — the web-spinner encircles wide while the cave dweller dashes in tight (two distinct
-lines on the shared flank primitive) on the native melee, writing no damage/venom (`nativeSpiderRoles`).
+lines on the shared flank primitive) on the native melee, writing no damage/venom (`nativeSpiderRoles`);
+and the water and flight families' mobile roles are independent — the drowned lunges its advance
+furthest and holds a tight cover, the guardian sweeps the widest flank and a deep cover, the blaze
+peels back steeply and tucks its cover in closest, the ghast drifts the widest cover and flank and
+the vex hovers a mid flank (a per-species reach on the native swim/fly controls, every volume check
+kept) on the native mobility (`nativeMobilityFamilies`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

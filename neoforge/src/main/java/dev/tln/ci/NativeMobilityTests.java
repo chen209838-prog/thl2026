@@ -45,4 +45,32 @@ public final class NativeMobilityTests {
         h.assertTrue(!NativeSquads.supports("minecraft:shulker")&&!NativeSquads.supports("minecraft:breeze"),"no attachment or trial spawn expansion");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeAirVolume");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeMobilityFamilies(GameTestHelper h){
+        // The water and flight families must no longer share one generic vector: each species swims or
+        // flies its own line. Pure geometry, so the assertions need no world and no entities.
+        var delta=new Vec3(0,0,6);
+        var drownedAdvance=NativeMobility.vector("minecraft:drowned","water_advance",delta,1);
+        var drownedCover=NativeMobility.vector("minecraft:drowned","water_cover",delta,1);
+        var guardianRetreat=NativeMobility.vector("minecraft:guardian","water_retreat",delta,1);
+        var guardianCover=NativeMobility.vector("minecraft:guardian","water_cover",delta,1);
+        var guardianFlank=NativeMobility.vector("minecraft:guardian","water_flank",delta,1);
+        h.assertTrue(drownedAdvance!=null&&drownedCover!=null&&guardianRetreat!=null&&guardianCover!=null&&guardianFlank!=null,"water lines");
+        h.assertTrue(drownedAdvance.distanceToSqr(drownedCover)>1,"drowned roles split");
+        h.assertTrue(guardianRetreat.distanceToSqr(guardianCover)>1&&guardianCover.distanceToSqr(guardianFlank)>1&&guardianRetreat.distanceToSqr(guardianFlank)>1,"guardian roles split");
+        h.assertTrue(drownedCover.distanceToSqr(guardianCover)>1,"water cover differs by species");
+        var blazeRetreat=NativeMobility.vector("minecraft:blaze","air_retreat",delta,1);
+        var blazeCover=NativeMobility.vector("minecraft:blaze","air_cover",delta,1);
+        var ghastCover=NativeMobility.vector("minecraft:ghast","air_cover",delta,1);
+        var ghastFlank=NativeMobility.vector("minecraft:ghast","air_flank",delta,1);
+        var vexCover=NativeMobility.vector("minecraft:vex","air_cover",delta,1);
+        var vexFlank=NativeMobility.vector("minecraft:vex","air_flank",delta,1);
+        h.assertTrue(blazeRetreat!=null&&blazeCover!=null&&ghastCover!=null&&ghastFlank!=null&&vexCover!=null&&vexFlank!=null,"air lines");
+        h.assertTrue(blazeRetreat.distanceToSqr(blazeCover)>1,"blaze roles split");
+        h.assertTrue(ghastCover.distanceToSqr(ghastFlank)>1,"ghast roles split");
+        h.assertTrue(vexCover.distanceToSqr(vexFlank)>1,"vex roles split");
+        h.assertTrue(blazeCover.distanceToSqr(ghastCover)>1&&ghastCover.distanceToSqr(vexCover)>1&&blazeCover.distanceToSqr(vexCover)>1,"air cover differs by species");
+        h.assertTrue(NativeMobility.vector("minecraft:guardian","water_retreat",Vec3.ZERO,1)==null,"no line when coincident");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMobilityFamilies");
+    }
 }

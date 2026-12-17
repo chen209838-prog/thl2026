@@ -14,10 +14,10 @@
 | minecraft:husk | 沙漠护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:husk | 沙漠攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:drowned | 深海队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:drowned | 深海突击 | `water_advance` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:drowned | 深海突击 | `water_advance` | 独立水上突进：突进最远（前向×2），走原生游泳控制，未实机 |
 | minecraft:drowned | 深海牵制 | `pull` | 通用技能原型；非完整职业技能 |
 | minecraft:drowned | 深海护卫 | `shield` | 已有盾牌格挡原型 |
-| minecraft:drowned | 深海攻坚 | `water_cover` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:drowned | 深海攻坚 | `water_cover` | 独立水上掩体：紧凑侧移（基础侧移），走原生游泳控制，未实机 |
 | minecraft:zombie_villager | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zombie_villager | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
 | minecraft:zombie_villager | 牵制 | `pull` | 通用技能原型；非完整职业技能 |
@@ -79,11 +79,11 @@
 | minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |
 | minecraft:evoker | 封印师 | `web_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:evoker | 守护法师 | `ward` | 支援效果原型，非完整药水/法术 |
-| minecraft:vex | 刺杀 | `air_flank` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:vex | 刺杀 | `air_flank` | 独立空中侧翼：中距侧翼（前向×2、侧移×1.5），走原生飞行控制，未实机 |
 | minecraft:vex | 护卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:vex | 干扰 | `weakness` | 通用技能原型；非完整职业技能 |
 | minecraft:vex | 诱饵 | `decoy` | 独立诱饵：上空散布分身（60t）、空中撤离；恼鬼权威，未实机 |
-| minecraft:vex | 集群 | `air_cover` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:vex | 集群 | `air_cover` | 独立空中掩体：中距侧移（侧移×1.5），走原生飞行控制，未实机 |
 | minecraft:ravager | 冲撞 | `advance` | 独立冲撞：直冲目标的专属接近线（`fx*3`），经原生 MOVE Goal 受检寻路；属性不变，未实机 |
 | minecraft:ravager | 攻城 | `breach` | 独立攻城：最长破障接近线（`fx*5`），经原生 MOVE Goal 受检寻路；不新增破障，未实机 |
 | minecraft:ravager | 战争 | `cover` | 独立战争：短距压制接近线（`fx*1`），经原生 MOVE Goal 受检寻路；属性不变，未实机 |
@@ -105,15 +105,15 @@
 | minecraft:wither_skeleton | 灵魂剑士 | `flank` | 通用技能原型；非完整职业技能 |
 | minecraft:wither_skeleton | 诅咒剑士 | `weakness` | 通用技能原型；非完整职业技能 |
 | minecraft:blaze | 烈焰统领 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:blaze | 烈焰炮手 | `air_retreat` | 可选移动/骑乘原型，默认关闭 |
-| minecraft:blaze | 弹幕使者 | `air_cover` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:blaze | 烈焰炮手 | `air_retreat` | 独立空中后撤：陡直后撤（前向×1.5），走原生飞行控制，未实机 |
+| minecraft:blaze | 弹幕使者 | `air_cover` | 独立空中掩体：最紧侧移（侧移×0.5），走原生飞行控制，未实机 |
 | minecraft:blaze | 焚烧使者 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:blaze | 炎盾守卫 | `protect` | 通用技能原型；非完整职业技能 |
-| minecraft:ghast | 轰炸 | `air_cover` | 可选移动/骑乘原型，默认关闭 |
-| minecraft:ghast | 狙击 | `air_retreat` | 可选移动/骑乘原型，默认关闭 |
-| minecraft:ghast | 游荡 | `air_flank` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:ghast | 轰炸 | `air_cover` | 独立空中掩体：最宽侧移（侧移×2.5），走原生飞行控制，未实机 |
+| minecraft:ghast | 狙击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
+| minecraft:ghast | 游荡 | `air_flank` | 独立空中侧翼：最宽侧翼（前向×2、侧移×2.5），走原生飞行控制，未实机 |
 | minecraft:ghast | 封锁 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
-| minecraft:ghast | 反击 | `air_retreat` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:ghast | 反击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
 | minecraft:hoglin | 首领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:hoglin | 冲撞 | `advance` | 专属移动默认未接管原生控制器 |
 | minecraft:hoglin | 狂暴 | `flank` | 专属移动默认未接管原生控制器 |
@@ -135,10 +135,10 @@
 | minecraft:zombified_piglin | 不死禁卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:zombified_piglin | 灵魂猎手 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
 | minecraft:guardian | 队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:guardian | 狙击 | `water_retreat` | 可选移动/骑乘原型，默认关闭 |
-| minecraft:guardian | 压制 | `water_cover` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:guardian | 狙击 | `water_retreat` | 独立水中后撤：后撤最远（前向×2），走原生游泳控制，未实机 |
+| minecraft:guardian | 压制 | `water_cover` | 独立水中掩体：最深侧移（侧移×2），走原生游泳控制，未实机 |
 | minecraft:guardian | 棘刺 | `protect` | 通用技能原型；非完整职业技能 |
-| minecraft:guardian | 巡猎 | `water_flank` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:guardian | 巡猎 | `water_flank` | 独立水中侧翼：最宽侧翼（前向×2、侧移×2），走原生游泳控制，未实机 |
 | minecraft:shulker | 虚空队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 追踪者 | `mark` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 封锁者 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |

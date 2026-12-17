@@ -50,17 +50,36 @@ public final class NativeMobility {
         if(water(id(mob)))return mob.isInWater()&&target.isInWater();
         return !mob.isInWater();
     }
-    static Vec3 vector(String profile,Vec3 delta,int side){
+    static Vec3 vector(String profile,Vec3 delta,int side){return vector("",profile,delta,side);}
+    // Water and flight families no longer share one generic vector: each species swims or flies its own
+    // line. The drowned lunges its advance furthest and holds a tight cover; the guardian sweeps the
+    // widest flank and a deep cover; the blaze peels back steeply and tucks its cover in closest; the
+    // ghast drifts the widest cover and flank; the vex hovers a mid flank. Pure geometry, so tests can
+    // assert the lines differ; native swim/fly controls and every volume check stay authoritative.
+    static Vec3 vector(String species,String profile,Vec3 delta,int side){
         double len=delta.length(),horizontal=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(!special(profile)||len<.1)return null;
         boolean retreat=profile.endsWith("retreat"),flank=profile.endsWith("flank"),cover=profile.endsWith("cover");
         double forward=retreat?-2:flank?1:cover?0:2,lateral=flank||cover?2*side:0;
+        double forwardMul=switch(species){
+            case "minecraft:drowned","minecraft:guardian","minecraft:ghast","minecraft:vex"->2;
+            case "minecraft:blaze"->1.5;
+            default->1;
+        };
+        double lateralMul=switch(species){
+            case "minecraft:blaze"->.5;
+            case "minecraft:vex"->1.5;
+            case "minecraft:ghast"->2.5;
+            case "minecraft:guardian"->2;
+            default->1;
+        };
+        forward*=forwardMul;lateral*=lateralMul;
         double vertical=cover?0:Math.max(-1,Math.min(1,delta.y/len*forward));
         return new Vec3(delta.x/len*forward-(horizontal>.1?delta.z/horizontal*lateral:0),vertical,delta.z/len*forward+(horizontal>.1?delta.x/horizontal*lateral:0));
     }
     static Vec3 destination(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
         if(!eligible(mob,target,profile))return null;
-        var offset=vector(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+        var offset=vector(id(mob),profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
         if(offset==null)return null;
         var pos=mob.position().add(offset);
         if(!region.test(BlockPos.containing(pos))||!volume(mob,pos,water(id(mob))))return null;
