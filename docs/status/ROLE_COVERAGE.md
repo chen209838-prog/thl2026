@@ -5,7 +5,7 @@
 |---|---|---|---|
 | minecraft:zombie | 队长 | `rally` | 独立号令：舰长专属集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zombie | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
-| minecraft:zombie | 牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:zombie | 牵制 | `pull` | 独立控制：僵尸专属牵制——原生缓慢 40t + 向施法者击退 0.34，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zombie | 护卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:zombie | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:husk | 沙漠队长 | `rally` | 独立号令：舰长专属集结（15 格 / 82t）——原生订单键承载，不写伤害，未实机 |
@@ -15,12 +15,12 @@
 | minecraft:husk | 沙漠攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:drowned | 深海队长 | `rally` | 独立号令：舰长专属集结（14 格 / 84t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:drowned | 深海突击 | `water_advance` | 独立水上突进：突进最远（前向×2），走原生游泳控制，未实机 |
-| minecraft:drowned | 深海牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:drowned | 深海牵制 | `pull` | 独立控制：溺尸专属牵制——原生缓慢 46t + 向施法者击退 0.42（最久最强），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:drowned | 深海护卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:drowned | 深海攻坚 | `water_cover` | 独立水上掩体：紧凑侧移（基础侧移），走原生游泳控制，未实机 |
 | minecraft:zombie_villager | 队长 | `rally` | 独立号令：舰长专属集结（15 格 / 78t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zombie_villager | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
-| minecraft:zombie_villager | 牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:zombie_villager | 牵制 | `pull` | 独立控制：僵尸村民专属牵制——原生缓慢 34t + 向施法者击退 0.30（最短最弱），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zombie_villager | 护卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:zombie_villager | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:skeleton | 队长 | `rally` | 独立号令：舰长专属集结（18 格 / 76t）——原生订单键承载，不写伤害，未实机 |
@@ -101,7 +101,7 @@
 | minecraft:piglin_brute | 处决者 | `flank` | 独立侧翼：按蛮兵触及距离侧翼包抄（前 2 侧 5）；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 凋零队长 | `rally` | 独立号令：舰长专属集结（20 格 / 75t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:wither_skeleton | 死亡骑士 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
-| minecraft:wither_skeleton | 死亡枪兵 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:wither_skeleton | 死亡枪兵 | `pull` | 独立控制：凋灵骷髅专属牵制——原生缓慢 44t + 向施法者击退 0.38（中距拉拽），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:wither_skeleton | 灵魂剑士 | `flank` | 独立侧翼：更长更宽的斜切接近线（前 3 侧 4），与通用 `flank` 区分；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 诅咒剑士 | `weakness` | 独立诅咒：`weakness` 凋零诅咒——原生凋零效果 60t，仅写原生定时状态效果、不写伤害，未实机 |
 | minecraft:blaze | 烈焰统领 | `rally` | 独立号令：舰长专属集结（14 格 / 83t）——原生订单键承载，不写伤害，未实机 |

@@ -170,4 +170,20 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.repel("minecraft:ravager").equals(NativeSkills.shove("repel")),"the ravager keeps the baseline here");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRepelRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativePullRoles(GameTestHelper h){
+        // The four species that carry the `pull` (牵制) role used to drag the enemy in with one
+        // identical shove. Each now pulls for its own window and weight. Pure mapping, so the
+        // assertions need no world and no entities.
+        String[] species={"minecraft:zombie","minecraft:drowned","minecraft:zombie_villager","minecraft:wither_skeleton"};
+        var pulls=new HashSet<NativeSkills.Shove>();
+        for(String s:species){
+            var pull=NativeSkills.pull(s);
+            h.assertTrue(pull!=null&&pull.toward(),"the pull drags the enemy in for "+s);
+            pulls.add(pull);
+        }
+        h.assertTrue(pulls.size()==species.length,"every species pulls for its own window");
+        h.assertTrue(NativeSkills.pull("minecraft:breeze").equals(NativeSkills.shove("pull")),"an unknown species keeps the baseline pull");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativePullRoles");
+    }
 }

@@ -147,6 +147,32 @@ public final class NativeSkills {
             default->shove("repel");
         };
     }
+    // The four species that carry the `pull` (牵制) role used to drag the enemy in with one identical
+    // shove — a 40-tick slow and 0.35 knockback toward the caster for every one of them. Each now
+    // drags its own way: the drowned hauls longest and hardest out of the water, the death lancer
+    // yanks a medium drag, the plain zombie holds a shorter pull and the zombie villager the
+    // shortest, weakest tug. Pure mapping so a test can assert the four differ; only the native slow
+    // and knockback are applied and no damage is written.
+    static Shove pull(String species){
+        return switch(species){
+            case "minecraft:zombie"->new Shove(40,.34,true);
+            case "minecraft:drowned"->new Shove(46,.42,true);
+            case "minecraft:zombie_villager"->new Shove(34,.30,true);
+            case "minecraft:wither_skeleton"->new Shove(44,.38,true);
+            default->shove("pull");
+        };
+    }
+    // The shove role's species-flavoured dispatch: protect pins, repel pushes and pull drags by a
+    // per-species signature, while shock keeps its base stagger. Pulled out of the tick switch so the
+    // execute path stays a single read.
+    static Shove shoveFor(String species,String profile){
+        return switch(profile){
+            case "protect"->pin(species);
+            case "repel"->repel(species);
+            case "pull"->pull(species);
+            default->shove(profile);
+        };
+    }
     // The curse roles shared one native Weakness. Each now carries its own: the witch's hex lingers
     // (long Weakness), the withered swordsman brands with the native Wither effect, and the vex's
     // interference is a short Weakness. Pure mapping so a test can assert the three are distinct;
@@ -337,8 +363,8 @@ public final class NativeSkills {
                 if(curse!=null)effect(m,t,curse.effect(),curse.ticks());
             }
             case "pull","repel","protect","shock"->{
-                // The pin and repel roles are species-flavoured; pull and shock keep their base signature.
-                var shove=profile.equals("protect")?pin(id(m)):profile.equals("repel")?repel(id(m)):shove(profile);
+                // The pin, repel and pull roles are species-flavoured; shock keeps its base signature.
+                var shove=shoveFor(id(m),profile);
                 if(shove!=null&&effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,shove.effectTicks())&&!t.isPassenger()){
                     double dx=t.getX()-m.getX(),dz=t.getZ()-m.getZ();
                     if(dx*dx+dz*dz>.01)t.knockback(shove.knock(),shove.toward()?dx:-dx,shove.toward()?dz:-dz);

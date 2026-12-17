@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Twenty-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Twenty-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -78,6 +78,10 @@ knockback only (`nativeProtectRoles`); and the four species that carry the `repe
 independent — the enderman/magma_cube/zoglin/breeze used to drive the enemy back with one identical
 shove (30t / 0.45), now a pure `repel` per species (26–38t, 0.40–0.72) while `pull`/`protect`/`shock`
 keep their own signatures and the ravager's repel keeps its native roar, native slow and knockback
-only (`nativeRepelRoles`).
+only (`nativeRepelRoles`); and the four species that carry the `pull` (牵制) role are independent —
+the zombie/drowned/zombie_villager/wither_skeleton used to drag the enemy in with one identical
+shove (40t / 0.35), now a pure `pull` per species (34–46t, 0.30–0.42) while `repel`/`protect`/`shock`
+keep their own signatures, dispatched through one `shoveFor` read, native slow and knockback only
+(`nativePullRoles`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
