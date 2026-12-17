@@ -70,10 +70,10 @@
 | minecraft:pillager | 爆破手 | `mark` | 独立号令：聚焦标记（14 格 / 96t，最宽最短）——原生订单键承载，不写伤害，未实机 |
 | minecraft:pillager | 侦察兵 | `flank` | 独立侧翼：`flank` 迂回侧翼并握持原生弩装填；原生箭矢/伤害权威，未实机 |
 | minecraft:vindicator | 狂战士 | `advance` | 独立直冲：`advance` 直冲入近战距离；原生近战权威，未实机 |
-| minecraft:vindicator | 重装兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
+| minecraft:vindicator | 重装兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），本角色 30t，不写伤害，未实机 |
 | minecraft:vindicator | 处决者 | `flank` | 独立侧翼：`flank` 迂回至侧方处决格；原生近战权威，未实机 |
 | minecraft:vindicator | 工程兵 | `breach` | 独立破阵：`breach` 冲刺至目标的超长接近线；不新增破障，未实机 |
-| minecraft:vindicator | 禁卫兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
+| minecraft:vindicator | 禁卫兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），本角色 22t，不写伤害，未实机 |
 | minecraft:evoker | 召唤师 | `rally` | 独立号令：舰长专属集结（22 格 / 68t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:evoker | 地术师 | `fang_zone` | 原型：受检尖牙线（≤3，区域/地面校验，复用原生 `EvokerFangs`），非完整尖牙环，未实机 |
 | minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |

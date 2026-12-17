@@ -136,16 +136,21 @@ public final class NativeSkillTests {
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeGuardRoles(GameTestHelper h){
         // The nine guard roles all raised the off-hand shield for one identical window. Each species
-        // now braces for its own duration. Pure mapping, so the assertions need no world and no
-        // entities.
+        // now braces for its own duration, and the vindicator fields two guard roles on the one
+        // profile (the 重装兵 braces longer than the 禁卫兵). Pure mapping, so the assertions need no
+        // world and no entities.
         String[] species={"minecraft:zombie","minecraft:husk","minecraft:drowned","minecraft:zombie_villager","minecraft:vindicator","minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin"};
         var holds=new HashSet<Integer>();
         for(String s:species){
-            var guard=NativeSkills.guard(s);
+            var guard=NativeSkills.guard(s,"");
             h.assertTrue(guard!=null,"guard signature "+s);
             holds.add(guard.hold());
         }
         h.assertTrue(holds.size()==species.length,"every guard holds for its own window");
+        var heavy=NativeSkills.guard("minecraft:vindicator","heavy");
+        var guardRole=NativeSkills.guard("minecraft:vindicator","guard");
+        h.assertTrue(heavy!=null&&guardRole!=null,"vindicator twin guards");
+        h.assertTrue(heavy.hold()!=guardRole.hold(),"the 重装兵 and 禁卫兵 brace for different windows");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeGuardRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

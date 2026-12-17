@@ -211,17 +211,18 @@ public final class NativeSkills {
     }
     // The nine guard roles all raised the off-hand shield for one identical window. Each species now
     // braces for its own duration: the basic undead guard briefly, the drowned holds longer in the
-    // water, and the elite swordsmen/brutes brace longest. Pure mapping so a test can assert the
-    // species are distinct; only the native off-hand use is driven and no damage or attribute is
-    // written.
+    // water, and the elite swordsmen/brutes brace longest. The vindicator fields two guard roles on the
+    // one profile, so its window is also keyed on the role (the 重装兵 braces longer than the 禁卫兵).
+    // Pure mapping so a test can assert the species are distinct; only the native off-hand use is
+    // driven and no damage or attribute is written.
     record Guard(int hold){}
-    static Guard guard(String species){
+    static Guard guard(String species,String role){
         return switch(species){
             case "minecraft:zombie"->new Guard(20);
             case "minecraft:husk"->new Guard(24);
             case "minecraft:drowned"->new Guard(28);
             case "minecraft:zombie_villager"->new Guard(22);
-            case "minecraft:vindicator"->new Guard(26);
+            case "minecraft:vindicator"->switch(role){case "heavy"->new Guard(30);case "guard"->new Guard(22);default->new Guard(26);};
             case "minecraft:piglin"->new Guard(18);
             case "minecraft:piglin_brute"->new Guard(30);
             case "minecraft:wither_skeleton"->new Guard(32);
@@ -395,7 +396,7 @@ public final class NativeSkills {
             }
             case "shield"->{
                 if(guards.size()>=MAX_GUARDS)return;
-                var guard=guard(id(m));
+                var guard=guard(id(m),roleOf(m));
                 if(guard==null)return;
                 m.getLookControl().setLookAt(t);
                 m.startUsingItem(InteractionHand.OFF_HAND);
