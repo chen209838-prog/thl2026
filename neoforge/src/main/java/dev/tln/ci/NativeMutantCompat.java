@@ -53,7 +53,7 @@ public final class NativeMutantCompat {
             if(count>=max)break;
             var n=minion.getPersistentData();
             n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+ticks);
-            level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),6,.3,.3,.3,.02);
+            level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),NativeBossActions.muster("mutant_horde").motes(),.3,.3,.3,.02);
             count++;
         }
         return count;

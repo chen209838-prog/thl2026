@@ -65,6 +65,12 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.call("mutant_horde").radius()>NativeBossActions.call("mutant_guard_call").radius(),"the horde sweeps a wider net than the guard call");
         h.assertTrue(NativeBossActions.call("mutant_horde").count()>NativeBossActions.call("mutant_guard_call").count(),"the horde musters more than the guard call");
         h.assertTrue(NativeBossActions.call("mutant_horde").ticks()>NativeBossActions.call("mutant_guard_call").ticks(),"the horde holds its order longer than the guard call");
+        // The tyrant's two muster skills used to mark every re-ordered minion with the identical inline
+        // six-mote ENCHANT burst, so the tight guard call and the broad horde read the same at the
+        // minion. Each now marks its own way. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.muster("mutant_horde").motes()>NativeBossActions.muster("mutant_guard_call").motes(),"the broad horde marks its minions brighter than the tight guard call");
+        h.assertTrue(NativeBossActions.muster("mutant_horde").motes()!=NativeBossActions.muster("mutant_guard_call").motes(),"the muster mark is per skill");
+        h.assertTrue(NativeBossActions.muster("mutant_grab").motes()==6,"a non-muster skill keeps the baseline mark");
         // The three rally-bearing bosses used to fall through to the base captain rally (16 blocks /
         // 80t), so they all mustered their minions identically. Each now gathers its own. Pure mapping,
         // so the assertions need no world.

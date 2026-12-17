@@ -55,6 +55,20 @@ public final class NativeBossActions {
             default->null;
         };
     }
+    // The tyrant's two muster skills already differ in how far they reach, how many undead they gather
+    // and how long they hold — but both marked every re-ordered minion with the identical inline
+    // six-mote ENCHANT burst, so the tight bodyguard call and the broad horde read exactly the same at
+    // the minion. Each muster now marks its own way: the wide horde flares brighter across its net
+    // while the close guard call taps a fainter mark. Pure mapping so a test can assert the two differ;
+    // only the same ENCHANT mote type is ever sent and no damage, minion or attribute is written.
+    record Muster(int motes){}
+    static Muster muster(String profile){
+        return switch(profile){
+            case "mutant_horde"->new Muster(8);        // the broad net flares brightest
+            case "mutant_guard_call"->new Muster(4);   // the tight bodyguard taps a faint mark
+            default->new Muster(6);
+        };
+    }
     // Every boss skill used to engage over one identical reach: the watcher's four skills and the
     // elder's four were all offered (NativeBosses.options) and executed at the same 100 — a 10-block
     // envelope — so their engagement envelopes were interchangeable even though the skills themselves
@@ -166,7 +180,7 @@ public final class NativeBossActions {
                     if(count>=call.count())break;
                     var n=minion.getPersistentData();
                     n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+call.ticks());
-                    level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),6,.3,.3,.3,.02);count++;
+                    level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),muster(profile).motes(),.3,.3,.3,.02);count++;
                 }
                 return count>0;
             }
