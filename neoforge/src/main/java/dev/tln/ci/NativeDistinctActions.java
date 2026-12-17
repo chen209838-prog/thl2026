@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -26,6 +27,7 @@ public final class NativeDistinctActions {
     private static final Set<String> DECOYS=Set.of("minecraft:enderman","minecraft:evoker","minecraft:vex");
     private static final Set<String> CREEPER_PROFILES=Set.of("native_charge","native_siege","native_ambush");
     private static final Set<String> MAGMA_PROFILES=Set.of("advance","flank");
+    private static final Set<String> RAVAGER_PROFILES=Set.of("advance","breach","cover","repel","protect");
     // Vanilla SwellGoal engages its fuse within 3 blocks; outside that the creeper keeps its distance.
     private static final double DETONATE_SQR=9.0;
     private NativeDistinctActions(){}
@@ -89,6 +91,40 @@ public final class NativeDistinctActions {
         mob.getJumpControl().jump();
         return true;
     }
+    // The ravager's five roles each commit to their own line instead of a shared advance: ram drives
+    // straight through the prey, siege makes the longest breaching run, war holds a short suppression
+    // lope, shock plants and unleashes the native roar, guard braces to the protected ally's flank.
+    // Pure geometry so tests can assert the four approaches differ; no attribute or explosion touched.
+    static Vec3 ravagerApproach(String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len;
+        return switch(profile){
+            case "breach"->new Vec3(fx*5,0,fz*5);
+            case "cover"->new Vec3(fx*1,0,fz*1);
+            case "protect"->new Vec3(fx*1-fz*2*side,0,fz*1+fx*2*side);
+            case "advance"->new Vec3(fx*3,0,fz*3);
+            default->null;
+        };
+    }
+    // Each approach runs through a distinct MOVE primitive; shock does not advance at all.
+    static String ravagerMove(String profile){
+        return switch(profile){
+            case "breach"->"breach";
+            case "cover"->"cover";
+            case "protect"->"flank";
+            case "advance"->"advance";
+            default->"";
+        };
+    }
+    // The shock role raises the native stunned event; vanilla aiStep then owns the private roar that
+    // applies the native strong knockback and melee burst within four blocks. Only the public entity
+    // event is raised here, so no damage, knockback or attribute is written by this module.
+    static boolean ravagerShock(Ravager ravager){
+        if(ravager.getStunnedTick()>0||ravager.getRoarTick()>0||ravager.getAttackTick()>0)return false;
+        ravager.handleEntityEvent((byte)39);
+        return true;
+    }
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
     static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
@@ -130,6 +166,7 @@ public final class NativeDistinctActions {
     static boolean handles(String species,String profile){
         return species.equals("minecraft:creeper")&&CREEPER_PROFILES.contains(profile)||
             species.equals("minecraft:magma_cube")&&MAGMA_PROFILES.contains(profile)||
+            species.equals("minecraft:ravager")&&RAVAGER_PROFILES.contains(profile)||
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
@@ -142,6 +179,7 @@ public final class NativeDistinctActions {
         if(mob instanceof Creeper c)return !c.isIgnited()&&c.getSwellDir()<=0&&distance>=9;
         if(mob instanceof MagmaCube)return mob.onGround()&&!mob.isInWater();
         if(mob instanceof Shulker)return distance<=100;
+        if(mob instanceof Ravager r)return !profile.equals("repel")||r.getStunnedTick()==0&&r.getRoarTick()==0;
         return true;
     }
     static boolean execute(Mob mob,LivingEntity target,String profile){
@@ -159,6 +197,14 @@ public final class NativeDistinctActions {
         }
         if(mob instanceof MagmaCube){return magmaHop((MagmaCube)mob,target,profile,level,p->NativeSquads.withinRegion(level,p));}
         if(mob instanceof Shulker)return shulkerAnchor((Shulker)mob,target);
+        if(mob instanceof Ravager r){
+            // shock plants and raises the native roar; the four movement roles each run their own
+            // approach line through a distinct MOVE primitive. Native roar/knockback stay authoritative.
+            if(profile.equals("repel"))return ravagerShock(r);
+            var at=ravagerApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+            if(at==null)return false;
+            return NativeTactics.requestRoute(r,target,ravagerMove(profile),r.position().add(at));
+        }
         // Decoy particles only, no extra living entities, drops, or target replacement. Each species
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.
         level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),32,.6,.5,.6,.02);

@@ -1,6 +1,6 @@
 # Native alpha.10 profile coverage
 
-146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, and the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop, and the ravager ram/siege/war/shock/guard roles now use four distinct approach lines plus a native `handleEntityEvent((byte)39)` roar windup — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -85,11 +85,11 @@
 | minecraft:vex | disrupt | weakness | Utility prototype |
 | minecraft:vex | decoy | decoy | Distinct decoy: overhead scatter, 60t, air escape |
 | minecraft:vex | swarm | air_cover | Air MOVE Goal prototype |
-| minecraft:ravager | ram | advance | Land MOVE Goal prototype |
-| minecraft:ravager | siege | breach | Land MOVE Goal prototype |
-| minecraft:ravager | war | cover | Land MOVE Goal prototype |
-| minecraft:ravager | shock | repel | Utility prototype |
-| minecraft:ravager | guard | protect | Utility prototype |
+| minecraft:ravager | ram | advance | Distinct charge: straight approach line |
+| minecraft:ravager | siege | breach | Distinct breach: longest approach line |
+| minecraft:ravager | war | cover | Distinct suppression: short approach line |
+| minecraft:ravager | shock | repel | Distinct roar: native stunned-event windup |
+| minecraft:ravager | guard | protect | Distinct guard: flanking approach line |
 | minecraft:piglin | captain | rally | Scoped command prototype |
 | minecraft:piglin | assault | advance | Brain walk prototype |
 | minecraft:piglin | crossbow | cover | Brain walk prototype |

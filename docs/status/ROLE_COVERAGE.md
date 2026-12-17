@@ -84,11 +84,11 @@
 | minecraft:vex | 干扰 | `weakness` | 通用技能原型；非完整职业技能 |
 | minecraft:vex | 诱饵 | `decoy` | 独立诱饵：上空散布分身（60t）、空中撤离；恼鬼权威，未实机 |
 | minecraft:vex | 集群 | `air_cover` | 可选移动/骑乘原型，默认关闭 |
-| minecraft:ravager | 冲撞 | `advance` | 专属移动默认未接管原生控制器 |
-| minecraft:ravager | 攻城 | `breach` | 原生/既有行为；不新增破障 |
-| minecraft:ravager | 战争 | `cover` | 专属移动默认未接管原生控制器 |
-| minecraft:ravager | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
-| minecraft:ravager | 护卫 | `protect` | 通用技能原型；非完整职业技能 |
+| minecraft:ravager | 冲撞 | `advance` | 独立冲撞：直冲目标的专属接近线（`fx*3`），经原生 MOVE Goal 受检寻路；属性不变，未实机 |
+| minecraft:ravager | 攻城 | `breach` | 独立攻城：最长破障接近线（`fx*5`），经原生 MOVE Goal 受检寻路；不新增破障，未实机 |
+| minecraft:ravager | 战争 | `cover` | 独立战争：短距压制接近线（`fx*1`），经原生 MOVE Goal 受检寻路；属性不变，未实机 |
+| minecraft:ravager | 震荡 | `repel` | 独立震荡：原地触发原生 `handleEntityEvent((byte)39)` 咆哮蓄力，强击退与近身爆发出原生 `aiStep` 负责；未实机 |
+| minecraft:ravager | 护卫 | `protect` | 独立护卫：绕至受护友军侧翼的专属接近线（`flank`），经原生 MOVE Goal 受检寻路；属性不变，未实机 |
 | minecraft:piglin | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:piglin | 突击 | `advance` | 专属移动默认未接管原生控制器 |
 | minecraft:piglin | 弩手 | `cover` | 专属移动默认未接管原生控制器 |

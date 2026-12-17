@@ -169,4 +169,44 @@ public final class NativeSpecialTests {
             h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMagmaRoles");
         });
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeRavagerRoles(GameTestHelper h){
+        // The ravager's five roles must be independent, not one shared advance.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:ravager","advance"),"ram routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:ravager","breach"),"siege routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:ravager","cover"),"war routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:ravager","repel"),"shock routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:ravager","protect"),"guard routed");
+        var delta=new Vec3(0,0,6);
+        var ram=NativeDistinctActions.ravagerApproach("advance",delta,1);
+        var siege=NativeDistinctActions.ravagerApproach("breach",delta,1);
+        var war=NativeDistinctActions.ravagerApproach("cover",delta,1);
+        var guard=NativeDistinctActions.ravagerApproach("protect",delta,1);
+        h.assertTrue(ram!=null&&siege!=null&&war!=null&&guard!=null,"role approaches");
+        h.assertTrue(ram.distanceToSqr(siege)>1&&siege.distanceToSqr(war)>1&&war.distanceToSqr(guard)>1&&ram.distanceToSqr(guard)>1,"approach geometries differ");
+        h.assertTrue(NativeDistinctActions.ravagerApproach("repel",delta,1)==null,"shock does not advance");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // The ravager is a wide mob; every spawn stays inside the small proven footprint (x<=7) so the
+        // large bounding box never lands in a neighbouring structure slot.
+        var shock=h.spawnWithNoFreeWill(EntityType.RAVAGER,new BlockPos(2,1,3));
+        var prey=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(2,1,7));
+        shock.setTarget(prey);
+        var ramMob=h.spawnWithNoFreeWill(EntityType.RAVAGER,new BlockPos(4,1,3));
+        var ramTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(4,1,8));
+        ramMob.setTarget(ramTarget);
+        var siegeMob=h.spawnWithNoFreeWill(EntityType.RAVAGER,new BlockPos(6,1,3));
+        var siegeTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,9));
+        siegeMob.setTarget(siegeTarget);
+        h.runAfterDelay(2,()->{
+            // shock raises the native stunned event; vanilla aiStep then owns the private roar and its
+            // native strong knockback. The module writes no damage, knockback or attribute itself.
+            h.assertTrue(NativeDistinctActions.execute(shock,prey,"repel"),"shock unleashes the roar");
+            h.assertTrue(shock.getStunnedTick()==40,"native roar windup raised");
+            h.assertTrue(!NativeDistinctActions.eligible(shock,prey,"repel"),"no second roar while roaring");
+            // ram/siege each issue their own approach; each needs a fresh ravager since one offer busies the MOVE goal.
+            h.assertTrue(NativeDistinctActions.execute(ramMob,ramTarget,"advance"),"ram charges");
+            h.assertTrue(NativeDistinctActions.execute(siegeMob,siegeTarget,"breach"),"siege breaches");
+            h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRavagerRoles");
+        });
+    }
 }
