@@ -384,12 +384,25 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.handles("minecraft:husk","dust_advance"),"dust assault routed");
         h.assertTrue(NativeDistinctActions.handles("minecraft:zombie_villager","breach"),"zombie villager breach routed");
         var delta=new Vec3(0,0,6);
-        var assault=NativeDistinctActions.infantryApproach("advance",delta,1);
-        var dust=NativeDistinctActions.infantryApproach("dust_advance",delta,1);
-        var breach=NativeDistinctActions.infantryApproach("breach",delta,1);
+        var assault=NativeDistinctActions.infantryApproach("minecraft:zombie","advance",delta,1);
+        var villagerPush=NativeDistinctActions.infantryApproach("minecraft:zombie_villager","advance",delta,1);
+        var dust=NativeDistinctActions.infantryApproach("minecraft:husk","dust_advance",delta,1);
+        var breach=NativeDistinctActions.infantryApproach("minecraft:zombie","breach",delta,1);
         h.assertTrue(assault!=null&&dust!=null&&breach!=null,"role approaches");
         h.assertTrue(assault.distanceToSqr(dust)>1&&dust.distanceToSqr(breach)>1&&assault.distanceToSqr(breach)>1,"role geometries differ");
-        h.assertTrue(NativeDistinctActions.infantryApproach("advance",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The straight assaults are keyed on species too, so a zombie's and a zombie villager's no
+        // longer collapse onto one step, and the melee families each commit their own straight reach
+        // rather than one generic `advance`/`breach`. Pure reach math, asserted across the families.
+        h.assertTrue(villagerPush!=null&&assault.distanceToSqr(villagerPush)>0.1,"zombie and zombie villager assaults differ");
+        var piglin=NativeDistinctActions.zombifiedPiglinApproach("advance",delta,1);
+        var berserker=NativeDistinctActions.vindicatorApproach("advance",delta,1);
+        var ram=NativeDistinctActions.ravagerApproach("advance",delta,1);
+        h.assertTrue(assault!=null&&piglin!=null&&berserker!=null&&ram!=null,"family assault lines");
+        h.assertTrue(assault.distanceToSqr(piglin)>0.1&&assault.distanceToSqr(berserker)>0.1&&assault.distanceToSqr(ram)>0.1&&piglin.distanceToSqr(berserker)>0.1&&piglin.distanceToSqr(ram)>0.1&&berserker.distanceToSqr(ram)>0.1,"each melee family charges its own reach");
+        h.assertTrue(NativeDistinctActions.straightReach("minecraft:ravager","breach")>NativeDistinctActions.straightReach("minecraft:zombie","breach"),"the ravager siege outruns the infantry breach");
+        var huskBreach=NativeDistinctActions.infantryApproach("minecraft:husk","breach",delta,1);
+        h.assertTrue(huskBreach!=null&&breach.distanceToSqr(huskBreach)>0.1,"husk and zombie breaches differ");
+        h.assertTrue(NativeDistinctActions.infantryApproach("minecraft:zombie","advance",Vec3.ZERO,1)==null,"no approach when coincident");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
         var assaultMob=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(2,1,5));

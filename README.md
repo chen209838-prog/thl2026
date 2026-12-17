@@ -86,7 +86,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **Brain 协同（`NativeBrainTactics`）**：适用 piglin / piglin_brute / hoglin / zoglin / breeze；从 Brain 的 ATTACK_TARGET 读目标、写 WALK_TARGET 请求（不修改 anger）；无目标时按 `offset` 编队，距离 <9 不动，WALK_TARGET 过期 40t / 战术请求 20t。
 
-**物种专属动作（`NativeDistinctActions`）**：creeper（native_charge/siege/ambush **三职业独立**：冲锋 `advance` 直冲、攻城 `breach` 5 格突进并在接近前抑制引信、伏击 `flank` 绕后侧翼并延迟引信；未点燃且距离≥9，range 100，**原生爆炸与 mobGriefing 仍为权威**）· magma_cube（advance/flank，跳跃 hops，需在地面且不在水中）· enderman/evoker/vex 幻象（POOF 粒子 + 退避/传送）· shulker（native_anchor，距离≤100，收起窥视 + 原生传送）。
+**物种专属动作（`NativeDistinctActions`）**：creeper（native_charge/siege/ambush **三职业独立**：冲锋 `advance` 直冲、攻城 `breach` 5 格突进并在接近前抑制引信、伏击 `flank` 绕后侧翼并延迟引信；未点燃且距离≥9，range 100，**原生爆炸与 mobGriefing 仍为权威**）· magma_cube（advance/flank，跳跃 hops，需在地面且不在水中）· enderman/evoker/vex 幻象（POOF 粒子 + 退避/传送）· shulker（native_anchor，距离≤100，收起窥视 + 原生传送）· 近战直冲/突进（`advance`/`breach` 直线距离按物种区分：僵尸 3.0/5.0、尸壳 4.5、僵尸村民 2.5/3.5、僵尸猪灵 3.5、卫道士 2.0/4.0、劫掠兽 4.0/5.5，均经原生 MOVE Goal 受检寻路）。
 
 ### 4. 战术小队与军旗
 

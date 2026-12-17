@@ -105,6 +105,23 @@ public final class NativeDistinctActions {
         mob.getJumpControl().jump();
         return true;
     }
+    // The straight charge (`advance`) and breach (`breach`) lines used to be one constant reach each —
+    // `fx*3` and `fx*5` — for every melee species, so an undead assault, a zombie villager's push, a
+    // zombified piglin's rush, a vindicator's charge and a ravager's ram all resolved to the exact
+    // same step. Each species now commits its own straight reach, so the professions are independent
+    // rather than one generic advance. Pure units; the MOVE Goal still runs its own collision and
+    // eligibility checks and no attribute or damage is written.
+    static double straightReach(String species,String profile){
+        boolean breach=profile.equals("breach");
+        return switch(species){
+            case "minecraft:ravager"->breach?5.5:4.0;
+            case "minecraft:husk"->breach?4.5:3.0;
+            case "minecraft:zombified_piglin"->3.5;
+            case "minecraft:vindicator"->breach?4.0:2.0;
+            case "minecraft:zombie_villager"->breach?3.5:2.5;
+            default->breach?5.0:3.0;
+        };
+    }
     // The ravager's five roles each commit to their own line instead of a shared advance: ram drives
     // straight through the prey, siege makes the longest breaching run, war holds a short suppression
     // lope, shock plants and unleashes the native roar, guard braces to the protected ally's flank.
@@ -113,11 +130,12 @@ public final class NativeDistinctActions {
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
+        double r=straightReach("minecraft:ravager",profile);
         return switch(profile){
-            case "breach"->new Vec3(fx*5,0,fz*5);
+            case "breach"->new Vec3(fx*r,0,fz*r);
             case "cover"->new Vec3(fx*1,0,fz*1);
             case "protect"->new Vec3(fx*1-fz*2*side,0,fz*1+fx*2*side);
-            case "advance"->new Vec3(fx*3,0,fz*3);
+            case "advance"->new Vec3(fx*r,0,fz*r);
             default->null;
         };
     }
@@ -173,9 +191,10 @@ public final class NativeDistinctActions {
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
+        double r=straightReach("minecraft:vindicator",profile);
         return switch(profile){
-            case "advance"->new Vec3(fx*3,0,fz*3);
-            case "breach"->new Vec3(fx*5,0,fz*5);
+            case "advance"->new Vec3(fx*r,0,fz*r);
+            case "breach"->new Vec3(fx*r,0,fz*r);
             case "flank"->new Vec3(fx*1-fz*4*side,0,fz*1+fx*4*side);
             default->null;
         };
@@ -216,8 +235,9 @@ public final class NativeDistinctActions {
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
+        double r=straightReach("minecraft:zombified_piglin",profile);
         return switch(profile){
-            case "advance"->new Vec3(fx*3,0,fz*3);
+            case "advance"->new Vec3(fx*r,0,fz*r);
             case "flank"->new Vec3(fx*1-fz*4*side,0,fz*1+fx*4*side);
             // The soul-hunter used to reuse the revenge role's identical wide flank. It now drives
             // forward on a tighter lateral of its own. Pure geometry; native melee/fire immunity and
@@ -233,16 +253,19 @@ public final class NativeDistinctActions {
     }
     // The undead infantry's three roles used to collapse onto one forward step; now the assault
     // charges straight into melee, the husk's dust assault (dust_advance) swirls wide, and the breach
-    // makes the longest breaching run. Pure geometry so tests can assert the three lines differ; each
-    // runs through its own MOVE primitive and native melee/attributes stay authoritative.
-    static Vec3 infantryApproach(String profile,Vec3 delta,int side){
+    // makes the longest breaching run. The straight reach is keyed on the species too, so a zombie's
+    // assault and a zombie villager's differ rather than sharing one step. Pure geometry so tests can
+    // assert the three lines differ; each runs through its own MOVE primitive and native melee/
+    // attributes stay authoritative.
+    static Vec3 infantryApproach(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
+        double r=straightReach(species,profile);
         return switch(profile){
-            case "advance"->new Vec3(fx*3,0,fz*3);
+            case "advance"->new Vec3(fx*r,0,fz*r);
             case "dust_advance"->new Vec3(fx*3-fz*2*side,0,fz*3+fx*2*side);
-            case "breach"->new Vec3(fx*5,0,fz*5);
+            case "breach"->new Vec3(fx*r,0,fz*r);
             default->null;
         };
     }
@@ -405,7 +428,7 @@ public final class NativeDistinctActions {
         if(INFANTRY_SPECIES.contains(NativeBosses.id(mob))){
             // Assault charges straight, the husk's dust assault swirls wide, breach makes the longest run.
             // Native melee, equipment and attributes stay authoritative; no damage is written here.
-            var at=infantryApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+            var at=infantryApproach(NativeBosses.id(mob),profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
             if(at==null)return false;
             return NativeTactics.requestRoute(mob,target,infantryMove(profile),mob.position().add(at));
         }

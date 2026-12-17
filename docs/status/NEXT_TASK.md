@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirty-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Thirty-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -122,6 +122,11 @@ creeper's charged role is independent — its `charge_power` used to be a bare p
 pure `Charge(powered, armRange)` mapping with `commit`: once the empowered blast can land (armRange
 5.0, wider than the native 3-block swell gate) the role powers itself and arms its own native fuse
 with `setSwellDir(1)` — the opposite of the siege/ambush hold — driving the native powered state and
-swell direction only, no damage (`nativeChargeAndMount`). Remaining
+swell direction only, no damage (`nativeChargeAndMount`); and the melee straight charge is
+independent — the `advance`/`breach` lines used to be one constant reach each (`fx*3` and `fx*5`,
+with the zombie and zombie villager sharing both), now a pure `straightReach(species,profile)` mapping
+dispatched by the four melee approach functions (zombied piglin 3.5, zombie 3.0/5.0, husk 4.5,
+zombie villager 2.5/3.5, vindicator 2.0/4.0, ravager 4.0/5.5), native MOVE Goal only
+(`nativeInfantryRoles`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
