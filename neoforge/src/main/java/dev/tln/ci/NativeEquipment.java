@@ -26,6 +26,22 @@ public final class NativeEquipment {
         if(result.isEmpty())throw new IllegalArgumentException("Unknown equipment "+id);
         return result;
     }
+    // The one-time spawn loadout gave every species the same armour chances: the plating table (PROB)
+    // was keyed on the tier and slot and nudged only by the role's armour class, so a zombie guard and
+    // a skeleton guard of the same tier rolled the exact same plating. Each species now carries its own
+    // plating bias — the nether rank-and-file and the zombies strap on more, the ranged skeleton family
+    // wears less — while an unknown species keeps the baseline. Pure mapping so a test can assert the
+    // species differ; the bias only nudges the same random roll and no attribute or damage is written.
+    record Plating(double bias){}
+    static Plating plating(String species){
+        return switch(species){
+            case "minecraft:piglin","minecraft:piglin_brute"->new Plating(.14);
+            case "minecraft:zombie","minecraft:husk","minecraft:drowned","minecraft:zombie_villager"->new Plating(.08);
+            case "minecraft:vindicator","minecraft:pillager"->new Plating(.05);
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->new Plating(-.10);
+            default->new Plating(0);
+        };
+    }
     private static String weapon(String name,int stage,int tier,RandomSource random){
         if(TOOLS.contains(name))return WEAPON[stage][EquipmentPolicy.quality(tier,random.nextInt(100))]+"_"+name;
         if(name.equals("trident")&&stage==0)return WEAPON[stage][EquipmentPolicy.quality(tier,random.nextInt(100))]+"_sword";
@@ -42,7 +58,7 @@ public final class NativeEquipment {
         p.put(EquipmentSlot.MAINHAND,item(weapon(main,s,t,random)));
         p.put(EquipmentSlot.OFFHAND,item(weapon(role.off(),s,t,random)));
         for(int i=0;i<ARMOR.length;i++){
-            double chance=PROB[t-1][i];int q=EquipmentPolicy.quality(t,random.nextInt(100));
+            double chance=PROB[t-1][i]+plating(NativeBosses.id(mob)).bias();int q=EquipmentPolicy.quality(t,random.nextInt(100));
             if(role.armor().equals("heavy"))chance=Math.min(1,chance+.18);
             if(role.armor().equals("light")){chance*=.75;q=Math.min(q,1);}
             p.put(ARMOR[i],random.nextDouble()<chance?item(ARMOR_MAT[s][q]+"_"+SUFFIX[i]):ItemStack.EMPTY);

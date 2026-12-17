@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Forty-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Forty-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -165,6 +165,9 @@ baseline, the crawlers closest and lowest, unknown species on the baseline) read
 (`nativeSquadGoals`); and the boss phase boundaries are species-flavoured too — the fixed 75/50/25
 percent health every boss crossed at is now a pure `threshold(species)` mapping (the elder escalates
 earliest, the tyrant a touch early, the bonelord latest, the warden on the baseline) read by
-`phase(species,ratio)` (`nativeBossPhases`). Remaining
+`phase(species,ratio)` (`nativeBossPhases`); and the spawn loadout's armour chances are species-flavoured
+too — the fixed tier+armour-class plating every species rolled is now a pure `plating(species)` bias
+(the nether rank-and-file and the undead strap on more, the ranged skeleton family wears less, unknown
+species on the baseline) read by `plan` (`nativeEquipment`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

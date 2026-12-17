@@ -34,6 +34,12 @@ public final class NativeExecutionTests {
         h.assertTrue(!NativeEquipment.applyOnce(mob,state,species)&&mob.getMainHandItem().isEmpty(),"no reissue");
         mob.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.NETHERITE_SWORD));
         NativeEquipment.enforceCap(mob,0);h.assertTrue(mob.getMainHandItem().is(Items.IRON_SWORD),"cap");
+        // Every species used to roll the same armour chances for a given tier and armour class. Each now
+        // carries its own plating bias. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeEquipment.plating("minecraft:piglin_brute").bias()>0&&NativeEquipment.plating("minecraft:skeleton").bias()<0,"the nether brute and the frost kiter strap on opposite plating");
+        h.assertTrue(NativeEquipment.plating("minecraft:skeleton").bias()<NativeEquipment.plating("minecraft:unknown").bias(),"the skeleton wears lighter than the baseline");
+        h.assertTrue(NativeEquipment.plating("minecraft:vindicator").bias()!=NativeEquipment.plating("minecraft:piglin").bias(),"plating is per species");
+        h.assertTrue(NativeEquipment.plating("minecraft:unknown").bias()==0,"a species without its own plating keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeEquipment");
     }
     @GameTest(template="smoke",timeoutTicks=100)
