@@ -43,8 +43,8 @@ public final class NativeMutantCompat {
         if(!(boss.level() instanceof ServerLevel level))return List.of();
         return level.getEntitiesOfClass(Mob.class,boss.getBoundingBox().inflate(radius),m->minion(m,boss)&&boss.distanceToSqr(m)<=radius*radius);
     }
-    /** Wider, idle-inclusive horde call: commands up to max existing minions onto the boss target. */
-    static int horde(Mob boss,LivingEntity target,double radius,int max){
+    /** Wider, idle-inclusive horde call: commands up to max existing minions onto the boss target for the given hold. */
+    static int horde(Mob boss,LivingEntity target,double radius,int max,int ticks){
         if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!boss.isAlive()||target==null||!(boss.level() instanceof ServerLevel level))return 0;
         var list=minions(boss,radius);
         list.sort(Comparator.comparingDouble(m->m.distanceToSqr(boss)));
@@ -52,7 +52,7 @@ public final class NativeMutantCompat {
         for(var minion:list){
             if(count>=max)break;
             var n=minion.getPersistentData();
-            n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+120);
+            n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+ticks);
             level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),6,.3,.3,.3,.02);
             count++;
         }

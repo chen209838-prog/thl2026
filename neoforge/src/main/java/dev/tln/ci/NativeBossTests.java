@@ -44,6 +44,12 @@ public final class NativeBossTests {
         // longer than the open pressure field. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeBossActions.holdTicks("elder_cage")>NativeBossActions.holdTicks("elder_pressure"),"the cage pins prey longer than the pressure field");
         h.assertTrue(NativeBossActions.holdTicks("elder_pressure")<NativeBossActions.holdTicks("warden_darkness"),"the open pressure field releases sooner than the baseline hold");
+        // mutant_horde and mutant_guard_call used to carry inline magic numbers for how far their undead
+        // call reached, how many it mustered and how long it held. Each now reads its own call signature
+        // from one pure mapping. Pure, so the assertions need no world.
+        h.assertTrue(NativeBossActions.call("mutant_horde").radius()>NativeBossActions.call("mutant_guard_call").radius(),"the horde sweeps a wider net than the guard call");
+        h.assertTrue(NativeBossActions.call("mutant_horde").count()>NativeBossActions.call("mutant_guard_call").count(),"the horde musters more than the guard call");
+        h.assertTrue(NativeBossActions.call("mutant_horde").ticks()>NativeBossActions.call("mutant_guard_call").ticks(),"the horde holds its order longer than the guard call");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

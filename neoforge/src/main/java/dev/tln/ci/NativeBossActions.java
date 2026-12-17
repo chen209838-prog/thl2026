@@ -29,6 +29,19 @@ public final class NativeBossActions {
             default->60;
         };
     }
+    /** The tyrant's two undead calls used to carry inline magic numbers for how far they reach, how
+     * many they muster and how long they hold. Each now reads its own signature: the broad horde
+     * sweeps a wider net of its own summons for longer, while the tight guard call only re-points the
+     * bodyguards standing next to it. Pure mapping so a test can assert the two differ; only the same
+     * native order keys are written and no damage is ever written. */
+    record Call(double radius,int count,int ticks){}
+    static Call call(String profile){
+        return switch(profile){
+            case "mutant_horde"->new Call(12,8,120);
+            case "mutant_guard_call"->new Call(8,4,100);
+            default->null;
+        };
+    }
     static double range(String profile){
         return switch(profile){
             case "warden_darkness","warden_roar","warden_sniff","warden_dig","elder_pressure","elder_reverse","elder_cage","elder_ray","mutant_guard_call","mutant_horde"->100;
@@ -111,17 +124,20 @@ public final class NativeBossActions {
             }
             case "mutant_horde"->{
                 // Broader undead horde call: wider radius and includes idle minions, unlike guard_call.
-                return NativeMutantCompat.horde(source,target,12,8)>0;
+                var call=call(profile);
+                return call!=null&&NativeMutantCompat.horde(source,target,call.radius(),call.count(),call.ticks())>0;
             }
             case "mutant_guard_call"->{
                 // Existing undead only; no extra minion creation or duplicate drops.
-                var minions=level.getEntitiesOfClass(Mob.class,source.getBoundingBox().inflate(8),m->m!=source&&m.isAlive()&&MINIONS.contains(NativeBosses.id(m))&&m.getTarget()==target&&m.distanceToSqr(source)<=64&&NativeSkills.enemy(m,target));
+                var call=call(profile);
+                if(call==null)return false;
+                var minions=level.getEntitiesOfClass(Mob.class,source.getBoundingBox().inflate(call.radius()),m->m!=source&&m.isAlive()&&MINIONS.contains(NativeBosses.id(m))&&m.getTarget()==target&&m.distanceToSqr(source)<=call.radius()*call.radius()&&NativeSkills.enemy(m,target));
                 minions.sort(Comparator.comparingDouble(m->m.distanceToSqr(source)));
                 int count=0;
                 for(var minion:minions){
-                    if(count>=4)break;
+                    if(count>=call.count())break;
                     var n=minion.getPersistentData();
-                    n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+100);
+                    n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+call.ticks());
                     level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),6,.3,.3,.3,.02);count++;
                 }
                 return count>0;

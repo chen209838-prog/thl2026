@@ -153,6 +153,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - `mutant_grab`：缓慢 40t + 向施法者拉拽击退(0.45)（range 16）。
 - `elder_reverse`：缓慢 40t + 远离施法者推离击退(0.35)（range 100）。
 - `mutant_guard_call`：8 格内最近 4 个同目标仆从集结 100t + ENCHANT 粒子（range 100）。
+- `mutant_horde` / `mutant_guard_call`：两职业的召唤签名（半径/数量/持有）经单一 `call(profile)` 纯映射读取——尸群 `mutant_horde` 半径 12、最多 8 个、持有 120t（含闲置仆从），护卫呼唤 `mutant_guard_call` 半径 8、最多 4 个、持有 100t（仅在场同目标僵尸类）。
 - `elder_pressure`：缓慢 40t（range 100）。
 - `elder_ray`：挖掘疲劳 80t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 100，需 `tln.ci.elderUtility`）。
 - `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 100）。
