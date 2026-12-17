@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Fifty-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -208,6 +208,11 @@ fixed 16-block range (`distanceToSqr(target)<=256`), now a pure `leash(species)`
 species its own reach (the ghast holds its firing line longest at 28, the guardian 22, the blaze 20,
 the drowned the baseline 16 and the vex breaks off closest at 14) with a 16-block baseline for any
 species outside the families, while the expiry, speed, volume and eligibility checks are unchanged
-(`nativeMobilityFamilies`). Remaining
+(`nativeMobilityFamilies`); and the squad muster ring is independent — every species used to search
+for its seats over one fixed 2.5–7.5 band, now a pure `ring(species)` mapping gives each species its
+own `Ring(min,max)` (the heavy beasts muster widest at 4.0–8.5, the guardian/blaze next, the ranged
+family a wider band, the mid ranks a moderate one, the husk shorter and the crawlers tightest at
+2.0–5.0) with a 2.5–7.5 baseline for any other species, while the 96-try count, 2-block spacing and
+every region/ground/volume check are unchanged (`nativeSquad`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

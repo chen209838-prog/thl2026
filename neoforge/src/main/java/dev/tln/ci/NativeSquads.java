@@ -23,6 +23,25 @@ public final class NativeSquads {
     private static final Logger LOGGER=LogUtils.getLogger();
     private NativeSquads(){}
     public static boolean supports(String id){return LAND.contains(id)||NativeMobility.water(id)||id.equals("minecraft:blaze");}
+    // The squad muster ring used to be one fixed 2.5..7.5 band for every species, so a hoglin's squad
+    // and a spider's squad closed in at exactly the same distance from their captain. Each species now
+    // forms its own ring — the heavy beasts muster widest, the ranged family a wider band, the mid
+    // ranks a moderate one and the crawlers tightest — while the region/ground/volume checks and the
+    // 2-block minimum spacing are unchanged. Pure mapping so a test can assert the species differ; the
+    // same all-or-nothing assembly runs and no attribute is written.
+    record Ring(double min,double max){}
+    static Ring ring(String species){
+        return switch(species){
+            case "minecraft:hoglin","minecraft:zoglin"->new Ring(4.0,8.5);   // the heavy beasts muster widest
+            case "minecraft:guardian"->new Ring(4.0,8.0);
+            case "minecraft:blaze"->new Ring(3.0,8.0);
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->new Ring(3.5,7.5);   // the ranged family a wider band
+            case "minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin"->new Ring(3.0,7.0);
+            case "minecraft:husk"->new Ring(2.5,6.0);
+            case "minecraft:spider","minecraft:cave_spider"->new Ring(2.0,5.0);   // the crawlers muster tightest
+            default->new Ring(2.5,7.5);
+        };
+    }
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
     static String groundFailure(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
@@ -46,8 +65,9 @@ public final class NativeSquads {
     }
     private static List<BlockPos> spots(Mob captain,int count){
         var level=(ServerLevel)captain.level();var found=new ArrayList<BlockPos>();var rng=captain.getRandom();
+        var ring=ring(NativeMobility.id(captain));
         for(int i=0;i<96&&found.size()<count;i++){
-            double a=rng.nextDouble()*Math.PI*2,d=2.5+rng.nextDouble()*5;
+            double a=rng.nextDouble()*Math.PI*2,d=ring.min()+rng.nextDouble()*(ring.max()-ring.min());
             var p=BlockPos.containing(captain.getX()+Math.cos(a)*d,captain.getY()+rng.nextInt(3)-1,captain.getZ()+Math.sin(a)*d);
             if(withinRegion(level,p)&&placementFailure(captain,p).isEmpty()&&found.stream().noneMatch(q->Math.abs(q.getX()-p.getX())<2&&Math.abs(q.getZ()-p.getZ())<2))found.add(p);
         }

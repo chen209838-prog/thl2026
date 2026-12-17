@@ -73,6 +73,12 @@ public final class NativeExecutionTests {
         h.assertTrue(!restored.hasSquad(captain.getUUID())&&restored.memberCount()==4,"retired ledger persists");
         for(var m:members){var s=MobState.read(m.getPersistentData()).orElseThrow();h.assertTrue(restored.release(captain.getUUID(),s.role(),m.getUUID()),"retired member release");m.discard();}
         h.assertTrue(restored.memberCount()==0,"orphan budget cleared only on death");
+        // The squad muster ring used to be one fixed 2.5..7.5 band for every species. Each species now
+        // forms its own ring. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSquads.ring("minecraft:hoglin").min()>NativeSquads.ring("minecraft:zombie").min()&&NativeSquads.ring("minecraft:hoglin").max()>NativeSquads.ring("minecraft:zombie").max(),"the heavy beasts muster wider than the baseline");
+        h.assertTrue(NativeSquads.ring("minecraft:skeleton").min()>NativeSquads.ring("minecraft:spider").min(),"the ranged family musters wider than the crawlers");
+        h.assertTrue(NativeSquads.ring("minecraft:spider").max()<NativeSquads.ring("minecraft:zombie").max(),"the crawlers muster tightest of the ranks");
+        h.assertTrue(NativeSquads.ring("minecraft:unknown").min()==2.5&&NativeSquads.ring("minecraft:unknown").max()==7.5,"a species without its own ring keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquad");
     }
 }
