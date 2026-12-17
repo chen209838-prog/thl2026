@@ -47,6 +47,12 @@ public final class NativeSkillTests {
         mob.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
         h.assertTrue(engine.begin(mob,target,"shield",90),"shield not blocked by target control immunity");engine.tick(110);
         h.assertTrue(mob.isUsingItem(),"shield raised");engine.leave(mob);h.assertTrue(!mob.isUsingItem(),"shield cleanup");
+        // Every profession re-armed its skill on one identical 200-tick cooldown. Each species now
+        // carries its own re-arm window. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.cooldown("minecraft:ravager")>NativeSkills.cooldown("minecraft:spider"),"the heavy ram re-arms slower than the skitter");
+        h.assertTrue(NativeSkills.cooldown("minecraft:ghast")>NativeSkills.cooldown("minecraft:blaze"),"the hovering artillery re-arms slower than the nether caster");
+        h.assertTrue(NativeSkills.cooldown("minecraft:enderman")<NativeSkills.cooldown("minecraft:ravager")&&NativeSkills.cooldown("minecraft:vex")<NativeSkills.cooldown("minecraft:shulker"),"the fast flankers re-arm ahead of the heavy species");
+        h.assertTrue(NativeSkills.cooldown("minecraft:zombie")==200&&NativeSkills.cooldown("minecraft:unknown")==200,"the basic undead and an unknown species keep the baseline");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)

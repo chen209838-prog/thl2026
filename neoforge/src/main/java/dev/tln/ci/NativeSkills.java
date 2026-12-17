@@ -238,6 +238,39 @@ public final class NativeSkills {
             default->new Guard(20);
         };
     }
+    // Every profession re-armed its next skill on one identical 200-tick cooldown, so the skittering
+    // spider, the hovering artillery and the heavy ram all became ready again in lockstep and no
+    // species' casting rhythm differed. Each now carries its own re-arm window: the fast flankers come
+    // back soonest (the vex 165, the spiders 170, the breeze 175, the piglin/enderman 180) while the
+    // heavy hitters wind up longest (the ram 260, the ghast 245, the evoker 240, the shulker 235) and
+    // the basic undead keep the 200 baseline. Pure mapping so a test can assert the species differ;
+    // only the same NEXT key written before the same cast is queued and no damage or attribute is
+    // written.
+    static int cooldown(String species){
+        return switch(species){
+            case "minecraft:vex"->165;
+            case "minecraft:spider","minecraft:cave_spider"->170;
+            case "minecraft:breeze"->175;
+            case "minecraft:piglin","minecraft:enderman"->180;
+            case "minecraft:stray"->185;
+            case "minecraft:blaze"->187;
+            case "minecraft:skeleton"->190;
+            case "minecraft:bogged"->195;
+            case "minecraft:zombie","minecraft:husk"->200;
+            case "minecraft:drowned","minecraft:zombified_piglin"->205;
+            case "minecraft:vindicator"->210;
+            case "minecraft:wither_skeleton"->215;
+            case "minecraft:witch"->220;
+            case "minecraft:guardian"->225;
+            case "minecraft:piglin_brute"->230;
+            case "minecraft:shulker"->235;
+            case "minecraft:hoglin","minecraft:zoglin"->237;
+            case "minecraft:evoker"->240;
+            case "minecraft:ghast"->245;
+            case "minecraft:ravager"->260;
+            default->200;
+        };
+    }
     // The three support roles shared one flat recipe: the medic's brew always healed exactly 2 and both
     // the witch's support flask and the guardian mage's ward ran for one identical 100 ticks at
     // amplifier 0. Each now carries its own signature — the medic heals, the support flask grants fire
@@ -298,7 +331,7 @@ public final class NativeSkills {
     // The clock argument is server tick, injectable for deterministic GameTest.
     boolean begin(Mob source,LivingEntity target,String profile,int tick){
         if(casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||source.level().getGameTime()<source.getPersistentData().getLong(NEXT)||!eligible(source,target,profile))return false;
-        source.getPersistentData().putLong(NEXT,source.level().getGameTime()+200);
+        source.getPersistentData().putLong(NEXT,source.level().getGameTime()+cooldown(id(source)));
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+20,false));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
         return true;

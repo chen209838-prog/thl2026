@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Fifty-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -220,6 +220,12 @@ every other skill already offered over its authored reach, so the two illusionis
 `offer(species,profile)` mapping gives each its own offer reach (the elder floods a wider hall with
 doubles at 196, its skeleton at 100; the watcher scatters wider at 100, the tyrant at 49) with an
 unlisted skill delegating to `NativeBossActions.range` and a 64 baseline for an unknown species,
-reading only the offer gate while the execute gate is unchanged (`nativeBossPhases`). Remaining
+reading only the offer gate while the execute gate is unchanged (`nativeBossPhases`); and the
+skill re-arm window is independent — every profession used to re-arm its utility skill on one
+identical 200-tick cooldown, now a pure `cooldown(species)` mapping gives each species its own
+window (the ravager re-arms slowest at 260, the ghast 245 and the evoker 240 down through the
+vindicator 210, the skeleton 190, the piglin rank 180, to the breeze 175, the spider family 170
+and the vex fastest at 165, with the zombie/husk and any unknown species keeping the 200
+baseline), read by `begin` (`nativeSkillCasting`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
