@@ -50,13 +50,17 @@ public final class NativeMobility {
         if(water(id(mob)))return mob.isInWater()&&target.isInWater();
         return !mob.isInWater();
     }
-    static Vec3 vector(String profile,Vec3 delta,int side){return vector("",profile,delta,side);}
+    static Vec3 vector(String profile,Vec3 delta,int side){return vector("","",profile,delta,side);}
+    static Vec3 vector(String species,String profile,Vec3 delta,int side){return vector(species,"",profile,delta,side);}
     // Water and flight families no longer share one generic vector: each species swims or flies its own
     // line. The drowned lunges its advance furthest and holds a tight cover; the guardian sweeps the
     // widest flank and a deep cover; the blaze peels back steeply and tucks its cover in closest; the
-    // ghast drifts the widest cover and flank; the vex hovers a mid flank. Pure geometry, so tests can
-    // assert the lines differ; native swim/fly controls and every volume check stay authoritative.
-    static Vec3 vector(String species,String profile,Vec3 delta,int side){
+    // ghast drifts the widest cover and flank; the vex hovers a mid flank. The ghast fields two
+    // air_retreat roles too (the 狙击 sniper vs the 反击 counter), so its backpedal is also keyed on the
+    // role: the sniper pulls back furthest to hold its firing line while the counter steps back shorter
+    // before it turns. Pure geometry, so tests can assert the lines differ; native swim/fly controls and
+    // every volume check stay authoritative.
+    static Vec3 vector(String species,String role,String profile,Vec3 delta,int side){
         double len=delta.length(),horizontal=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(!special(profile)||len<.1)return null;
         boolean retreat=profile.endsWith("retreat"),flank=profile.endsWith("flank"),cover=profile.endsWith("cover");
@@ -65,6 +69,11 @@ public final class NativeMobility {
             case "minecraft:drowned","minecraft:guardian","minecraft:ghast","minecraft:vex"->2;
             case "minecraft:blaze"->1.5;
             default->1;
+        };
+        if(profile.equals("air_retreat")&&species.equals("minecraft:ghast"))forwardMul=switch(role){
+            case "sniper"->2.5;
+            case "counter"->1.25;
+            default->2;
         };
         double lateralMul=switch(species){
             case "minecraft:blaze"->.5;
@@ -79,7 +88,7 @@ public final class NativeMobility {
     }
     static Vec3 destination(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
         if(!eligible(mob,target,profile))return null;
-        var offset=vector(id(mob),profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+        var offset=vector(id(mob),NativeSkills.roleOf(mob),profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
         if(offset==null)return null;
         var pos=mob.position().add(offset);
         if(!region.test(BlockPos.containing(pos))||!volume(mob,pos,water(id(mob))))return null;

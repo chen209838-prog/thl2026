@@ -70,6 +70,10 @@ public final class NativeMobilityTests {
         h.assertTrue(ghastCover.distanceToSqr(ghastFlank)>1,"ghast roles split");
         h.assertTrue(vexCover.distanceToSqr(vexFlank)>1,"vex roles split");
         h.assertTrue(blazeCover.distanceToSqr(ghastCover)>1&&ghastCover.distanceToSqr(vexCover)>1&&blazeCover.distanceToSqr(vexCover)>1,"air cover differs by species");
+        var ghastSniper=NativeMobility.vector("minecraft:ghast","sniper","air_retreat",delta,1);
+        var ghastCounter=NativeMobility.vector("minecraft:ghast","counter","air_retreat",delta,1);
+        h.assertTrue(ghastSniper!=null&&ghastCounter!=null,"ghast twin retreats");
+        h.assertTrue(ghastSniper.distanceToSqr(ghastCounter)>1,"the ghast's sniper and counter retreat on different lines");
         h.assertTrue(NativeMobility.vector("minecraft:guardian","water_retreat",Vec3.ZERO,1)==null,"no line when coincident");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMobilityFamilies");
     }

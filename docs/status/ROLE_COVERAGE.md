@@ -110,10 +110,10 @@
 | minecraft:blaze | 焚烧使者 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder（本物种脉冲 36t），未实机 |
 | minecraft:blaze | 炎盾守卫 | `protect` | 独立钉身：烈焰人专属钉身（缓慢 62t + 远离击退 0.30），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:ghast | 轰炸 | `air_cover` | 独立空中掩体：最宽侧移（侧移×2.5），走原生飞行控制，未实机 |
-| minecraft:ghast | 狙击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
+| minecraft:ghast | 狙击 | `air_retreat` | 独立空中后撤：狙击本角色后撤最远（前向×2.5），走原生飞行控制，未实机 |
 | minecraft:ghast | 游荡 | `air_flank` | 独立空中侧翼：最宽侧翼（前向×2、侧移×2.5），走原生飞行控制，未实机 |
 | minecraft:ghast | 封锁 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder（本物种脉冲 44t），未实机 |
-| minecraft:ghast | 反击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
+| minecraft:ghast | 反击 | `air_retreat` | 独立空中后撤：反击本角色后撤更短（前向×1.25，转身前贴身），走原生飞行控制，未实机 |
 | minecraft:hoglin | 首领 | `rally` | 独立号令：舰长专属集结（21 格 / 73t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:hoglin | 冲撞 | `advance` | 独立直冲：按疣猪兽触及距离直冲（reach 6.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:hoglin | 狂暴 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
