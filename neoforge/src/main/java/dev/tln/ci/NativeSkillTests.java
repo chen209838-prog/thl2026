@@ -153,4 +153,21 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.pin("minecraft:zombie").equals(NativeSkills.shove("protect")),"an unknown species keeps the baseline pin");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeProtectRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeRepelRoles(GameTestHelper h){
+        // The four species that carry the `repel` (推离) role used to drive the enemy back with one
+        // identical shove. Each now pushes for its own window and weight. The ravager is excluded
+        // because NativeDistinctActions already routes its repel to the native roar. Pure mapping, so
+        // the assertions need no world and no entities.
+        String[] species={"minecraft:enderman","minecraft:magma_cube","minecraft:zoglin","minecraft:breeze"};
+        var repels=new HashSet<NativeSkills.Shove>();
+        for(String s:species){
+            var repel=NativeSkills.repel(s);
+            h.assertTrue(repel!=null&&!repel.toward(),"the repel drives the enemy away for "+s);
+            repels.add(repel);
+        }
+        h.assertTrue(repels.size()==species.length,"every species repels for its own window");
+        h.assertTrue(NativeSkills.repel("minecraft:ravager").equals(NativeSkills.shove("repel")),"the ravager keeps the baseline here");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRepelRoles");
+    }
 }

@@ -131,6 +131,22 @@ public final class NativeSkills {
             default->shove("protect");
         };
     }
+    // The four species that carry the `repel` (推离) role used to drive the enemy back with one
+    // identical shove — a 30-tick slow and 0.45 knockback for every one of them — even though the
+    // ravager's own repel already runs the native roar. Each now pushes its own way: the enderman's
+    // exile hurls hardest, the magma cube buffets quick and heavy, the zoglin staggers heaviest, the
+    // breeze drifts lightest and longest. Pure mapping so a test can assert the four differ; only the
+    // native slow and knockback are applied and no damage is written. The ravager is not reached here
+    // because NativeDistinctActions already handles its repel.
+    static Shove repel(String species){
+        return switch(species){
+            case "minecraft:enderman"->new Shove(34,.52,false);
+            case "minecraft:magma_cube"->new Shove(26,.60,false);
+            case "minecraft:zoglin"->new Shove(30,.72,false);
+            case "minecraft:breeze"->new Shove(38,.40,false);
+            default->shove("repel");
+        };
+    }
     // The curse roles shared one native Weakness. Each now carries its own: the witch's hex lingers
     // (long Weakness), the withered swordsman brands with the native Wither effect, and the vex's
     // interference is a short Weakness. Pure mapping so a test can assert the three are distinct;
@@ -321,8 +337,8 @@ public final class NativeSkills {
                 if(curse!=null)effect(m,t,curse.effect(),curse.ticks());
             }
             case "pull","repel","protect","shock"->{
-                // The pin role is species-flavoured; the other three shoves keep their base signature.
-                var shove=profile.equals("protect")?pin(id(m)):shove(profile);
+                // The pin and repel roles are species-flavoured; pull and shock keep their base signature.
+                var shove=profile.equals("protect")?pin(id(m)):profile.equals("repel")?repel(id(m)):shove(profile);
                 if(shove!=null&&effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,shove.effectTicks())&&!t.isPassenger()){
                     double dx=t.getX()-m.getX(),dz=t.getZ()-m.getZ();
                     if(dx*dx+dz*dz>.01)t.knockback(shove.knock(),shove.toward()?dx:-dx,shove.toward()?dz:-dz);

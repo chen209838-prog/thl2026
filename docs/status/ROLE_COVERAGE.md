@@ -63,7 +63,7 @@
 | minecraft:enderman | 虚空 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
 | minecraft:enderman | 幻影 | `decoy` | 独立幻影：侧翼闪现分身（2 个上限、80t）；末影人瞬移权威，未实机 |
 | minecraft:enderman | 守卫 | `protect` | 独立钉身：末影人专属钉身（缓慢 64t + 远离击退 0.28），仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:enderman | 放逐 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:enderman | 放逐 | `repel` | 独立控制：末影人专属推离——原生缓慢 34t + 远离击退 0.52（最猛），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:pillager | 指挥官 | `rally` | 独立号令：舰长专属集结（19 格 / 70t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:pillager | 神射手 | `retreat` | 独立撤离：`retreat` 沿射击线直退并握持原生弩装填；原生箭矢/伤害权威，未实机 |
 | minecraft:pillager | 火力手 | `cover` | 独立掩体：`cover` 侧移入掩体，装填节奏交原生；原生箭矢/伤害权威，未实机 |
@@ -121,13 +121,13 @@
 | minecraft:hoglin | 伏击 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
 | minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
-| minecraft:magma_cube | 围堵 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:magma_cube | 围堵 | `repel` | 独立控制：岩浆怪专属推离——原生缓慢 26t + 远离击退 0.60（快而重），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:magma_cube | 灼烧 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder，未实机 |
-| minecraft:magma_cube | 震荡 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:magma_cube | 震荡 | `repel` | 独立控制：岩浆怪专属推离——原生缓慢 26t + 远离击退 0.60（快而重），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zoglin | 亡兽首领 | `rally` | 独立号令：舰长专属集结（23 格 / 71t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zoglin | 破阵 | `advance` | 独立直冲：按僵尸疣猪兽触及距离直冲（reach 8，最远）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:zoglin | 狂乱 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
-| minecraft:zoglin | 震荡 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:zoglin | 震荡 | `repel` | 独立控制：僵尸疣猪兽专属推离——原生缓慢 30t + 远离击退 0.72（最重），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zoglin | 猎杀 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
 | minecraft:zombified_piglin | 亡灵队长 | `rally` | 独立号令：舰长专属集结（16 格 / 81t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zombified_piglin | 复仇者 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
@@ -146,6 +146,6 @@
 | minecraft:shulker | 幻位者 | `native_anchor` | 独立锚点：主动选取猎物两翼候选面，复用原生附着探测与瞬移事件；潜影贝权威，未实机 |
 | minecraft:breeze | 风暴队长 | `rally` | 独立号令：舰长专属集结（13 格 / 87t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:breeze | 疾风突袭者 | `advance` | 独立直冲：按旋风人触及距离短促疾风（reach 2）；走 `WALK_TARGET` 记忆，原生权威，未实机 |
-| minecraft:breeze | 气流控制者 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:breeze | 气流控制者 | `repel` | 独立控制：旋风人专属推离——原生缓慢 38t + 远离击退 0.40（最轻最久），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:breeze | 逆风守卫 | `protect` | 独立钉身：旋风人专属钉身（缓慢 60t + 远离击退 0.36，击退最重），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:breeze | 震荡使者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
