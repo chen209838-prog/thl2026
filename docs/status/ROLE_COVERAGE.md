@@ -45,12 +45,12 @@
 | minecraft:creeper | 连锁 | `chain_signal` | 协同信号原型，非自动连锁引爆 |
 | minecraft:creeper | 充能 | `charge_power` | 原生充能状态原型 |
 | minecraft:spider | 首领 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:spider | 猎杀 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:spider | 猎杀 | `flank` | 独立侧翼：`flank` 宽幅结网包抄（前 2 侧 3）；原生近战/毒液权威，未实机 |
 | minecraft:spider | 织网 | `web_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:spider | 剧毒 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:cave_spider | 首领 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:cave_spider | 猎杀 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:cave_spider | 猎杀 | `flank` | 独立侧翼：`flank` 紧贴突进（前 3 侧 1）；原生近战/毒液权威，未实机 |
 | minecraft:cave_spider | 织网 | `web_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:cave_spider | 剧毒 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:cave_spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |

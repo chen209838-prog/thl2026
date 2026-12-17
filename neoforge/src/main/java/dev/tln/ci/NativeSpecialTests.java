@@ -367,4 +367,30 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(dustMob,dustTarget,"dust_advance"),"husk dust-charges");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeInfantryRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeSpiderRoles(GameTestHelper h){
+        // The spider family's hunter flank must not collapse onto one shared lateral step.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:spider","flank"),"spider hunter routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:cave_spider","flank"),"cave spider hunter routed");
+        var delta=new Vec3(0,0,6);
+        var wide=NativeDistinctActions.spiderApproach("minecraft:spider","flank",delta,1);
+        var tight=NativeDistinctActions.spiderApproach("minecraft:cave_spider","flank",delta,1);
+        h.assertTrue(wide!=null&&tight!=null,"family approaches");
+        h.assertTrue(wide.distanceToSqr(tight)>1,"family geometries differ");
+        h.assertTrue(NativeDistinctActions.spiderApproach("minecraft:spider","flank",Vec3.ZERO,1)==null,"no approach when coincident");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // Every spawn stays inside the proven x<=7 footprint and the flank stays inside the dug span.
+        var spider=h.spawnWithNoFreeWill(EntityType.SPIDER,new BlockPos(6,1,5));
+        var spiderTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,2));
+        spider.setTarget(spiderTarget);
+        var cave=h.spawnWithNoFreeWill(EntityType.CAVE_SPIDER,new BlockPos(3,1,5));
+        var caveTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,2));
+        cave.setTarget(caveTarget);
+        // Each hunter flanks along its own line through the shared flank MOVE primitive; native melee,
+        // venom and climbing stay authoritative and no damage is written by this module. Same-tick
+        // execution, like the other role tests, keeps the shared floor stable.
+        h.assertTrue(NativeDistinctActions.execute(spider,spiderTarget,"flank"),"spider hunter flanks");
+        h.assertTrue(NativeDistinctActions.execute(cave,caveTarget,"flank"),"cave spider hunter flanks");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSpiderRoles");
+    }
 }
