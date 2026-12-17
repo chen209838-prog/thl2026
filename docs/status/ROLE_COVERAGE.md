@@ -59,9 +59,9 @@
 | minecraft:witch | 诅咒 | `weakness` | 独立诅咒：`weakness` 长虚弱——原生虚弱 60t，仅写原生定时状态效果、不写伤害，未实机 |
 | minecraft:witch | 毒雾 | `mist_zone` | 独立区域：`mist_zone` 映射原生虚弱，原生定时效果承载，未实机 |
 | minecraft:witch | 唤灵 | `rally` | 独立号令：舰长专属集结（17 格 / 72t）——原生订单键承载，不写伤害，未实机 |
-| minecraft:enderman | 追猎 | `teleport_flank` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:enderman | 追猎 | `teleport_flank` | 独立闪现：追猎横切更宽并略前压（flank 5/back 1）的专属猎物相对侧翼线，与幻影不再共用同一落点；仅改目标落点、原生 `randomTeleport` 权威，未实机 |
 | minecraft:enderman | 虚空 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地，本物种脉冲 34t），原生定时效果承载，未实机 |
-| minecraft:enderman | 幻影 | `decoy` | 独立幻影：侧翼闪现分身（2 个上限、80t）；末影人瞬移权威，未实机 |
+| minecraft:enderman | 幻影 | `decoy` | 独立幻影：侧翼闪现分身（2 个上限、80t）；撤离闪现贴身后侧翼（flank 2/back −2），与追猎几何区分；末影人瞬移权威，未实机 |
 | minecraft:enderman | 守卫 | `protect` | 独立钉身：末影人专属钉身（缓慢 64t + 远离击退 0.28），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:enderman | 放逐 | `repel` | 独立控制：末影人专属推离——原生缓慢 34t + 远离击退 0.52（最猛），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:pillager | 指挥官 | `rally` | 独立号令：舰长专属集结（19 格 / 70t）——原生订单键承载，不写伤害，未实机 |

@@ -113,6 +113,13 @@ public final class NativeSpecialTests {
         var eo=NativeIllusions.illusionOffset("minecraft:enderman");var vo=NativeIllusions.illusionOffset("minecraft:evoker");var xo=NativeIllusions.illusionOffset("minecraft:vex");
         h.assertTrue(eo.distanceToSqr(vo)>1&&vo.distanceToSqr(xo)>1&&eo.distanceToSqr(xo)>1,"illusion geometries differ");
         h.assertTrue(NativeIllusions.illusionLifetime("minecraft:enderman")<NativeIllusions.illusionLifetime("minecraft:evoker")&&NativeIllusions.illusionLifetime("minecraft:vex")<NativeIllusions.illusionLifetime("minecraft:evoker"),"illusion lifetimes differ");
+        // The enderman's two blink roles used to resolve to one identical prey-relative flank: the
+        // 追猎 hunter's teleport_flank and the 幻影 phantom's decoy both blinked 3 blocks straight out.
+        // Each now bolts along its own line. Pure mapping, so the assertion needs no world.
+        var hunterBlink=NativeSpecialSkills.blink("minecraft:enderman","hunter");
+        var phantomBlink=NativeSpecialSkills.blink("minecraft:enderman","phantom");
+        h.assertTrue(!hunterBlink.equals(phantomBlink)&&hunterBlink.flank()>phantomBlink.flank(),"the enderman's hunter cuts in wider than the phantom slips out");
+        h.assertTrue(NativeSpecialSkills.blink("minecraft:zombie","hunter").equals(NativeSpecialSkills.blink("minecraft:zombie","phantom")),"a non-blinking species keeps the baseline");
         NativeTestSupport.dig(h,7,7,3);NativeTestSupport.floor(h,7,7);
         // Enderman blinks its doubles in on the flanks of the prey, still bounded to two.
         var ender=h.spawnWithNoFreeWill(EntityType.ENDERMAN,new BlockPos(3,1,3));

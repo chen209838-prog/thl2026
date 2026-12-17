@@ -427,7 +427,7 @@ public final class NativeDistinctActions {
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.
         level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),32,.6,.5,.6,.02);
         return switch(decoyMove(NativeBosses.id(mob))){
-            case "teleport"->NativeSpecialSkills.teleport(mob,target,p->NativeSquads.withinRegion(level,p));
+            case "teleport"->NativeSpecialSkills.teleport(mob,target,NativeSkills.roleOf(mob),p->NativeSquads.withinRegion(level,p));
             case "air_retreat"->NativeMobility.request(mob,target,"air_retreat");
             default->NativeTactics.request(mob,target,"retreat");
         };

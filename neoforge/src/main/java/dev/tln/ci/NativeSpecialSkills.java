@@ -75,14 +75,31 @@ public final class NativeSpecialSkills {
         if(!(spider instanceof Spider)||!eligible(spider,target,"mount"))return false;
         var rider=rider(spider,target);return rider!=null&&rider.startRiding(spider,true);
     }
-    static boolean teleport(Mob mob,LivingEntity target,Predicate<BlockPos> region){
+    // The enderman's two blink roles used to resolve to the identical prey-relative flank (3 blocks
+    // straight out from the target): the 追猎 hunter and the 幻影 phantom both blinked to the same cell.
+    // Each now bolts along its own line — the hunter cuts in wide and slightly forward to head the prey
+    // off, while the phantom slips a short, tight step back past a rear flank. Pure geometry so a test
+    // can assert the two differ; only the native randomTeleport (with its own event and destination
+    // validation) is driven and no damage is written.
+    record Blink(double flank,double back){}
+    static Blink blink(String species,String role){
+        if(species.equals("minecraft:enderman"))return switch(role){
+            case "hunter"->new Blink(5,1);
+            case "phantom"->new Blink(2,-2);
+            default->new Blink(3,0);
+        };
+        return new Blink(3,0);
+    }
+    static boolean teleport(Mob mob,LivingEntity target,String role,Predicate<BlockPos> region){
         if(!eligible(mob,target,"teleport_flank"))return false;
         var level=(ServerLevel)mob.level();
         var delta=target.position().subtract(mob.position());
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);if(len<.1)return false;
+        var blink=blink(NativeBosses.id(mob),role);
+        double fx=delta.x/len,fz=delta.z/len,nx=-delta.z/len,nz=delta.x/len;
         int side=(mob.getUUID().hashCode()&1)==0?1:-1;
         for(int sign:new int[]{side,-side}){
-            var p=BlockPos.containing(target.getX()-delta.z/len*3*sign,target.getY(),target.getZ()+delta.x/len*3*sign);
+            var p=BlockPos.containing(target.getX()+nx*blink.flank()*sign+fx*blink.back(),target.getY(),target.getZ()+nz*blink.flank()*sign+fz*blink.back());
             if(!region.test(p)||!NativeSquads.safeGround(level,p))continue;
             var at=Vec3.atBottomCenterOf(p);
             if(!level.noCollision(mob,mob.getBoundingBox().move(at.subtract(mob.position()))))continue;
@@ -112,7 +129,7 @@ public final class NativeSpecialSkills {
         return switch(profile){
             case "charge_power"->power((Creeper)mob);
             case "mount"->mount(mob,target);
-            case "teleport_flank"->teleport(mob,target,p->NativeSquads.withinRegion(level,p));
+            case "teleport_flank"->teleport(mob,target,NativeSkills.roleOf(mob),p->NativeSquads.withinRegion(level,p));
             case "fang_zone"->fangs(mob,target,p->NativeSquads.withinRegion(level,p));
             default->false;
         };

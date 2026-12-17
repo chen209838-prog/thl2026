@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirty-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Thirty-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -107,5 +107,9 @@ vs 24t / 0.66) with the species default kept, threaded through the single `shove
 (`nativeRepelRoles`); and the ghast's two `air_retreat` roles are independent — the 狙击 (sniper)
 and the 反击 (counter) used to resolve to the identical backpedal, now the geometry is also keyed
 on the role (forward ×2.5 vs ×1.25) with the species default kept, only the native flight geometry
-(`nativeMobilityFamilies`). Remaining slices: the rest of the 146
+(`nativeMobilityFamilies`); and the enderman's two blink roles are independent — the 追猎 (hunter)
+`teleport_flank` and the 幻影 (phantom) `decoy` used to resolve to the identical prey-relative flank
+(3 blocks straight out), now a pure `blink` mapping keyed on the role (hunter cuts in wide/forward,
+phantom slips short/back) with the species default kept, only the native `randomTeleport` and every
+region/ground/volume check (`nativeIllusionRoles`). Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
