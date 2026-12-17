@@ -150,7 +150,8 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - `warden_darkness`：黑暗 60t（range 100）。
 - `warden_roar`：缓慢 40t + 击退(0.45) + SONIC_BOOM 粒子（range 100）。
 - `mutant_consume`：献祭 5 格内最近仆从回血 2（range 64，需未着火/未满血/有仆从）。
-- `mutant_grab` / `elder_reverse`：缓慢 40t + 拉向施法者击退(0.35)（range 16/100）。
+- `mutant_grab`：缓慢 40t + 向施法者拉拽击退(0.45)（range 16）。
+- `elder_reverse`：缓慢 40t + 远离施法者推离击退(0.35)（range 100）。
 - `mutant_guard_call`：8 格内最近 4 个同目标仆从集结 100t + ENCHANT 粒子（range 100）。
 - `elder_pressure`：缓慢 60t（range 100）。
 - `elder_ray`：挖掘疲劳 80t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 100，需 `tln.ci.elderUtility`）。

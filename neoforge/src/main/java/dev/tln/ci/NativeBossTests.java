@@ -35,6 +35,11 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"warden dig state");
         h.assertTrue(NativeBosses.options(NativeBosses.MUTANT_ZOMBIE,3,25,false,false).contains("mutant_horde"),"mutant horde call");
         h.assertTrue(NativeBossActions.range("warden_sniff")==100&&NativeBossActions.range("warden_dig")==100&&NativeBossActions.range("mutant_horde")==100,"new boss skill ranges");
+        // elder_reverse and mutant_grab used to share one knockback line (slowdown + a fixed shove
+        // away from the caster). Each now carries its own grip: the elder washes prey back downstream,
+        // the tyrant drags it in. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.grip("elder_reverse")>0&&NativeBossActions.grip("mutant_grab")<0,"the elder shoves downstream while the tyrant drags its prey in");
+        h.assertTrue(NativeBossActions.grip("warden_roar")==0&&NativeBossActions.grip("mutant_horde")==0,"a non-gripping skill keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

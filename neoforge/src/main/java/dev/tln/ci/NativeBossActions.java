@@ -13,6 +13,14 @@ import java.util.Set;
 public final class NativeBossActions {
     private static final Set<String> MINIONS=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager");
     private NativeBossActions(){}
+    /** Grip shape for the two knockback skills: sign selects away-from-caster (+) or dragged-in (-). */
+    static double grip(String profile){
+        return switch(profile){
+            case "elder_reverse"->.35;
+            case "mutant_grab"->-.45;
+            default->0;
+        };
+    }
     static double range(String profile){
         return switch(profile){
             case "warden_darkness","warden_roar","warden_sniff","warden_dig","elder_pressure","elder_reverse","elder_cage","elder_ray","mutant_guard_call","mutant_horde"->100;
@@ -72,7 +80,11 @@ public final class NativeBossActions {
             }
             case "elder_reverse","mutant_grab"->{
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,40))return false;
-                if(!target.isPassenger())target.knockback(.35,target.getX()-source.getX(),target.getZ()-source.getZ());
+                double grip=grip(profile);
+                if(!target.isPassenger()&&grip!=0){
+                    double sign=Math.signum(grip);
+                    target.knockback(Math.abs(grip),sign*(target.getX()-source.getX()),sign*(target.getZ()-source.getZ()));
+                }
                 return true;
             }
             case "warden_sniff"->{
