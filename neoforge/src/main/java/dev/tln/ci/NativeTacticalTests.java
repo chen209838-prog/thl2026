@@ -51,4 +51,32 @@ public final class NativeTacticalTests {
         mob.setTarget(null);h.assertTrue(!goal.canUse(),"target loss cancels");
         goal.stop();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeManeuver");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeBrainFamilies(GameTestHelper h){
+        // The brain-driven nether species (piglin, piglin_brute, hoglin, zoglin, breeze) must no longer
+        // share one generic vector: each charges, flanks and covers along its own line. Pure geometry,
+        // so the assertions need no world and no entities; the WALK_TARGET memory, native melee and
+        // anger stay authoritative.
+        var delta=new Vec3(0,0,6);
+        var piglinAdvance=NativeBrainTactics.brainApproach("minecraft:piglin","advance",delta,1);
+        var bruteAdvance=NativeBrainTactics.brainApproach("minecraft:piglin_brute","advance",delta,1);
+        var hoglinAdvance=NativeBrainTactics.brainApproach("minecraft:hoglin","advance",delta,1);
+        var zoglinAdvance=NativeBrainTactics.brainApproach("minecraft:zoglin","advance",delta,1);
+        var breezeAdvance=NativeBrainTactics.brainApproach("minecraft:breeze","advance",delta,1);
+        h.assertTrue(piglinAdvance!=null&&bruteAdvance!=null&&hoglinAdvance!=null&&zoglinAdvance!=null&&breezeAdvance!=null,"advance lines");
+        h.assertTrue(piglinAdvance.distanceToSqr(bruteAdvance)>1&&bruteAdvance.distanceToSqr(hoglinAdvance)>1&&hoglinAdvance.distanceToSqr(zoglinAdvance)>1&&zoglinAdvance.distanceToSqr(breezeAdvance)>1,"advance differs by species");
+        var bruteBreach=NativeBrainTactics.brainApproach("minecraft:piglin_brute","breach",delta,1);
+        h.assertTrue(bruteBreach!=null&&bruteAdvance.distanceToSqr(bruteBreach)>1,"brute breach outpacing its advance");
+        var piglinFlank=NativeBrainTactics.brainApproach("minecraft:piglin","flank",delta,1);
+        var hoglinFlank=NativeBrainTactics.brainApproach("minecraft:hoglin","flank",delta,1);
+        var zoglinFlank=NativeBrainTactics.brainApproach("minecraft:zoglin","flank",delta,1);
+        h.assertTrue(piglinFlank!=null&&hoglinFlank!=null&&zoglinFlank!=null,"flank lines");
+        h.assertTrue(piglinFlank.distanceToSqr(hoglinFlank)>1&&hoglinFlank.distanceToSqr(zoglinFlank)>1&&piglinFlank.distanceToSqr(zoglinFlank)>1,"flank differs by species");
+        h.assertTrue(piglinAdvance.distanceToSqr(piglinFlank)>1&&hoglinAdvance.distanceToSqr(hoglinFlank)>1,"advance and flank split");
+        var piglinCover=NativeBrainTactics.brainApproach("minecraft:piglin","cover",delta,1);
+        var zoglinCover=NativeBrainTactics.brainApproach("minecraft:zoglin","cover",delta,1);
+        h.assertTrue(piglinCover!=null&&zoglinCover!=null&&piglinCover.distanceToSqr(zoglinCover)>1,"cover differs by species");
+        h.assertTrue(NativeBrainTactics.brainApproach("minecraft:hoglin","advance",Vec3.ZERO,1)==null,"no line when coincident");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBrainFamilies");
+    }
 }

@@ -90,15 +90,15 @@
 | minecraft:ravager | 震荡 | `repel` | 独立震荡：原地触发原生 `handleEntityEvent((byte)39)` 咆哮蓄力，强击退与近身爆发出原生 `aiStep` 负责；未实机 |
 | minecraft:ravager | 护卫 | `protect` | 独立护卫：绕至受护友军侧翼的专属接近线（`flank`），经原生 MOVE Goal 受检寻路；属性不变，未实机 |
 | minecraft:piglin | 队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:piglin | 突击 | `advance` | 专属移动默认未接管原生控制器 |
-| minecraft:piglin | 弩手 | `cover` | 专属移动默认未接管原生控制器 |
+| minecraft:piglin | 突击 | `advance` | 独立直冲：按猪灵触及距离直冲（reach 3.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
+| minecraft:piglin | 弩手 | `cover` | 独立掩体：按猪灵触及距离侧移掩护（侧 3.5）；原生弩权威，未实机 |
 | minecraft:piglin | 重装 | `shield` | 已有盾牌格挡原型 |
-| minecraft:piglin | 猎手 | `flank` | 专属移动默认未接管原生控制器 |
+| minecraft:piglin | 猎手 | `flank` | 独立侧翼：按猪灵触及距离侧翼包抄（前 2 侧 3.5）；原生近战/弩权威，未实机 |
 | minecraft:piglin_brute | 战争统领 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:piglin_brute | 狂战士 | `advance` | 专属移动默认未接管原生控制器 |
+| minecraft:piglin_brute | 狂战士 | `advance` | 独立直冲：按蛮兵触及距离直冲（reach 5，更重）；原生近战权威，未实机 |
 | minecraft:piglin_brute | 禁卫 | `shield` | 已有盾牌格挡原型 |
-| minecraft:piglin_brute | 破阵者 | `breach` | 原生/既有行为；不新增破障 |
-| minecraft:piglin_brute | 处决者 | `flank` | 专属移动默认未接管原生控制器 |
+| minecraft:piglin_brute | 破阵者 | `breach` | 独立破阵：按蛮兵触及距离直冲（reach+2=7，长于其突击线）；原生近战权威，未实机 |
+| minecraft:piglin_brute | 处决者 | `flank` | 独立侧翼：按蛮兵触及距离侧翼包抄（前 2 侧 5）；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 凋零队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:wither_skeleton | 死亡骑士 | `shield` | 已有盾牌格挡原型 |
 | minecraft:wither_skeleton | 死亡枪兵 | `pull` | 通用技能原型；非完整职业技能 |
@@ -115,20 +115,20 @@
 | minecraft:ghast | 封锁 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:ghast | 反击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
 | minecraft:hoglin | 首领 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:hoglin | 冲撞 | `advance` | 专属移动默认未接管原生控制器 |
-| minecraft:hoglin | 狂暴 | `flank` | 专属移动默认未接管原生控制器 |
+| minecraft:hoglin | 冲撞 | `advance` | 独立直冲：按疣猪兽触及距离直冲（reach 6.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
+| minecraft:hoglin | 狂暴 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
 | minecraft:hoglin | 护幼 | `protect` | 通用技能原型；非完整职业技能 |
-| minecraft:hoglin | 伏击 | `flank` | 专属移动默认未接管原生控制器 |
+| minecraft:hoglin | 伏击 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
 | minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 围堵 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:magma_cube | 灼烧 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:magma_cube | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:zoglin | 亡兽首领 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:zoglin | 破阵 | `advance` | 专属移动默认未接管原生控制器 |
-| minecraft:zoglin | 狂乱 | `flank` | 专属移动默认未接管原生控制器 |
+| minecraft:zoglin | 破阵 | `advance` | 独立直冲：按僵尸疣猪兽触及距离直冲（reach 8，最远）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
+| minecraft:zoglin | 狂乱 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
 | minecraft:zoglin | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
-| minecraft:zoglin | 猎杀 | `flank` | 专属移动默认未接管原生控制器 |
+| minecraft:zoglin | 猎杀 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
 | minecraft:zombified_piglin | 亡灵队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zombified_piglin | 复仇者 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
 | minecraft:zombified_piglin | 血刃战士 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
@@ -145,7 +145,7 @@
 | minecraft:shulker | 守城者 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 幻位者 | `native_anchor` | 独立锚点：主动选取猎物两翼候选面，复用原生附着探测与瞬移事件；潜影贝权威，未实机 |
 | minecraft:breeze | 风暴队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:breeze | 疾风突袭者 | `advance` | 专属移动默认未接管原生控制器 |
+| minecraft:breeze | 疾风突袭者 | `advance` | 独立直冲：按旋风人触及距离短促疾风（reach 2）；走 `WALK_TARGET` 记忆，原生权威，未实机 |
 | minecraft:breeze | 气流控制者 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 逆风守卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 震荡使者 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |

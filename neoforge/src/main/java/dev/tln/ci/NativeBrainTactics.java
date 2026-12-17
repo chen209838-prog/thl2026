@@ -49,10 +49,38 @@ public final class NativeBrainTactics {
             return;
         }
     }
+    // Each brain-driven species holds its own reach instead of one shared vector: the breeze dashes
+    // short on a brief gust, the piglin sets the baseline, the brute is heavier, the hoglin beast rams
+    // further and the undead zoglin charges furthest. Pure geometry so tests can assert the species
+    // never collapse onto one line; the WALK_TARGET memory, native melee and anger stay authoritative
+    // and no attribute or damage is written by this module.
+    static double brainReach(String species){
+        return switch(species){
+            case "minecraft:breeze"->2;
+            case "minecraft:piglin"->3.5;
+            case "minecraft:piglin_brute"->5;
+            case "minecraft:hoglin"->6.5;
+            case "minecraft:zoglin"->8;
+            default->3.5;
+        };
+    }
+    static Vec3 brainApproach(String species,String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len,reach=brainReach(species);
+        return switch(profile){
+            case "retreat"->new Vec3(-fx*reach,0,-fz*reach);
+            case "decoy"->new Vec3(-fx*Math.max(1,reach-1),0,-fz*Math.max(1,reach-1));
+            case "cover"->new Vec3(-fz*reach*side,0,fx*reach*side);
+            case "flank"->new Vec3(fx*2-fz*reach*side,0,fz*2+fx*reach*side);
+            case "breach"->new Vec3(fx*(reach+2),0,fz*(reach+2));
+            default->new Vec3(fx*reach,0,fz*reach);
+        };
+    }
     static boolean request(Mob mob,LivingEntity target,String profile){
         if(!eligible(mob,target,profile))return false;
         var level=(ServerLevel)mob.level();
-        var offset=NativeTactics.vector(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+        var offset=brainApproach(NativeBosses.id(mob),profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
         if(offset==null)return false;
         var at=mob.position().add(offset);
         for(int dy:new int[]{0,-1,1}){

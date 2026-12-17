@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eleven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Twelve slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -40,6 +40,10 @@ and the water and flight families' mobile roles are independent — the drowned 
 furthest and holds a tight cover, the guardian sweeps the widest flank and a deep cover, the blaze
 peels back steeply and tucks its cover in closest, the ghast drifts the widest cover and flank and
 the vex hovers a mid flank (a per-species reach on the native swim/fly controls, every volume check
-kept) on the native mobility (`nativeMobilityFamilies`).
+kept) on the native mobility (`nativeMobilityFamilies`); and the brain-driven nether species
+(piglin/piglin_brute/hoglin/zoglin/breeze) are independent — each charges, flanks and covers by its
+own per-species reach (the breeze dashes short, the piglin sets the baseline, the brute is heavier,
+the hoglin rams further, the zoglin charges furthest, and the brute's breach outruns its advance) on
+a bounded `WALK_TARGET` memory with the native melee/anger kept (`nativeBrainFamilies`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
