@@ -97,6 +97,14 @@ public final class NativeSkillTests {
         h.assertTrue(blaze.effect()==null&&blaze.ticks()>NativeSkills.zonePulse("minecraft:magma_cube","","fire_zone").ticks(),"the fire zone keeps fire ticks and the blaze burns longest");
         h.assertTrue(NativeSkills.zonePulse("minecraft:spider","","web_zone").effect()==MobEffects.DIG_SLOWDOWN,"the web zone still snags mining arms");
         h.assertTrue(NativeSkills.zonePulse("minecraft:zombie","","poison_zone").ticks()==NativeSkills.zonePulse("minecraft:unknown","","poison_zone").ticks(),"an unknown caster keeps the base window");
+        // Every lingering zone also used one identical battlefield footprint (a 3-block field for one
+        // 80-tick lifetime) no matter which profession cast it. Each zone now claims its own radius and
+        // lifetime. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeSkills.zoneField("fire_zone").radius()>NativeSkills.zoneField("web_zone").radius(),"the fire zone washes a wider field than the web snare");
+        h.assertTrue(NativeSkills.zoneField("web_zone").lifetime()>NativeSkills.zoneField("fire_zone").lifetime(),"the web snare lingers longer than the fire");
+        h.assertTrue(NativeSkills.zoneField("void_zone").radius()!=NativeSkills.zoneField("web_zone").radius(),"the void cell differs from the web cell");
+        h.assertTrue(NativeSkills.zoneField("poison_zone").lifetime()!=NativeSkills.zoneField("web_zone").lifetime(),"the venom pools hold a different spell from the web");
+        h.assertTrue(NativeSkills.zoneField("frost_zone").radius()==3.0&&NativeSkills.zoneField("frost_zone").lifetime()==80&&NativeSkills.zoneField("unknown_zone").lifetime()==80,"an unlisted zone keeps the baseline field");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZoneRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

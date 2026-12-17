@@ -29,7 +29,7 @@ public final class NativeSkills {
     private static final Set<String> ZONES=Set.of("poison_zone","mist_zone","sand_zone","fire_zone","web_zone","frost_zone","void_zone");
     private static final Set<String> SUPPORT=Set.of("medic","support","ward");
     private record Cast(Mob source,LivingEntity target,String profile,int due,boolean boss){}
-    private record Zone(Mob source,LivingEntity target,String profile,String role,Vec3 center,int expires){}
+    private record Zone(Mob source,LivingEntity target,String profile,String role,Vec3 center,int expires,double radius){}
     private final Map<UUID,Cast> casts=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
     private final Map<UUID,Mob> guards=new LinkedHashMap<>();
@@ -121,6 +121,23 @@ public final class NativeSkills {
             default->30;
         };
         return new ZonePulse(zoneEffect(profile),ticks);
+    }
+    // Every lingering zone used one identical battlefield footprint — a 3-block field for one 80-tick
+    // lifetime no matter which profession cast it — so the spider's venom, the enderman's void and the
+    // blaze's fire all covered the exact same area for the same spell. Each zone now claims its own
+    // footprint and lifetime: the blaze scorches the widest field but burns out soonest, the void folds
+    // in a wider, longer cell, the web snare reaches a touch tighter yet lingers longest, and the venom
+    // pools the tightest. Pure mapping so a test can assert the profiles differ; only the same timed
+    // effect (or fire ticks) is applied and no damage is written.
+    record ZoneField(double radius,int lifetime){}
+    static ZoneField zoneField(String profile){
+        return switch(profile){
+            case "fire_zone"->new ZoneField(4.0,60);    // the widest field, burnt out soonest
+            case "void_zone"->new ZoneField(3.5,100);   // folds in wide and holds
+            case "web_zone"->new ZoneField(2.5,120);    // the snare lingers longest
+            case "poison_zone"->new ZoneField(2.5,90);  // the venom pools tightest of the named zones
+            default->new ZoneField(3.0,80);             // the baseline field (frost/sand/mist and unknown)
+        };
     }
     // The four shove roles used to share one identical push. Each now carries its own native control:
     // pull drags the target toward the caster, repel is the baseline push, protect pins the enemy with
@@ -383,14 +400,15 @@ public final class NativeSkills {
             if(!level.hasChunkAt(BlockPos.containing(z.center()))){zi.remove();continue;}
             particles(z.source(),z.center().add(0,.2,0),false);
             Set<LivingEntity> targets=new LinkedHashSet<>();targets.add(z.target());
+            double reachSqr=z.radius()*z.radius();
             for(var ally:level.getEntitiesOfClass(Mob.class,z.source().getBoundingBox().inflate(14),m->m.isAlive()&&NativeSkills.allied(z.source(),m))){
                 if(targets.size()>=4)break;
                 var enemy=NativeBrainTactics.target(ally);
-                if(enemy!=null&&enemy.position().distanceToSqr(z.center())<=9&&NativeSkills.enemy(ally,enemy))targets.add(enemy);
+                if(enemy!=null&&enemy.position().distanceToSqr(z.center())<=reachSqr&&NativeSkills.enemy(ally,enemy))targets.add(enemy);
             }
             var pulse=zonePulse(id(z.source()),z.role(),z.profile());
             for(var target:targets){
-                if(target.position().distanceToSqr(z.center())>9||!enemy(z.source(),target)||controlled(target)||NativeIllusions.illusion(target))continue;
+                if(target.position().distanceToSqr(z.center())>reachSqr||!enemy(z.source(),target)||controlled(target)||NativeIllusions.illusion(target))continue;
                 if(pulse.effect()==null){
                     if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(pulse.ticks());protectControl(target);}
                 }else{
@@ -403,7 +421,8 @@ public final class NativeSkills {
         var m=c.source();var t=c.target();String profile=c.profile();
         particles(m,m.position().add(0,m.getBbHeight()*.65,0),false);
         if(ZONES.contains(profile)){
-            if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,roleOf(m),t.position(),tick+80));
+            var field=zoneField(profile);
+            if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,roleOf(m),t.position(),tick+field.lifetime(),field.radius()));
             return;
         }
         if(profile.equals("boss_illusion")){illusions.create(m,t);return;}

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Fifty-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -226,6 +226,12 @@ identical 200-tick cooldown, now a pure `cooldown(species)` mapping gives each s
 window (the ravager re-arms slowest at 260, the ghast 245 and the evoker 240 down through the
 vindicator 210, the skeleton 190, the piglin rank 180, to the breeze 175, the spider family 170
 and the vex fastest at 165, with the zombie/husk and any unknown species keeping the 200
-baseline), read by `begin` (`nativeSkillCasting`). Remaining
+baseline), read by `begin` (`nativeSkillCasting`); and the lingering zone's battlefield footprint
+is independent — every zone used to pulse over one identical 3-block field for one 80-tick
+lifetime, now a pure `zoneField(profile)` mapping gives each its own radius and lifetime (the
+blaze scorches the widest field at 4.0 but burns out soonest at 60t, the void folds wider and
+holds at 3.5/100t, the web snare reaches tighter yet lingers longest at 2.5/120t, the venom pools
+tightest at 2.5/90t, with a 3.0/80t baseline for frost/sand/mist and any unknown zone), read by
+both the zone creation and the pulse (`nativeZoneRoles`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

@@ -171,7 +171,8 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 ### 7. 技能系统
 
-**区域控制（`NativeSkills`，半径 3 格/持续 80t/最多 32 个）**：`poison_zone`(中毒) · `mist_zone`(虚弱) · `sand_zone`(失明) · `fire_zone`(点燃 30t) · `web_zone`(挖掘疲劳) · `frost_zone`(缓慢) · `void_zone`(漂浮)；对主目标 + 最多 3 个友军目标生效。
+**区域控制（`NativeSkills`，半径/持续时间按 profile（`zoneField(profile)`，基准 3 格/80t）/最多 32 个）**：`poison_zone`(中毒) · `mist_zone`(虚弱) · `sand_zone`(失明) · `fire_zone`(点燃 30t) · `web_zone`(挖掘疲劳) · `frost_zone`(缓慢) · `void_zone`(漂浮)；对主目标 + 最多 3 个友军目标生效。
+- **区域场地（`zoneField(profile)`）**：原先所有区域职业共用同一战场足迹（3 格半径 / 80t 存在时间），现按 profile 各自读取 `ZoneField(radius,lifetime)`——`fire_zone` 铺得最宽（4.0）但熄灭最快（60t）、`void_zone` 更宽更久（3.5/100t）、`web_zone` 稍紧却缠得最久（2.5/120t）、`poison_zone` 收得最紧（2.5/90t）；`frost_zone`/`sand_zone`/`mist_zone` 与未知 profile 保留 3.0/80t 基准。脉冲窗口（`zonePulse`）与效果 holder 不变。
 
 **支援**：`medic`(治疗 2，目标 <75% 血) · `support`(火焰抗性 100t) · `ward`(吸收 100t)。
 
