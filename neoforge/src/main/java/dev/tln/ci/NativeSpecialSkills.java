@@ -108,17 +108,22 @@ public final class NativeSpecialSkills {
         }
         return false;
     }
+    // The evoker's earth role used to fire only a short three-fang line straight across the prey — a
+    // checked prototype, not a real zone. It now wards the whole cell with a full ring of native
+    // fangs, one per sector, each still checked for region and safe ground before it is spawned.
+    record FangRing(int count,double radius){}
+    static FangRing fangRing(){return new FangRing(8,1.5);}
     static boolean fangs(Mob mob,LivingEntity target,Predicate<BlockPos> region){
         if(!eligible(mob,target,"fang_zone"))return false;
         var level=(ServerLevel)mob.level();
-        var delta=target.position().subtract(mob.position());
-        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);if(len<.1)return false;
-        float yaw=(float)Math.atan2(delta.z,delta.x);
+        var ring=fangRing();
         int spawned=0;
-        for(int i=-1;i<=1;i++){
-            var p=BlockPos.containing(target.getX()-delta.z/len*i*1.5,target.getY(),target.getZ()+delta.x/len*i*1.5);
+        for(int i=0;i<ring.count();i++){
+            double angle=i*(2*Math.PI/ring.count());
+            var p=BlockPos.containing(target.getX()+Math.cos(angle)*ring.radius(),target.getY(),target.getZ()+Math.sin(angle)*ring.radius());
             if(!region.test(p)||!NativeSquads.safeGround(level,p))continue;
-            var fang=new EvokerFangs(level,p.getX()+.5,p.getY(),p.getZ()+.5,yaw,8+Math.abs(i)*4,mob);
+            // Each fang faces the centre of the cell so the ring closes in on the prey.
+            var fang=new EvokerFangs(level,p.getX()+.5,p.getY(),p.getZ()+.5,(float)(angle+Math.PI),8,mob);
             if(level.addFreshEntity(fang))spawned++;
         }
         return spawned>0;

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirty-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Thirty-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -115,5 +115,8 @@ region/ground/volume check (`nativeIllusionRoles`); and the boss grip skills are
 深海君主's `elder_reverse` and the 尸骸暴君's `mutant_grab` used to share one identical knockback line
 (a 40-tick slow plus a fixed 0.35 shove away from the caster), now a pure `grip` mapping on the profile
 (the elder shoves the prey out +0.35, the tyrant drags it in −0.45), native slow and knockback only
-(`nativeBossPhases`). Remaining slices: the rest of the 146
+(`nativeBossPhases`); and the evoker's earth role is independent — its `fang_zone` used to fire only
+a checked three-fang line, now a pure `fangRing` (8 sectors, radius 1.5, each fang facing the centre
+and region/ground-checked) spawning only the native `EvokerFangs` (`nativeFangsAndArrow`). Remaining
+slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

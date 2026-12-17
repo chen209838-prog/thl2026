@@ -50,9 +50,15 @@ public final class NativeSpecialTests {
         NativeTestSupport.floor(h,5,5);
         evoker.setTarget(target);
         h.assertTrue(!NativeSpecialSkills.fangs(evoker,target,p->false),"region denied");
+        // The evoker's earth role used to fire only a checked three-fang line; it now wards the whole
+        // cell with a full ring, so more than the old line spawns and the count is bounded by the ring.
+        h.assertTrue(NativeSpecialSkills.fangRing().count()>3&&NativeSpecialSkills.fangRing().radius()>0,"evoker fangs form a full ring beyond the old line");
         h.assertTrue(NativeSpecialSkills.fangs(evoker,target,p->true),"native fangs spawned");
         var fangs=h.getLevel().getEntitiesOfClass(EvokerFangs.class,evoker.getBoundingBox().inflate(6));
-        h.assertTrue(!fangs.isEmpty()&&fangs.size()<=3,"bounded fang count");
+        // The ring fills every sector that lands on safe ground; a corner cell of the small template
+        // floor need not, so the claim is that it warded more than the old three-fang line, bounded
+        // by the ring size.
+        h.assertTrue(fangs.size()>3&&fangs.size()<=NativeSpecialSkills.fangRing().count(),"the evoker wards a full ring, not a three-fang line: got "+fangs.size());
         fangs.forEach(EvokerFangs::discard);
         var skeleton=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,1));
         skeleton.setTarget(target);

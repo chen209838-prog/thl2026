@@ -75,7 +75,7 @@
 | minecraft:vindicator | 工程兵 | `breach` | 独立破阵：`breach` 冲刺至目标的超长接近线；不新增破障，未实机 |
 | minecraft:vindicator | 禁卫兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），本角色 22t，不写伤害，未实机 |
 | minecraft:evoker | 召唤师 | `rally` | 独立号令：舰长专属集结（22 格 / 68t）——原生订单键承载，不写伤害，未实机 |
-| minecraft:evoker | 地术师 | `fang_zone` | 原型：受检尖牙线（≤3，区域/地面校验，复用原生 `EvokerFangs`），非完整尖牙环，未实机 |
+| minecraft:evoker | 地术师 | `fang_zone` | 独立地术：完整原生尖牙环（8 向、半径 1.5、朝向环心，逐点区域/地面校验、复用原生 `EvokerFangs`），替代此前受检 ≤3 尖牙线原型，未实机 |
 | minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |
 | minecraft:evoker | 封印师 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳（本物种脉冲 40t），原生定时效果承载，未实机 |
 | minecraft:evoker | 守护法师 | `ward` | 独立支援：`ward` 原生吸收，更强更久（120t / 1 级），仅写原生定时状态效果，未实机 |

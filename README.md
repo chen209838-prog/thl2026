@@ -172,7 +172,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 **阵营（`faction`）**：overworld_hostile（僵尸系/骷髅系/蜘蛛系/苦力怕 + 突变僵尸/骷髅）· raid（掠夺者/卫道士/唤魔者/恼鬼/劫掠兽 + 参与袭击女巫）· piglin（猪灵/蛮兵）· nether_undead（凋灵骷髅/烈焰人）· temple（守卫者/远古守卫者）· 其他=实体 ID。
 - `enemy` 判定：双方存活同世界、非同阵营、可攻击、目标非创造/旁观、有视线。
 
-**特殊技能（`NativeSpecialSkills`）**：`charge_power`（苦力怕充能，range 144）· `teleport_flank`（末影人传送至目标侧 3 格，144）· `mount`（蜘蛛骑乘骑士，64）· `fang_zone`（唤魔者 3 列尖牙，100）。`shock` 苦力怕爆炸清方块但**不破坏地形**。
+**特殊技能（`NativeSpecialSkills`）**：`charge_power`（苦力怕充能，range 144）· `teleport_flank`（末影人传送至目标侧 3 格，144）· `mount`（蜘蛛骑乘骑士，64）· `fang_zone`（唤魔者完整尖牙环 8 向，100）。`shock` 苦力怕爆炸清方块但**不破坏地形**。
 
 **幻象（`NativeIllusions`）**：支持 enderman/evoker/vex/白骨君王/深海君主；白骨君王→普通骷髅、深海君主→普通守卫者、其余同型；单侧 2.5 格各生成 1 个（共 2）；存活 100t、最多 32；无 AI/无声/空中无重力/空装备/掉率 0；不吃伤害（受击即消）、不参与战斗。
 
