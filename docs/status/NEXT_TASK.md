@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Forty-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Forty-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -168,6 +168,11 @@ earliest, the tyrant a touch early, the bonelord latest, the warden on the basel
 `phase(species,ratio)` (`nativeBossPhases`); and the spawn loadout's armour chances are species-flavoured
 too — the fixed tier+armour-class plating every species rolled is now a pure `plating(species)` bias
 (the nether rank-and-file and the undead strap on more, the ranged skeleton family wears less, unknown
-species on the baseline) read by `plan` (`nativeEquipment`). Remaining
+species on the baseline) read by `plan` (`nativeEquipment`); and the three bosses that field a rally
+are independent — the 尸骸暴君, 白骨君王 and 深海君主 used to fall through to the base captain rally
+(16 blocks / 80t) and so mustered their minions on one identical order, now a per-species `order` rally
+mapping (the tyrant sweeps widest 24/72t, the bonelord holds its summons longest 18/120t, the elder
+musters widest of all 28/96t) with the base rally kept for an unknown species, writing only the native
+order keys (`nativeBossPhases`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

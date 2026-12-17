@@ -56,6 +56,17 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.call("mutant_horde").radius()>NativeBossActions.call("mutant_guard_call").radius(),"the horde sweeps a wider net than the guard call");
         h.assertTrue(NativeBossActions.call("mutant_horde").count()>NativeBossActions.call("mutant_guard_call").count(),"the horde musters more than the guard call");
         h.assertTrue(NativeBossActions.call("mutant_horde").ticks()>NativeBossActions.call("mutant_guard_call").ticks(),"the horde holds its order longer than the guard call");
+        // The three rally-bearing bosses used to fall through to the base captain rally (16 blocks /
+        // 80t), so they all mustered their minions identically. Each now gathers its own. Pure mapping,
+        // so the assertions need no world.
+        var tyrantRally=NativeTactics.order(NativeBosses.MUTANT_ZOMBIE,"rally");
+        var bonelordRally=NativeTactics.order(NativeBosses.MUTANT_SKELETON,"rally");
+        var elderRally=NativeTactics.order(NativeBosses.ELDER,"rally");
+        h.assertTrue(tyrantRally!=null&&bonelordRally!=null&&elderRally!=null,"boss rally orders");
+        h.assertTrue(!tyrantRally.equals(bonelordRally)&&!bonelordRally.equals(elderRally)&&!tyrantRally.equals(elderRally),"each boss rallies on its own order");
+        h.assertTrue(elderRally.radius()>tyrantRally.radius(),"the elder musters widest");
+        h.assertTrue(bonelordRally.ticks()>tyrantRally.ticks(),"the bonelord holds its muster longest");
+        h.assertTrue(!tyrantRally.equals(NativeTactics.commandOrder("rally")),"the tyrant no longer falls back to the base rally");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

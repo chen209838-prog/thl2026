@@ -146,6 +146,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - 深渊守望者：phase≥2 且 d≤100 → `warden_darkness`；phase≥3 且 d≤100 → `warden_roar`；phase≥4 且 d≤64 → `repel`。
 - 深海君主（需 `tln.ci.elderUtility`）：phase≥2 且 d≤100 → `elder_pressure` + `elder_ray`；phase≥3 且 d≤100 → `elder_reverse`；phase≥4 且 d≤144 → `boss_illusion`；phase≥4 且 d≤100 → `elder_cage`；恒有 `rally`。
 - 轮换：按列表顺序取下一个；每 tick 最多开始 2 个；Boss 技能冷却 300t、施法延迟 30t。
+- **Boss 集结（`rally`）**：`NativeTactics.order(species,rally)` 为三只带 `rally` 的 Boss 各自给半径/时长——尸骸暴君 24 格 / 72t（扫荡尸群、短促）、白骨君王 18 格 / 120t（召唤物最久）、深海君主 28 格 / 96t（最宽）；原先三者都回退到基础舰长集结（16 格 / 80t）因而完全一致，现各自独立；仅写原生订单键。
 
 **Boss 技能效果（`NativeBossActions`）**：
 - `warden_darkness`：黑暗 60t（range 100）。

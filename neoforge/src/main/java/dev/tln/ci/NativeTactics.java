@@ -49,7 +49,16 @@ public final class NativeTactics {
             default->commandOrder("mark");
         };
         if(!profile.equals("rally"))return commandOrder(profile);
+        // The three bosses that field a rally (尸骸暴君/白骨君王/深海君主) used to fall through to the base
+        // captain rally (16 blocks / 80t), so all three mustered their minions on one identical order.
+        // Each now gathers its own: the 尸骸暴君 sweeps the widest horde call briefly, the 白骨君王 holds
+        // its summons on the longest leash, and the 深海君主 musters widest of all across the water. Pure
+        // mapping so a test can assert the bosses differ; issue writes only the same order keys and no
+        // damage.
         return switch(species){
+            case NativeBosses.MUTANT_ZOMBIE->new Order(24,72);
+            case NativeBosses.MUTANT_SKELETON->new Order(18,120);
+            case NativeBosses.ELDER->new Order(28,96);
             case "minecraft:zombie"->new Order(16,80);
             case "minecraft:husk"->new Order(15,82);
             case "minecraft:drowned"->new Order(14,84);
