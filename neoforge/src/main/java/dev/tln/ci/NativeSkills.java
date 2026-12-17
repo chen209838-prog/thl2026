@@ -126,6 +126,26 @@ public final class NativeSkills {
             default->new Curse(MobEffects.WEAKNESS,40);
         };
     }
+    // The nine guard roles all raised the off-hand shield for one identical window. Each species now
+    // braces for its own duration: the basic undead guard briefly, the drowned holds longer in the
+    // water, and the elite swordsmen/brutes brace longest. Pure mapping so a test can assert the
+    // species are distinct; only the native off-hand use is driven and no damage or attribute is
+    // written.
+    record Guard(int hold){}
+    static Guard guard(String species){
+        return switch(species){
+            case "minecraft:zombie"->new Guard(20);
+            case "minecraft:husk"->new Guard(24);
+            case "minecraft:drowned"->new Guard(28);
+            case "minecraft:zombie_villager"->new Guard(22);
+            case "minecraft:vindicator"->new Guard(26);
+            case "minecraft:piglin"->new Guard(18);
+            case "minecraft:piglin_brute"->new Guard(30);
+            case "minecraft:wither_skeleton"->new Guard(32);
+            case "minecraft:zombified_piglin"->new Guard(34);
+            default->new Guard(20);
+        };
+    }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
@@ -273,9 +293,11 @@ public final class NativeSkills {
             }
             case "shield"->{
                 if(guards.size()>=MAX_GUARDS)return;
+                var guard=guard(id(m));
+                if(guard==null)return;
                 m.getLookControl().setLookAt(t);
                 m.startUsingItem(InteractionHand.OFF_HAND);
-                m.getPersistentData().putLong(GUARD,m.level().getGameTime()+20);
+                m.getPersistentData().putLong(GUARD,m.level().getGameTime()+guard.hold());
                 guards.put(m.getUUID(),m);
             }
             default->{}

@@ -6,22 +6,22 @@
 | minecraft:zombie | 队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zombie | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
 | minecraft:zombie | 牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:zombie | 护卫 | `shield` | 已有盾牌格挡原型 |
+| minecraft:zombie | 护卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:zombie | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:husk | 沙漠队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:husk | 沙漠突击 | `dust_advance` | 独立扬尘：`dust_advance` 旋绕扬尘接近线（前 3 侧 2），修复此前与 `advance` 几何重复；原生近战/伤害权威，未实机 |
 | minecraft:husk | 沙漠牵制 | `sand_zone` | 独立区域：`sand_zone` 映射原生失明，原生定时效果承载，未实机 |
-| minecraft:husk | 沙漠护卫 | `shield` | 已有盾牌格挡原型 |
+| minecraft:husk | 沙漠护卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:husk | 沙漠攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:drowned | 深海队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:drowned | 深海突击 | `water_advance` | 独立水上突进：突进最远（前向×2），走原生游泳控制，未实机 |
 | minecraft:drowned | 深海牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:drowned | 深海护卫 | `shield` | 已有盾牌格挡原型 |
+| minecraft:drowned | 深海护卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:drowned | 深海攻坚 | `water_cover` | 独立水上掩体：紧凑侧移（基础侧移），走原生游泳控制，未实机 |
 | minecraft:zombie_villager | 队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zombie_villager | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
 | minecraft:zombie_villager | 牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:zombie_villager | 护卫 | `shield` | 已有盾牌格挡原型 |
+| minecraft:zombie_villager | 护卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:zombie_villager | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:skeleton | 队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:skeleton | 狙击 | `retreat` | 独立撤离：沿射击线直退 4 格；原生弓矢/伤害权威，未实机 |
@@ -70,10 +70,10 @@
 | minecraft:pillager | 爆破手 | `mark` | 独立号令：聚焦标记（12 格 / 100t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:pillager | 侦察兵 | `flank` | 独立侧翼：`flank` 迂回侧翼并握持原生弩装填；原生箭矢/伤害权威，未实机 |
 | minecraft:vindicator | 狂战士 | `advance` | 独立直冲：`advance` 直冲入近战距离；原生近战权威，未实机 |
-| minecraft:vindicator | 重装兵 | `shield` | 已有盾牌格挡原型 |
+| minecraft:vindicator | 重装兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:vindicator | 处决者 | `flank` | 独立侧翼：`flank` 迂回至侧方处决格；原生近战权威，未实机 |
 | minecraft:vindicator | 工程兵 | `breach` | 独立破阵：`breach` 冲刺至目标的超长接近线；不新增破障，未实机 |
-| minecraft:vindicator | 禁卫兵 | `shield` | 已有盾牌格挡原型 |
+| minecraft:vindicator | 禁卫兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:evoker | 召唤师 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:evoker | 地术师 | `fang_zone` | 原型：受检尖牙线（≤3，区域/地面校验，复用原生 `EvokerFangs`），非完整尖牙环，未实机 |
 | minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |
@@ -92,15 +92,15 @@
 | minecraft:piglin | 队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:piglin | 突击 | `advance` | 独立直冲：按猪灵触及距离直冲（reach 3.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:piglin | 弩手 | `cover` | 独立掩体：按猪灵触及距离侧移掩护（侧 3.5）；原生弩权威，未实机 |
-| minecraft:piglin | 重装 | `shield` | 已有盾牌格挡原型 |
+| minecraft:piglin | 重装 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:piglin | 猎手 | `flank` | 独立侧翼：按猪灵触及距离侧翼包抄（前 2 侧 3.5）；原生近战/弩权威，未实机 |
 | minecraft:piglin_brute | 战争统领 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:piglin_brute | 狂战士 | `advance` | 独立直冲：按蛮兵触及距离直冲（reach 5，更重）；原生近战权威，未实机 |
-| minecraft:piglin_brute | 禁卫 | `shield` | 已有盾牌格挡原型 |
+| minecraft:piglin_brute | 禁卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:piglin_brute | 破阵者 | `breach` | 独立破阵：按蛮兵触及距离直冲（reach+2=7，长于其突击线）；原生近战权威，未实机 |
 | minecraft:piglin_brute | 处决者 | `flank` | 独立侧翼：按蛮兵触及距离侧翼包抄（前 2 侧 5）；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 凋零队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
-| minecraft:wither_skeleton | 死亡骑士 | `shield` | 已有盾牌格挡原型 |
+| minecraft:wither_skeleton | 死亡骑士 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:wither_skeleton | 死亡枪兵 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:wither_skeleton | 灵魂剑士 | `flank` | 独立侧翼：更长更宽的斜切接近线（前 3 侧 4），与通用 `flank` 区分；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 诅咒剑士 | `weakness` | 独立诅咒：`weakness` 凋零诅咒——原生凋零效果 60t，仅写原生定时状态效果、不写伤害，未实机 |
@@ -132,7 +132,7 @@
 | minecraft:zombified_piglin | 亡灵队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zombified_piglin | 复仇者 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
 | minecraft:zombified_piglin | 血刃战士 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
-| minecraft:zombified_piglin | 不死禁卫 | `shield` | 已有盾牌格挡原型 |
+| minecraft:zombified_piglin | 不死禁卫 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
 | minecraft:zombified_piglin | 灵魂猎手 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
 | minecraft:guardian | 队长 | `rally` | 独立号令：最宽集结（16 格 / 80t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:guardian | 狙击 | `water_retreat` | 独立水中后撤：后撤最远（前向×2），走原生游泳控制，未实机 |

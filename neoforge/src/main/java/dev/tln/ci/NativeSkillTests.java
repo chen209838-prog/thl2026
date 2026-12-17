@@ -105,4 +105,19 @@ public final class NativeSkillTests {
         h.assertTrue(witch.ticks()>vex.ticks(),"the witch's hex outlasts the vex's interference");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCurseRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeGuardRoles(GameTestHelper h){
+        // The nine guard roles all raised the off-hand shield for one identical window. Each species
+        // now braces for its own duration. Pure mapping, so the assertions need no world and no
+        // entities.
+        String[] species={"minecraft:zombie","minecraft:husk","minecraft:drowned","minecraft:zombie_villager","minecraft:vindicator","minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin"};
+        var holds=new HashSet<Integer>();
+        for(String s:species){
+            var guard=NativeSkills.guard(s);
+            h.assertTrue(guard!=null,"guard signature "+s);
+            holds.add(guard.hold());
+        }
+        h.assertTrue(holds.size()==species.length,"every guard holds for its own window");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeGuardRoles");
+    }
 }
