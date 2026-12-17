@@ -222,8 +222,10 @@ public final class NativeSkillTests {
         // identical shove. Each now pushes for its own window and weight, and the magma cube fields
         // two repel roles (围堵 vs 震荡) on the one profile, so its push is also keyed on the role.
         // The ravager is excluded because NativeDistinctActions already routes its repel to the
-        // native roar. Pure mapping, so the assertions need no world and no entities.
-        String[] species={"minecraft:enderman","minecraft:magma_cube","minecraft:zoglin","minecraft:breeze"};
+        // native roar. The two bosses that field this same `repel` skill (the 深渊守望者 and the
+        // 尸骸暴君) used to fall through to that same base push as the fodder, so each now pushes its
+        // own way too. Pure mapping, so the assertions need no world and no entities.
+        String[] species={"minecraft:enderman","minecraft:magma_cube","minecraft:zoglin","minecraft:breeze",NativeBosses.WARDEN,NativeBosses.MUTANT_ZOMBIE};
         var repels=new HashSet<NativeSkills.Shove>();
         for(String s:species){
             var repel=NativeSkills.repel(s,"");
@@ -231,6 +233,7 @@ public final class NativeSkillTests {
             repels.add(repel);
         }
         h.assertTrue(repels.size()==species.length,"every species repels for its own window");
+        h.assertTrue(!NativeSkills.repel(NativeBosses.WARDEN,"").equals(NativeSkills.repel(NativeBosses.MUTANT_ZOMBIE,"")),"the two repel-fielding bosses push their own way");
         var surround=NativeSkills.repel("minecraft:magma_cube","surround");
         var shock=NativeSkills.repel("minecraft:magma_cube","shock");
         h.assertTrue(surround!=null&&shock!=null,"magma cube twin repels");

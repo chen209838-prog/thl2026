@@ -186,6 +186,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **支援搜索范围（`aid(profile)`）**：三个支援职业原先都在同一 8 格搜索网上寻找盟友、三者搜索范围完全相同；现经单一纯映射按职业读取专属支援半径——守护法师护盾铺得最宽 10、医疗兵只够到贴身 6，支援瓶与其他职业保留 8 基准；`NativeSkills.select` 读取该半径，同一盟友过滤/视线/`supportTarget` 关闸不变，不写回血/效果/伤害/属性。
 
 **控制/防御**：`weakness`(虚弱 40t) · `pull`(缓慢 40t + 拉近 0.35) · `repel` / `protect`(缓慢 + 推开 0.45) · `shock`(同 repel) · `shield`(举副手盾 20t) · `bone_shield`(升骨盾) · `boss_illusion` / `decoy`(幻象)。
+- **推离（`repel(species,role)`）**：`repel` 技能按物种读取专属推离签名——末影人 34t/0.52、岩浆怪（默认 26t/0.60，围堵 30t/0.48，震荡 24t/0.66）、僵尸疣猪兽 30t/0.72、旋风人 38t/0.40，未知物种回退基础推离 30t/0.45；两只同样携带 `repel` 的 Boss（深渊守望者、尸骸暴君）原先都回退到该基础推离、二者读起来完全一致，现各自独立——深渊守望者怒吼散开推得最远 46t/0.62、尸骸暴君是快速重击 26t/0.68；经单一 `shoveFor` 读取分发，仅施加原生缓慢与击退，不写伤害。
 
 **距离表**：boss_illusion 144 · bone_shield 256 · 区域 100 · 支援 64 · pull 16 · shield 100 · weakness/repel/protect 64 · shock 36 · advance/dust_advance/breach 100 · retreat 64 · flank/decoy/ambush_flank/hunter_flank 144 · cover/rally/mark/chain_signal 256。
 

@@ -197,9 +197,14 @@ public final class NativeSkills {
     // shorter and harder, the species default kept for any other magma-cube role. Pure mapping so a
     // test can assert the species/roles differ; only the native slow and knockback are applied and no
     // damage is written. The ravager is not reached here because NativeDistinctActions already handles
-    // its repel.
+    // its repel. The two bosses that field this same `repel` skill — the 深渊守望者 (watcher) and the
+    // 尸骸暴君 (tyrant) — used to fall through to that same base push as the fodder, so the watcher's
+    // scatter and the tyrant's buffet read exactly alike even though their offer reaches already
+    // differ; each boss now pushes its own way.
     static Shove repel(String species,String role){
         return switch(species){
+            case NativeBosses.WARDEN->new Shove(46,.62,false);          // the watcher's roar-scatter hurls furthest
+            case NativeBosses.MUTANT_ZOMBIE->new Shove(26,.68,false);   // the tyrant's shove is a quick, heavy buffet
             case "minecraft:enderman"->new Shove(34,.52,false);
             case "minecraft:magma_cube"->switch(role){
                 case "surround"->new Shove(30,.48,false);
