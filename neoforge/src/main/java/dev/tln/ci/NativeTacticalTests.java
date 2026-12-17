@@ -57,6 +57,12 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeTactics.line("minecraft:skeleton","flank").lateral()!=NativeTactics.line("minecraft:ravager","flank").lateral(),"the flank flare is per species");
         h.assertTrue(NativeTactics.vector("advance",delta,1).equals(NativeTactics.vector("minecraft:zombie","advance",delta,1)),"a species without its own line keeps the base seat");
         h.assertTrue(NativeTactics.vector("minecraft:ravager","advance",Vec3.ZERO,1)==null,"no line when coincident");
+        // Every moving species used to offer its maneuver over one identical 30-tick window. Each now
+        // commits its own. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeTactics.hold("minecraft:ravager")>NativeTactics.hold("minecraft:spider"),"the heavy ram commits to its maneuver longer than the skitter");
+        h.assertTrue(NativeTactics.hold("minecraft:creeper")>NativeTactics.hold("minecraft:vindicator"),"the creeper holds its run longer than the swordsman");
+        h.assertTrue(NativeTactics.hold("minecraft:spider")<NativeTactics.hold("minecraft:zombie"),"the crawler's maneuver flickers in briefer than the baseline");
+        h.assertTrue(NativeTactics.hold("minecraft:zombie")==30&&NativeTactics.hold("minecraft:unknown")==30,"the basic undead and an unknown species keep the baseline window");
         mob.setTarget(target);
         h.assertTrue(!NativeTactics.requestChecked(mob,target,"advance",p->false),"region denial");
         h.assertTrue(NativeTactics.requestChecked(mob,target,"advance",p->true),"safe move request");

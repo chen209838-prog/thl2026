@@ -149,6 +149,23 @@ public final class NativeTactics {
         };
         return new Line(forward*forwardMul,lateral*lateralMul);
     }
+    // Every moving species used to offer its maneuver over one identical 30-tick window, so a zombie's
+    // advance, a husk's push, a ravager's ram and a spider's flank all stayed valid for the same spell.
+    // Each species now commits its own window — the heavy charges hold longest and the skittering
+    // flankers flicker in briefest. Pure mapping so a test can assert the species differ; the MOVE Goal
+    // still runs its own collision and eligibility checks and no attribute or damage is written.
+    static int hold(String species){
+        return switch(species){
+            case "minecraft:ravager"->44;                                   // the heavy ram commits longest
+            case "minecraft:creeper"->38;
+            case "minecraft:husk","minecraft:zombie_villager"->34;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->34;   // the ranged family holds its lane
+            case "minecraft:vindicator"->32;
+            case "minecraft:zombified_piglin"->28;
+            case "minecraft:spider","minecraft:cave_spider"->22;            // the skittering flankers flicker in briefest
+            default->30;
+        };
+    }
     static Vec3 vector(String profile,Vec3 delta,int side){return vector("",profile,delta,side);}
     static Vec3 vector(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
@@ -196,7 +213,7 @@ public final class NativeTactics {
         Maneuver(Mob mob){this.mob=mob;setFlags(EnumSet.of(Flag.MOVE));}
         boolean offer(LivingEntity t,Vec3 at,String skill){
             if(moving||target!=null&&mob.level().getGameTime()<expires)return false;
-            target=t;destination=at;profile=skill;expires=mob.level().getGameTime()+30;return true;
+            target=t;destination=at;profile=skill;expires=mob.level().getGameTime()+hold(NativeBosses.id(mob));return true;
         }
         private boolean valid(){
             return target!=null&&destination!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&

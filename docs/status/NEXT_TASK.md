@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixty-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -290,7 +290,12 @@ spider's venom, the evoker's web and the blaze's fire all dragged nearby allies'
 field over one identical 14-block net and four-target cap, now a pure `zoneGather(profile)` reach
 mapping (the fire spills widest and takes the most 16/5, the void 15/4, the web and venom tightest
 13/3 and 12/3, the 14/4 baseline for any other zone), read by the zone pulse, writing no damage
-(`nativeZoneRoles`).
+(`nativeZoneRoles`); and every moving species now offers its land maneuver over its own window —
+a zombie's advance, a husk's push, a ravager's ram and a spider's flank all stayed valid for one
+identical 30-tick spell, now a pure `hold(species)` window mapping (the heavy ram commits longest at
+44, the creeper 38, the husk/zombie villager and skeleton family 34, the vindicator 32, the
+zombified piglin 28, the skittering spiders 22, the 30 baseline for any other species), read by
+`Maneuver.offer`, writing no damage or attribute (`nativeManeuver`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
