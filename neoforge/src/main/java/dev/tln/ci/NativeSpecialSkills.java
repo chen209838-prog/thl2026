@@ -42,6 +42,19 @@ public final class NativeSpecialSkills {
             default->false;
         };
     }
+    // The spider and cave_spider 寄生 roles shared one identical mount grab (a 2.5-block search radius
+    // and a 2.5² eligibility reach). Each spider now snares a passenger over its own reach — the big
+    // spider extends wider, while the small cave spider only mounts at close quarters. Pure mapping so
+    // a test can assert the two differ; only the native startRiding is driven and no damage, attribute
+    // or extra mount is ever written.
+    record Mount(double radius,double reachSqr){}
+    static Mount mountReach(String species){
+        return switch(species){
+            case "minecraft:spider"->new Mount(3.0,9.0);
+            case "minecraft:cave_spider"->new Mount(2.0,4.0);
+            default->new Mount(2.5,6.25);
+        };
+    }
     static boolean power(Creeper c){
         if(c.isPowered()||c.isIgnited()||c.getSwellDir()>0)return false;
         CompoundTag n=new CompoundTag();c.addAdditionalSaveData(n);
@@ -50,12 +63,12 @@ public final class NativeSpecialSkills {
     }
     static boolean riderEligible(Mob spider,Mob m,LivingEntity target){
         return m!=spider&&m.isAlive()&&!m.isBaby()&&!m.isPassenger()&&!m.isVehicle()&&!m.isInWater()&&
-            RIDERS.contains(NativeBosses.id(m))&&m.distanceToSqr(spider)<=6.25&&m.getTarget()==target&&
+            RIDERS.contains(NativeBosses.id(m))&&m.distanceToSqr(spider)<=mountReach(NativeBosses.id(spider)).reachSqr()&&m.getTarget()==target&&
             NativeSkills.allied(spider,m)&&NativeSkills.enemy(m,target)&&spider.getSensing().hasLineOfSight(m);
     }
     static Mob rider(Mob spider,LivingEntity target){
         if(!(spider.level() instanceof ServerLevel level)||spider.isVehicle()||spider.isPassenger())return null;
-        return level.getEntitiesOfClass(Mob.class,spider.getBoundingBox().inflate(2.5),m->riderEligible(spider,m,target))
+        return level.getEntitiesOfClass(Mob.class,spider.getBoundingBox().inflate(mountReach(NativeBosses.id(spider)).radius()),m->riderEligible(spider,m,target))
             .stream().min(Comparator.comparingDouble(m->m.distanceToSqr(spider))).orElse(null);
     }
     static boolean mount(Mob spider,LivingEntity target){

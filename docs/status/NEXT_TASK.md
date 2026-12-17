@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Twenty slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Twenty-one slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -67,6 +67,9 @@ independent — every captain species used to issue the identical base `rally`, 
 native order keys (`nativeCaptainRoles`); and the support roles are independent — the medic's heal,
 the witch's support flask and the guardian mage's ward used to share one flat recipe (heal 2, both
 timed ones 100t/amp 0), now a pure `support` signature each (heal / Fire Resistance / stronger,
-longer Absorption) applying only the native heal and timed effect (`nativeSupportRoles`).
+longer Absorption) applying only the native heal and timed effect (`nativeSupportRoles`); and the two
+spider 寄生 roles are independent — the spider and cave_spider used to share one identical mount grab
+(2.5-block reach), now a pure `mountReach` per species (the big spider reaches wider, the cave spider
+only at close quarters) driving only the native `startRiding` (`nativeMountRoles`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

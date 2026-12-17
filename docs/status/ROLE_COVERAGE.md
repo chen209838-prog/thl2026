@@ -48,12 +48,12 @@
 | minecraft:spider | 猎杀 | `flank` | 独立侧翼：`flank` 宽幅结网包抄（前 2 侧 3）；原生近战/毒液权威，未实机 |
 | minecraft:spider | 织网 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
 | minecraft:spider | 剧毒 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒，原生定时效果承载，未实机 |
-| minecraft:spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:spider | 寄生 | `mount` | 独立骑乘：大蜘蛛专属抓取半径（3.0 格），仅走原生 `startRiding`、不生成额外坐骑，未实机 |
 | minecraft:cave_spider | 首领 | `rally` | 独立号令：舰长专属集结（11 格 / 90t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:cave_spider | 猎杀 | `flank` | 独立侧翼：`flank` 紧贴突进（前 3 侧 1）；原生近战/毒液权威，未实机 |
 | minecraft:cave_spider | 织网 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
 | minecraft:cave_spider | 剧毒 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒，原生定时效果承载，未实机 |
-| minecraft:cave_spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |
+| minecraft:cave_spider | 寄生 | `mount` | 独立骑乘：洞穴蜘蛛专属抓取半径（2.0 格，贴身），仅走原生 `startRiding`、不生成额外坐骑，未实机 |
 | minecraft:witch | 医疗 | `medic` | 独立支援：`medic` 回血（无定时效果），仅写原生回血，未实机 |
 | minecraft:witch | 炼金 | `support` | 独立支援：`support` 原生抗火（100t / 0 级），仅写原生定时状态效果，未实机 |
 | minecraft:witch | 诅咒 | `weakness` | 独立诅咒：`weakness` 长虚弱——原生虚弱 60t，仅写原生定时状态效果、不写伤害，未实机 |

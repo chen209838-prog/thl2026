@@ -414,4 +414,16 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(mob,target,"flank"),"soul swordsman flanks");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeWitherSkeletonRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeMountRoles(GameTestHelper h){
+        // The spider and cave_spider 寄生 roles shared one identical mount grab. Each spider now snares a
+        // passenger over its own reach. Pure mapping, so the assertions need no world and no entities.
+        var spider=NativeSpecialSkills.mountReach("minecraft:spider");
+        var cave=NativeSpecialSkills.mountReach("minecraft:cave_spider");
+        h.assertTrue(spider!=null&&cave!=null,"mount reaches");
+        h.assertTrue(!spider.equals(cave),"the two spiders mount differently");
+        h.assertTrue(spider.radius()>cave.radius()&&spider.reachSqr()>cave.reachSqr(),"the big spider reaches wider than the cave spider");
+        h.assertTrue(NativeSpecialSkills.mountReach("minecraft:zombie").radius()>0,"an unknown species still gets a baseline reach");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMountRoles");
+    }
 }
