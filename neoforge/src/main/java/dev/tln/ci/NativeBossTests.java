@@ -155,6 +155,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).radius()==6.0&&NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).cooldown()==80,"the authored mutant bodyguard keeps its interception reach");
         h.assertTrue(NativeProjectileDefense.intercept("minecraft:snow_golem").radius()<NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).radius()&&NativeProjectileDefense.intercept("minecraft:snow_golem").cooldown()<NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).cooldown(),"a plain snow golem guards a tighter net");
         h.assertTrue(NativeProjectileDefense.intercept("minecraft:wither").radius()==NativeProjectileDefense.intercept("minecraft:snow_golem").radius()&&NativeProjectileDefense.intercept("minecraft:wither").cooldown()==NativeProjectileDefense.intercept("minecraft:snow_golem").cooldown(),"an unrecognised protector falls back to the baseline");
+        // The projectile-defense feedback used to emit one identical 12-mote burst for every protector —
+        // the bone shield's block, the corpse shield's sacrifice and the snow bodyguard's interception
+        // all flashed the same count, so the two bosses' shields read alike. Each protector now scatters
+        // its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeProjectileDefense.feedback(NativeProjectileDefense.SNOW).motes()>NativeProjectileDefense.feedback(NativeBosses.MUTANT_SKELETON).motes(),"the snow bodyguard puffs widest on its interception");
+        h.assertTrue(NativeProjectileDefense.feedback(NativeBosses.MUTANT_SKELETON).motes()>NativeProjectileDefense.feedback(NativeBosses.MUTANT_ZOMBIE).motes(),"the bone shield shatters brighter than the corpse sacrifice");
+        h.assertTrue(NativeProjectileDefense.feedback(NativeBosses.MUTANT_SKELETON).motes()!=NativeProjectileDefense.feedback(NativeBosses.MUTANT_ZOMBIE).motes(),"the boss shield feedback is per species");
+        h.assertTrue(NativeProjectileDefense.feedback("minecraft:wither").motes()==12,"an unlisted protector keeps the baseline burst");
         var hostile=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,1));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
         var protector=h.spawnWithNoFreeWill(EntityType.SNOW_GOLEM,new BlockPos(3,1,3));

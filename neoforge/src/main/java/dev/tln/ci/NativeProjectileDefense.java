@@ -108,7 +108,23 @@ public final class NativeProjectileDefense {
         event.setCanceled(true);projectile.discard();
         protector.getPersistentData().putLong(SNOW_NEXT,level.getGameTime()+intercept(NativeBosses.id(protector)).cooldown());tell(protector,true);
     }
+    // The projectile-defense feedback once emitted one identical 12-mote burst for every protector: the
+    // bone shield's block, the corpse shield's sacrifice and the snow bodyguard's interception all
+    // flashed the same count, so the two bosses' shields read exactly alike. Each protector now scatters
+    // its own number of motes — the snow bodyguard puffs widest, the bone shield shatters tighter, the
+    // corpse sacrifice smallest — while the particle type (snowflake vs poof), the spread and the
+    // cancellation are unchanged. Pure mapping so a test can assert the protectors differ; only the same
+    // native particle is emitted and no damage or attribute is touched.
+    record Feedback(int motes){}
+    static Feedback feedback(String species){
+        return switch(species){
+            case SNOW,"minecraft:snow_golem"->new Feedback(14);    // the snow bodyguard puffs widest
+            case NativeBosses.MUTANT_SKELETON->new Feedback(10);   // the bone shield shatters tighter
+            case NativeBosses.MUTANT_ZOMBIE->new Feedback(8);      // the corpse sacrifice is the faintest
+            default->new Feedback(12);
+        };
+    }
     private static void tell(LivingEntity entity,boolean snow){
-        if(entity.level() instanceof ServerLevel level)level.sendParticles(snow?ParticleTypes.SNOWFLAKE:ParticleTypes.POOF,entity.getX(),entity.getY()+entity.getBbHeight()*.65,entity.getZ(),12,.5,.35,.5,.02);
+        if(entity.level() instanceof ServerLevel level)level.sendParticles(snow?ParticleTypes.SNOWFLAKE:ParticleTypes.POOF,entity.getX(),entity.getY()+entity.getBbHeight()*.65,entity.getZ(),feedback(NativeBosses.id(entity)).motes(),.5,.35,.5,.02);
     }
 }

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-two slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy-three slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -305,7 +305,12 @@ own reach — a ravager and a spider both scanned one identical 12-block net, no
 `partnerReach(species)` radius (the beast furthest 16, hoglin/zoglin 15, pillager/vindicator 13,
 husk 10, the crawlers closest 9, the 12 baseline for any other species), read by
 `hasAssaultPartner` so the assault-tactic partner filter and the order shortcut stay unchanged,
-writing no damage (`nativeOrders`).
+writing no damage (`nativeOrders`); and the projectile-defense feedback is independent — every
+protector used to flash one identical 12-mote burst whatever stopped the arrow, now a pure
+`feedback(species)` count gives each protector its own scatter (the snow bodyguard puffs widest on
+its interception at 14, the bone shield shatters brighter at 10 than the corpse sacrifice at 8,
+the 12-mote baseline for any other species), read by `tell` so the particle type, spread and every
+arrow-cancellation path stay unchanged, writing no damage (`nativeProjectileDefense`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
