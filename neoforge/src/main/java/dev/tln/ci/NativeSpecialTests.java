@@ -158,6 +158,11 @@ public final class NativeSpecialTests {
         // carries its own. Pure mapping, so the assertions need no world.
         h.assertTrue(!NativeIllusions.illusionOffset(NativeBosses.MUTANT_SKELETON).equals(NativeIllusions.illusionOffset(NativeBosses.ELDER)),"the two boss illusions stand apart");
         h.assertTrue(NativeIllusions.illusionLifetime(NativeBosses.ELDER)>NativeIllusions.illusionLifetime(NativeBosses.MUTANT_SKELETON),"the elder sustains its doubles longest");
+        // The dissipate burst used to be one fixed 16-mote POOF for every species; it is now a
+        // per-species mote count. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeIllusions.poofBurst(NativeBosses.ELDER)>NativeIllusions.poofBurst(NativeBosses.MUTANT_SKELETON)&&NativeIllusions.poofBurst(NativeBosses.MUTANT_SKELETON)>NativeIllusions.poofBurst("minecraft:evoker"),"the elder bursts brightest and the bone phantom next");
+        h.assertTrue(NativeIllusions.poofBurst("minecraft:vex")<NativeIllusions.poofBurst("minecraft:enderman"),"the vex fades faintest");
+        h.assertTrue(NativeIllusions.poofBurst("minecraft:zombie")==NativeIllusions.poofBurst("minecraft:enderman"),"an unlisted caster keeps the baseline burst");
         // The enderman's two blink roles used to resolve to one identical prey-relative flank: the
         // 追猎 hunter's teleport_flank and the 幻影 phantom's decoy both blinked 3 blocks straight out.
         // Each now bolts along its own line. Pure mapping, so the assertion needs no world.

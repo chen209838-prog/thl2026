@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixty-two slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Sixty-three slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -257,7 +257,11 @@ reach and cooldown used to be inline literals (a fixed 6-block net on an 80-tick
 protector, now a pure `intercept(species)` mapping gives each protector its own
 `Intercept(radius,cooldown)` (the authored mutant bodyguard 6.0/80, a plain snow golem a tighter
 4.0/60, an unrecognised protector keeping the 4.0/60 baseline), read by `withinIntercept` and the
-cooldown stamp (`nativeProjectileDefense`).
+cooldown stamp (`nativeProjectileDefense`); and the illusion's dissipate burst is independent — every
+species used to pop with one fixed 16-mote `POOF`, now a pure `poofBurst(species)` mapping gives each
+caster its own mote count (the elder brightest at 24, the bone phantom 20, the evoker 18, the
+enderman the 16 baseline, the vex faintest at 12, an unrecognised caster keeping the 16 baseline),
+stamped on the illusion's own NBT and read by `remove` (`nativeIllusionRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

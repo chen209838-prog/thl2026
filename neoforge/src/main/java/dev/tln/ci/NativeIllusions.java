@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 
 /** Actual short-lived, attackable visual doubles; no AI, loot, equipment or extra attacks. */
 public final class NativeIllusions {
-    static final String OWNER="tln_ci_native_illusion_owner", UNTIL="tln_ci_native_illusion_until";
+    static final String OWNER="tln_ci_native_illusion_owner", UNTIL="tln_ci_native_illusion_until", SPECIES="tln_ci_native_illusion_species";
     private static final int MAX=32;
     private final Map<UUID,Mob> active=new LinkedHashMap<>();
     private final List<Mob> stale=new ArrayList<>();
@@ -47,6 +47,24 @@ public final class NativeIllusions {
             default->100;
         };
     }
+    // The illusion's dissipate burst used to be one fixed 16-mote POOF for every species, so a
+    // vanished enderman double and a vanished elder guardian double popped with the exact same
+    // flourish. Each caster species now scatters its own number of motes on removal — the elder's
+    // water doubles burst brightest, the bone phantoms next, the evoker a full fan, the enderman the
+    // baseline and the vex the faintest — while the single POOF particle type, the 0.4/0.5/0.4 spread
+    // and the discard are unchanged. Pure mapping so a test can assert the species differ; the
+    // removal only emits the same native particle and discards the entity, so no damage, loot or
+    // attribute is ever touched.
+    static int poofBurst(String species){
+        return switch(species){
+            case NativeBosses.ELDER->24;                // the elder's water doubles burst brightest
+            case NativeBosses.MUTANT_SKELETON->20;      // the bone phantoms next
+            case "minecraft:evoker"->18;                // the evoker throws a full fan
+            case "minecraft:enderman"->16;              // the enderman baseline blink pop
+            case "minecraft:vex"->12;                   // the vex fades faintest
+            default->16;
+        };
+    }
     void join(Entity entity,boolean loaded){
         if(entity instanceof Mob m&&illusion(m)&&loaded)stale.add(m);
     }
@@ -76,7 +94,7 @@ public final class NativeIllusions {
             m.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,source.getYRot(),0);
             if(water||air){if(!NativeMobility.volume(m,m.position(),water))continue;}
             else if(!NativeSquads.safeGround(level,pos)||!level.noCollision(m))continue;
-            var n=m.getPersistentData();n.putUUID(OWNER,source.getUUID());n.putLong(UNTIL,until);
+            var n=m.getPersistentData();n.putUUID(OWNER,source.getUUID());n.putLong(UNTIL,until);n.putString(SPECIES,species);
             m.setNoAi(true);m.setSilent(true);m.setNoGravity(air||water);m.setCanPickUpLoot(false);
             // Empty entity, no finalizeSpawn or copied source NBT. Actual model, not a second combatant.
             for(var slot:List.of(EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND,EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET)){m.setItemSlot(slot,net.minecraft.world.item.ItemStack.EMPTY);m.setDropChance(slot,0);}
@@ -97,7 +115,7 @@ public final class NativeIllusions {
     private void remove(Mob m){
         active.remove(m.getUUID());
         if(!m.isRemoved()){
-            if(m.level() instanceof ServerLevel l)l.sendParticles(ParticleTypes.POOF,m.getX(),m.getY()+m.getBbHeight()*.5,m.getZ(),16,.4,.5,.4,.02);
+            if(m.level() instanceof ServerLevel l)l.sendParticles(ParticleTypes.POOF,m.getX(),m.getY()+m.getBbHeight()*.5,m.getZ(),poofBurst(m.getPersistentData().getString(SPECIES)),.4,.5,.4,.02);
             m.discard();
         }
     }
