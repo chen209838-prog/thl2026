@@ -75,6 +75,10 @@ public final class NativeMobilityTests {
         h.assertTrue(ghastSniper!=null&&ghastCounter!=null,"ghast twin retreats");
         h.assertTrue(ghastSniper.distanceToSqr(ghastCounter)>1,"the ghast's sniper and counter retreat on different lines");
         h.assertTrue(NativeMobility.vector("minecraft:guardian","water_retreat",Vec3.ZERO,1)==null,"no line when coincident");
+        h.assertTrue(NativeMobility.leash("minecraft:ghast")>NativeMobility.leash("minecraft:blaze")&&NativeMobility.leash("minecraft:blaze")>NativeMobility.leash("minecraft:drowned"),"the flyers hold a longer leash than the melee swimmer");
+        h.assertTrue(NativeMobility.leash("minecraft:guardian")>NativeMobility.leash("minecraft:drowned"),"the guardian holds further than the drowned");
+        h.assertTrue(NativeMobility.leash("minecraft:vex")<NativeMobility.leash("minecraft:drowned"),"the vex breaks off closest of the families");
+        h.assertTrue(NativeMobility.leash("minecraft:zombie")==16.0,"a species outside the families keeps the baseline leash");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMobilityFamilies");
     }
 }

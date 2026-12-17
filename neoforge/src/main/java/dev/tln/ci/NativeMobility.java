@@ -23,6 +23,22 @@ public final class NativeMobility {
     static boolean air(String id){return AIR.contains(id);}
     static boolean special(String profile){return WATER_PROFILES.contains(profile)||AIR_PROFILES.contains(profile);}
     static boolean supports(String id,String profile){return water(id)&&WATER_PROFILES.contains(profile)||air(id)&&AIR_PROFILES.contains(profile);}
+    // Every water and flight species used to hold the same fixed 16-block leash before it dropped its
+    // swim/fly order, so the drowned and the guardian broke off at exactly the same range. Each species
+    // now carries its own engagement leash — the ghast and the guardian hold their firing lines furthest,
+    // the blaze next, the drowned mid, and the vex breaks off closest to stay on its target. Pure mapping
+    // so a test can assert the species differ; the native swim/fly controls and every volume check stay
+    // authoritative and no damage or attribute is written.
+    static double leash(String species){
+        return switch(species){
+            case "minecraft:ghast"->28;    // the artillery flyer holds the longest line
+            case "minecraft:guardian"->22; // the sweep holds further than the melee swimmer
+            case "minecraft:blaze"->20;
+            case "minecraft:drowned"->16;  // the melee swimmer keeps the baseline
+            case "minecraft:vex"->14;      // the harasser breaks off closest
+            default->16;
+        };
+    }
     static boolean waterCell(ServerLevel level,BlockPos p){
         if(level.isOutsideBuildHeight(p)||!level.hasChunkAt(p)||!level.getWorldBorder().isWithinBounds(p))return false;
         var b=level.getBlockState(p);
@@ -113,7 +129,8 @@ public final class NativeMobility {
             this.target=target;this.profile=profile;this.pos=pos;expires=mob.level().getGameTime()+20;return true;
         }
         private boolean valid(){
-            return target!=null&&pos!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&mob.distanceToSqr(target)<=256&&mob.distanceToSqr(pos)>.5&&volume(mob,pos,water(id(mob)));
+            double reach=leash(id(mob));
+            return target!=null&&pos!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&mob.distanceToSqr(target)<=reach*reach&&mob.distanceToSqr(pos)>.5&&volume(mob,pos,water(id(mob)));
         }
         @Override public boolean canUse(){return valid();}
         @Override public void start(){

@@ -82,7 +82,8 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 **空中移动 profile**：`air_flank` · `air_cover` · `air_retreat`
 - 水生物种：drowned、guardian；飞行物种：blaze、ghast、vex。
 - 体积检查：包围盒内全为水/空气，最大 216 格（6×6×6），飞行另检 4 段中间体积防穿墙。
-- SwimFly Goal：优先级 3、offer 过期 20t、速度 1.0、触发距离 ≤256。
+- SwimFly Goal：优先级 3、offer 过期 20t、速度 1.0。
+- **交战 leash `leash(species)`**：`SwimFly` 原先对所有水/空物种使用固定 16 格触发距离；现按物种读取各自交战 leash——ghast 28、guardian 22、blaze 20、drowned 16、vex 14，其余物种保留 16 基准。仅重写原生 swim/fly 移动请求，不写伤害/属性。
 
 **Brain 协同（`NativeBrainTactics`）**：适用 piglin / piglin_brute / hoglin / zoglin / breeze；从 Brain 的 ATTACK_TARGET 读目标、写 WALK_TARGET 请求（不修改 anger）；无目标时按 `offset` 编队，距离 <9 不动，WALK_TARGET 过期 40t / 战术请求 20t。
 
