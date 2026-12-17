@@ -10,7 +10,7 @@
 | minecraft:zombie | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:husk | 沙漠队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:husk | 沙漠突击 | `dust_advance` | 独立扬尘：`dust_advance` 旋绕扬尘接近线（前 3 侧 2），修复此前与 `advance` 几何重复；原生近战/伤害权威，未实机 |
-| minecraft:husk | 沙漠牵制 | `sand_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:husk | 沙漠牵制 | `sand_zone` | 独立区域：`sand_zone` 映射原生失明，原生定时效果承载，未实机 |
 | minecraft:husk | 沙漠护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:husk | 沙漠攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:drowned | 深海队长 | `rally` | 通用技能原型；非完整职业技能 |
@@ -30,14 +30,14 @@
 | minecraft:skeleton | 战术 | `mark` | 通用技能原型；非完整职业技能 |
 | minecraft:stray | 寒霜队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:stray | 寒霜狙击 | `retreat` | 独立撤离：沿射击线直退 6 格（远距风筝）；原生弓矢/伤害权威，未实机 |
-| minecraft:stray | 寒霜压制 | `frost_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:stray | 寒霜压制 | `frost_zone` | 独立区域：`frost_zone` 映射原生缓慢，原生定时效果承载，未实机 |
 | minecraft:stray | 寒霜游击 | `flank` | 独立游击：宽幅迂回侧翼（前 2 侧 4）；原生弓矢/伤害权威，未实机 |
-| minecraft:stray | 寒霜战术 | `frost_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:stray | 寒霜战术 | `frost_zone` | 独立区域：`frost_zone` 映射原生缓慢，原生定时效果承载，未实机 |
 | minecraft:bogged | 腐毒队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:bogged | 腐毒狙击 | `retreat` | 独立撤离：沿射击线直退 2 格（贴身压制）；原生弓矢/伤害权威，未实机 |
-| minecraft:bogged | 腐毒压制 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:bogged | 腐毒压制 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒，原生定时效果承载，未实机 |
 | minecraft:bogged | 腐毒游击 | `flank` | 独立游击：紧密迂回侧翼（前 2 侧 2）；原生弓矢/伤害权威，未实机 |
-| minecraft:bogged | 腐毒战术 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:bogged | 腐毒战术 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒，原生定时效果承载，未实机 |
 | minecraft:creeper | 冲锋 | `native_charge` | 独立冲锋：`advance` 几何贴身直冲，不改原生引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 攻城 | `native_siege` | 独立攻城：`breach` 5 格突进并在接近前抑制引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 伏击 | `native_ambush` | 独立伏击：`flank` 绕后侧翼并延迟引信；原生爆炸权威，未实机 |
@@ -46,21 +46,21 @@
 | minecraft:creeper | 充能 | `charge_power` | 原生充能状态原型 |
 | minecraft:spider | 首领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:spider | 猎杀 | `flank` | 独立侧翼：`flank` 宽幅结网包抄（前 2 侧 3）；原生近战/毒液权威，未实机 |
-| minecraft:spider | 织网 | `web_zone` | 临时粒子区域控制原型，非完整专属效果 |
-| minecraft:spider | 剧毒 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:spider | 织网 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
+| minecraft:spider | 剧毒 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒，原生定时效果承载，未实机 |
 | minecraft:spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:cave_spider | 首领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:cave_spider | 猎杀 | `flank` | 独立侧翼：`flank` 紧贴突进（前 3 侧 1）；原生近战/毒液权威，未实机 |
-| minecraft:cave_spider | 织网 | `web_zone` | 临时粒子区域控制原型，非完整专属效果 |
-| minecraft:cave_spider | 剧毒 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:cave_spider | 织网 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
+| minecraft:cave_spider | 剧毒 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒，原生定时效果承载，未实机 |
 | minecraft:cave_spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:witch | 医疗 | `medic` | 支援效果原型，非完整药水/法术 |
 | minecraft:witch | 炼金 | `support` | 支援效果原型，非完整药水/法术 |
 | minecraft:witch | 诅咒 | `weakness` | 通用技能原型；非完整职业技能 |
-| minecraft:witch | 毒雾 | `mist_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:witch | 毒雾 | `mist_zone` | 独立区域：`mist_zone` 映射原生虚弱，原生定时效果承载，未实机 |
 | minecraft:witch | 唤灵 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:enderman | 追猎 | `teleport_flank` | 可选移动/骑乘原型，默认关闭 |
-| minecraft:enderman | 虚空 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:enderman | 虚空 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
 | minecraft:enderman | 幻影 | `decoy` | 独立幻影：侧翼闪现分身（2 个上限、80t）；末影人瞬移权威，未实机 |
 | minecraft:enderman | 守卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:enderman | 放逐 | `repel` | 通用技能原型；非完整职业技能 |
@@ -77,7 +77,7 @@
 | minecraft:evoker | 召唤师 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:evoker | 地术师 | `fang_zone` | 尖牙阵列未实现 |
 | minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |
-| minecraft:evoker | 封印师 | `web_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:evoker | 封印师 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
 | minecraft:evoker | 守护法师 | `ward` | 支援效果原型，非完整药水/法术 |
 | minecraft:vex | 刺杀 | `air_flank` | 独立空中侧翼：中距侧翼（前向×2、侧移×1.5），走原生飞行控制，未实机 |
 | minecraft:vex | 护卫 | `protect` | 通用技能原型；非完整职业技能 |
@@ -107,12 +107,12 @@
 | minecraft:blaze | 烈焰统领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:blaze | 烈焰炮手 | `air_retreat` | 独立空中后撤：陡直后撤（前向×1.5），走原生飞行控制，未实机 |
 | minecraft:blaze | 弹幕使者 | `air_cover` | 独立空中掩体：最紧侧移（侧移×0.5），走原生飞行控制，未实机 |
-| minecraft:blaze | 焚烧使者 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:blaze | 焚烧使者 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder，未实机 |
 | minecraft:blaze | 炎盾守卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:ghast | 轰炸 | `air_cover` | 独立空中掩体：最宽侧移（侧移×2.5），走原生飞行控制，未实机 |
 | minecraft:ghast | 狙击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
 | minecraft:ghast | 游荡 | `air_flank` | 独立空中侧翼：最宽侧翼（前向×2、侧移×2.5），走原生飞行控制，未实机 |
-| minecraft:ghast | 封锁 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:ghast | 封锁 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder，未实机 |
 | minecraft:ghast | 反击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
 | minecraft:hoglin | 首领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:hoglin | 冲撞 | `advance` | 独立直冲：按疣猪兽触及距离直冲（reach 6.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
@@ -122,7 +122,7 @@
 | minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 围堵 | `repel` | 通用技能原型；非完整职业技能 |
-| minecraft:magma_cube | 灼烧 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:magma_cube | 灼烧 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder，未实机 |
 | minecraft:magma_cube | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:zoglin | 亡兽首领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zoglin | 破阵 | `advance` | 独立直冲：按僵尸疣猪兽触及距离直冲（reach 8，最远）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
@@ -141,11 +141,11 @@
 | minecraft:guardian | 巡猎 | `water_flank` | 独立水中侧翼：最宽侧翼（前向×2、侧移×2），走原生游泳控制，未实机 |
 | minecraft:shulker | 虚空队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 追踪者 | `mark` | 通用技能原型；非完整职业技能 |
-| minecraft:shulker | 封锁者 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:shulker | 封锁者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
 | minecraft:shulker | 守城者 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 幻位者 | `native_anchor` | 独立锚点：主动选取猎物两翼候选面，复用原生附着探测与瞬移事件；潜影贝权威，未实机 |
 | minecraft:breeze | 风暴队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 疾风突袭者 | `advance` | 独立直冲：按旋风人触及距离短促疾风（reach 2）；走 `WALK_TARGET` 记忆，原生权威，未实机 |
 | minecraft:breeze | 气流控制者 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 逆风守卫 | `protect` | 通用技能原型；非完整职业技能 |
-| minecraft:breeze | 震荡使者 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |
+| minecraft:breeze | 震荡使者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |

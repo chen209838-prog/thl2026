@@ -2,8 +2,10 @@ package dev.tln.ci;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -12,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
+import java.util.HashSet;
 
 @GameTestHolder(CombatBootstrap.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -63,5 +66,16 @@ public final class NativeSkillTests {
         h.assertTrue(engine.begin(witch,ally,"support",60),"support cast");engine.tick(80);
         h.assertTrue(ally.hasEffect(MobEffects.FIRE_RESISTANCE),"fire resistance");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillZoneAndSupport");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeZonePrototypes(GameTestHelper h){
+        // Each lingering zone prototype must apply its own native effect rather than collapsing three
+        // onto one slow. Pure mapping, so the assertions need no world and no entities.
+        var seen=new HashSet<Holder<MobEffect>>();
+        for(var profile:new String[]{"poison_zone","mist_zone","sand_zone","web_zone","frost_zone","void_zone"})
+            h.assertTrue(seen.add(NativeSkills.zoneEffect(profile)),"distinct zone effect for "+profile);
+        h.assertTrue(seen.size()==6,"six distinct zone effects");
+        h.assertTrue(NativeSkills.zoneEffect("fire_zone")==null,"fire zone uses fire ticks, not a holder");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZonePrototypes");
     }
 }

@@ -84,6 +84,21 @@ public final class NativeSkills {
         boolean ok=target.addEffect(new MobEffectInstance(effect,ticks,0,false,true,true),source);
         if(ok)protectControl(target);return ok;
     }
+    // Each lingering zone prototype now applies its own native effect instead of collapsing three
+    // prototypes onto one slow: frost chills the movement, web snags the mining arms, void lifts the
+    // target off the ground. fire_zone is handled by fire ticks, not a holder, so it maps to null. Pure
+    // mapping so a test can assert the six are distinct; the same timed MobEffectInstance is applied.
+    static Holder<MobEffect> zoneEffect(String profile){
+        return switch(profile){
+            case "poison_zone"->MobEffects.POISON;
+            case "sand_zone"->MobEffects.BLINDNESS;
+            case "mist_zone"->MobEffects.WEAKNESS;
+            case "frost_zone"->MobEffects.MOVEMENT_SLOWDOWN;
+            case "web_zone"->MobEffects.DIG_SLOWDOWN;
+            case "void_zone"->MobEffects.LEVITATION;
+            default->null;
+        };
+    }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
@@ -191,10 +206,8 @@ public final class NativeSkills {
                 if(z.profile().equals("fire_zone")){
                     if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(30);protectControl(target);}
                 }else{
-                    Holder<MobEffect> fx=switch(z.profile()){
-                        case "poison_zone"->MobEffects.POISON;case "sand_zone"->MobEffects.BLINDNESS;case "mist_zone"->MobEffects.WEAKNESS;default->MobEffects.MOVEMENT_SLOWDOWN;
-                    };
-                    effect(z.source(),target,fx,30);
+                    var fx=zoneEffect(z.profile());
+                    if(fx!=null)effect(z.source(),target,fx,30);
                 }
             }
         }
