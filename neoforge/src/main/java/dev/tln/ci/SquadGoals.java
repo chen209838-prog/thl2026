@@ -118,6 +118,22 @@ public final class SquadGoals {
         };
         return new Formation(side*scale,forward*scale);
     }
+    // The escort ring already shaped each species' base seat, but every species fanned its same-tactic
+    // siblings apart by the identical 2-block stride, so a ravager's second seat spread exactly as far
+    // as a spider's. Each species now spreads its extra seats by its own stride — the heavy beasts fan
+    // widest and the crawlers tuck in tight. Pure mapping so a test can assert the species differ; the
+    // seat index, the ring rotation and role ownership are unchanged.
+    static double seatFan(String species){
+        return switch(species){
+            case "minecraft:ravager"->2.8;
+            case "minecraft:hoglin","minecraft:zoglin"->2.5;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->2.4;
+            case "minecraft:piglin_brute"->2.2;
+            case "minecraft:husk"->1.7;
+            case "minecraft:spider","minecraft:cave_spider"->1.4;
+            default->2.0;
+        };
+    }
     static Vec3 offset(String tactic,float yaw){return offset("",tactic,yaw,0);}
     static Vec3 offset(String tactic,float yaw,int seat){return offset("",tactic,yaw,seat);}
     static Vec3 offset(String species,String tactic,float yaw,int seat){
@@ -125,7 +141,7 @@ public final class SquadGoals {
         double side=ring.side(),forward=ring.forward();
         // Seat 0 keeps the species' base offset; later seats fan out laterally so same-tactic
         // members never collapse onto one point. Role ownership and equipment are untouched.
-        if(seat>0)side+=((seat&1)==1?1:-1)*2.0*((seat+1)/2);
+        if(seat>0)side+=((seat&1)==1?1:-1)*seatFan(species)*((seat+1)/2);
         double a=Math.toRadians(yaw),sin=Math.sin(a),cos=Math.cos(a);
         return new Vec3(cos*side-sin*forward,0,sin*side+cos*forward);
     }

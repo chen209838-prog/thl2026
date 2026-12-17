@@ -89,6 +89,13 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.offset("minecraft:zombie","guard",0,0).distanceToSqr(SquadGoals.offset("minecraft:zombie","assault",0,0))>1,"the guard brace is distinct from the assault seat");
         h.assertTrue(SquadGoals.formation("minecraft:ravager","assault").forward()!=SquadGoals.formation("minecraft:zombie","assault").forward(),"the ring depth is per species");
         h.assertTrue(SquadGoals.offset("assault",0).equals(SquadGoals.offset("minecraft:zombie","assault",0,0)),"a species without its own ring keeps the base seat");
+        // The escort ring's same-tactic siblings all fanned apart by one identical 2-block stride, so a
+        // ravager's second seat spread exactly as far as a spider's. Each species now fends its extra
+        // seats apart by its own stride. Pure mapping, so the assertions need no world.
+        h.assertTrue(SquadGoals.seatFan("minecraft:ravager")>SquadGoals.seatFan("minecraft:spider"),"the beast fans its escort seats widest, the crawler tightest");
+        h.assertTrue(SquadGoals.seatFan("minecraft:skeleton")>SquadGoals.seatFan("minecraft:husk"),"the ranged family spreads wider than the light undead");
+        h.assertTrue(SquadGoals.seatFan("minecraft:zombie")==2.0&&SquadGoals.seatFan("minecraft:unknown")==2.0,"an unlisted species keeps the baseline stride");
+        h.assertTrue(SquadGoals.offset("minecraft:ravager","guard",0,1).distanceToSqr(SquadGoals.offset("minecraft:ravager","guard",0,0))>SquadGoals.offset("minecraft:spider","guard",0,1).distanceToSqr(SquadGoals.offset("minecraft:spider","guard",0,0)),"a fan-out seat spreads wider for the beast than the crawler");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeEscortSeats");
     }
 }
