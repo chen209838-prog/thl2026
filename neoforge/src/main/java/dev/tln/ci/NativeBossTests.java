@@ -50,10 +50,15 @@ public final class NativeBossTests {
         // the tyrant drags it in. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeBossActions.grip("elder_reverse")>0&&NativeBossActions.grip("mutant_grab")<0,"the elder shoves downstream while the tyrant drags its prey in");
         h.assertTrue(NativeBossActions.grip("warden_roar")==0&&NativeBossActions.grip("mutant_horde")==0,"a non-gripping skill keeps the baseline");
-        // elder_cage and elder_pressure used to share one 60-tick slowdown. The cage now pins prey far
-        // longer than the open pressure field. Pure mapping, so the assertions need no world.
-        h.assertTrue(NativeBossActions.holdTicks("elder_cage")>NativeBossActions.holdTicks("elder_pressure"),"the cage pins prey longer than the pressure field");
-        h.assertTrue(NativeBossActions.holdTicks("elder_pressure")<NativeBossActions.holdTicks("warden_darkness"),"the open pressure field releases sooner than the baseline hold");
+        // Every boss skill used to write its native effect for one inline magic window (the warden's
+        // darkness and burrow both ran 60t, its roar shared 40t with the two grips, the sniff and the
+        // cage coincided at 100t). Each now owns its own effect window. Pure mapping, so the assertions
+        // need no world.
+        h.assertTrue(NativeBossActions.duration("elder_cage")>NativeBossActions.duration("elder_pressure"),"the cage pins prey longer than the pressure field");
+        h.assertTrue(NativeBossActions.duration("elder_pressure")<NativeBossActions.duration("warden_darkness"),"the open pressure field releases sooner than the warden's darkness");
+        h.assertTrue(NativeBossActions.duration("warden_sniff")>NativeBossActions.duration("warden_darkness")&&NativeBossActions.duration("warden_darkness")>NativeBossActions.duration("warden_dig")&&NativeBossActions.duration("warden_dig")>NativeBossActions.duration("warden_roar"),"the watcher's skills each carry their own window");
+        h.assertTrue(NativeBossActions.duration("elder_ray")>NativeBossActions.duration("elder_reverse")&&NativeBossActions.duration("elder_reverse")>NativeBossActions.duration("mutant_grab"),"the elder's timed skills each carry their own window");
+        h.assertTrue(NativeBossActions.duration("warden_sniff")!=NativeBossActions.duration("elder_cage")&&NativeBossActions.duration("warden_darkness")!=NativeBossActions.duration("elder_reverse"),"the warden and the elder no longer share a window");
         // mutant_horde and mutant_guard_call used to carry inline magic numbers for how far their undead
         // call reached, how many it mustered and how long it held. Each now reads its own call signature
         // from one pure mapping. Pure, so the assertions need no world.

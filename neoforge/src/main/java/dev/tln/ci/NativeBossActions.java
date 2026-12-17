@@ -21,11 +21,24 @@ public final class NativeBossActions {
             default->0;
         };
     }
-    /** Hold time for the elder water slows: the cage pins prey far longer than the open pressure field. */
-    static int holdTicks(String profile){
+    // Every boss skill used to write its native effect for one inline magic window — the warden's
+    // darkness and burrow both ran 60t, its roar shared 40t with the two grips, and the sniff happened
+    // to coincide with the cage at 100t — so the skills' windows were interchangeable even though the
+    // skills themselves differ. Each skill now carries its own effect window (the elder water slows
+    // keep the cage pinning far longer than the open pressure field), read by every timed effect the
+    // skill writes and by its own self-buff. Pure mapping so a test can assert the windows differ; only
+    // the same timed MobEffectInstance is applied and no damage, minion or attribute is written.
+    static int duration(String profile){
         return switch(profile){
-            case "elder_pressure"->40;
-            case "elder_cage"->100;
+            case "warden_sniff"->110;      // the reveal-mark lingers longest
+            case "elder_cage"->100;        // the cage pins prey far longer than the open field
+            case "elder_ray"->84;
+            case "warden_darkness"->70;
+            case "warden_dig"->54;         // a quick burrow
+            case "elder_reverse"->44;
+            case "elder_pressure"->40;     // the open field releases sooner
+            case "mutant_grab"->36;
+            case "warden_roar"->34;        // a short stagger burst
             default->60;
         };
     }
@@ -83,28 +96,28 @@ public final class NativeBossActions {
         var level=(ServerLevel)source.level();
         switch(profile){
             case "warden_darkness"->{
-                return NativeSkills.effect(source,target,MobEffects.DARKNESS,60);
+                return NativeSkills.effect(source,target,MobEffects.DARKNESS,duration(profile));
             }
             case "warden_roar"->{
-                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,40))return false;
+                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
                 if(!target.isPassenger())target.knockback(.45,source.getX()-target.getX(),source.getZ()-target.getZ());
                 level.sendParticles(ParticleTypes.SONIC_BOOM,source.getX(),source.getY()+source.getBbHeight()*.7,source.getZ(),1,0,0,0,0);
                 return true;
             }
             case "mutant_consume"->{return NativeMutantCompat.sacrifice(source);}
             case "elder_cage"->{
-                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,holdTicks(profile)))return false;
+                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
                 // Particle pressure cage, no block placement or player teleport.
                 for(int i=0;i<12;i++){double angle=i*Math.PI/6;level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*2,target.getY()+.7,target.getZ()+Math.sin(angle)*2,4,0,.4,0,0);}
                 return true;
             }
             case "elder_pressure"->{
-                return NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,holdTicks(profile));
+                return NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile));
             }
             case "elder_ray"->{
                 // Elder-only mining-fatigue ray: a visible particle beam, no projectile entity or
                 // terrain change, so native attacks and the Boss AI Tweaks bar stay authoritative.
-                if(!NativeSkills.effect(source,target,MobEffects.DIG_SLOWDOWN,80))return false;
+                if(!NativeSkills.effect(source,target,MobEffects.DIG_SLOWDOWN,duration(profile)))return false;
                 var from=source.position().add(0,source.getBbHeight()*.6,0);
                 var dir=target.position().add(0,target.getBbHeight()*.6,0).subtract(from);
                 int steps=(int)Math.min(24,Math.max(4,dir.length()*2));
@@ -115,7 +128,7 @@ public final class NativeBossActions {
                 return true;
             }
             case "elder_reverse","mutant_grab"->{
-                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,40))return false;
+                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
                 double grip=grip(profile);
                 if(!target.isPassenger()&&grip!=0){
                     double sign=Math.signum(grip);
@@ -125,15 +138,15 @@ public final class NativeBossActions {
             }
             case "warden_sniff"->{
                 // Sniffing state: the warden locates its prey, revealing the target with a soul pulse.
-                if(!NativeSkills.effect(source,target,MobEffects.GLOWING,100))return false;
+                if(!NativeSkills.effect(source,target,MobEffects.GLOWING,duration(profile)))return false;
                 level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),12,.4,.4,.4,.02);
                 return true;
             }
             case "warden_dig"->{
                 // Digging/emerging state: the warden briefly burrows, gaining speed while untracked.
                 // Self-buffs only; no base attribute change and no terrain edit.
-                source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,60,0,false,false,false));
-                source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,60,0,false,false,false));
+                source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,duration(profile),0,false,false,false));
+                source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,duration(profile),0,false,false,false));
                 for(int i=0;i<10;i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+.2,source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,0,.05,0,.01);
                 return true;
             }

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Forty-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -184,6 +184,13 @@ offered and executed over one shared 100 (a 10-block envelope), now one pure per
 mapping gives each its own reach (the watcher scents furthest at 225 and bursts its roar closest at
 64, the elder spreads its pressure widest at 196 and pins its cage closest at 49, the tyrant's horde
 call reaches 144 ahead of its guard call/consume/grab), read by both the `options` offer gate and the
-execute gate (`nativeBossPhases`, `nativeElderRay`, `nativeWardenStates`). Remaining
+execute gate (`nativeBossPhases`, `nativeElderRay`, `nativeWardenStates`); and the boss skills'
+effect windows are independent — every boss skill used to write its native effect for one inline
+magic window (the watcher's darkness and burrow both 60t, its roar 40t with the two grips, the sniff
+100t with the cage), now one pure per-skill `duration(profile)` mapping gives each its own window
+(the watcher's reveal-mark lingers longest at 110, its roar is the shortest stagger at 34; the elder's
+ray 84, reverse 44, the open field releases soonest at 40 while the cage pins far longer at 100; the
+tyrant's grab 36), read by every timed effect the skill writes and by the warden's own self-buff
+(`nativeBossPhases`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
