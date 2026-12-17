@@ -94,6 +94,14 @@ public final class SquadGoals {
     // light undead tuck in closest — while the seat index still fans same-tactic roles apart. Pure
     // geometry so a test can assert the species differ; the escort is still a MOVE Goal request and
     // no attribute is written.
+    //
+    // The base seat was also shared across whole tactic families: `control` and `flank` both landed
+    // on one lateral point, `suppress` and `ranged_control` on one rear point, and every unlisted
+    // tactic (`command`, `support`, `medic`) fell through to a single default. Because seat() counts
+    // per tactic, that made two different tactics both take seat 0 — so a skeleton's `suppress` and
+    // `ranged_control` escorts, a spider's `flank` and `control`, and a witch's medic/support/command
+    // all collapsed onto one spot. Each tactic now keeps its own base seat, so no two tactics share
+    // an escort point while the species scale and the fan-out are unchanged.
     record Formation(double side,double forward){}
     static Formation formation(String species,String tactic){
         double side,forward;
@@ -101,10 +109,14 @@ public final class SquadGoals {
             case "assault" -> {side=0;forward=3;}
             case "breach" -> {side=-2;forward=2;}
             case "guard" -> {side=-2;forward=-1;}
-            case "control","flank" -> {side=3;forward=1;}
+            case "flank" -> {side=3;forward=1;}
+            case "control" -> {side=3;forward=-1;}       // holds the lateral ground a step behind the flank
             case "sniper" -> {side=0;forward=-4;}
-            case "suppress","ranged_control" -> {side=2;forward=-3;}
-            default -> {side=2;forward=-2;}
+            case "suppress" -> {side=2;forward=-3;}
+            case "ranged_control" -> {side=3;forward=-4;} // a wider, deeper suppressive rail than the suppress line
+            case "support" -> {side=0;forward=-2;}
+            case "medic" -> {side=-2;forward=-2;}
+            default -> {side=2;forward=-2;}               // command and any unknown tactic
         }
         double scale=switch(species){
             case "minecraft:ravager"->1.4;

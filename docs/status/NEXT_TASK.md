@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -327,7 +327,15 @@ baseline field (3.0/80t), gather (14/4) and pulse (30t), so the two read exactly
 `sand_zone` claims a wide, short wall (3.7/75t, gather 15/5, husk pulse 34t) and `mist_zone` the
 tightest, longest fog (2.8/110t, gather 11/3, witch pulse 44t) while both keep their own native
 holders (Blindness / Weakness) and the baseline stays for `frost_zone` and any unknown profile,
-writing only the same timed effect (`nativeZoneRoles`).
+writing only the same timed effect (`nativeZoneRoles`); and the escort ring's tactic base is now
+independent per tactic — the base seat still folded whole tactic families onto one point (`control`
+and `flank` both at side 3/forward 1, `suppress` and `ranged_control` both at 2/-3, and every
+unlisted tactic `command`/`support`/`medic` on the one 2/-2 default), so because `seat()` counts per
+tactic a skeleton's `suppress`&`ranged_control`, a spider's `hunter`&`web` and a witch's
+`medic`/`support`/`command` each took seat 0 and collapsed onto one escort point, now each tactic
+keeps its own base (`flank` 3/1, `control` 3/-1, `suppress` 2/-3, `ranged_control` 3/-4, `support`
+0/-2, `medic` -2/-2, the 2/-2 baseline for `command` and any unknown tactic) while the species
+scale, seat index, fan-out stride and yaw stay unchanged, writing no attribute (`nativeEscortSeats`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

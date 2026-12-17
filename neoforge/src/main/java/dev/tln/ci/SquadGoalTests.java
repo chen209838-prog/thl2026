@@ -96,6 +96,32 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.seatFan("minecraft:skeleton")>SquadGoals.seatFan("minecraft:husk"),"the ranged family spreads wider than the light undead");
         h.assertTrue(SquadGoals.seatFan("minecraft:zombie")==2.0&&SquadGoals.seatFan("minecraft:unknown")==2.0,"an unlisted species keeps the baseline stride");
         h.assertTrue(SquadGoals.offset("minecraft:ravager","guard",0,1).distanceToSqr(SquadGoals.offset("minecraft:ravager","guard",0,0))>SquadGoals.offset("minecraft:spider","guard",0,1).distanceToSqr(SquadGoals.offset("minecraft:spider","guard",0,0)),"a fan-out seat spreads wider for the beast than the crawler");
+        // The base seat was also shared across whole tactic families: `control`/`flank` and
+        // `suppress`/`ranged_control` each landed on one point, and every unlisted tactic
+        // (`command`/`support`/`medic`) fell to one default. Because seat() counts per tactic, two
+        // different tactics both took seat 0 and collapsed onto the same escort point. Each tactic now
+        // keeps its own base seat. Pure mapping, so the assertions need no world.
+        h.assertTrue(!SquadGoals.formation("","control").equals(SquadGoals.formation("","flank")),"control holds its own seat, apart from the flank");
+        h.assertTrue(!SquadGoals.formation("","ranged_control").equals(SquadGoals.formation("","suppress")),"ranged_control holds its own rail, apart from the suppress line");
+        h.assertTrue(SquadGoals.offset("control",0,0).distanceToSqr(SquadGoals.offset("flank",0,0))>1,"the control and flank base seats do not overlap");
+        h.assertTrue(SquadGoals.offset("ranged_control",0,0).distanceToSqr(SquadGoals.offset("suppress",0,0))>1,"the suppress and ranged_control base seats do not overlap");
+        // A skeleton's suppress and tactical (ranged_control) roles used to take the identical rear
+        // seat; now each tactic has its own, so the two escorts split without any per-role tweaking.
+        var skeleton=CombatBootstrap.ROLES.species("minecraft:skeleton").orElseThrow();
+        h.assertTrue(SquadGoals.offset("minecraft:skeleton","suppress",0,SquadGoals.seat("suppress",skeleton))
+            .distanceToSqr(SquadGoals.offset("minecraft:skeleton","ranged_control",0,SquadGoals.seat("tactical",skeleton)))>1,"the skeleton's suppress and ranged_control escorts no longer share a seat");
+        // A spider's hunter (flank) and web (control) roles likewise split.
+        var spider=CombatBootstrap.ROLES.species("minecraft:spider").orElseThrow();
+        h.assertTrue(SquadGoals.offset("minecraft:spider","flank",0,SquadGoals.seat("hunter",spider))
+            .distanceToSqr(SquadGoals.offset("minecraft:spider","control",0,SquadGoals.seat("web",spider)))>1,"the spider's flank and control escorts no longer share a seat");
+        // The witch's medic/support/command trio all used to fall to one default seat; each is now its own.
+        var witch=CombatBootstrap.ROLES.species("minecraft:witch").orElseThrow();
+        var wMedic=SquadGoals.offset("minecraft:witch","medic",0,SquadGoals.seat("medic",witch));
+        var wSupport=SquadGoals.offset("minecraft:witch","support",0,SquadGoals.seat("alchemist",witch));
+        var wCommand=SquadGoals.offset("minecraft:witch","command",0,SquadGoals.seat("spirit",witch));
+        h.assertTrue(wMedic.distanceToSqr(wSupport)>1&&wSupport.distanceToSqr(wCommand)>1&&wMedic.distanceToSqr(wCommand)>1,"the witch's medic, support and command escorts all stand apart");
+        // An unknown tactic still falls back to the command default seat.
+        h.assertTrue(SquadGoals.offset("minecraft:zombie","unlisted_tactic",0,0).equals(SquadGoals.offset("minecraft:zombie","command",0,0)),"an unknown tactic keeps the default seat");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeEscortSeats");
     }
 }

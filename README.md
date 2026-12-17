@@ -112,7 +112,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **站位（seat + offset）**：
 - `seat(role, species)` 是**(物种, 职业) 的确定性函数**（仅由注册表决定）：座位索引跨 release/re-claim 稳定，同战术成员释放或重新认领时其他成员不漂移。
-- `offset(species, tactic, yaw, seat)`：先取物种环 `formation(species, tactic)`——战术基础席位 assault 前3；breach 侧-2前2；guard 侧-2后1；control/flank 侧3前1；sniper 后4；suppress/ranged_control 侧2后3；默认侧2后2——再按物种缩放（劫掠兽 ×1.4、疣猪兽/僵尸疣猪兽 ×1.3、骷髅家族 ×1.2、蜘蛛家族 ×1.15、猪灵蛮兵 ×1.1、尸壳 ×0.9、僵尸村民 ×0.95，其余 ×1.0），因此同一战术各物种自成环形护卫圈。seat>0 时按 ±`seatFan(species)`×(seat+1)/2 扇出（基准 2.0：seat1:+2, seat2:-2, seat3:+4 …），再按队长朝向旋转。旧 `offset(tactic, yaw, seat)` 保留，等价于未知物种（基准环）。
+- `offset(species, tactic, yaw, seat)`：先取物种环 `formation(species, tactic)`——战术基础席位 assault 前3；breach 侧-2前2；guard 侧-2后1；flank 侧3前1；control 侧3后1；sniper 后4；suppress 侧2后3；ranged_control 侧3后4；support 侧0后2；medic 侧-2后2；command 与未知战术侧2后2——再按物种缩放（劫掠兽 ×1.4、疣猪兽/僵尸疣猪兽 ×1.3、骷髅家族 ×1.2、蜘蛛家族 ×1.15、猪灵蛮兵 ×1.1、尸壳 ×0.9、僵尸村民 ×0.95，其余 ×1.0），因此同一战术各物种自成环形护卫圈。seat>0 时按 ±`seatFan(species)`×(seat+1)/2 扇出（基准 2.0：seat1:+2, seat2:-2, seat3:+4 …），再按队长朝向旋转。旧 `offset(tactic, yaw, seat)` 保留，等价于未知物种（基准环）。
 - **席位扇出步距（`seatFan(species)`）**：`offset` 原先对所有物种用同一 ±2.0 步距扇出同战术兄弟席位（劫掠兽第二席与蜘蛛第二席张角完全相同）。现按物种读取各自步距——劫掠兽 2.8 最宽、疣猪兽/僵尸疣猪兽 2.5、骷髅家族 2.4、猪灵蛮兵 2.2、尸壳 1.7、蜘蛛家族 1.4 最紧，其余物种保留 2.0 基准。仅改护卫圈几何、席位索引/朝向旋转/职业归属不变、仍为 MOVE Goal 请求。
 
 **军旗（`NativeBanners`）**：服务端 `EntityType.ITEM_DISPLAY`（不占装备栏、无掉落、客户端无需模组）；`item_display=fixed`、`billboard=fixed`、`teleport_duration=5`、`view_range=0.75`；位置在队长背后（`back=max(0.34, 宽度×0.48)×stance.back`、`高 = Y+身高×stance.height`，按物种旗姿）；每 5t 失效检查；最多 64 面；owner 标签常量 `tln_ci_native_banner_owner`。
