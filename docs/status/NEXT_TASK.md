@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Forty-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Forty-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -178,6 +178,12 @@ fly its banner at the identical stance (one shared `max(0.34,width×0.48)` back 
 `height×0.78` display height), now a pure `stance(species)` mapping gives each species its own
 `Stance(back,height)` (the heavy beasts highest and furthest back, the crawlers lowest and closest,
 the skeleton family a lower, wider set) with a neutral 1.00/0.78 baseline for any other species,
-driving only the native `Display.ItemDisplay` placement (`nativeCaptainRoles`). Remaining
+driving only the native `Display.ItemDisplay` placement (`nativeCaptainRoles`); and the boss skills'
+engagement reaches are independent — the watcher's four skills and the elder's four used to be
+offered and executed over one shared 100 (a 10-block envelope), now one pure per-skill `range`
+mapping gives each its own reach (the watcher scents furthest at 225 and bursts its roar closest at
+64, the elder spreads its pressure widest at 196 and pins its cage closest at 49, the tyrant's horde
+call reaches 144 ahead of its guard call/consume/grab), read by both the `options` offer gate and the
+execute gate (`nativeBossPhases`, `nativeElderRay`, `nativeWardenStates`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

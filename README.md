@@ -142,24 +142,25 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - 深海君主优先复用 Boss AI Tweaks 注入的血条字段（反射），找不到则保留原血条不重复创建。
 
 **Boss 技能选择（`NativeBosses.options`，phase≥2 起）**：
-- 尸骸暴君：phase≥2 且 d≤16 → `mutant_grab`；phase≥3 且 d≤100 → `mutant_guard_call`；phase≥4 且 d≤64 → `mutant_consume` + `repel`；恒有 `rally`。
+- 每个 Boss 技能的**交战距离各自独立**（`NativeBossActions.range(profile)`，平方格数）：原先深渊守望者四技能与深海君主四技能全部在同一个 d≤100 触发、彼此无法区分，现各技能持有自己的施放距离（见下）。
+- 尸骸暴君：phase≥2 且 d≤16 → `mutant_grab`；phase≥3 且 d≤100 → `mutant_guard_call`；phase≥3 且 d≤144 → `mutant_horde`；phase≥4 且 d≤64 → `mutant_consume` + `repel`；恒有 `rally`。
 - 白骨君王：phase≥3 且 d≤144 → `mark`；phase≥4 且 d≤100 → `frost_zone`；phase≥3 且无骨盾 → `bone_shield`；phase≥4 且 d≤144 → `boss_illusion`；恒有 `rally`。
-- 深渊守望者：phase≥2 且 d≤100 → `warden_darkness`；phase≥3 且 d≤100 → `warden_roar`；phase≥4 且 d≤64 → `repel`。
-- 深海君主（需 `tln.ci.elderUtility`）：phase≥2 且 d≤100 → `elder_pressure` + `elder_ray`；phase≥3 且 d≤100 → `elder_reverse`；phase≥4 且 d≤144 → `boss_illusion`；phase≥4 且 d≤100 → `elder_cage`；恒有 `rally`。
+- 深渊守望者：phase≥2 且 d≤169 → `warden_darkness`；phase≥2 且 d≤225 → `warden_sniff`（最远嗅探）；phase≥3 且 d≤64 → `warden_roar`（近身咆哮）；phase≥3 且 d≤81 → `warden_dig`；phase≥4 且 d≤64 → `repel`。
+- 深海君主（需 `tln.ci.elderUtility`）：phase≥2 且 d≤196 → `elder_pressure`（最宽压力场）；phase≥2 且 d≤144 → `elder_ray`；phase≥3 且 d≤100 → `elder_reverse`；phase≥4 且 d≤144 → `boss_illusion`；phase≥4 且 d≤49 → `elder_cage`（近身禁锢）；恒有 `rally`。
 - 轮换：按列表顺序取下一个；每 tick 最多开始 2 个；Boss 技能冷却 300t、施法延迟 30t。
 - **Boss 集结（`rally`）**：`NativeTactics.order(species,rally)` 为三只带 `rally` 的 Boss 各自给半径/时长——尸骸暴君 24 格 / 72t（扫荡尸群、短促）、白骨君王 18 格 / 120t（召唤物最久）、深海君主 28 格 / 96t（最宽）；原先三者都回退到基础舰长集结（16 格 / 80t）因而完全一致，现各自独立；仅写原生订单键。
 
 **Boss 技能效果（`NativeBossActions`）**：
-- `warden_darkness`：黑暗 60t（range 100）。
-- `warden_roar`：缓慢 40t + 击退(0.45) + SONIC_BOOM 粒子（range 100）。
+- `warden_darkness`：黑暗 60t（range 169）。
+- `warden_roar`：缓慢 40t + 击退(0.45) + SONIC_BOOM 粒子（range 64）。
 - `mutant_consume`：献祭 5 格内最近仆从回血 2（range 64，需未着火/未满血/有仆从）。
 - `mutant_grab`：缓慢 40t + 向施法者拉拽击退(0.45)（range 16）。
 - `elder_reverse`：缓慢 40t + 远离施法者推离击退(0.35)（range 100）。
 - `mutant_guard_call`：8 格内最近 4 个同目标仆从集结 100t + ENCHANT 粒子（range 100）。
-- `mutant_horde` / `mutant_guard_call`：两职业的召唤签名（半径/数量/持有）经单一 `call(profile)` 纯映射读取——尸群 `mutant_horde` 半径 12、最多 8 个、持有 120t（含闲置仆从），护卫呼唤 `mutant_guard_call` 半径 8、最多 4 个、持有 100t（仅在场同目标僵尸类）。
-- `elder_pressure`：缓慢 40t（range 100）。
-- `elder_ray`：挖掘疲劳 80t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 100，需 `tln.ci.elderUtility`）。
-- `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 100）。
+- `mutant_horde` / `mutant_guard_call`：尸群召唤半径 12、最多 8 个、持有 120t（含闲置仆从，range 144）；护卫呼唤半径 8、最多 4 个、持有 100t（仅在场同目标僵尸类，range 100）；两职业召唤签名经单一 `call(profile)` 纯映射读取。
+- `elder_pressure`：缓慢 40t（range 196）。
+- `elder_ray`：挖掘疲劳 80t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 144，需 `tln.ci.elderUtility`）。
+- `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 49）。
 
 ### 7. 技能系统
 

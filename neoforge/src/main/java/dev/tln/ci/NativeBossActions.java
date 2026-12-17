@@ -42,9 +42,24 @@ public final class NativeBossActions {
             default->null;
         };
     }
+    // Every boss skill used to engage over one identical reach: the watcher's four skills and the
+    // elder's four were all offered (NativeBosses.options) and executed at the same 100 — a 10-block
+    // envelope — so their engagement envelopes were interchangeable even though the skills themselves
+    // differ. Each skill now carries its own reach in squared blocks, read by both the offer gate in
+    // `options` and the execute gate here. Pure mapping so a test can assert the skills differ; no
+    // damage, minion or attribute is written.
     static double range(String profile){
         return switch(profile){
-            case "warden_darkness","warden_roar","warden_sniff","warden_dig","elder_pressure","elder_reverse","elder_cage","elder_ray","mutant_guard_call","mutant_horde"->100;
+            case "warden_sniff"->225;      // the watcher scents prey furthest
+            case "warden_darkness"->169;
+            case "warden_dig"->81;
+            case "warden_roar"->64;        // the roar burst lands close
+            case "elder_pressure"->196;    // the pressure field spreads widest
+            case "elder_ray"->144;
+            case "elder_reverse"->100;
+            case "elder_cage"->49;         // the cage pins at close quarters
+            case "mutant_horde"->144;
+            case "mutant_guard_call"->100;
             case "mutant_consume"->64;
             case "mutant_grab"->16;
             default->-1;

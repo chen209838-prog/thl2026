@@ -104,10 +104,10 @@ public final class NativeBosses {
         List<String> choices=new ArrayList<>();
         switch(id){
             case MUTANT_ZOMBIE->{
-                if(phase>=2&&d<=16)choices.add("mutant_grab");
-                if(phase>=3&&d<=100)choices.add("mutant_guard_call");
-                if(phase>=3&&d<=100)choices.add("mutant_horde");
-                if(phase>=4&&d<=64)choices.add("mutant_consume");
+                if(phase>=2&&d<=NativeBossActions.range("mutant_grab"))choices.add("mutant_grab");
+                if(phase>=3&&d<=NativeBossActions.range("mutant_guard_call"))choices.add("mutant_guard_call");
+                if(phase>=3&&d<=NativeBossActions.range("mutant_horde"))choices.add("mutant_horde");
+                if(phase>=4&&d<=NativeBossActions.range("mutant_consume"))choices.add("mutant_consume");
                 if(phase>=4&&d<=64)choices.add("repel");
                 choices.add("rally");
             }
@@ -119,19 +119,19 @@ public final class NativeBosses {
                 choices.add("rally");
             }
             case WARDEN->{
-                if(phase>=2&&d<=100)choices.add("warden_darkness");
-                if(phase>=2&&d<=100)choices.add("warden_sniff");
-                if(phase>=3&&d<=100)choices.add("warden_roar");
-                if(phase>=3&&d<=100)choices.add("warden_dig");
+                if(phase>=2&&d<=NativeBossActions.range("warden_darkness"))choices.add("warden_darkness");
+                if(phase>=2&&d<=NativeBossActions.range("warden_sniff"))choices.add("warden_sniff");
+                if(phase>=3&&d<=NativeBossActions.range("warden_roar"))choices.add("warden_roar");
+                if(phase>=3&&d<=NativeBossActions.range("warden_dig"))choices.add("warden_dig");
                 if(phase>=4&&d<=64)choices.add("repel");
             }
             case ELDER->{
                 if(elder){
-                    if(phase>=2&&d<=100)choices.add("elder_pressure");
-                    if(phase>=2&&d<=100)choices.add("elder_ray");
-                    if(phase>=3&&d<=100)choices.add("elder_reverse");
+                    if(phase>=2&&d<=NativeBossActions.range("elder_pressure"))choices.add("elder_pressure");
+                    if(phase>=2&&d<=NativeBossActions.range("elder_ray"))choices.add("elder_ray");
+                    if(phase>=3&&d<=NativeBossActions.range("elder_reverse"))choices.add("elder_reverse");
                     if(phase>=4&&d<=144)choices.add("boss_illusion");
-                    if(phase>=4&&d<=100)choices.add("elder_cage");
+                    if(phase>=4&&d<=NativeBossActions.range("elder_cage"))choices.add("elder_cage");
                     choices.add("rally");
                 }
             }

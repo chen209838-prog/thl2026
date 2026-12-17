@@ -40,7 +40,11 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"warden sniff state");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"warden dig state");
         h.assertTrue(NativeBosses.options(NativeBosses.MUTANT_ZOMBIE,3,25,false,false).contains("mutant_horde"),"mutant horde call");
-        h.assertTrue(NativeBossActions.range("warden_sniff")==100&&NativeBossActions.range("warden_dig")==100&&NativeBossActions.range("mutant_horde")==100,"new boss skill ranges");
+        // The watcher's four skills and the elder's four used to share one identical engagement reach
+        // (100). Each skill now owns its own reach. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.range("warden_sniff")>NativeBossActions.range("warden_darkness")&&NativeBossActions.range("warden_darkness")>NativeBossActions.range("warden_dig")&&NativeBossActions.range("warden_dig")>NativeBossActions.range("warden_roar"),"the watcher's skills each carry their own reach");
+        h.assertTrue(NativeBossActions.range("mutant_horde")>NativeBossActions.range("mutant_guard_call")&&NativeBossActions.range("mutant_guard_call")>NativeBossActions.range("mutant_consume")&&NativeBossActions.range("mutant_consume")>NativeBossActions.range("mutant_grab"),"the tyrant's skills each carry their own reach");
+        h.assertTrue(NativeBossActions.range("elder_pressure")>NativeBossActions.range("elder_ray")&&NativeBossActions.range("elder_ray")>NativeBossActions.range("elder_reverse")&&NativeBossActions.range("elder_reverse")>NativeBossActions.range("elder_cage"),"the elder's skills each carry their own reach");
         // elder_reverse and mutant_grab used to share one knockback line (slowdown + a fixed shove
         // away from the caster). Each now carries its own grip: the elder washes prey back downstream,
         // the tyrant drags it in. Pure mapping, so the assertions need no world.
@@ -122,7 +126,7 @@ public final class NativeBossTests {
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeElderRay(GameTestHelper h){
         // The ray is an elder-only skill, offered only when the elder utility switch is enabled.
-        h.assertTrue(NativeBossActions.range("elder_ray")==100,"elder ray range");
+        h.assertTrue(NativeBossActions.range("elder_ray")>0&&NativeBossActions.range("elder_ray")!=NativeBossActions.range("elder_cage"),"elder ray carries its own reach");
         h.assertTrue(NativeBosses.options(NativeBosses.ELDER,2,25,true,false).contains("elder_ray"),"elder ray offered with utility on");
         h.assertTrue(!NativeBosses.options(NativeBosses.ELDER,2,25,false,false).contains("elder_ray"),"elder ray hidden by default");
         // Clear the interior so the tall elder guardian's eye ray is not clipped by template geometry,
@@ -145,7 +149,7 @@ public final class NativeBossTests {
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeWardenStates(GameTestHelper h){
         // Full warden skill states add the sniffing (reveal) and digging (burrow) states.
-        h.assertTrue(NativeBossActions.range("warden_sniff")==100&&NativeBossActions.range("warden_dig")==100,"warden state ranges");
+        h.assertTrue(NativeBossActions.range("warden_sniff")>0&&NativeBossActions.range("warden_dig")>0&&NativeBossActions.range("warden_sniff")!=NativeBossActions.range("warden_dig"),"warden state ranges differ");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"sniff offered from phase 2");
         h.assertTrue(!NativeBosses.options(NativeBosses.WARDEN,1,25,false,false).contains("warden_sniff"),"sniff hidden at phase 1");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"dig offered from phase 3");
