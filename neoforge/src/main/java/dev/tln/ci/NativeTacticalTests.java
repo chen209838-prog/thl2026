@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
+import java.util.HashSet;
 import java.util.Optional;
 
 @GameTestHolder(CombatBootstrap.MOD_ID)
@@ -65,6 +66,23 @@ public final class NativeTacticalTests {
         h.assertTrue(chain.ticks()>mark.ticks()&&mark.ticks()>rally.ticks(),"chain_signal holds longest, rally shortest");
         h.assertTrue(NativeTactics.commandOrder("flank")==null,"a movement profile is not a command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCommandRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCaptainRoles(GameTestHelper h){
+        // Every captain species used to issue the identical rally order. Each now gathers its squad
+        // over its own radius and window. Pure mapping, so the assertions need no world and no
+        // entities.
+        String[] captains={"minecraft:zombie","minecraft:husk","minecraft:drowned","minecraft:zombie_villager","minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:spider","minecraft:cave_spider","minecraft:witch","minecraft:pillager","minecraft:evoker","minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:blaze","minecraft:hoglin","minecraft:zoglin","minecraft:zombified_piglin","minecraft:guardian","minecraft:shulker","minecraft:breeze"};
+        var orders=new HashSet<NativeTactics.Order>();
+        for(String s:captains){
+            var o=NativeTactics.order(s,"rally");
+            h.assertTrue(o!=null,"rally order "+s);
+            orders.add(o);
+        }
+        h.assertTrue(orders.size()==captains.length,"every captain rallies with its own order");
+        h.assertTrue(NativeTactics.order("minecraft:zombie","mark").equals(NativeTactics.commandOrder("mark")),"mark keeps its base order");
+        h.assertTrue(NativeTactics.order("minecraft:unknown","rally")!=null,"unknown captain falls back to the base rally");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCaptainRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeBrainFamilies(GameTestHelper h){

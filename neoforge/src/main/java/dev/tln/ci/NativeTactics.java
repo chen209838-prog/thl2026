@@ -32,6 +32,38 @@ public final class NativeTactics {
             default->null;
         };
     }
+    // A captain's rally is its own: each captain species gathers its squad over its own radius and
+    // window instead of all sharing the base `rally` shape. Other command profiles keep their base
+    // order. Pure mapping so a test can assert the captains differ; issue writes only the same order
+    // keys and no damage.
+    static Order order(String species,String profile){
+        if(!profile.equals("rally"))return commandOrder(profile);
+        return switch(species){
+            case "minecraft:zombie"->new Order(16,80);
+            case "minecraft:husk"->new Order(15,82);
+            case "minecraft:drowned"->new Order(14,84);
+            case "minecraft:zombie_villager"->new Order(15,78);
+            case "minecraft:skeleton"->new Order(18,76);
+            case "minecraft:stray"->new Order(20,74);
+            case "minecraft:bogged"->new Order(13,86);
+            case "minecraft:spider"->new Order(12,88);
+            case "minecraft:cave_spider"->new Order(11,90);
+            case "minecraft:witch"->new Order(17,72);
+            case "minecraft:pillager"->new Order(19,70);
+            case "minecraft:evoker"->new Order(22,68);
+            case "minecraft:piglin"->new Order(16,79);
+            case "minecraft:piglin_brute"->new Order(18,77);
+            case "minecraft:wither_skeleton"->new Order(20,75);
+            case "minecraft:blaze"->new Order(14,83);
+            case "minecraft:hoglin"->new Order(21,73);
+            case "minecraft:zoglin"->new Order(23,71);
+            case "minecraft:zombified_piglin"->new Order(16,81);
+            case "minecraft:guardian"->new Order(17,85);
+            case "minecraft:shulker"->new Order(19,69);
+            case "minecraft:breeze"->new Order(13,87);
+            default->commandOrder("rally");
+        };
+    }
     static boolean canMove(Mob mob){
         return LAND.contains(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString())&&!mob.isPassenger()&&!mob.isVehicle()&&!mob.isInWater();
     }
@@ -41,7 +73,7 @@ public final class NativeTactics {
         return n.hasUUID(ORDER_TARGET)&&n.getUUID(ORDER_TARGET).equals(target.getUUID())&&mob.level().getGameTime()<n.getLong(ORDER_UNTIL);
     }
     static int issue(Mob source,LivingEntity target,String profile){
-        var order=commandOrder(profile);
+        var order=order(NativeBosses.id(source),profile);
         if(order==null||NativeBrainTactics.target(source)!=target||!NativeSkills.enemy(source,target))return 0;
         var level=(ServerLevel)source.level();double radius=order.radius();
         int count=0;
