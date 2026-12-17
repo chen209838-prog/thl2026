@@ -42,6 +42,22 @@ public final class NativeSquads {
             default->new Ring(2.5,7.5);
         };
     }
+    // Every captain species announced its muster with one identical reveal — a 600-tick GLOWING glow
+    // no matter which species called — so a skeleton captain and a ravager captain lit up for the same
+    // spell. Each species now holds its own reveal window: the heavy beasts hold the longest, the mid
+    // and nether ranks a touch longer than the baseline, and the crawlers the shortest. Pure mapping so
+    // a test can assert the species differ; only the same native timed effect is applied and no damage
+    // or attribute is written.
+    static int musterGlow(String species){
+        return switch(species){
+            case "minecraft:ravager"->900;                                          // the heavy ram holds the longest
+            case "minecraft:hoglin","minecraft:zoglin","minecraft:guardian"->800;
+            case "minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin"->700;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->650;     // the ranged family a touch longer
+            case "minecraft:spider","minecraft:cave_spider"->500;                    // the crawlers fade soonest
+            default->600;
+        };
+    }
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
     static String groundFailure(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
@@ -77,7 +93,7 @@ public final class NativeSquads {
         var n=captain.getPersistentData();
         if(n.getBoolean(ATTEMPTED)||state.extra()||!state.role().equals(species.leader())||species.leader().isEmpty()||captain.isBaby())return false;
         n.putBoolean(ATTEMPTED,true);
-        captain.addEffect(new MobEffectInstance(MobEffects.GLOWING,600,0,false,false));
+        captain.addEffect(new MobEffectInstance(MobEffects.GLOWING,musterGlow(state.species()),0,false,false));
         if(!n.getBoolean(ELIGIBLE)||!supports(state.species()))return false;
         var level=(ServerLevel)captain.level();
         if(level.dimension().equals(Level.OVERWORLD)&&Math.floorMod(level.getDayTime(),24000)<12000)return false;

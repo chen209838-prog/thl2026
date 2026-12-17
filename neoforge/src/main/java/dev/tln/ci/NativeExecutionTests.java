@@ -79,6 +79,12 @@ public final class NativeExecutionTests {
         h.assertTrue(NativeSquads.ring("minecraft:skeleton").min()>NativeSquads.ring("minecraft:spider").min(),"the ranged family musters wider than the crawlers");
         h.assertTrue(NativeSquads.ring("minecraft:spider").max()<NativeSquads.ring("minecraft:zombie").max(),"the crawlers muster tightest of the ranks");
         h.assertTrue(NativeSquads.ring("minecraft:unknown").min()==2.5&&NativeSquads.ring("minecraft:unknown").max()==7.5,"a species without its own ring keeps the baseline");
+        // Every captain species also announced its muster with one identical 600-tick GLOWING glow.
+        // Each species now holds its own reveal window. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSquads.musterGlow("minecraft:ravager")>NativeSquads.musterGlow("minecraft:zombie"),"the heavy ram reveals itself longer than the baseline");
+        h.assertTrue(NativeSquads.musterGlow("minecraft:skeleton")>NativeSquads.musterGlow("minecraft:zombie"),"the ranged family reveals itself a touch longer");
+        h.assertTrue(NativeSquads.musterGlow("minecraft:spider")<NativeSquads.musterGlow("minecraft:zombie"),"the crawlers reveal themselves for the shortest spell");
+        h.assertTrue(NativeSquads.musterGlow("minecraft:unknown")==600&&NativeSquads.musterGlow("minecraft:witch")==600,"a species without its own reveal keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquad");
     }
 }

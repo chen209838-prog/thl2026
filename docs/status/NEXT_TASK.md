@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Fifty-seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty-eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -232,6 +232,12 @@ lifetime, now a pure `zoneField(profile)` mapping gives each its own radius and 
 blaze scorches the widest field at 4.0 but burns out soonest at 60t, the void folds wider and
 holds at 3.5/100t, the web snare reaches tighter yet lingers longest at 2.5/120t, the venom pools
 tightest at 2.5/90t, with a 3.0/80t baseline for frost/sand/mist and any unknown zone), read by
-both the zone creation and the pulse (`nativeZoneRoles`). Remaining
+both the zone creation and the pulse (`nativeZoneRoles`); and the captain's muster reveal is
+independent — every captain used to light up for one identical 600-tick GLOWING no matter the
+species, now a pure `musterGlow(species)` mapping gives each species its own reveal window (the
+ravager holds longest at 900t, the hoglin/zoglin/guardian 800t, the nether ranks 700t, the ranged
+skeleton family 650t, the crawlers fade soonest at 500t, with the zombie/baseline 600t for any
+unknown species), read by `attempt` while the same native timed effect is applied
+(`nativeSquad`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
