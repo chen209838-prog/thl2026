@@ -1,6 +1,6 @@
 # Native alpha.10 profile coverage
 
-146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop, the ravager ram/siege/war/shock/guard roles now use four distinct approach lines plus a native `handleEntityEvent((byte)39)` roar windup, and the pillager marksman/gunner/scout roles now break contact along three distinct lines while holding the native `setChargingCrossbow` flag (no bolt spawned, no damage written), and the vindicator berserker/executioner/engineer roles now close along three distinct melee lines (straight charge, wide execution flank, longest breaching run) on the native melee, and the skeleton-family sniper/suppress/skirmish roles now break contact along their own lines with a per-species ranging bias (frost kites furthest, bogged closest) on the native bow — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop, the ravager ram/siege/war/shock/guard roles now use four distinct approach lines plus a native `handleEntityEvent((byte)39)` roar windup, and the pillager marksman/gunner/scout roles now break contact along three distinct lines while holding the native `setChargingCrossbow` flag (no bolt spawned, no damage written), and the vindicator berserker/executioner/engineer roles now close along three distinct melee lines (straight charge, wide execution flank, longest breaching run) on the native melee, and the skeleton-family sniper/suppress/skirmish roles now break contact along their own lines with a per-species ranging bias (frost kites furthest, bogged closest) on the native bow, and the zombified-piglin blood/revenge·hunter roles now split its aggression along two distinct lines (straight blood charge, wide revenge flank) on the native melee — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -131,10 +131,10 @@
 | minecraft:zoglin | shock | repel | Utility prototype |
 | minecraft:zoglin | hunter | flank | Brain walk prototype |
 | minecraft:zombified_piglin | captain | rally | Scoped command prototype |
-| minecraft:zombified_piglin | revenge | flank | Land MOVE Goal prototype |
-| minecraft:zombified_piglin | blood | advance | Land MOVE Goal prototype |
+| minecraft:zombified_piglin | revenge | flank | Distinct revenge flank prototype |
+| minecraft:zombified_piglin | blood | advance | Distinct blood charge prototype |
 | minecraft:zombified_piglin | guard | shield | Utility prototype |
-| minecraft:zombified_piglin | hunter | flank | Land MOVE Goal prototype |
+| minecraft:zombified_piglin | hunter | flank | Distinct revenge flank prototype |
 | minecraft:guardian | captain | rally | Scoped command prototype |
 | minecraft:guardian | sniper | water_retreat | Water MOVE Goal prototype |
 | minecraft:guardian | suppress | water_cover | Water MOVE Goal prototype |

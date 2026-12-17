@@ -312,4 +312,30 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(skirmisherMob,skirmisherTarget,"flank"),"skirmisher circles wide");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRangedRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeZombifiedPiglinRoles(GameTestHelper h){
+        // The zombified piglin's roles must split its aggression, not share one generic advance.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:zombified_piglin","advance"),"blood charge routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:zombified_piglin","flank"),"revenge flank routed");
+        var delta=new Vec3(0,0,6);
+        var blood=NativeDistinctActions.zombifiedPiglinApproach("advance",delta,1);
+        var revenge=NativeDistinctActions.zombifiedPiglinApproach("flank",delta,1);
+        h.assertTrue(blood!=null&&revenge!=null,"role approaches");
+        h.assertTrue(blood.distanceToSqr(revenge)>1,"approach geometries differ");
+        h.assertTrue(NativeDistinctActions.zombifiedPiglinApproach("advance",Vec3.ZERO,1)==null,"no approach when coincident");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
+        var bloodMob=h.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN,new BlockPos(2,1,5));
+        var bloodTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(2,1,2));
+        bloodMob.setTarget(bloodTarget);
+        var revengeMob=h.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN,new BlockPos(6,1,5));
+        var revengeTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,2));
+        revengeMob.setTarget(revengeTarget);
+        // Each role issues its own charge along a distinct MOVE primitive; native melee, fire immunity
+        // and anger stay authoritative and no damage/attribute/anger is written by this module. Same-tick
+        // execution, like the creeper and pillager tests, keeps the shared floor stable.
+        h.assertTrue(NativeDistinctActions.execute(bloodMob,bloodTarget,"advance"),"blood charges");
+        h.assertTrue(NativeDistinctActions.execute(revengeMob,revengeTarget,"flank"),"revenge flanks");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZombifiedPiglinRoles");
+    }
 }

@@ -130,10 +130,10 @@
 | minecraft:zoglin | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:zoglin | 猎杀 | `flank` | 专属移动默认未接管原生控制器 |
 | minecraft:zombified_piglin | 亡灵队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:zombified_piglin | 复仇者 | `flank` | 通用技能原型；非完整职业技能 |
-| minecraft:zombified_piglin | 血刃战士 | `advance` | 通用技能原型；非完整职业技能 |
+| minecraft:zombified_piglin | 复仇者 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
+| minecraft:zombified_piglin | 血刃战士 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
 | minecraft:zombified_piglin | 不死禁卫 | `shield` | 已有盾牌格挡原型 |
-| minecraft:zombified_piglin | 灵魂猎手 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:zombified_piglin | 灵魂猎手 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
 | minecraft:guardian | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:guardian | 狙击 | `water_retreat` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:guardian | 压制 | `water_cover` | 可选移动/骑乘原型，默认关闭 |
