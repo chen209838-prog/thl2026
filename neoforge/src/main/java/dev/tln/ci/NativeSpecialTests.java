@@ -393,4 +393,25 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(cave,caveTarget,"flank"),"cave spider hunter flanks");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSpiderRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeWitherSkeletonRoles(GameTestHelper h){
+        // The soul swordsman's flank must not collapse onto the generic flank step.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:wither_skeleton","flank"),"soul swordsman routed");
+        h.assertTrue(!NativeDistinctActions.handles("minecraft:wither_skeleton","advance"),"only the flank role is family-owned");
+        var delta=new Vec3(0,0,6);
+        var soul=NativeDistinctActions.witherSkeletonApproach("flank",delta,1);
+        var generic=NativeTactics.vector("flank",delta,1);
+        h.assertTrue(soul!=null&&generic!=null,"approach lines");
+        h.assertTrue(soul.distanceToSqr(generic)>1,"role line differs from the generic flank");
+        h.assertTrue(NativeDistinctActions.witherSkeletonApproach("flank",Vec3.ZERO,1)==null,"no approach when coincident");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // The spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
+        var mob=h.spawnWithNoFreeWill(EntityType.WITHER_SKELETON,new BlockPos(6,1,5));
+        var target=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,2));
+        mob.setTarget(target);
+        // The soul swordsman cuts in on its own line through the shared flank MOVE primitive; native
+        // melee, equipment and attributes stay authoritative and no damage is written by this module.
+        h.assertTrue(NativeDistinctActions.execute(mob,target,"flank"),"soul swordsman flanks");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeWitherSkeletonRoles");
+    }
 }

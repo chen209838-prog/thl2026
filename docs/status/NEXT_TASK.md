@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fourteen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -48,6 +48,8 @@ a bounded `WALK_TARGET` memory with the native melee/anger kept (`nativeBrainFam
 lingering zone prototypes are independent — each holder-based zone applies its own native effect
 (`poison_zone`→Poison, `sand_zone`→Blindness, `mist_zone`→Weakness, `frost_zone`→Movement Slowdown,
 `web_zone`→Dig Slowdown, `void_zone`→Levitation) instead of collapsing three onto one slow, while
-`fire_zone` keeps its fire ticks and stays holder-free (`nativeZonePrototypes`).
+`fire_zone` keeps its fire ticks and stays holder-free (`nativeZonePrototypes`); and the wither
+skeleton's soul-swordsman flank now cuts in on its own longer, wider diagonal instead of the generic
+flank step (through the shared flank MOVE primitive) on the native melee (`nativeWitherSkeletonRoles`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

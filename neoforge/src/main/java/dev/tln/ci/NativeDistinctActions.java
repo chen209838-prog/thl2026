@@ -40,6 +40,8 @@ public final class NativeDistinctActions {
     private static final Set<String> INFANTRY_PROFILES=Set.of("advance","dust_advance","breach");
     private static final Set<String> SPIDER_SPECIES=Set.of("minecraft:spider","minecraft:cave_spider");
     private static final Set<String> SPIDER_PROFILES=Set.of("flank");
+    private static final Set<String> WITHER_SKELETON_SPECIES=Set.of("minecraft:wither_skeleton");
+    private static final Set<String> WITHER_SKELETON_PROFILES=Set.of("flank");
     // Vanilla SwellGoal engages its fuse within 3 blocks; outside that the creeper keeps its distance.
     private static final double DETONATE_SQR=9.0;
     private NativeDistinctActions(){}
@@ -262,6 +264,19 @@ public final class NativeDistinctActions {
     }
     // Both hunters run the shared flank MOVE primitive; only the approach line differs by species.
     static String spiderMove(String profile){return profile.equals("flank")?"flank":"";}
+    // The wither skeleton's soul swordsman used to share the generic flank step; now it drives a
+    // longer, wider cut-in of its own. Pure geometry so a test can assert the line differs from the
+    // generic; it still runs the shared flank MOVE primitive and the native melee, fire/wither
+    // immunity and attributes stay authoritative — no damage or attribute is written here.
+    static Vec3 witherSkeletonApproach(String profile,Vec3 delta,int side){
+        if(!profile.equals("flank"))return null;
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len;
+        return new Vec3(fx*3-fz*4*side,0,fz*3+fx*4*side);
+    }
+    // The soul swordsman runs the shared flank MOVE primitive; only its approach line is its own.
+    static String witherSkeletonMove(String profile){return profile.equals("flank")?"flank":"";}
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
     static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
@@ -310,6 +325,7 @@ public final class NativeDistinctActions {
             ZPIGLIN_SPECIES.contains(species)&&ZPIGLIN_PROFILES.contains(profile)||
             INFANTRY_SPECIES.contains(species)&&INFANTRY_PROFILES.contains(profile)||
             SPIDER_SPECIES.contains(species)&&SPIDER_PROFILES.contains(profile)||
+            WITHER_SKELETON_SPECIES.contains(species)&&WITHER_SKELETON_PROFILES.contains(profile)||
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
@@ -326,6 +342,7 @@ public final class NativeDistinctActions {
         if(RANGED_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
         if(INFANTRY_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
         if(SPIDER_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
+        if(WITHER_SKELETON_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
         return true;
     }
     static boolean execute(Mob mob,LivingEntity target,String profile){
@@ -394,6 +411,13 @@ public final class NativeDistinctActions {
             var at=spiderApproach(NativeBosses.id(mob),profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
             if(at==null)return false;
             return NativeTactics.requestRoute(mob,target,spiderMove(profile),mob.position().add(at));
+        }
+        if(WITHER_SKELETON_SPECIES.contains(NativeBosses.id(mob))){
+            // The soul swordsman cuts in on its own longer, wider line through the shared flank MOVE
+            // primitive; native melee, fire/wither immunity and attributes stay authoritative.
+            var at=witherSkeletonApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+            if(at==null)return false;
+            return NativeTactics.requestRoute(mob,target,witherSkeletonMove(profile),mob.position().add(at));
         }
         // Decoy particles only, no extra living entities, drops, or target replacement. Each species
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.

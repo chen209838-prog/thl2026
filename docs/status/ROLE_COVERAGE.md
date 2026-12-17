@@ -102,7 +102,7 @@
 | minecraft:wither_skeleton | 凋零队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:wither_skeleton | 死亡骑士 | `shield` | 已有盾牌格挡原型 |
 | minecraft:wither_skeleton | 死亡枪兵 | `pull` | 通用技能原型；非完整职业技能 |
-| minecraft:wither_skeleton | 灵魂剑士 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:wither_skeleton | 灵魂剑士 | `flank` | 独立侧翼：更长更宽的斜切接近线（前 3 侧 4），与通用 `flank` 区分；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 诅咒剑士 | `weakness` | 通用技能原型；非完整职业技能 |
 | minecraft:blaze | 烈焰统领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:blaze | 烈焰炮手 | `air_retreat` | 独立空中后撤：陡直后撤（前向×1.5），走原生飞行控制，未实机 |
