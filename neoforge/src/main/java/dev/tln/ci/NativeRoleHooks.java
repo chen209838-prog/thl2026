@@ -150,7 +150,7 @@ public final class NativeRoleHooks {
             if(Math.floorMod(tick+mob.getUUID().hashCode(),40)==0&&NativeBrainTactics.supports(NativeBosses.id(mob)))
                 MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
         }
-        if(NativeBosses.recognized(NativeBosses.id(mob)))bosses.consider(mob,skills,tick);
+        if(NativeBosses.recognized(mob))bosses.consider(mob,skills,tick);
     }
     private void stopped(ServerStoppedEvent event){
         skills.clear();bosses.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;

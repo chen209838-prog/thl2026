@@ -17,11 +17,12 @@ public final class NativeMutantCompat {
     static final String MINION="tln_ci_native_mutant_summoner",NO_REWARD="tln_ci_native_no_reward",LIVES="tln_ci_native_last_lives",DOWN="tln_ci_native_downed";
     static final String ARROW="mutantmonsters:mutant_arrow",ICE="mutantmonsters:throwable_block";
     private static final String TRACK="fuzs.mutantmonsters.world.entity.ai.goal.TrackSummonerGoal";
+    private static final Set<String> SUMMONER_HOSTS=Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager");
     private static final Logger LOGGER=LogUtils.getLogger();
     private static boolean warned;
     private NativeMutantCompat(){}
     static void identify(Mob mob){
-        if(!Set.of("minecraft:zombie","minecraft:husk","minecraft:zombie_villager").contains(NativeBosses.id(mob))||mob.getPersistentData().hasUUID(MINION))return;
+        if(!SUMMONER_HOSTS.contains(NativeBosses.id(mob))||mob.getPersistentData().hasUUID(MINION))return;
         for(var wrapped:mob.goalSelector.getAvailableGoals()){
             var goal=wrapped.getGoal();if(!goal.getClass().getName().equals(TRACK))continue;
             try{

@@ -8,6 +8,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import java.util.*;
 import java.lang.reflect.Field;
 import com.mojang.logging.LogUtils;
@@ -62,8 +63,15 @@ public final class NativeBosses {
         bar.setOverlay(BossEvent.BossBarOverlay.PROGRESS);
     }
     private int startTick=Integer.MIN_VALUE,starts;
+    // Hoisted out of the per-tick hook: building these sets on every call allocated needlessly.
+    private static final Set<String> RECOGNIZED=Set.of(MUTANT_ZOMBIE,MUTANT_SKELETON,WARDEN,ELDER);
+    private static final Set<ResourceLocation> RECOGNIZED_KEYS=Set.of(
+        ResourceLocation.parse(MUTANT_ZOMBIE),ResourceLocation.parse(MUTANT_SKELETON),
+        ResourceLocation.parse(WARDEN),ResourceLocation.parse(ELDER));
     static String id(LivingEntity m){return BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString();}
-    static boolean recognized(String id){return Set.of(MUTANT_ZOMBIE,MUTANT_SKELETON,WARDEN,ELDER).contains(id);}
+    static boolean recognized(String id){return RECOGNIZED.contains(id);}
+    /** Allocation-free variant for the hot entity tick: compares registry keys without a string. */
+    static boolean recognized(LivingEntity m){return RECOGNIZED_KEYS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));}
     static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableBossSkills");}
     static int phase(float ratio){
         if(!Float.isFinite(ratio))return 1;

@@ -16,10 +16,12 @@ import java.util.Set;
 /** Species-aware extensions. Native fallback is explicit, never silently counted as a custom skill. */
 public final class NativeDistinctActions {
     private static final Set<String> DECOYS=Set.of("minecraft:enderman","minecraft:evoker","minecraft:vex");
+    private static final Set<String> CREEPER_PROFILES=Set.of("native_charge","native_siege","native_ambush");
+    private static final Set<String> MAGMA_PROFILES=Set.of("advance","flank");
     private NativeDistinctActions(){}
     static boolean handles(String species,String profile){
-        return species.equals("minecraft:creeper")&&Set.of("native_charge","native_siege","native_ambush").contains(profile)||
-            species.equals("minecraft:magma_cube")&&Set.of("advance","flank").contains(profile)||
+        return species.equals("minecraft:creeper")&&CREEPER_PROFILES.contains(profile)||
+            species.equals("minecraft:magma_cube")&&MAGMA_PROFILES.contains(profile)||
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
