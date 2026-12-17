@@ -55,11 +55,31 @@ public final class NativeSpecialSkills {
             default->new Mount(2.5,6.25);
         };
     }
+    // The creeper's charged (充能) role used to be a bare powered-flag flip — a native prototype. It now
+    // primes a genuine charge: the creeper is powered AND, being an assault, arms its own native fuse
+    // (the field vanilla SwellGoal itself drives) once the empowered blast can land. The arming reach
+    // is deliberately wider than the swell gate and the opposite of the siege/ambush hold, so the
+    // charged role reads as a distinct "commit" fuse policy. Pure mapping so a test can read the shape;
+    // only the native powered state and the native swell direction are driven and no damage or
+    // attribute is written.
+    record Charge(boolean powered,double armRange){}
+    static Charge charge(){return new Charge(true,5.0);}
     static boolean power(Creeper c){
-        if(c.isPowered()||c.isIgnited()||c.getSwellDir()>0)return false;
+        if(!charge().powered()||c.isPowered()||c.isIgnited()||c.getSwellDir()>0)return false;
         CompoundTag n=new CompoundTag();c.addAdditionalSaveData(n);
         n.putBoolean("powered",true);c.readAdditionalSaveData(n);
         return c.isPowered();
+    }
+    // The charged role commits rather than holds: once the empowered blast can land — its arming reach
+    // is deliberately wider than the native swell gate — it powers itself and arms its own native fuse
+    // by driving the same swell direction vanilla SwellGoal reads. That is the opposite of the
+    // siege/ambush hold. Only the native powered state and the native swell direction are driven;
+    // explosion and mobGriefing stay authoritative.
+    static boolean commit(Creeper c,LivingEntity target){
+        if(c.distanceToSqr(target)>charge().armRange()*charge().armRange())return false;
+        if(!c.isPowered()&&!power(c))return false;
+        c.setSwellDir(1);
+        return c.getSwellDir()>0;
     }
     static boolean riderEligible(Mob spider,Mob m,LivingEntity target){
         return m!=spider&&m.isAlive()&&!m.isBaby()&&!m.isPassenger()&&!m.isVehicle()&&!m.isInWater()&&
@@ -132,7 +152,7 @@ public final class NativeSpecialSkills {
         if(!eligible(mob,target,profile))return false;
         var level=(ServerLevel)mob.level();
         return switch(profile){
-            case "charge_power"->power((Creeper)mob);
+            case "charge_power"->commit((Creeper)mob,target);
             case "mount"->mount(mob,target);
             case "teleport_flank"->teleport(mob,target,NativeSkills.roleOf(mob),p->NativeSquads.withinRegion(level,p));
             case "fang_zone"->fangs(mob,target,p->NativeSquads.withinRegion(level,p));

@@ -43,7 +43,7 @@
 | minecraft:creeper | 伏击 | `native_ambush` | 独立伏击：`flank` 绕后侧翼并延迟引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 震荡 | `shock` | 独立控制：`shock` 短促重击——原生缓慢 20t + 远离击退 0.85（最强）；另有爆炸地形保护，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:creeper | 连锁 | `chain_signal` | 独立号令：最紧最长协同（8 格 / 120t）——原生订单键承载、非自动连锁引爆，未实机 |
-| minecraft:creeper | 充能 | `charge_power` | 原生充能状态原型 |
+| minecraft:creeper | 充能 | `charge_power` | 独立充能：进入 5 格自充能并以原生 `setSwellDir(1)` 自武装引信（与攻城/伏击抑制相反）；`Charge(powered, armRange)` 纯映射 + `commit` 纯距离形态，仅驱动原生 powered 与 swell 方向、不写伤害，未实机 |
 | minecraft:spider | 首领 | `rally` | 独立号令：舰长专属集结（12 格 / 88t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:spider | 猎杀 | `flank` | 独立侧翼：`flank` 宽幅结网包抄（前 2 侧 3）；原生近战/毒液权威，未实机 |
 | minecraft:spider | 织网 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳（本物种脉冲 30t），原生定时效果承载，未实机 |

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirty-four slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Thirty-five slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -117,6 +117,11 @@ region/ground/volume check (`nativeIllusionRoles`); and the boss grip skills are
 (the elder shoves the prey out +0.35, the tyrant drags it in −0.45), native slow and knockback only
 (`nativeBossPhases`); and the evoker's earth role is independent — its `fang_zone` used to fire only
 a checked three-fang line, now a pure `fangRing` (8 sectors, radius 1.5, each fang facing the centre
-and region/ground-checked) spawning only the native `EvokerFangs` (`nativeFangsAndArrow`). Remaining
+and region/ground-checked) spawning only the native `EvokerFangs` (`nativeFangsAndArrow`); and the
+creeper's charged role is independent — its `charge_power` used to be a bare powered-flag flip, now a
+pure `Charge(powered, armRange)` mapping with `commit`: once the empowered blast can land (armRange
+5.0, wider than the native 3-block swell gate) the role powers itself and arms its own native fuse
+with `setSwellDir(1)` — the opposite of the siege/ambush hold — driving the native powered state and
+swell direction only, no damage (`nativeChargeAndMount`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
