@@ -62,7 +62,7 @@
 | minecraft:enderman | 追猎 | `teleport_flank` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:enderman | 虚空 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
 | minecraft:enderman | 幻影 | `decoy` | 独立幻影：侧翼闪现分身（2 个上限、80t）；末影人瞬移权威，未实机 |
-| minecraft:enderman | 守卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:enderman | 守卫 | `protect` | 独立钉身：末影人专属钉身（缓慢 64t + 远离击退 0.28），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:enderman | 放逐 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:pillager | 指挥官 | `rally` | 独立号令：舰长专属集结（19 格 / 70t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:pillager | 神射手 | `retreat` | 独立撤离：`retreat` 沿射击线直退并握持原生弩装填；原生箭矢/伤害权威，未实机 |
@@ -80,7 +80,7 @@
 | minecraft:evoker | 封印师 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
 | minecraft:evoker | 守护法师 | `ward` | 独立支援：`ward` 原生吸收，更强更久（120t / 1 级），仅写原生定时状态效果，未实机 |
 | minecraft:vex | 刺杀 | `air_flank` | 独立空中侧翼：中距侧翼（前向×2、侧移×1.5），走原生飞行控制，未实机 |
-| minecraft:vex | 护卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:vex | 护卫 | `protect` | 独立钉身：恼鬼专属钉身（缓慢 58t + 远离击退 0.26，最短最轻），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:vex | 干扰 | `weakness` | 独立诅咒：`weakness` 短干扰——原生虚弱 30t，仅写原生定时状态效果、不写伤害，未实机 |
 | minecraft:vex | 诱饵 | `decoy` | 独立诱饵：上空散布分身（60t）、空中撤离；恼鬼权威，未实机 |
 | minecraft:vex | 集群 | `air_cover` | 独立空中掩体：中距侧移（侧移×1.5），走原生飞行控制，未实机 |
@@ -108,7 +108,7 @@
 | minecraft:blaze | 烈焰炮手 | `air_retreat` | 独立空中后撤：陡直后撤（前向×1.5），走原生飞行控制，未实机 |
 | minecraft:blaze | 弹幕使者 | `air_cover` | 独立空中掩体：最紧侧移（侧移×0.5），走原生飞行控制，未实机 |
 | minecraft:blaze | 焚烧使者 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder，未实机 |
-| minecraft:blaze | 炎盾守卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:blaze | 炎盾守卫 | `protect` | 独立钉身：烈焰人专属钉身（缓慢 62t + 远离击退 0.30），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:ghast | 轰炸 | `air_cover` | 独立空中掩体：最宽侧移（侧移×2.5），走原生飞行控制，未实机 |
 | minecraft:ghast | 狙击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
 | minecraft:ghast | 游荡 | `air_flank` | 独立空中侧翼：最宽侧翼（前向×2、侧移×2.5），走原生飞行控制，未实机 |
@@ -117,7 +117,7 @@
 | minecraft:hoglin | 首领 | `rally` | 独立号令：舰长专属集结（21 格 / 73t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:hoglin | 冲撞 | `advance` | 独立直冲：按疣猪兽触及距离直冲（reach 6.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:hoglin | 狂暴 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
-| minecraft:hoglin | 护幼 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:hoglin | 护幼 | `protect` | 独立钉身：疣猪兽专属钉身（缓慢 70t + 远离击退 0.34，最重），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:hoglin | 伏击 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
 | minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
@@ -137,15 +137,15 @@
 | minecraft:guardian | 队长 | `rally` | 独立号令：舰长专属集结（17 格 / 85t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:guardian | 狙击 | `water_retreat` | 独立水中后撤：后撤最远（前向×2），走原生游泳控制，未实机 |
 | minecraft:guardian | 压制 | `water_cover` | 独立水中掩体：最深侧移（侧移×2），走原生游泳控制，未实机 |
-| minecraft:guardian | 棘刺 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:guardian | 棘刺 | `protect` | 独立钉身：守卫者专属钉身（缓慢 56t + 远离击退 0.32），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:guardian | 巡猎 | `water_flank` | 独立水中侧翼：最宽侧翼（前向×2、侧移×2），走原生游泳控制，未实机 |
 | minecraft:shulker | 虚空队长 | `rally` | 独立号令：舰长专属集结（19 格 / 69t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:shulker | 追踪者 | `mark` | 独立号令：聚焦标记（12 格 / 100t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:shulker | 封锁者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
-| minecraft:shulker | 守城者 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:shulker | 守城者 | `protect` | 独立钉身：潜影贝专属钉身（缓慢 72t + 远离击退 0.24，最久最轻），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:shulker | 幻位者 | `native_anchor` | 独立锚点：主动选取猎物两翼候选面，复用原生附着探测与瞬移事件；潜影贝权威，未实机 |
 | minecraft:breeze | 风暴队长 | `rally` | 独立号令：舰长专属集结（13 格 / 87t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:breeze | 疾风突袭者 | `advance` | 独立直冲：按旋风人触及距离短促疾风（reach 2）；走 `WALK_TARGET` 记忆，原生权威，未实机 |
 | minecraft:breeze | 气流控制者 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:breeze | 逆风守卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:breeze | 逆风守卫 | `protect` | 独立钉身：旋风人专属钉身（缓慢 60t + 远离击退 0.36，击退最重），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:breeze | 震荡使者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |

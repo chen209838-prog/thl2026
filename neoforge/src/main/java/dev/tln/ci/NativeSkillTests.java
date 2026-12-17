@@ -137,4 +137,20 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.support("pull")==null,"a shove is not a support");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSupportRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeProtectRoles(GameTestHelper h){
+        // The seven species that carry the `protect` (钉身) role used to pin the enemy with one
+        // identical shove. Each now braces its own window and weight. Pure mapping, so the assertions
+        // need no world and no entities.
+        String[] species={"minecraft:enderman","minecraft:vex","minecraft:blaze","minecraft:hoglin","minecraft:guardian","minecraft:shulker","minecraft:breeze"};
+        var pins=new HashSet<NativeSkills.Shove>();
+        for(String s:species){
+            var pin=NativeSkills.pin(s);
+            h.assertTrue(pin!=null&&!pin.toward(),"the pin holds the enemy away for "+s);
+            pins.add(pin);
+        }
+        h.assertTrue(pins.size()==species.length,"every species pins for its own window");
+        h.assertTrue(NativeSkills.pin("minecraft:zombie").equals(NativeSkills.shove("protect")),"an unknown species keeps the baseline pin");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeProtectRoles");
+    }
 }

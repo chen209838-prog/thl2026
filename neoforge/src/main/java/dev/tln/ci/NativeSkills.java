@@ -113,6 +113,24 @@ public final class NativeSkills {
             default->null;
         };
     }
+    // The seven species that carry the `protect` (钉身) role used to pin the enemy with one identical
+    // shove — a 60-tick slow and 0.30 knockback for every one of them — even though the ravager's own
+    // protect already runs a separate approach. Each now braces its own window and weight: the vex
+    // snaps a short, light hold, the shulker cradles the longest and lightest, the hoglin leans in
+    // hardest. Pure mapping so a test can assert the seven differ; only the native slow and knockback
+    // are applied and no damage is written.
+    static Shove pin(String species){
+        return switch(species){
+            case "minecraft:enderman"->new Shove(64,.28,false);
+            case "minecraft:vex"->new Shove(58,.26,false);
+            case "minecraft:blaze"->new Shove(62,.30,false);
+            case "minecraft:hoglin"->new Shove(70,.34,false);
+            case "minecraft:guardian"->new Shove(56,.32,false);
+            case "minecraft:shulker"->new Shove(72,.24,false);
+            case "minecraft:breeze"->new Shove(60,.36,false);
+            default->shove("protect");
+        };
+    }
     // The curse roles shared one native Weakness. Each now carries its own: the witch's hex lingers
     // (long Weakness), the withered swordsman brands with the native Wither effect, and the vex's
     // interference is a short Weakness. Pure mapping so a test can assert the three are distinct;
@@ -303,7 +321,8 @@ public final class NativeSkills {
                 if(curse!=null)effect(m,t,curse.effect(),curse.ticks());
             }
             case "pull","repel","protect","shock"->{
-                var shove=shove(profile);
+                // The pin role is species-flavoured; the other three shoves keep their base signature.
+                var shove=profile.equals("protect")?pin(id(m)):shove(profile);
                 if(shove!=null&&effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,shove.effectTicks())&&!t.isPassenger()){
                     double dx=t.getX()-m.getX(),dz=t.getZ()-m.getZ();
                     if(dx*dx+dz*dz>.01)t.knockback(shove.knock(),shove.toward()?dx:-dx,shove.toward()?dz:-dz);
