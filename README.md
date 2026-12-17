@@ -32,6 +32,200 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 > 本项目大量能力仍处于**原型或默认关闭**状态。仓库文档严格区分「静态检查 / 模拟测试 / 实机验收」，
 > **CI 通过不等于实机可用**。发布前须对照[正式成品发布门槛](docs/status/RELEASE_GATE.md)。
 
+## 完整设定清单
+
+以下为**全部已实现设定**的完整规格（1–12 节），以及第 13 节的预估规划。
+
+### 1. 工程与架构
+
+- **技术形态**：独立 NeoForge Java 模组工程（`neoforge/`）；另一条并行路线为 KubeJS 脚本实现（`kubejs/`，alpha.6 历史版）。同一世界中两条路线的「原生战斗接管」不共存。
+- **分层类结构**（`dev.tln.ci` 平铺包）：入口引导 `CombatBootstrap`、职业注册 `RoleRegistry`、状态 `MobState`、区域策略 `RegionPolicy`、装备策略 `EquipmentPolicy` / `NativeEquipment`、小队目标 `SquadGoals`、小队账本 `CombatWorldData`、军旗 `NativeBanners`、技能 `NativeSkills` / `NativeSpecialSkills`、战术 `NativeTactics` / `NativeBrainTactics`、移动 `NativeMobility`、Boss `NativeBosses` / `NativeBossActions`、弹射物防御 `NativeProjectileDefense`、突变体兼容 `NativeMutantCompat` / `NativeMutantArrows`、幻象 `NativeIllusions`、事件挂钩 `NativeRoleHooks`、兼容迁移 `NativeLegacyImport` / `NativeConversion`。
+- **默认惰性**：需 JVM 属性 `-Dtln.ci.nativeLab=true` 才安装 hooks 启用实验实验室；若已安装 KubeJS 则原生 hooks 被屏蔽。
+- **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 23 个 GameTest）；本地 `runGameTestServer` **23/23 通过**。
+
+### 2. 数据驱动职业体系（29 物种 × 146 职业）
+
+- 全部职业数据集中在 `roles.json`，由 `RoleRegistry` 加载；不改动权重与 profile 路由。
+- **29 个物种**（含中文名/首领属性）：
+
+  | 生物 ID | 首领属性 | 阵营 | 生物 ID | 首领属性 | 阵营 |
+  |---|---|---|---|---|---|
+  | zombie 僵尸 | captain | 主世界敌对 | ravager 劫掠兽 | — | 袭击 |
+  | husk 尸壳 | captain | 主世界敌对 | piglin 猪灵 | captain | 猪灵(中立) |
+  | drowned 溺尸 | captain(水) | 主世界敌对 | piglin_brute 蛮兵 | captain | 猪灵 |
+  | zombie_villager 僵尸村民 | captain | 主世界敌对 | wither_skeleton 凋灵骷髅 | captain | 下界亡灵 |
+  | skeleton 骷髅 | captain | 主世界敌对 | blaze 烈焰人 | captain | 下界亡灵 |
+  | stray 流浪者 | captain | 主世界敌对 | ghast 恶魂 | — | — |
+  | bogged 沼骸 | captain | 主世界敌对 | hoglin 疣猪兽 | chief | — |
+  | creeper 苦力怕 | — | 主世界敌对 | magma_cube 岩浆怪 | — | — |
+  | spider 蜘蛛 | chief | 主世界敌对 | zoglin 僵尸疣猪兽 | chief | — |
+  | cave_spider 洞穴蜘蛛 | chief | 主世界敌对 | zombified_piglin 僵尸猪灵 | captain | — |
+  | witch 女巫 | — | 袭击 | guardian 守卫者 | captain(水) | 神殿 |
+  | enderman 末影人 | — | 中立 | shulker 潜影贝 | captain | — |
+  | pillager 掠夺者 | captain | 袭击 | breeze 旋风人 | captain | — |
+  | vindicator 卫道士 | — | 袭击 | evoker 唤魔者 | — | 袭击 |
+  | vex 恼鬼 | — | 袭击 | — | — | — |
+
+- **职业数量**：28 物种各 5 职业 + 苦力怕 6 职业 = **146 职业**；每个物种含队长/首领 1 名。
+- **每职业配置**：`tactic`（战术）、`main`（主手）、`off`（副手）、`armor`（护甲档 light/medium/heavy/none）、`weight`（权重）、`profile`（行为）。
+  - 例：僵尸 5 职业 = 队长(sword,medium,rally,5) / 突击(axe,medium,advance,20) / 牵制(chain+lead,light,pull,15) / 护卫(sword+shield,heavy,shield,10) / 攻坚(pickaxe+axe,light,breach,10)。
+- **职业类型（tactic）全集**：command、assault、control、guard、breach、sniper、suppress、flank、ranged_control、medic、support。
+
+### 3. 战术与移动
+
+**移动/指挥 maneuver（`NativeTactics`）**：
+- 移动类：`advance`(前3) · `dust_advance` · `breach` · `retreat`(后3) · `flank`(前2侧3) · `cover`(侧2) · `decoy`(后2侧2)
+- 指挥类：`rally`(半径16/80t) · `mark`(半径12/100t) · `chain_signal`(半径12/100t)
+- 参数：优先级 3、offer 过期 30t、速度 1.0、cover 需 12 格内 assault 友军、最大指挥数 8。
+
+**水域移动 profile（`NativeMobility`）**：`water_advance` · `water_cover` · `water_retreat` · `water_flank`
+**空中移动 profile**：`air_flank` · `air_cover` · `air_retreat`
+- 水生物种：drowned、guardian；飞行物种：blaze、ghast、vex。
+- 体积检查：包围盒内全为水/空气，最大 216 格（6×6×6），飞行另检 4 段中间体积防穿墙。
+- SwimFly Goal：优先级 3、offer 过期 20t、速度 1.0、触发距离 ≤256。
+
+**Brain 协同（`NativeBrainTactics`）**：适用 piglin / piglin_brute / hoglin / zoglin / breeze；从 Brain 的 ATTACK_TARGET 读目标、写 WALK_TARGET 请求（不修改 anger）；无目标时按 `offset` 编队，距离 <9 不动，WALK_TARGET 过期 40t / 战术请求 20t。
+
+**物种专属动作（`NativeDistinctActions`）**：creeper（native_charge/siege/ambush，未点燃且距离≥9，range 100）· magma_cube（advance/flank，跳跃 hops，需在地面且不在水中）· enderman/evoker/vex 幻象（POOF 粒子 + 退避/传送）· shulker（native_anchor，距离≤100，收起窥视 + 原生传送）。
+
+### 4. 战术小队与军旗
+
+**小队生成（`NativeSquads`）**：
+- 支队长必须是 leader 职业、非幼年、未尝试过；主世界**仅夜间**生成（白天 12000t 内不生成）。
+- 48 格内已有 ≥2 个活跃队长则阻止新队长；搜索在队长周围 2.5–7.5 格、96 次尝试、x/z 至少间隔 2 格。
+- 全局预算：小队成员上限 **64**；成员数 = 该物种除队长外的职业数。
+- 队长获得 GLOWING 600t（30 秒）。
+- 支持小队：全部陆地物种 + drowned/guardian（水）+ blaze。
+- 区域判定 `withinRegion`：非主世界直接通过；主世界需半径 5000 内。
+- 安全地面 `safeGround`：检查高度/区块加载/世界边界/上下为空气/排除岩浆块·仙人掌·营火·灵魂营火·凋灵玫瑰·流体/下方顶面坚固。
+
+**跟随与共享（`SquadGoals`）**：
+- `Follow`（优先级 6，MOVE）：每 20t 判定，无目标/非乘客，能找到队长，到目标点距离² >9；每 40t 重算路径。
+- `ShareTarget`（优先级 4，TARGET）：非中立物种共享队长目标；候选需存活/不同类型/非同盟/可攻击/距离²≤256/有视线；**护卫成员另需目标位于队长保护半径内**。
+- **护卫保护半径 `withinGuardRadius`**：水平距离² ≤ 36（半径 6 格）且 Y 差 ≤ 3。
+
+**站位（seat + offset）**：
+- `seat(role, species)` 是**(物种, 职业) 的确定性函数**（仅由注册表决定）：座位索引跨 release/re-claim 稳定，同战术成员释放或重新认领时其他成员不漂移。
+- `offset(tactic, yaw, seat)`：assault 前3；breach 侧-2前2；guard 侧-2后1；control/flank 侧3前1；sniper 后4；suppress/ranged_control 侧2后3；默认侧2后2。seat>0 时按 ±2×(seat+1)/2 扇出（seat1:+2, seat2:-2, seat3:+4 …），再按队长朝向旋转。
+
+**军旗（`NativeBanners`）**：服务端 `EntityType.ITEM_DISPLAY`（不占装备栏、无掉落、客户端无需模组）；`item_display=fixed`、`billboard=fixed`、`teleport_duration=5`、`view_range=0.75`；位置在队长背后（back=max(0.34, 宽度×0.48)、高 = Y+身高×0.78）；每 5t 失效检查；最多 64 面；owner 标签常量 `tln_ci_native_banner_owner`。
+- **物种 → 旗色**：僵尸红 / 尸壳橙 / 溺尸青 / 僵尸村民红 / 骷髅白 / 流浪者淡蓝 / 沼骸绿 / 蜘蛛紫 / 洞穴蜘蛛紫 / 掠夺者灰 / 猪灵黄 / 蛮兵黄 / 凋灵骷髅黑 / 烈焰人橙 / 疣猪兽红 / 僵尸疣猪兽棕 / 僵尸猪灵棕 / 守卫者青 / 潜影贝品红 / 旋风人淡灰；默认灰。
+
+**小队账本（`CombatWorldData`，SavedData 名 `tln_ci_native`）**：
+- 字段：`stage`（全局阶段）、`squads`（队长 UUID → role→成员 UUID）、`retired`（退役标记）；上限 `MAX_SQUADS=2048`。
+- 生命周期：`open`（开启，满额失败）· `claim`（认领，防重复注册/防一人多座）· `transfer`（转移，队长退役后仍可转）· `release`（释放，空且退役则关闭）· `retire`（退役标记，存活成员继续占用预算）· `close`（彻底移除）· `vacant`（座位空缺）· `memberCount`（全局计数）· `advance`（阶段只进不退）。
+
+### 5. 区域与装备策略
+
+**区域策略（`RegionPolicy`）**：以原点为中心，区域半径 <900 / <1800 / <3000 / <4100 / ≤5000（区域 1–5），超出返回 -1；装备层级=区域编号。
+- **群系层级**：Tier2（17：白桦林/寒冷海洋/深海/沙漠/冻洋/冻河/温水海洋/下界荒地/热带草原/雪原/雪林/沼泽/针叶林/暖洋/风吹森林/风吹丘陵）· Tier3（22：绯红森林/黑森林/深冷洋/深温水洋/钟乳洞/末地中部/林地/丛林/繁茂洞穴/草甸/原始白桦林/原始松林/原始云杉林/热带高原/雪滩/雪坡/稀疏丛林/石岸/末地/诡异森林/风吹砂砾丘陵/风吹热带草原）· Tier4（13：恶地/竹林/樱花林/深冻洋/末地荒地/末地高地/繁花森林/冰封山峰/尖峭山峰/红树林沼泽/灵魂沙谷/石峰/向日葵平原/繁茂恶地）· Tier5（6：玄武岩三角洲/深暗之域/风蚀恶地/冰刺/蘑菇岛/末地小岛）；未列出默认 Tier1。
+
+**装备策略（`EquipmentPolicy` / `NativeEquipment`）**：
+- 阶段 stage 0–2：0=铁级及以下、1=钻石级及以下、2=下界合金级及以下。
+- **品质权重（普通/优质/顶级）**：T1 80/18/2 · T2 65/30/5 · T3 45/40/15 · T4 25/45/30 · T5 10/40/50（%）。
+- **武器材质表**：stage0：木/石/铁；stage1：石/铁/钻石；stage2：铁/钻石/下界合金。
+- **护甲材质表**：stage0：皮革/锁链/铁；stage1：锁链/铁/钻石；stage2：铁/钻石/下界合金。
+- **护甲装备概率（头/胸/腿/脚）**：T1 0.2/0.1/0.1/0.1 · T2 0.4/0.3/0.25/0.25 · T3 0.6/0.5/0.45/0.45 · T4 0.85/0.75/0.7/0.7 · T5 全 1.0。
+- **护甲档修正**：heavy 概率 +0.18（封顶 1.0）；light 概率 ×0.75 且品质锁 ≤优质；none 不装备。
+- **降级替换**：三叉戟在 stage0 → 铁剑；netherite_* 需 stage≥2（否则降钻石/铁）；diamond_*/golden_* 需 stage≥1（否则降铁）；骷髅的弩强制换弓（AI 未迁移）。
+- **掉落与拾取**：装备掉落概率全设 0；有装备生物 `setCanPickUpLoot(false)`；`tln_ci_native_equipment_done` 防重复装备。
+
+### 6. 世界 Boss（4 个）
+
+**Boss 与中文名**：`mutantmonsters:mutant_zombie` 尸骸暴君 · `mutantmonsters:mutant_skeleton` 白骨君王 · `minecraft:warden` 深渊守望者 · `minecraft:elder_guardian` 深海君主。
+
+**阶段与血条**：
+- 4 阶段；`phase(ratio)`：≤0.25→4、≤0.5→3、≤0.75→2、其余→1；取 NBT/血量比最大值，**只进不退**（治疗不回退）。
+- 血条：`BossEvent.BossBarColor.PINK`（末影龙式）+ `PROGRESS` 覆盖；标题 `中文名 · 阶段 X/4`；进度 = 血量比；最多 32 条；可见范围 48 格内非旁观玩家。
+- 深海君主优先复用 Boss AI Tweaks 注入的血条字段（反射），找不到则保留原血条不重复创建。
+
+**Boss 技能选择（`NativeBosses.options`，phase≥2 起）**：
+- 尸骸暴君：phase≥2 且 d≤16 → `mutant_grab`；phase≥3 且 d≤100 → `mutant_guard_call`；phase≥4 且 d≤64 → `mutant_consume` + `repel`；恒有 `rally`。
+- 白骨君王：phase≥3 且 d≤144 → `mark`；phase≥4 且 d≤100 → `frost_zone`；phase≥3 且无骨盾 → `bone_shield`；phase≥4 且 d≤144 → `boss_illusion`；恒有 `rally`。
+- 深渊守望者：phase≥2 且 d≤100 → `warden_darkness`；phase≥3 且 d≤100 → `warden_roar`；phase≥4 且 d≤64 → `repel`。
+- 深海君主（需 `tln.ci.elderUtility`）：phase≥2 且 d≤100 → `elder_pressure` + `elder_ray`；phase≥3 且 d≤100 → `elder_reverse`；phase≥4 且 d≤144 → `boss_illusion`；phase≥4 且 d≤100 → `elder_cage`；恒有 `rally`。
+- 轮换：按列表顺序取下一个；每 tick 最多开始 2 个；Boss 技能冷却 300t、施法延迟 30t。
+
+**Boss 技能效果（`NativeBossActions`）**：
+- `warden_darkness`：黑暗 60t（range 100）。
+- `warden_roar`：缓慢 40t + 击退(0.45) + SONIC_BOOM 粒子（range 100）。
+- `mutant_consume`：献祭 5 格内最近仆从回血 2（range 64，需未着火/未满血/有仆从）。
+- `mutant_grab` / `elder_reverse`：缓慢 40t + 拉向施法者击退(0.35)（range 16/100）。
+- `mutant_guard_call`：8 格内最近 4 个同目标仆从集结 100t + ENCHANT 粒子（range 100）。
+- `elder_pressure`：缓慢 60t（range 100）。
+- `elder_ray`：挖掘疲劳 80t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 100，需 `tln.ci.elderUtility`）。
+- `elder_cage`：缓慢 60t + 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 100）。
+
+### 7. 技能系统
+
+**区域控制（`NativeSkills`，半径 3 格/持续 80t/最多 32 个）**：`poison_zone`(中毒) · `mist_zone`(虚弱) · `sand_zone`(失明) · `fire_zone`(点燃 30t) · `web_zone` / `frost_zone` / `void_zone`(缓慢)；对主目标 + 最多 3 个友军目标生效。
+
+**支援**：`medic`(治疗 2，目标 <75% 血) · `support`(火焰抗性 100t) · `ward`(吸收 100t)。
+
+**控制/防御**：`weakness`(虚弱 40t) · `pull`(缓慢 40t + 拉近 0.35) · `repel` / `protect`(缓慢 + 推开 0.45) · `shock`(同 repel) · `shield`(举副手盾 20t) · `bone_shield`(升骨盾) · `boss_illusion` / `decoy`(幻象)。
+
+**距离表**：boss_illusion 144 · bone_shield 256 · 区域 100 · 支援 64 · pull 16 · shield 100 · weakness/repel/protect 64 · shock 36 · advance/dust_advance/breach 100 · retreat 64 · flank/decoy 144 · cover/rally/mark/chain_signal 256。
+
+**施法系统参数**：最大同时施法 64 · 每 tick 最多开始 8 · 普通技能冷却 200t/延迟 20t · Boss 冷却 300t/延迟 30t · 开始 ENCHANT / 完成 POOF 粒子 12 个 · 最大守卫 64。
+
+**阵营（`faction`）**：overworld_hostile（僵尸系/骷髅系/蜘蛛系/苦力怕 + 突变僵尸/骷髅）· raid（掠夺者/卫道士/唤魔者/恼鬼/劫掠兽 + 参与袭击女巫）· piglin（猪灵/蛮兵）· nether_undead（凋灵骷髅/烈焰人）· temple（守卫者/远古守卫者）· 其他=实体 ID。
+- `enemy` 判定：双方存活同世界、非同阵营、可攻击、目标非创造/旁观、有视线。
+
+**特殊技能（`NativeSpecialSkills`）**：`charge_power`（苦力怕充能，range 144）· `teleport_flank`（末影人传送至目标侧 3 格，144）· `mount`（蜘蛛骑乘骑士，64）· `fang_zone`（唤魔者 3 列尖牙，100）。`shock` 苦力怕爆炸清方块但**不破坏地形**。
+
+**幻象（`NativeIllusions`）**：支持 enderman/evoker/vex/白骨君王/深海君主；白骨君王→普通骷髅、深海君主→普通守卫者、其余同型；单侧 2.5 格各生成 1 个（共 2）；存活 100t、最多 32；无 AI/无声/空中无重力/空装备/掉率 0；不吃伤害（受击即消）、不参与战斗。
+
+### 8. 弹射物防御（`NativeProjectileDefense`）
+
+- **骨盾（白骨君王）**：NBT `tln_ci_native_bone_count` / `tln_ci_native_bone_until`；最多 **3 层**、持续 160t、到期需重建；每挡一支普通箭（arrow / spectral_arrow）消耗 1 层；仅在层数=0 时可升起。
+- **雪球击破**：投射物为雪球或 `mutantmonsters:throwable_block`(ICE) 且所有者是突变雪傀儡且目标为该 Boss → 骨盾直接清零。
+- **骨盾持久视觉 `visual()`**：每 tick 每个剩余层一个环绕轨道碎块（`CRIT` 粒子，半径 0.7、高 = Y+身高×0.6、角速度 0.2/t、每层相位 2π/3），供玩家读层数（纯视觉、无玩法改动）。
+- **雪傀儡拦截**：半径 **6 格**、冷却 **80t**（`tln_ci_native_snow_next`），取消事件 + 丢弃箭 + SNOWFLAKE 粒子。
+- **友好单位集合**：player / villager / iron_golem / snow_golem / 突变雪傀儡；三叉戟、非目标、友军不消耗骨盾。
+- **尸盾（尸骸暴君）**：冷却 120t，在 4 格内、来袭方向（点积 >0.5）找最近仆从 discarding 挡箭。
+
+### 9. 突变体兼容（`NativeMutantCompat`）
+
+- 兼容类型：突变僵尸 / 突变骷髅 / 突变箭 `mutantmonsters:mutant_arrow` / 可投掷方块 `mutantmonsters:throwable_block` / 突变雪傀儡。
+- **仆从识别**：对 zombie/husk/zombie_villager 反射读取 `TrackSummonerGoal.mutantZombie`，标记 `tln_ci_native_mutant_summoner`、`tln_ci_native_no_reward`，并将装备掉率清 0。
+- **生命周期**：只读上游 `Lives`；Boss 死亡且 Lives>0 → 标记 `tln_ci_native_downed`，8 格内无目标仆从回归；复活时清标记 + ENCHANT 粒子 24 个。
+- **献祭**：5 格内最近仆从被 discard，Boss 回血 2（不增 Lives）。
+- **突变箭（`NativeMutantArrows`）**：突变骷髅 phase≥2 发射，最多 48 支；mode 由阶段决定（phase2→0、phase3→0/1、phase4→0/1/2）——模式 0 基础曲线、模式 1 先慢后加速、模式 2 8t 后转向；超出 32t 或距 Boss >32 格或速度过低则终止。
+- **箭矢附效（`NativeArrowEffects`）**：ranged_control 战术的箭命中附带——骷髅虚弱 40t / 流浪者缓慢 40t / 沼骸中毒 40t；冷却 240t。
+
+### 10. 转换与继承（`NativeConversion` / `NativeLegacyImport`）
+
+- **同角色转化（role 不变）**：husk→zombie · zombie→drowned · skeleton→stray · zombie_villager→zombie。
+- **角色映射**：piglin→zombified_piglin（captain→captain/assault→blood/crossbow→hunter/heavy→guard/hunter→revenge）· piglin_brute→zombified_piglin · hoglin→zoglin。
+- **继承规则**：跨维度不继承；原队长退役；目标物种存在则映射 role、转移座位、写入新 MobState、标记 DONE/ATTEMPTED、强制装备上限、保留转化自带装备仅降级禁用装备。
+- **旧存档导入（`NativeLegacyImport`）**：识别 `tln_ci1_` 前缀标签，解析 stage/tier/role/extra，写入新 MobState 并保留原标签作回滚证据，不重建旧小队/旧装备；受 `tln.ci.importLegacy` 控制。
+
+### 11. 配置开关（JVM 系统属性）
+
+| 属性 | 默认 | 作用 |
+|---|---|---|
+| `tln.ci.nativeLab` | false | 启用原生实验室（安装全部 hooks）；已装 KubeJS 时屏蔽 |
+| `tln.ci.importLegacy` | false | 启用 `tln_ci1_` 旧状态导入；关闭时才尝试组建小队 |
+| `tln.ci.disableBossSkills` | false | 禁用 Boss 技能 |
+| `tln.ci.elderUtility` | false | 启用远古守卫者额外技能（boss_illusion / elder_pressure / elder_reverse / elder_cage / **elder_ray**） |
+
+### 12. 测试与 CI
+
+- **无头 GameTest（23 个，全部通过）**：nativeSkillCasting / nativeSkillZoneAndSupport / nativeLegacyImport / nativeIllusionLifecycle / nativeOrders / nativeManeuver / entityPersistence / combatTarget / nativeRegistry / nativePersistence / nativeSquadGoals / nativeEscortSeats / nativeConversion / nativeWaterVolume / nativeAirVolume / nativeBossPhases / nativeBossBar / nativeProjectileDefense / nativeElderRay / nativeChargeAndMount / nativeFangsAndArrow / nativeEquipment / nativeSquad。
+- **Node 静态/模拟测试（7 个）**：check_registry / check_scheduler / check_policy / check_policy_core / check_tactics / check_safety / check_native_registry_parity。
+- CI：GitHub Actions 覆盖静态 Node 检查 + NeoForge 构建 + GameTest（每个测试断言 `TLN_GAMETEST_PASS <name>` 标记）。
+
+### 13. 预估要实现（规划）
+
+- **P1 完整技能**：逐一对照 146 职业验收；补齐真实双持、特殊弹药、尖牙、幻象、破障、潜影贝附着、试炼预算（当前多为通用行为原型 / 区域控制原型 / 可选移动默认关闭）。
+- **Boss / 友方完整机制**：突变僵尸**尸群 / 复活协同**、**监守者完整技能状态**、**突变雪傀儡保护完整覆盖**（骨盾视觉与 elder_ray 已落地并有 GameTest）。
+- **军旗完善**：不占装备栏 / 无掉落 / 位置正确 / 重载不残留 / 跟随多形态的完整实机验证。
+- **Java 独立发行**：打包独立模组 JAR、依赖解析、客户端 / 专用服务器实机运行，与 KubeJS「唯一接管」。
+- **实机验收（对照发布门槛）**：完整启动、模组兼容（Enhanced AI / Improved Mobs）、职业装备逐阶段逐区域、小队生命周期、游戏经济、骨盾/箭矢、雪傀儡、旧存档升级、排除项核对。
+- **性能验收**：持续 100+ 敌怪、多人跨区块/维度下的基线 MSPT / TPS、内存与日志增长观测。
+
+> 当前进度为**静态检查 + 无头模拟测试通过（23/23 GameTest）**；**实机客户端 / 专用服务器验收仍待完成**。项目文档严格区分「静态检查 / 模拟测试 / 实机验收」，**不以 CI 通过等同实机可用**。
+
 ## 仓库结构
 
 ```text
