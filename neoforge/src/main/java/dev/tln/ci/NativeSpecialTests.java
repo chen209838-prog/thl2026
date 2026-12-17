@@ -275,4 +275,41 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(executionerMob,executionerTarget,"flank"),"executioner flanks");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeVindicatorRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeRangedRoles(GameTestHelper h){
+        // The skeleton family's ranged roles must break contact independently, not via one shared retreat.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:skeleton","retreat"),"skeleton sniper routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:skeleton","cover"),"skeleton suppressor routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:skeleton","flank"),"skeleton skirmisher routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:stray","flank"),"frost skirmisher routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:bogged","retreat"),"bogged sniper routed");
+        var delta=new Vec3(0,0,6);
+        var sniper=NativeDistinctActions.rangedApproach("minecraft:skeleton","retreat",delta,1);
+        var suppressor=NativeDistinctActions.rangedApproach("minecraft:skeleton","cover",delta,1);
+        var skirmisher=NativeDistinctActions.rangedApproach("minecraft:skeleton","flank",delta,1);
+        var frost=NativeDistinctActions.rangedApproach("minecraft:stray","retreat",delta,1);
+        var bogged=NativeDistinctActions.rangedApproach("minecraft:bogged","retreat",delta,1);
+        h.assertTrue(sniper!=null&&suppressor!=null&&skirmisher!=null&&frost!=null&&bogged!=null,"role approaches");
+        h.assertTrue(sniper.distanceToSqr(suppressor)>1&&suppressor.distanceToSqr(skirmisher)>1&&sniper.distanceToSqr(skirmisher)>1,"role geometries differ");
+        h.assertTrue(sniper.distanceToSqr(frost)>1&&frost.distanceToSqr(bogged)>1,"species ranging differs");
+        h.assertTrue(NativeDistinctActions.rangedApproach("minecraft:skeleton","retreat",Vec3.ZERO,1)==null,"no approach when coincident");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
+        var sniperMob=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,5));
+        var sniperTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(1,1,8));
+        sniperMob.setTarget(sniperTarget);
+        var boggedMob=h.spawnWithNoFreeWill(EntityType.BOGGED,new BlockPos(3,1,5));
+        var boggedTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,8));
+        boggedMob.setTarget(boggedTarget);
+        var skirmisherMob=h.spawnWithNoFreeWill(EntityType.STRAY,new BlockPos(6,1,5));
+        var skirmisherTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,8));
+        skirmisherMob.setTarget(skirmisherTarget);
+        // Each role issues its own relocation along a distinct MOVE primitive; the native bow's draw,
+        // arrow and damage stay authoritative. Same-tick execution, like the creeper and pillager tests,
+        // keeps the shared floor stable.
+        h.assertTrue(NativeDistinctActions.execute(sniperMob,sniperTarget,"retreat"),"sniper backpedals");
+        h.assertTrue(NativeDistinctActions.execute(boggedMob,boggedTarget,"retreat"),"bogged sniper backpedals");
+        h.assertTrue(NativeDistinctActions.execute(skirmisherMob,skirmisherTarget,"flank"),"skirmisher circles wide");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRangedRoles");
+    }
 }

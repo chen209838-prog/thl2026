@@ -32,6 +32,8 @@ public final class NativeDistinctActions {
     private static final Set<String> RAVAGER_PROFILES=Set.of("advance","breach","cover","repel","protect");
     private static final Set<String> PILLAGER_PROFILES=Set.of("retreat","cover","flank");
     private static final Set<String> VINDICATOR_PROFILES=Set.of("advance","flank","breach");
+    private static final Set<String> RANGED_SPECIES=Set.of("minecraft:skeleton","minecraft:stray","minecraft:bogged");
+    private static final Set<String> RANGED_PROFILES=Set.of("retreat","cover","flank");
     // Vanilla SwellGoal engages its fuse within 3 blocks; outside that the creeper keeps its distance.
     private static final double DETONATE_SQR=9.0;
     private NativeDistinctActions(){}
@@ -175,6 +177,29 @@ public final class NativeDistinctActions {
     static String vindicatorMove(String profile){
         return switch(profile){case "advance"->"advance";case "breach"->"breach";case "flank"->"flank";default->"";};
     }
+    // The skeleton family's ranged roles each break contact along their own line instead of one shared
+    // retreat: the sniper backpedals straight down its firing lane, the skeleton suppressor sidesteps
+    // into cover, the skirmisher circles wide onto the flank. Species bias keeps the frost kiter
+    // furthest out and the bogged closest in. Pure geometry; the native bow's draw, arrow and damage
+    // stay authoritative and no attribute is written by this module.
+    static Vec3 rangedApproach(String species,String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len;
+        double back=species.equals("minecraft:stray")?6:species.equals("minecraft:bogged")?2:4;
+        double wide=species.equals("minecraft:stray")?4:species.equals("minecraft:bogged")?2:3;
+        return switch(profile){
+            case "retreat"->new Vec3(-fx*back,0,-fz*back);
+            case "cover"->new Vec3(-fz*3*side,0,fx*3*side);
+            case "flank"->new Vec3(fx*2-fz*wide*side,0,fz*2+fx*wide*side);
+            default->null;
+        };
+    }
+    // Each role runs its own MOVE primitive, so the break-contact is a distinct goal request rather
+    // than a shared withdrawal.
+    static String rangedMove(String profile){
+        return switch(profile){case "retreat"->"retreat";case "cover"->"cover";case "flank"->"flank";default->"";};
+    }
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
     static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
@@ -219,6 +244,7 @@ public final class NativeDistinctActions {
             species.equals("minecraft:ravager")&&RAVAGER_PROFILES.contains(profile)||
             species.equals("minecraft:pillager")&&PILLAGER_PROFILES.contains(profile)||
             species.equals("minecraft:vindicator")&&VINDICATOR_PROFILES.contains(profile)||
+            RANGED_SPECIES.contains(species)&&RANGED_PROFILES.contains(profile)||
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
@@ -232,6 +258,7 @@ public final class NativeDistinctActions {
         if(mob instanceof MagmaCube)return mob.onGround()&&!mob.isInWater();
         if(mob instanceof Shulker)return distance<=100;
         if(mob instanceof Ravager r)return !profile.equals("repel")||r.getStunnedTick()==0&&r.getRoarTick()==0;
+        if(RANGED_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
         return true;
     }
     static boolean execute(Mob mob,LivingEntity target,String profile){
@@ -272,6 +299,13 @@ public final class NativeDistinctActions {
             var at=ravagerApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
             if(at==null)return false;
             return NativeTactics.requestRoute(r,target,ravagerMove(profile),r.position().add(at));
+        }
+        if(RANGED_SPECIES.contains(NativeBosses.id(mob))){
+            // The skeleton family's ranged roles each break contact along their own line through a
+            // distinct MOVE primitive; the native bow's draw, arrow and damage stay authoritative.
+            var at=rangedApproach(NativeBosses.id(mob),profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+            if(at==null)return false;
+            return NativeTactics.requestRoute(mob,target,rangedMove(profile),mob.position().add(at));
         }
         // Decoy particles only, no extra living entities, drops, or target replacement. Each species
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.

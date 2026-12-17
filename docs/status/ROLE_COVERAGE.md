@@ -24,19 +24,19 @@
 | minecraft:zombie_villager | 护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:zombie_villager | 攻坚 | `breach` | 原生/既有行为；不新增破障 |
 | minecraft:skeleton | 队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:skeleton | 狙击 | `retreat` | 通用技能原型；非完整职业技能 |
-| minecraft:skeleton | 压制 | `cover` | 通用技能原型；非完整职业技能 |
-| minecraft:skeleton | 游击 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:skeleton | 狙击 | `retreat` | 独立撤离：沿射击线直退 4 格；原生弓矢/伤害权威，未实机 |
+| minecraft:skeleton | 压制 | `cover` | 独立掩护：侧移 3 格入掩体；原生弓矢/伤害权威，未实机 |
+| minecraft:skeleton | 游击 | `flank` | 独立游击：迂回侧翼（前 2 侧 3）；原生弓矢/伤害权威，未实机 |
 | minecraft:skeleton | 战术 | `mark` | 通用技能原型；非完整职业技能 |
 | minecraft:stray | 寒霜队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:stray | 寒霜狙击 | `retreat` | 通用技能原型；非完整职业技能 |
+| minecraft:stray | 寒霜狙击 | `retreat` | 独立撤离：沿射击线直退 6 格（远距风筝）；原生弓矢/伤害权威，未实机 |
 | minecraft:stray | 寒霜压制 | `frost_zone` | 临时粒子区域控制原型，非完整专属效果 |
-| minecraft:stray | 寒霜游击 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:stray | 寒霜游击 | `flank` | 独立游击：宽幅迂回侧翼（前 2 侧 4）；原生弓矢/伤害权威，未实机 |
 | minecraft:stray | 寒霜战术 | `frost_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:bogged | 腐毒队长 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:bogged | 腐毒狙击 | `retreat` | 通用技能原型；非完整职业技能 |
+| minecraft:bogged | 腐毒狙击 | `retreat` | 独立撤离：沿射击线直退 2 格（贴身压制）；原生弓矢/伤害权威，未实机 |
 | minecraft:bogged | 腐毒压制 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
-| minecraft:bogged | 腐毒游击 | `flank` | 通用技能原型；非完整职业技能 |
+| minecraft:bogged | 腐毒游击 | `flank` | 独立游击：紧密迂回侧翼（前 2 侧 2）；原生弓矢/伤害权威，未实机 |
 | minecraft:bogged | 腐毒战术 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:creeper | 冲锋 | `native_charge` | 独立冲锋：`advance` 几何贴身直冲，不改原生引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 攻城 | `native_siege` | 独立攻城：`breach` 5 格突进并在接近前抑制引信；原生爆炸权威，未实机 |
