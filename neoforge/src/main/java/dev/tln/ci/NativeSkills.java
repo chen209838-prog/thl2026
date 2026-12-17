@@ -356,7 +356,7 @@ public final class NativeSkills {
     boolean beginBoss(Mob source,LivingEntity target,String profile,int tick){
         if(!NativeBosses.enabled()||!NativeBosses.recognized(id(source))||casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||
             source.level().getGameTime()<source.getPersistentData().getLong(NativeBosses.NEXT)||!eligible(source,target,profile))return false;
-        source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+300);
+        source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+NativeBosses.bossCooldown(id(source)));
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+30,true));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);return true;
     }

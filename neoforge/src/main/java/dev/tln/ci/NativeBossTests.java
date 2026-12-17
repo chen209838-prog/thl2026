@@ -95,6 +95,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.offer(NativeBosses.MUTANT_SKELETON,"mark").reach()!=NativeBosses.offer(NativeBosses.MUTANT_SKELETON,"frost_zone").reach(),"the bonelord's mark and frost offer over their own reaches");
         h.assertTrue(NativeBosses.offer(NativeBosses.MUTANT_ZOMBIE,"mutant_grab").reach()==NativeBossActions.range("mutant_grab"),"an unlisted skill keeps its authored reach");
         h.assertTrue(NativeBosses.offer("minecraft:zombie","repel").reach()==64,"a species without its own offer keeps the baseline repel reach");
+        // Every boss used to re-arm its next skill on one identical 300-tick cooldown, so the tyrant,
+        // the bonelord, the watcher and the elder all cycled their kits in lockstep. Each now re-arms on
+        // its own window; the elder keeps the baseline. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.bossCooldown(NativeBosses.WARDEN)>NativeBosses.bossCooldown(NativeBosses.ELDER),"the watcher winds up longer than the baseline");
+        h.assertTrue(NativeBosses.bossCooldown(NativeBosses.MUTANT_SKELETON)<NativeBosses.bossCooldown(NativeBosses.ELDER),"the bonelord cycles its kit faster than the baseline");
+        h.assertTrue(NativeBosses.bossCooldown(NativeBosses.MUTANT_ZOMBIE)!=NativeBosses.bossCooldown(NativeBosses.WARDEN),"the re-arm window is per boss");
+        h.assertTrue(NativeBosses.bossCooldown("minecraft:zombie")==300&&NativeBosses.bossCooldown(NativeBosses.ELDER)==300,"a species without its own cooldown keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

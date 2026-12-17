@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Fifty-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -238,6 +238,11 @@ species, now a pure `musterGlow(species)` mapping gives each species its own rev
 ravager holds longest at 900t, the hoglin/zoglin/guardian 800t, the nether ranks 700t, the ranged
 skeleton family 650t, the crawlers fade soonest at 500t, with the zombie/baseline 600t for any
 unknown species), read by `attempt` while the same native timed effect is applied
-(`nativeSquad`). Remaining
+(`nativeSquad`); and the boss re-arm window is independent — every recognised boss used to re-arm
+its next skill on one identical 300-tick cooldown, so the tyrant, the bonelord, the watcher and the
+elder all cycled their kits in lockstep, now a pure `bossCooldown(species)` mapping gives each its
+own window (the boneshard skeleton fastest at 260t, the tyrant 280t, the watcher longest at 320t,
+the elder and any unrecognised boss keeping the 300 baseline), read by `beginBoss` (`nativeBossPhases`).
+Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

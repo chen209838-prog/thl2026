@@ -124,6 +124,20 @@ public final class NativeBosses {
             default->new Offer(NativeBossActions.range(profile));
         };
     }
+    // Every boss used to re-arm its next skill on one identical 300-tick cooldown, so the tyrant, the
+    // bonelord, the watcher and the elder all cycled their kits in lockstep and no boss' casting rhythm
+    // differed. Each now re-arms on its own window: the boneshard skeleton cycles fastest, the tyrant
+    // sustains its pressure next, the watcher winds up longest, and the elder keeps the 300 baseline for
+    // itself and any unrecognised boss. Pure mapping so a test can assert the bosses differ; only the
+    // same NEXT key written before the same cast is queued and no damage or attribute is written.
+    static int bossCooldown(String species){
+        return switch(species){
+            case MUTANT_SKELETON->260;   // the boneshard skeleton cycles its kit fastest
+            case MUTANT_ZOMBIE->280;     // the tyrant keeps the pressure up
+            case WARDEN->320;            // the watcher winds up the longest
+            default->300;                // the elder and any unrecognised boss keep the baseline
+        };
+    }
     static List<String> options(String id,int phase,double d,boolean elder,boolean shield){
         if(phase<2||!Double.isFinite(d)||d<0||d>256)return List.of();
         List<String> choices=new ArrayList<>();

@@ -151,7 +151,8 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - 白骨君王：phase≥3 且 d≤144 → `mark`；phase≥4 且 d≤100 → `frost_zone`；phase≥3 且无骨盾 → `bone_shield`；phase≥4 且 d≤100 → `boss_illusion`；恒有 `rally`。
 - 深渊守望者：phase≥2 且 d≤169 → `warden_darkness`；phase≥2 且 d≤225 → `warden_sniff`（最远嗅探）；phase≥3 且 d≤64 → `warden_roar`（近身咆哮）；phase≥3 且 d≤81 → `warden_dig`；phase≥4 且 d≤100 → `repel`；恒无 `rally`。
 - 深海君主（需 `tln.ci.elderUtility`）：phase≥2 且 d≤196 → `elder_pressure`（最宽压力场）；phase≥2 且 d≤144 → `elder_ray`；phase≥3 且 d≤100 → `elder_reverse`；phase≥4 且 d≤196 → `boss_illusion`；phase≥4 且 d≤49 → `elder_cage`（近身禁锢）；恒有 `rally`。
-- 轮换：按列表顺序取下一个；每 tick 最多开始 2 个；Boss 技能冷却 300t、施法延迟 30t。
+- 轮换：按列表顺序取下一个；每 tick 最多开始 2 个；Boss 技能冷却**按 Boss**（`bossCooldown(species)`）、施法延迟 30t。
+- **Boss 技能冷却（`bossCooldown(species)`）**：原先四个 Boss 共用同一 300t 冷却、技能循环完全同步，现每 Boss 持有自己的再充能窗口——白骨君王最快 260t、尸骸暴君 280t、深渊守望者最久 320t，深海君主与未知 Boss 保留 300t 基准。
 - **Boss 集结（`rally`）**：`NativeTactics.order(species,rally)` 为三只带 `rally` 的 Boss 各自给半径/时长——尸骸暴君 24 格 / 72t（扫荡尸群、短促）、白骨君王 18 格 / 120t（召唤物最久）、深海君主 28 格 / 96t（最宽）；原先三者都回退到基础舰长集结（16 格 / 80t）因而完全一致，现各自独立；仅写原生订单键。
 
 **Boss 技能效果（`NativeBossActions`）**：
@@ -180,7 +181,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **距离表**：boss_illusion 144 · bone_shield 256 · 区域 100 · 支援 64 · pull 16 · shield 100 · weakness/repel/protect 64 · shock 36 · advance/dust_advance/breach 100 · retreat 64 · flank/decoy/ambush_flank/hunter_flank 144 · cover/rally/mark/chain_signal 256。
 
-**施法系统参数**：最大同时施法 64 · 每 tick 最多开始 8 · 普通技能冷却**按物种**（`cooldown(species)`，160–260t，基准 200t）/延迟 20t · Boss 冷却 300t/延迟 30t · 开始 ENCHANT / 完成 POOF 粒子 12 个 · 最大守卫 64。
+**施法系统参数**：最大同时施法 64 · 每 tick 最多开始 8 · 普通技能冷却**按物种**（`cooldown(species)`，160–260t，基准 200t）/延迟 20t · Boss 冷却**按 Boss**（`bossCooldown(species)`，260–320t，基准 300t）/延迟 30t · 开始 ENCHANT / 完成 POOF 粒子 12 个 · 最大守卫 64。
 - **技能冷却（`cooldown(species)`）**：原先所有职业共用同一 200t 冷却、施法节奏完全同步，现每物种持有自己的再充能窗口——快速侧翼最先就绪（恼鬼 165、蜘蛛/洞穴蜘蛛 170、旋风人 175、猪灵/末影人 180），重装头目最久（劫掠兽 260、恶魂 245、唤魔者 240、潜影贝 235），基础亡灵保留 200 基准。
 
 **阵营（`faction`）**：overworld_hostile（僵尸系/骷髅系/蜘蛛系/苦力怕 + 突变僵尸/骷髅）· raid（掠夺者/卫道士/唤魔者/恼鬼/劫掠兽 + 参与袭击女巫）· piglin（猪灵/蛮兵）· nether_undead（凋灵骷髅/烈焰人）· temple（守卫者/远古守卫者）· 其他=实体 ID。
