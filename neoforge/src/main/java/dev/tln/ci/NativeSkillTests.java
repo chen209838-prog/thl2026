@@ -84,14 +84,27 @@ public final class NativeSkillTests {
         // 30 ticks regardless of the caster, even though the roles are named differently per species.
         // Each species now carries its own window while the effect holder stays the profile's own native
         // effect. Pure mapping, so the assertions need no world and no entities.
-        h.assertTrue(NativeSkills.zonePulse("minecraft:spider","poison_zone").ticks()!=NativeSkills.zonePulse("minecraft:cave_spider","poison_zone").ticks(),"the two spider venoms pulse for their own window");
-        h.assertTrue(NativeSkills.zonePulse("minecraft:enderman","void_zone").ticks()!=NativeSkills.zonePulse("minecraft:shulker","void_zone").ticks(),"the void roles pulse for their own window");
-        h.assertTrue(NativeSkills.zonePulse("minecraft:enderman","void_zone").ticks()!=NativeSkills.zonePulse("minecraft:breeze","void_zone").ticks(),"the breeze's void pulse differs too");
-        var blaze=NativeSkills.zonePulse("minecraft:blaze","fire_zone");
-        h.assertTrue(blaze.effect()==null&&blaze.ticks()>NativeSkills.zonePulse("minecraft:magma_cube","fire_zone").ticks(),"the fire zone keeps fire ticks and the blaze burns longest");
-        h.assertTrue(NativeSkills.zonePulse("minecraft:spider","web_zone").effect()==MobEffects.DIG_SLOWDOWN,"the web zone still snags mining arms");
-        h.assertTrue(NativeSkills.zonePulse("minecraft:zombie","poison_zone").ticks()==NativeSkills.zonePulse("minecraft:unknown","poison_zone").ticks(),"an unknown caster keeps the base window");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:spider","","poison_zone").ticks()!=NativeSkills.zonePulse("minecraft:cave_spider","","poison_zone").ticks(),"the two spider venoms pulse for their own window");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:enderman","","void_zone").ticks()!=NativeSkills.zonePulse("minecraft:shulker","","void_zone").ticks(),"the void roles pulse for their own window");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:enderman","","void_zone").ticks()!=NativeSkills.zonePulse("minecraft:breeze","","void_zone").ticks(),"the breeze's void pulse differs too");
+        var blaze=NativeSkills.zonePulse("minecraft:blaze","","fire_zone");
+        h.assertTrue(blaze.effect()==null&&blaze.ticks()>NativeSkills.zonePulse("minecraft:magma_cube","","fire_zone").ticks(),"the fire zone keeps fire ticks and the blaze burns longest");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:spider","","web_zone").effect()==MobEffects.DIG_SLOWDOWN,"the web zone still snags mining arms");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:zombie","","poison_zone").ticks()==NativeSkills.zonePulse("minecraft:unknown","","poison_zone").ticks(),"an unknown caster keeps the base window");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZoneRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeZoneTwinRoles(GameTestHelper h){
+        // The stray frost and the bogged venom each field two roles on one zone profile — a suppress
+        // twin and a ranged_control twin — which used to pulse for the identical species window. The
+        // pulse is now also keyed on the role, so each twin chills/venoms for its own window while the
+        // effect holder stays the profile's own native effect. Pure mapping, so the assertions need no
+        // world and no entities.
+        h.assertTrue(NativeSkills.zonePulse("minecraft:stray","suppress","frost_zone").ticks()!=NativeSkills.zonePulse("minecraft:stray","tactical","frost_zone").ticks(),"the two stray frost roles chill for their own window");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:bogged","suppress","poison_zone").ticks()!=NativeSkills.zonePulse("minecraft:bogged","tactical","poison_zone").ticks(),"the two bogged venom roles pulse for their own window");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:stray","suppress","frost_zone").effect()==MobEffects.MOVEMENT_SLOWDOWN,"the frost twin keeps its slow holder");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:bogged","tactical","poison_zone").effect()==MobEffects.POISON,"the venom twin keeps its poison holder");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZoneTwinRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeControlRoles(GameTestHelper h){

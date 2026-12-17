@@ -30,14 +30,14 @@
 | minecraft:skeleton | 战术 | `mark` | 独立号令：聚焦标记（12 格 / 100t，中线）——原生订单键承载，不写伤害，未实机 |
 | minecraft:stray | 寒霜队长 | `rally` | 独立号令：舰长专属集结（20 格 / 74t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:stray | 寒霜狙击 | `retreat` | 独立撤离：沿射击线直退 6 格（远距风筝）；原生弓矢/伤害权威，未实机 |
-| minecraft:stray | 寒霜压制 | `frost_zone` | 独立区域：`frost_zone` 映射原生缓慢，原生定时效果承载，未实机 |
+| minecraft:stray | 寒霜压制 | `frost_zone` | 独立区域：`frost_zone` 映射原生缓慢（本角色脉冲 30t），原生定时效果承载，未实机 |
 | minecraft:stray | 寒霜游击 | `flank` | 独立游击：宽幅迂回侧翼（前 2 侧 4）；原生弓矢/伤害权威，未实机 |
-| minecraft:stray | 寒霜战术 | `frost_zone` | 独立区域：`frost_zone` 映射原生缓慢，原生定时效果承载，未实机 |
+| minecraft:stray | 寒霜战术 | `frost_zone` | 独立区域：`frost_zone` 映射原生缓慢（本角色脉冲 44t），原生定时效果承载，未实机 |
 | minecraft:bogged | 腐毒队长 | `rally` | 独立号令：舰长专属集结（13 格 / 86t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:bogged | 腐毒狙击 | `retreat` | 独立撤离：沿射击线直退 2 格（贴身压制）；原生弓矢/伤害权威，未实机 |
-| minecraft:bogged | 腐毒压制 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒（本物种脉冲 30t），原生定时效果承载，未实机 |
+| minecraft:bogged | 腐毒压制 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒（本角色脉冲 36t），原生定时效果承载，未实机 |
 | minecraft:bogged | 腐毒游击 | `flank` | 独立游击：紧密迂回侧翼（前 2 侧 2）；原生弓矢/伤害权威，未实机 |
-| minecraft:bogged | 腐毒战术 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒（本物种脉冲 30t），原生定时效果承载，未实机 |
+| minecraft:bogged | 腐毒战术 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒（本角色脉冲 24t），原生定时效果承载，未实机 |
 | minecraft:creeper | 冲锋 | `native_charge` | 独立冲锋：`advance` 几何贴身直冲，不改原生引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 攻城 | `native_siege` | 独立攻城：`breach` 5 格突进并在接近前抑制引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 伏击 | `native_ambush` | 独立伏击：`flank` 绕后侧翼并延迟引信；原生爆炸权威，未实机 |

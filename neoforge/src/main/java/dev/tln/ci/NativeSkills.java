@@ -29,13 +29,17 @@ public final class NativeSkills {
     private static final Set<String> ZONES=Set.of("poison_zone","mist_zone","sand_zone","fire_zone","web_zone","frost_zone","void_zone");
     private static final Set<String> SUPPORT=Set.of("medic","support","ward");
     private record Cast(Mob source,LivingEntity target,String profile,int due,boolean boss){}
-    private record Zone(Mob source,LivingEntity target,String profile,Vec3 center,int expires){}
+    private record Zone(Mob source,LivingEntity target,String profile,String role,Vec3 center,int expires){}
     private final Map<UUID,Cast> casts=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
     private final Map<UUID,Mob> guards=new LinkedHashMap<>();
     final NativeIllusions illusions=new NativeIllusions();
     private int startTick=Integer.MIN_VALUE, starts;
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
+    // The role id is persisted on the mob's own state, so a species that fields two roles on one
+    // profile (e.g. stray/bogged suppress vs tactical) can be told apart without threading the id
+    // through the cast path.
+    static String roleOf(LivingEntity e){return MobState.read(e.getPersistentData()).map(MobState::role).orElse("");}
     public static boolean supports(String profile){return range(profile)>=0;}
     static double range(String profile){
         if(profile.equals("boss_illusion"))return 144;
@@ -102,16 +106,18 @@ public final class NativeSkills {
     // The four species-shared lingering zones (poison/web/void/fire) used to pulse for one identical 30
     // ticks no matter who cast them, even though their role names differ by species (the enderman's 虚空
     // vs the shulker's 封锁 vs the breeze's 震荡). Each species now carries its own pulse window while
-    // the effect holder stays the profile's own native effect. Pure mapping so a test can assert the
-    // species differ; only the same timed MobEffectInstance (or fire ticks) is applied and no damage is
-    // written.
+    // the effect holder stays the profile's own native effect. The stray and bogged field two roles on
+    // one zone profile — a suppress twin and a ranged_control twin — so the window is also keyed on the
+    // role for those species. Pure mapping so a test can assert they differ; only the same timed
+    // MobEffectInstance (or fire ticks) is applied and no damage is written.
     record ZonePulse(Holder<MobEffect> effect,int ticks){}
-    static ZonePulse zonePulse(String species,String profile){
+    static ZonePulse zonePulse(String species,String role,String profile){
         int ticks=switch(profile){
-            case "poison_zone"->switch(species){case "minecraft:spider"->36;case "minecraft:cave_spider"->24;default->30;};
+            case "poison_zone"->switch(species){case "minecraft:spider"->36;case "minecraft:cave_spider"->24;case "minecraft:bogged"->switch(role){case "suppress"->36;case "tactical"->24;default->30;};default->30;};
             case "web_zone"->switch(species){case "minecraft:spider"->30;case "minecraft:cave_spider"->22;case "minecraft:evoker"->40;default->30;};
             case "void_zone"->switch(species){case "minecraft:enderman"->34;case "minecraft:shulker"->44;case "minecraft:breeze"->26;default->30;};
             case "fire_zone"->switch(species){case "minecraft:blaze"->36;case "minecraft:ghast"->44;case "minecraft:magma_cube"->24;default->30;};
+            case "frost_zone"->switch(species){case "minecraft:stray"->switch(role){case "suppress"->30;case "tactical"->44;default->30;};default->30;};
             default->30;
         };
         return new ZonePulse(zoneEffect(profile),ticks);
@@ -340,7 +346,7 @@ public final class NativeSkills {
                 var enemy=NativeBrainTactics.target(ally);
                 if(enemy!=null&&enemy.position().distanceToSqr(z.center())<=9&&NativeSkills.enemy(ally,enemy))targets.add(enemy);
             }
-            var pulse=zonePulse(id(z.source()),z.profile());
+            var pulse=zonePulse(id(z.source()),z.role(),z.profile());
             for(var target:targets){
                 if(target.position().distanceToSqr(z.center())>9||!enemy(z.source(),target)||controlled(target)||NativeIllusions.illusion(target))continue;
                 if(pulse.effect()==null){
@@ -355,7 +361,7 @@ public final class NativeSkills {
         var m=c.source();var t=c.target();String profile=c.profile();
         particles(m,m.position().add(0,m.getBbHeight()*.65,0),false);
         if(ZONES.contains(profile)){
-            if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,t.position(),tick+80));
+            if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,roleOf(m),t.position(),tick+80));
             return;
         }
         if(profile.equals("boss_illusion")){illusions.create(m,t);return;}
