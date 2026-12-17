@@ -303,6 +303,21 @@ public final class NativeSkills {
             default->null;
         };
     }
+    // The three support roles also looked for their ally over one identical 8-block net, so the
+    // medic's dash to the wounded, the witch's flask and the guardian mage's ward were
+    // interchangeable in reach and none of the professions searched its own area. Each now reads its
+    // own support reach: the ward blankets the widest net, the flask keeps the baseline and the medic
+    // dashes only to the ally right by it. Pure mapping so a test can assert the three differ; the
+    // same ally filter, line-of-sight and `supportTarget` gate still apply and no heal or effect is
+    // written here.
+    record Aid(double radius){}
+    static Aid aid(String profile){
+        return switch(profile){
+            case "ward"->new Aid(10);     // the guardian mage wards the widest net
+            case "medic"->new Aid(6);     // the medic dashes only to a nearby ally
+            default->new Aid(8);          // the flask and any other role keep the baseline
+        };
+    }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
@@ -331,7 +346,8 @@ public final class NativeSkills {
     private LivingEntity select(Mob mob,String profile){
         if(!SUPPORT.contains(profile))return NativeBrainTactics.target(mob);
         var level=(ServerLevel)mob.level();
-        return level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(8),x->mob.distanceToSqr(x)<=64&&supportTarget(mob,x,profile)).stream()
+        double reach=aid(profile).radius();
+        return level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(reach),x->mob.distanceToSqr(x)<=reach*reach&&supportTarget(mob,x,profile)).stream()
             .min(Comparator.comparingDouble(x->profile.equals("medic")?x.getHealth()/x.getMaxHealth():mob.distanceToSqr(x))).orElse(null);
     }
     public void consider(Mob mob,RoleRegistry registry,int tick){

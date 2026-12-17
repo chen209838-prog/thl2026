@@ -178,6 +178,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **区域场地（`zoneField(profile)`）**：原先所有区域职业共用同一战场足迹（3 格半径 / 80t 存在时间），现按 profile 各自读取 `ZoneField(radius,lifetime)`——`fire_zone` 铺得最宽（4.0）但熄灭最快（60t）、`void_zone` 更宽更久（3.5/100t）、`web_zone` 稍紧却缠得最久（2.5/120t）、`poison_zone` 收得最紧（2.5/90t）；`frost_zone`/`sand_zone`/`mist_zone` 与未知 profile 保留 3.0/80t 基准。脉冲窗口（`zonePulse`）与效果 holder 不变。
 
 **支援**：`medic`(治疗 2，目标 <75% 血) · `support`(火焰抗性 100t) · `ward`(吸收 100t)。
+- **支援搜索范围（`aid(profile)`）**：三个支援职业原先都在同一 8 格搜索网上寻找盟友、三者搜索范围完全相同；现经单一纯映射按职业读取专属支援半径——守护法师护盾铺得最宽 10、医疗兵只够到贴身 6，支援瓶与其他职业保留 8 基准；`NativeSkills.select` 读取该半径，同一盟友过滤/视线/`supportTarget` 关闸不变，不写回血/效果/伤害/属性。
 
 **控制/防御**：`weakness`(虚弱 40t) · `pull`(缓慢 40t + 拉近 0.35) · `repel` / `protect`(缓慢 + 推开 0.45) · `shock`(同 repel) · `shield`(举副手盾 20t) · `bone_shield`(升骨盾) · `boss_illusion` / `decoy`(幻象)。
 

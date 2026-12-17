@@ -187,6 +187,11 @@ public final class NativeSkillTests {
         h.assertTrue(ward.effect()==MobEffects.ABSORPTION&&ward.amplifier()>support.amplifier(),"the guardian mage's ward grants a stronger absorption");
         h.assertTrue(ward.ticks()>support.ticks(),"the ward outlasts the support flask");
         h.assertTrue(NativeSkills.support("pull")==null,"a shove is not a support");
+        // The three support roles also searched for their ally over one identical 8-block net. Each now
+        // reads its own support reach. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeSkills.aid("ward").radius()>NativeSkills.aid("medic").radius(),"the ward blankets a wider net than the medic dashes");
+        h.assertTrue(NativeSkills.aid("ward").radius()!=NativeSkills.aid("medic").radius(),"the support reach is per role");
+        h.assertTrue(NativeSkills.aid("support").radius()==8&&NativeSkills.aid("pull").radius()==8,"the flask and a non-support keep the baseline reach");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSupportRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

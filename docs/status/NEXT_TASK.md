@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixty-seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Sixty-eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -280,7 +280,12 @@ and the `mutant_horde` used to mark every re-ordered minion with one identical i
 `ENCHANT` burst, now a pure `muster(profile)` mapping gives each its own mark (the broad horde
 flares brighter at 8, the close guard call fainter at 4, a non-muster skill keeping the 6 baseline),
 read by both `NativeBossActions` and `NativeMutantCompat.horde`, writing only the same native
-particle type (`nativeBossPhases`).
+particle type (`nativeBossPhases`); and the three support professions search their own area — the
+medic, the witch's support flask and the guardian mage's ward used to look for their ally over one
+identical 8-block net, now a pure `aid(profile)` reach mapping reads its own radius (the ward
+blankets widest at 10, the medic dashes only beside it at 6, the flask and any other role keeping
+the 8 baseline), read by `NativeSkills.select`, writing no heal, effect, damage or attribute
+(`nativeSupportRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
