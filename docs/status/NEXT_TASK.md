@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Twenty-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Twenty-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -86,6 +86,10 @@ keep their own signatures, dispatched through one `shoveFor` read, native slow a
 tactical, the pillager's demolition and the shulker's tracker used to pin one identical focus order
 (12 blocks / 100t), now a per-species `mark` order (mid lane / widest brief / tightest longest) while
 `rally` keeps its per-species captain mapping and an unknown species keeps the base mark, writing
-only the native order keys (`nativeMarkRoles`).
+only the native order keys (`nativeMarkRoles`); and the four species-shared lingering zones
+(poison/web/void/fire) are independent — they used to pulse for one identical 30 ticks regardless of
+caster, now a per-species `zonePulse` window with the effect holder unchanged (spider vs cave_spider
+venom; spider/cave_spider/evoker web; enderman/shulker/breeze void; blaze/ghast/magma_cube fire),
+writing only the timed effect or fire ticks (`nativeZoneRoles`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

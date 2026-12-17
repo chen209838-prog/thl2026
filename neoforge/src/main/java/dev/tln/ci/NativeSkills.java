@@ -99,6 +99,23 @@ public final class NativeSkills {
             default->null;
         };
     }
+    // The four species-shared lingering zones (poison/web/void/fire) used to pulse for one identical 30
+    // ticks no matter who cast them, even though their role names differ by species (the enderman's 虚空
+    // vs the shulker's 封锁 vs the breeze's 震荡). Each species now carries its own pulse window while
+    // the effect holder stays the profile's own native effect. Pure mapping so a test can assert the
+    // species differ; only the same timed MobEffectInstance (or fire ticks) is applied and no damage is
+    // written.
+    record ZonePulse(Holder<MobEffect> effect,int ticks){}
+    static ZonePulse zonePulse(String species,String profile){
+        int ticks=switch(profile){
+            case "poison_zone"->switch(species){case "minecraft:spider"->36;case "minecraft:cave_spider"->24;default->30;};
+            case "web_zone"->switch(species){case "minecraft:spider"->30;case "minecraft:cave_spider"->22;case "minecraft:evoker"->40;default->30;};
+            case "void_zone"->switch(species){case "minecraft:enderman"->34;case "minecraft:shulker"->44;case "minecraft:breeze"->26;default->30;};
+            case "fire_zone"->switch(species){case "minecraft:blaze"->36;case "minecraft:ghast"->44;case "minecraft:magma_cube"->24;default->30;};
+            default->30;
+        };
+        return new ZonePulse(zoneEffect(profile),ticks);
+    }
     // The four shove roles used to share one identical push. Each now carries its own native control:
     // pull drags the target toward the caster, repel is the baseline push, protect pins the enemy with
     // the longest slow as the guard braces, and shock is a brief heavy stagger. Effects and knockback
@@ -323,13 +340,13 @@ public final class NativeSkills {
                 var enemy=NativeBrainTactics.target(ally);
                 if(enemy!=null&&enemy.position().distanceToSqr(z.center())<=9&&NativeSkills.enemy(ally,enemy))targets.add(enemy);
             }
+            var pulse=zonePulse(id(z.source()),z.profile());
             for(var target:targets){
                 if(target.position().distanceToSqr(z.center())>9||!enemy(z.source(),target)||controlled(target)||NativeIllusions.illusion(target))continue;
-                if(z.profile().equals("fire_zone")){
-                    if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(30);protectControl(target);}
+                if(pulse.effect()==null){
+                    if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(pulse.ticks());protectControl(target);}
                 }else{
-                    var fx=zoneEffect(z.profile());
-                    if(fx!=null)effect(z.source(),target,fx,30);
+                    effect(z.source(),target,pulse.effect(),pulse.ticks());
                 }
             }
         }
