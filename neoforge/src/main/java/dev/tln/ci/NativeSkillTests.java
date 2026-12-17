@@ -78,4 +78,18 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.zoneEffect("fire_zone")==null,"fire zone uses fire ticks, not a holder");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZonePrototypes");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeControlRoles(GameTestHelper h){
+        // pull/repel/protect/shock used to share one identical shove. Each now carries its own native
+        // control signature. Pure mapping, so the assertions need no world and no entities.
+        var pull=NativeSkills.shove("pull");
+        var repel=NativeSkills.shove("repel");
+        var protect=NativeSkills.shove("protect");
+        var shock=NativeSkills.shove("shock");
+        h.assertTrue(pull!=null&&repel!=null&&protect!=null&&shock!=null,"control signatures");
+        h.assertTrue(!pull.equals(repel)&&!repel.equals(protect)&&!protect.equals(shock)&&!pull.equals(shock),"pairwise distinct");
+        h.assertTrue(pull.toward()&&!repel.toward()&&!protect.toward()&&!shock.toward(),"only pull drags the target in");
+        h.assertTrue(NativeSkills.shove("weakness")==null,"weakness is not a shove");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeControlRoles");
+    }
 }

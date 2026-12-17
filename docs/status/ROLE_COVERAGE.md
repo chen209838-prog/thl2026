@@ -5,7 +5,7 @@
 |---|---|---|---|
 | minecraft:zombie | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zombie | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
-| minecraft:zombie | 牵制 | `pull` | 通用技能原型；非完整职业技能 |
+| minecraft:zombie | 牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zombie | 护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:zombie | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:husk | 沙漠队长 | `rally` | 通用技能原型；非完整职业技能 |
@@ -15,12 +15,12 @@
 | minecraft:husk | 沙漠攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:drowned | 深海队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:drowned | 深海突击 | `water_advance` | 独立水上突进：突进最远（前向×2），走原生游泳控制，未实机 |
-| minecraft:drowned | 深海牵制 | `pull` | 通用技能原型；非完整职业技能 |
+| minecraft:drowned | 深海牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:drowned | 深海护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:drowned | 深海攻坚 | `water_cover` | 独立水上掩体：紧凑侧移（基础侧移），走原生游泳控制，未实机 |
 | minecraft:zombie_villager | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zombie_villager | 突击 | `advance` | 独立直冲：`advance` 直冲入近战距离（`fx*3`）；原生近战/伤害权威，未实机 |
-| minecraft:zombie_villager | 牵制 | `pull` | 通用技能原型；非完整职业技能 |
+| minecraft:zombie_villager | 牵制 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zombie_villager | 护卫 | `shield` | 已有盾牌格挡原型 |
 | minecraft:zombie_villager | 攻坚 | `breach` | 独立突进：`breach` 最长突进线（`fx*5`）；原生近战/伤害权威，未实机 |
 | minecraft:skeleton | 队长 | `rally` | 通用技能原型；非完整职业技能 |
@@ -41,7 +41,7 @@
 | minecraft:creeper | 冲锋 | `native_charge` | 独立冲锋：`advance` 几何贴身直冲，不改原生引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 攻城 | `native_siege` | 独立攻城：`breach` 5 格突进并在接近前抑制引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 伏击 | `native_ambush` | 独立伏击：`flank` 绕后侧翼并延迟引信；原生爆炸权威，未实机 |
-| minecraft:creeper | 震荡 | `shock` | 爆炸地形保护与控制原型 |
+| minecraft:creeper | 震荡 | `shock` | 独立控制：`shock` 短促重击——原生缓慢 20t + 远离击退 0.85（最强）；另有爆炸地形保护，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:creeper | 连锁 | `chain_signal` | 协同信号原型，非自动连锁引爆 |
 | minecraft:creeper | 充能 | `charge_power` | 原生充能状态原型 |
 | minecraft:spider | 首领 | `rally` | 通用技能原型；非完整职业技能 |
@@ -62,8 +62,8 @@
 | minecraft:enderman | 追猎 | `teleport_flank` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:enderman | 虚空 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
 | minecraft:enderman | 幻影 | `decoy` | 独立幻影：侧翼闪现分身（2 个上限、80t）；末影人瞬移权威，未实机 |
-| minecraft:enderman | 守卫 | `protect` | 通用技能原型；非完整职业技能 |
-| minecraft:enderman | 放逐 | `repel` | 通用技能原型；非完整职业技能 |
+| minecraft:enderman | 守卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:enderman | 放逐 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:pillager | 指挥官 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:pillager | 神射手 | `retreat` | 独立撤离：`retreat` 沿射击线直退并握持原生弩装填；原生箭矢/伤害权威，未实机 |
 | minecraft:pillager | 火力手 | `cover` | 独立掩体：`cover` 侧移入掩体，装填节奏交原生；原生箭矢/伤害权威，未实机 |
@@ -75,12 +75,12 @@
 | minecraft:vindicator | 工程兵 | `breach` | 独立破阵：`breach` 冲刺至目标的超长接近线；不新增破障，未实机 |
 | minecraft:vindicator | 禁卫兵 | `shield` | 已有盾牌格挡原型 |
 | minecraft:evoker | 召唤师 | `rally` | 通用技能原型；非完整职业技能 |
-| minecraft:evoker | 地术师 | `fang_zone` | 尖牙阵列未实现 |
+| minecraft:evoker | 地术师 | `fang_zone` | 原型：受检尖牙线（≤3，区域/地面校验，复用原生 `EvokerFangs`），非完整尖牙环，未实机 |
 | minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |
 | minecraft:evoker | 封印师 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
 | minecraft:evoker | 守护法师 | `ward` | 支援效果原型，非完整药水/法术 |
 | minecraft:vex | 刺杀 | `air_flank` | 独立空中侧翼：中距侧翼（前向×2、侧移×1.5），走原生飞行控制，未实机 |
-| minecraft:vex | 护卫 | `protect` | 通用技能原型；非完整职业技能 |
+| minecraft:vex | 护卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:vex | 干扰 | `weakness` | 通用技能原型；非完整职业技能 |
 | minecraft:vex | 诱饵 | `decoy` | 独立诱饵：上空散布分身（60t）、空中撤离；恼鬼权威，未实机 |
 | minecraft:vex | 集群 | `air_cover` | 独立空中掩体：中距侧移（侧移×1.5），走原生飞行控制，未实机 |
@@ -101,14 +101,14 @@
 | minecraft:piglin_brute | 处决者 | `flank` | 独立侧翼：按蛮兵触及距离侧翼包抄（前 2 侧 5）；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 凋零队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:wither_skeleton | 死亡骑士 | `shield` | 已有盾牌格挡原型 |
-| minecraft:wither_skeleton | 死亡枪兵 | `pull` | 通用技能原型；非完整职业技能 |
+| minecraft:wither_skeleton | 死亡枪兵 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:wither_skeleton | 灵魂剑士 | `flank` | 独立侧翼：更长更宽的斜切接近线（前 3 侧 4），与通用 `flank` 区分；原生近战权威，未实机 |
 | minecraft:wither_skeleton | 诅咒剑士 | `weakness` | 通用技能原型；非完整职业技能 |
 | minecraft:blaze | 烈焰统领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:blaze | 烈焰炮手 | `air_retreat` | 独立空中后撤：陡直后撤（前向×1.5），走原生飞行控制，未实机 |
 | minecraft:blaze | 弹幕使者 | `air_cover` | 独立空中掩体：最紧侧移（侧移×0.5），走原生飞行控制，未实机 |
 | minecraft:blaze | 焚烧使者 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder，未实机 |
-| minecraft:blaze | 炎盾守卫 | `protect` | 通用技能原型；非完整职业技能 |
+| minecraft:blaze | 炎盾守卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:ghast | 轰炸 | `air_cover` | 独立空中掩体：最宽侧移（侧移×2.5），走原生飞行控制，未实机 |
 | minecraft:ghast | 狙击 | `air_retreat` | 独立空中后撤：最远后撤（前向×2），走原生飞行控制，未实机 |
 | minecraft:ghast | 游荡 | `air_flank` | 独立空中侧翼：最宽侧翼（前向×2、侧移×2.5），走原生飞行控制，未实机 |
@@ -117,17 +117,17 @@
 | minecraft:hoglin | 首领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:hoglin | 冲撞 | `advance` | 独立直冲：按疣猪兽触及距离直冲（reach 6.5）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:hoglin | 狂暴 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
-| minecraft:hoglin | 护幼 | `protect` | 通用技能原型；非完整职业技能 |
+| minecraft:hoglin | 护幼 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:hoglin | 伏击 | `flank` | 独立侧翼：按疣猪兽触及距离侧翼包抄（前 2 侧 6.5）；原生近战权威，未实机 |
 | minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
-| minecraft:magma_cube | 围堵 | `repel` | 通用技能原型；非完整职业技能 |
+| minecraft:magma_cube | 围堵 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:magma_cube | 灼烧 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder，未实机 |
-| minecraft:magma_cube | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
+| minecraft:magma_cube | 震荡 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zoglin | 亡兽首领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zoglin | 破阵 | `advance` | 独立直冲：按僵尸疣猪兽触及距离直冲（reach 8，最远）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:zoglin | 狂乱 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
-| minecraft:zoglin | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
+| minecraft:zoglin | 震荡 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zoglin | 猎杀 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |
 | minecraft:zombified_piglin | 亡灵队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:zombified_piglin | 复仇者 | `flank` | 独立侧翼：`flank` 宽幅侧翼包抄（前 1 侧 4）；原生近战/伤害权威，未实机 |
@@ -137,15 +137,15 @@
 | minecraft:guardian | 队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:guardian | 狙击 | `water_retreat` | 独立水中后撤：后撤最远（前向×2），走原生游泳控制，未实机 |
 | minecraft:guardian | 压制 | `water_cover` | 独立水中掩体：最深侧移（侧移×2），走原生游泳控制，未实机 |
-| minecraft:guardian | 棘刺 | `protect` | 通用技能原型；非完整职业技能 |
+| minecraft:guardian | 棘刺 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:guardian | 巡猎 | `water_flank` | 独立水中侧翼：最宽侧翼（前向×2、侧移×2），走原生游泳控制，未实机 |
 | minecraft:shulker | 虚空队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 追踪者 | `mark` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 封锁者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
-| minecraft:shulker | 守城者 | `protect` | 通用技能原型；非完整职业技能 |
+| minecraft:shulker | 守城者 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:shulker | 幻位者 | `native_anchor` | 独立锚点：主动选取猎物两翼候选面，复用原生附着探测与瞬移事件；潜影贝权威，未实机 |
 | minecraft:breeze | 风暴队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 疾风突袭者 | `advance` | 独立直冲：按旋风人触及距离短促疾风（reach 2）；走 `WALK_TARGET` 记忆，原生权威，未实机 |
-| minecraft:breeze | 气流控制者 | `repel` | 通用技能原型；非完整职业技能 |
-| minecraft:breeze | 逆风守卫 | `protect` | 通用技能原型；非完整职业技能 |
+| minecraft:breeze | 气流控制者 | `repel` | 独立控制：`repel` 基准推离——原生缓慢 30t + 远离击退 0.45，仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:breeze | 逆风守卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:breeze | 震荡使者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |

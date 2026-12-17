@@ -99,6 +99,20 @@ public final class NativeSkills {
             default->null;
         };
     }
+    // The four shove roles used to share one identical push. Each now carries its own native control:
+    // pull drags the target toward the caster, repel is the baseline push, protect pins the enemy with
+    // the longest slow as the guard braces, and shock is a brief heavy stagger. Effects and knockback
+    // only — the module never writes damage. Pure mapping so a test can assert the four are distinct.
+    record Shove(int effectTicks,double knock,boolean toward){}
+    static Shove shove(String profile){
+        return switch(profile){
+            case "pull"->new Shove(40,.35,true);
+            case "repel"->new Shove(30,.45,false);
+            case "protect"->new Shove(60,.30,false);
+            case "shock"->new Shove(20,.85,false);
+            default->null;
+        };
+    }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
@@ -235,10 +249,10 @@ public final class NativeSkills {
             case "ward"->t.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,100,0),m);
             case "weakness"->effect(m,t,MobEffects.WEAKNESS,40);
             case "pull","repel","protect","shock"->{
-                boolean pull=profile.equals("pull");
-                if(effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,pull?40:30)&&!t.isPassenger()){
+                var shove=shove(profile);
+                if(shove!=null&&effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,shove.effectTicks())&&!t.isPassenger()){
                     double dx=t.getX()-m.getX(),dz=t.getZ()-m.getZ();
-                    if(dx*dx+dz*dz>.01)t.knockback(pull?.35:.45,pull?dx:-dx,pull?dz:-dz);
+                    if(dx*dx+dz*dz>.01)t.knockback(shove.knock(),shove.toward()?dx:-dx,shove.toward()?dz:-dz);
                 }
             }
             case "shield"->{
