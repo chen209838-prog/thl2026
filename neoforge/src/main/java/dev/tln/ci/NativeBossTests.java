@@ -85,6 +85,16 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantArrows.arc(0).drift()>0&&NativeMutantArrows.arc(1).drift()==0&&NativeMutantArrows.arc(2).drift()==0,"only the default weave drifts sideways");
         h.assertTrue(NativeMutantArrows.arc(1).to()<NativeMutantArrows.arc(2).from(),"the homing bolt commits before the seeker's window opens");
         h.assertTrue(NativeMutantArrows.arc(2).from()!=NativeMutantArrows.arc(0).from()&&NativeMutantArrows.arc(2).to()!=NativeMutantArrows.arc(0).to(),"the seeker and the weave fly their own windows");
+        // The boss offer gate used raw inline literals for four skills — repel (64), mark (144),
+        // frost_zone (100) and boss_illusion (144) — while every other skill already offered over its
+        // authored reach, so the two illusionists both offered boss_illusion over one identical 144 and
+        // the two shockers both offered repel over one identical 64. Each now offers over its own reach.
+        // Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.offer(NativeBosses.ELDER,"boss_illusion").reach()>NativeBosses.offer(NativeBosses.MUTANT_SKELETON,"boss_illusion").reach(),"the elder floods a wider hall with doubles than the boneshard skeleton");
+        h.assertTrue(NativeBosses.offer(NativeBosses.WARDEN,"repel").reach()>NativeBosses.offer(NativeBosses.MUTANT_ZOMBIE,"repel").reach(),"the watcher offers its scatter wider than the tyrant");
+        h.assertTrue(NativeBosses.offer(NativeBosses.MUTANT_SKELETON,"mark").reach()!=NativeBosses.offer(NativeBosses.MUTANT_SKELETON,"frost_zone").reach(),"the bonelord's mark and frost offer over their own reaches");
+        h.assertTrue(NativeBosses.offer(NativeBosses.MUTANT_ZOMBIE,"mutant_grab").reach()==NativeBossActions.range("mutant_grab"),"an unlisted skill keeps its authored reach");
+        h.assertTrue(NativeBosses.offer("minecraft:zombie","repel").reach()==64,"a species without its own offer keeps the baseline repel reach");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

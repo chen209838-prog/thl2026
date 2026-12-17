@@ -99,39 +99,64 @@ public final class NativeBosses {
         int current=Math.max(Math.max(Math.clamp(n.getInt(PHASE),1,4),Math.clamp(n.getInt("tln_ci1_phase"),1,4)),phase(id(mob),progress(mob.getHealth(),mob.getMaxHealth())));
         n.putInt(PHASE,current);return current;
     }
+    // The boss offer gate used raw inline literals for four of its skills — repel (64), mark (144),
+    // frost_zone (100) and boss_illusion (144) — while every other skill already offered over its own
+    // authored reach. So the two illusionists (the 白骨君王's skeleton and the 深海君主) both offered
+    // boss_illusion over one identical 144, and the two shockers (the 尸骸暴君 and the 深渊守望者) both
+    // offered repel over one identical 64. Each now offers over its own reach. Pure mapping so a test
+    // can assert the bosses differ; the offer only chooses which skill the boss attempts and no damage
+    // or attribute is written.
+    record Offer(double reach){}
+    static Offer offer(String species,String profile){
+        return switch(profile){
+            case "repel"->switch(species){
+                case WARDEN->new Offer(100);        // the watcher scatters its prey across a wider ring
+                case MUTANT_ZOMBIE->new Offer(49);
+                default->new Offer(64);
+            };
+            case "boss_illusion"->switch(species){
+                case ELDER->new Offer(196);          // the elder floods the whole hall with doubles
+                case MUTANT_SKELETON->new Offer(100);
+                default->new Offer(144);
+            };
+            case "mark"->new Offer(144);
+            case "frost_zone"->new Offer(100);
+            default->new Offer(NativeBossActions.range(profile));
+        };
+    }
     static List<String> options(String id,int phase,double d,boolean elder,boolean shield){
         if(phase<2||!Double.isFinite(d)||d<0||d>256)return List.of();
         List<String> choices=new ArrayList<>();
         switch(id){
             case MUTANT_ZOMBIE->{
-                if(phase>=2&&d<=NativeBossActions.range("mutant_grab"))choices.add("mutant_grab");
-                if(phase>=3&&d<=NativeBossActions.range("mutant_guard_call"))choices.add("mutant_guard_call");
-                if(phase>=3&&d<=NativeBossActions.range("mutant_horde"))choices.add("mutant_horde");
-                if(phase>=4&&d<=NativeBossActions.range("mutant_consume"))choices.add("mutant_consume");
-                if(phase>=4&&d<=64)choices.add("repel");
+                if(phase>=2&&d<=offer(id,"mutant_grab").reach())choices.add("mutant_grab");
+                if(phase>=3&&d<=offer(id,"mutant_guard_call").reach())choices.add("mutant_guard_call");
+                if(phase>=3&&d<=offer(id,"mutant_horde").reach())choices.add("mutant_horde");
+                if(phase>=4&&d<=offer(id,"mutant_consume").reach())choices.add("mutant_consume");
+                if(phase>=4&&d<=offer(id,"repel").reach())choices.add("repel");
                 choices.add("rally");
             }
             case MUTANT_SKELETON->{
-                if(phase>=3&&d<=144)choices.add("mark");
-                if(phase>=4&&d<=100)choices.add("frost_zone");
+                if(phase>=3&&d<=offer(id,"mark").reach())choices.add("mark");
+                if(phase>=4&&d<=offer(id,"frost_zone").reach())choices.add("frost_zone");
                 if(phase>=3&&!shield)choices.add("bone_shield");
-                if(phase>=4&&d<=144)choices.add("boss_illusion");
+                if(phase>=4&&d<=offer(id,"boss_illusion").reach())choices.add("boss_illusion");
                 choices.add("rally");
             }
             case WARDEN->{
-                if(phase>=2&&d<=NativeBossActions.range("warden_darkness"))choices.add("warden_darkness");
-                if(phase>=2&&d<=NativeBossActions.range("warden_sniff"))choices.add("warden_sniff");
-                if(phase>=3&&d<=NativeBossActions.range("warden_roar"))choices.add("warden_roar");
-                if(phase>=3&&d<=NativeBossActions.range("warden_dig"))choices.add("warden_dig");
-                if(phase>=4&&d<=64)choices.add("repel");
+                if(phase>=2&&d<=offer(id,"warden_darkness").reach())choices.add("warden_darkness");
+                if(phase>=2&&d<=offer(id,"warden_sniff").reach())choices.add("warden_sniff");
+                if(phase>=3&&d<=offer(id,"warden_roar").reach())choices.add("warden_roar");
+                if(phase>=3&&d<=offer(id,"warden_dig").reach())choices.add("warden_dig");
+                if(phase>=4&&d<=offer(id,"repel").reach())choices.add("repel");
             }
             case ELDER->{
                 if(elder){
-                    if(phase>=2&&d<=NativeBossActions.range("elder_pressure"))choices.add("elder_pressure");
-                    if(phase>=2&&d<=NativeBossActions.range("elder_ray"))choices.add("elder_ray");
-                    if(phase>=3&&d<=NativeBossActions.range("elder_reverse"))choices.add("elder_reverse");
-                    if(phase>=4&&d<=144)choices.add("boss_illusion");
-                    if(phase>=4&&d<=NativeBossActions.range("elder_cage"))choices.add("elder_cage");
+                    if(phase>=2&&d<=offer(id,"elder_pressure").reach())choices.add("elder_pressure");
+                    if(phase>=2&&d<=offer(id,"elder_ray").reach())choices.add("elder_ray");
+                    if(phase>=3&&d<=offer(id,"elder_reverse").reach())choices.add("elder_reverse");
+                    if(phase>=4&&d<=offer(id,"boss_illusion").reach())choices.add("boss_illusion");
+                    if(phase>=4&&d<=offer(id,"elder_cage").reach())choices.add("elder_cage");
                     choices.add("rally");
                 }
             }
