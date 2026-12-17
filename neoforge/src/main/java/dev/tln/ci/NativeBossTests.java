@@ -144,6 +144,11 @@ public final class NativeBossTests {
         h.assertTrue(!NativeProjectileDefense.arrow("minecraft:trident")&&!NativeProjectileDefense.arrow("mod:bullet"),"excluded projectiles");
         h.assertTrue(NativeProjectileDefense.protectable("mutantmonsters:mutant_arrow")&&NativeProjectileDefense.protectable("minecraft:arrow"),"bodyguards intercept vanilla and mutant arrows");
         h.assertTrue(!NativeProjectileDefense.protectable("minecraft:snowball")&&!NativeProjectileDefense.protectable("minecraft:trident"),"snowballs and tridents never intercepted");
+        // The bodyguard's interception reach and cooldown used to be one inline 6-block / 80-tick shape
+        // for every protector; they are now a per-species authored signature. Pure mapping, no world.
+        h.assertTrue(NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).radius()==6.0&&NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).cooldown()==80,"the authored mutant bodyguard keeps its interception reach");
+        h.assertTrue(NativeProjectileDefense.intercept("minecraft:snow_golem").radius()<NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).radius()&&NativeProjectileDefense.intercept("minecraft:snow_golem").cooldown()<NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).cooldown(),"a plain snow golem guards a tighter net");
+        h.assertTrue(NativeProjectileDefense.intercept("minecraft:wither").radius()==NativeProjectileDefense.intercept("minecraft:snow_golem").radius()&&NativeProjectileDefense.intercept("minecraft:wither").cooldown()==NativeProjectileDefense.intercept("minecraft:snow_golem").cooldown(),"an unrecognised protector falls back to the baseline");
         var hostile=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,1));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
         var protector=h.spawnWithNoFreeWill(EntityType.SNOW_GOLEM,new BlockPos(3,1,3));

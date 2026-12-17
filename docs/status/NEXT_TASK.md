@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixty-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Sixty-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -252,7 +252,12 @@ the native timed effect and the existing order hold (`nativeBossPhases`); and th
 shield is independent — its layers and window used to be inline literals (exactly 3 for 160t) for the
 one species that raises it, now a pure `boneShield(species)` mapping gives the shielded boss its
 authored `BoneShield(layers,ticks)` (3/160) while a species that fields no shield reports none (0/0),
-read by `raise` (`nativeProjectileDefense`).
+read by `raise` (`nativeProjectileDefense`); and the bodyguard interception is independent — its
+reach and cooldown used to be inline literals (a fixed 6-block net on an 80-tick clock) for every
+protector, now a pure `intercept(species)` mapping gives each protector its own
+`Intercept(radius,cooldown)` (the authored mutant bodyguard 6.0/80, a plain snow golem a tighter
+4.0/60, an unrecognised protector keeping the 4.0/60 baseline), read by `withinIntercept` and the
+cooldown stamp (`nativeProjectileDefense`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

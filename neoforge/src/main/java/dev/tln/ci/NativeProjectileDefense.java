@@ -58,6 +58,26 @@ public final class NativeProjectileDefense {
     static boolean arrow(String id){return id.equals("minecraft:arrow")||id.equals("minecraft:spectral_arrow");}
     /** Projectiles a bodyguard may intercept: vanilla arrows plus mutant arrows. Never firearms. */
     static boolean protectable(String id){return arrow(id)||id.equals(NativeMutantCompat.ARROW);}
+    // The bodyguard interception once held one inline shape for every protector: a fixed 6-block reach
+    // and a flat 80-tick cooldown shared by any species that stepped in. Each protector species now
+    // carries its own interception signature — the authored mutant bodyguard holds the widest net and
+    // the longest recovery, while a plain snow golem guards a tighter ring — so the reach and cooldown
+    // are a species property rather than bare literals. Pure mapping so a test can assert the species
+    // differ; only the same native arrow cancellation and cooldown stamp are written and no damage or
+    // attribute is touched.
+    record Intercept(double radius,int cooldown){}
+    private static final double INTERCEPT_SEARCH=6.0;   // widest authored reach; narrower species are filtered per candidate
+    static Intercept intercept(String species){
+        return switch(species){
+            case SNOW->new Intercept(6.0,80);                        // the authored mutant bodyguard holds the widest net
+            case "minecraft:snow_golem"->new Intercept(4.0,60);      // a plain snow golem guards a tighter ring
+            default->new Intercept(4.0,60);                          // any unrecognised protector keeps the baseline
+        };
+    }
+    static boolean withinIntercept(Mob protector,LivingEntity victim){
+        var intercept=intercept(NativeBosses.id(protector));
+        return protector.distanceToSqr(victim)<=intercept.radius()*intercept.radius();
+    }
     static void impact(ProjectileImpactEvent event){impactChecked(event,m->NativeBosses.id(m).equals(SNOW));}
     // Test seam substitutes the missing mod's entity type only. All owner/target/range/cooldown checks remain active.
     static void impactChecked(ProjectileImpactEvent event,Predicate<Mob> protectorType){
@@ -80,13 +100,13 @@ public final class NativeProjectileDefense {
         }
         if(!protectable(projectileId)||!FRIENDLY.contains(NativeBosses.id(victim))||!(owner instanceof Mob hostile)||
             hostile.getTarget()!=victim||!NativeSkills.enemy(hostile,victim))return;
-        var protector=level.getEntitiesOfClass(Mob.class,victim.getBoundingBox().inflate(6),m->
-            protectorType.test(m)&&m.isAlive()&&m.distanceToSqr(victim)<=36&&m.getTarget()==hostile&&
+        var protector=level.getEntitiesOfClass(Mob.class,victim.getBoundingBox().inflate(INTERCEPT_SEARCH),m->
+            protectorType.test(m)&&m.isAlive()&&withinIntercept(m,victim)&&m.getTarget()==hostile&&
             level.getGameTime()>=m.getPersistentData().getLong(SNOW_NEXT)&&NativeSkills.enemy(m,hostile)&&m.getSensing().hasLineOfSight(victim))
             .stream().min(Comparator.comparingDouble(m->m.distanceToSqr(victim))).orElse(null);
         if(protector==null)return;
         event.setCanceled(true);projectile.discard();
-        protector.getPersistentData().putLong(SNOW_NEXT,level.getGameTime()+80);tell(protector,true);
+        protector.getPersistentData().putLong(SNOW_NEXT,level.getGameTime()+intercept(NativeBosses.id(protector)).cooldown());tell(protector,true);
     }
     private static void tell(LivingEntity entity,boolean snow){
         if(entity.level() instanceof ServerLevel level)level.sendParticles(snow?ParticleTypes.SNOWFLAKE:ParticleTypes.POOF,entity.getX(),entity.getY()+entity.getBbHeight()*.65,entity.getZ(),12,.5,.35,.5,.02);
