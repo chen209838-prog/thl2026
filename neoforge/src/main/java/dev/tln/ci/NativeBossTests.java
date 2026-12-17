@@ -102,6 +102,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.bossCooldown(NativeBosses.MUTANT_SKELETON)<NativeBosses.bossCooldown(NativeBosses.ELDER),"the bonelord cycles its kit faster than the baseline");
         h.assertTrue(NativeBosses.bossCooldown(NativeBosses.MUTANT_ZOMBIE)!=NativeBosses.bossCooldown(NativeBosses.WARDEN),"the re-arm window is per boss");
         h.assertTrue(NativeBosses.bossCooldown("minecraft:zombie")==300&&NativeBosses.bossCooldown(NativeBosses.ELDER)==300,"a species without its own cooldown keeps the baseline");
+        // The tyrant's revive synergy used to surge every surviving minion for one identical 100-tick
+        // speed window, so the husk, the plain zombie and the zombie villager rejoined the fight
+        // exactly the same way. Each minion species now surges on its own window. Pure mapping, so the
+        // assertions need no world.
+        h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:husk")>NativeMutantCompat.reviveSurge("minecraft:zombie"),"the husk shrugs off the downing longest");
+        h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:zombie_villager")<NativeMutantCompat.reviveSurge("minecraft:zombie"),"the zombie villager rallies briefly");
+        h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:husk")!=NativeMutantCompat.reviveSurge("minecraft:zombie_villager"),"the revive window is per minion species");
+        h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:skeleton")==100&&NativeMutantCompat.reviveSurge("minecraft:zombie")==100,"a minion without its own window keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

@@ -59,6 +59,20 @@ public final class NativeMutantCompat {
         return count;
     }
     static boolean noReward(Entity entity){return NativeIllusions.illusion(entity)||entity.getPersistentData().getBoolean(NO_REWARD);}
+    // The tyrant's revive synergy used to surge every surviving minion for one identical 100-tick
+    // speed window and re-point all of them for the same 100 ticks, so the husk, the plain zombie and
+    // the zombie villager all rejoined the fight exactly the same way. Each minion species now surges
+    // on its own window — the husk shrugs off the downing longest, the plain zombie holds the
+    // baseline, the zombie villager rallies briefly. Pure mapping so a test can assert the species
+    // differ; only the native timed MOVEMENT_SPEED effect and the same existing order keys are
+    // written and no attribute, damage or lives are ever touched.
+    static int reviveSurge(String species){
+        return switch(species){
+            case "minecraft:husk"->140;
+            case "minecraft:zombie_villager"->70;
+            default->100;   // the plain zombie and any unrecognised minion keep the baseline
+        };
+    }
     static void lifecycle(Mob boss){
         if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!(boss.level() instanceof ServerLevel level))return;
         // The upstream NBT contains Lives and VanishTime. Read-only; never write lives/death timers.
@@ -74,9 +88,10 @@ public final class NativeMutantCompat {
             // Revive synergy: surviving minions surge and rejoin the fight, driven by the boss target.
             var t=boss.getTarget();
             for(var minion:minions(boss,8)){
-                minion.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,100,0,false,false,false));
+                int surge=reviveSurge(NativeBosses.id(minion));
+                minion.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,surge,0,false,false,false));
                 if(t!=null&&NativeSkills.enemy(minion,t)){
-                    var mn=minion.getPersistentData();mn.putUUID(NativeTactics.ORDER_TARGET,t.getUUID());mn.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+100);
+                    var mn=minion.getPersistentData();mn.putUUID(NativeTactics.ORDER_TARGET,t.getUUID());mn.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+surge);
                 }
             }
         }
