@@ -1,5 +1,13 @@
 # Next task
 
-World-Boss complete mechanics finished. The mutant zombie gained a broader `mutant_horde` call (up to 8 idle-inclusive minions ordered onto the boss target, phase 3) and a revive synergy (surviving minions gain MOVEMENT_SPEED and re-issued orders when the boss revives). The warden gained its full skill states: `warden_sniff` (GLOWING reveal plus a SCULK_SOUL pulse, phase 2) and `warden_dig` (self INVISIBILITY/MOVEMENT_SPEED burrow, phase 3). Bodyguard interception now also covers mutant arrows through `NativeProjectileDefense.protectable`. Covered by the new `nativeWardenStates` GameTest and extended `nativeBossPhases`/`nativeProjectileDefense` assertions; all 24 headless GameTests pass.
+Implementation history lives in [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md); the authoritative
+acceptance checklist is [RELEASE_GATE.md](RELEASE_GATE.md). This file records only the next step.
 
-Next: proceed with the chosen follow-up directions in order — (C) engineering quality (split the `*Tests` classes into a dedicated subpackage, de-duplicate the status docs, strengthen CI), then (D) performance (trim Boss particle/casting overhead and record a 100+ hostile-entity baseline MSPT/TPS), then (B2) class-independent behaviour (advance the 146 professions from routing prototypes to independent skills). Re-run CI and verify on a real client/server before any version bump.
+Engineering quality (direction C) is done: GameTest structure shaping is shared through
+`NativeTestSupport`, the CI GameTest check is derived from the sources, and the status docs no
+longer restate each other's narratives.
+
+Next: (D) performance — trim Boss particle/casting overhead and record a 100+ hostile-entity
+baseline MSPT/TPS; then (B2) class-independent behaviour — advance the 146 professions from
+routing prototypes to independent skills. Re-run CI and verify on a real client/server before any
+version bump.

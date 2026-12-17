@@ -46,13 +46,8 @@ public final class NativeExecutionTests {
         var ledger=new CombatWorldData();
         var positions=List.of(h.absolutePos(new BlockPos(1,1,1)),h.absolutePos(new BlockPos(3,1,1)),h.absolutePos(new BlockPos(1,1,3)),h.absolutePos(new BlockPos(3,1,3)));
         // Explicit deterministic ground independent of the original structure palette and edges.
-        for(var pos:positions){
-            h.getLevel().setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(pos.above(),Blocks.AIR.defaultBlockState());
-            String failure=NativeSquads.groundFailure(h.getLevel(),pos);
-            h.assertTrue(failure.isEmpty(),"physical placement "+pos+": "+failure);
-        }
+        NativeTestSupport.platform(h,positions);
+        for(var pos:positions)h.assertTrue(NativeSquads.groundFailure(h.getLevel(),pos).isEmpty(),"physical placement "+pos);
         var blocked=positions.getFirst();
         h.getLevel().setBlockAndUpdate(blocked,Blocks.STONE.defaultBlockState());
         h.assertTrue(!NativeSquads.assembleChecked(captain,state,species,ledger,positions,p->true)&&ledger.memberCount()==0,"blocked cell rejected");

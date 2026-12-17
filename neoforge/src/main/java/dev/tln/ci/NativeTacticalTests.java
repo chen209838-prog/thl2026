@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -40,12 +39,7 @@ public final class NativeTacticalTests {
     public static void nativeManeuver(GameTestHelper h){
         var mob=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(0,1,2));
         var target=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(4,1,2));
-        for(int x=0;x<5;x++)for(int z=0;z<5;z++){
-            var pos=h.absolutePos(new BlockPos(x,1,z));
-            h.getLevel().setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(pos.above(),Blocks.AIR.defaultBlockState());
-        }
+        NativeTestSupport.floor(h,5,5);
         h.assertTrue(NativeTactics.vector("advance",new Vec3(4,0,0),1).x>0&&NativeTactics.vector("retreat",new Vec3(4,0,0),1).x<0,"opposite movement");
         h.assertTrue(NativeTactics.vector("flank",new Vec3(4,0,0),1).z>0,"flank vector");
         mob.setTarget(target);

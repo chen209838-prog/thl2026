@@ -10,7 +10,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
@@ -41,10 +40,7 @@ public final class NativeAuditTests {
     }
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeIllusionLifecycle(GameTestHelper h){
-        for(int x=0;x<5;x++)for(int z=0;z<5;z++){
-            var pos=h.absolutePos(new BlockPos(x,1,z));h.getLevel().setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());h.getLevel().setBlockAndUpdate(pos.above(),Blocks.AIR.defaultBlockState());
-        }
+        NativeTestSupport.floor(h,5,5);
         var source=h.spawnWithNoFreeWill(EntityType.EVOKER,new BlockPos(2,1,2));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(2,1,4));source.setTarget(victim);source.setYRot(0);
         var engine=new NativeIllusions();

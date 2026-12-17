@@ -6,7 +6,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -96,7 +95,7 @@ public final class NativeBossTests {
         h.assertTrue(!NativeBosses.options(NativeBosses.ELDER,2,25,false,false).contains("elder_ray"),"elder ray hidden by default");
         // Clear the interior so the tall elder guardian's eye ray is not clipped by template geometry,
         // then wait a tick for the entity section index, exactly like the special-skill mount test.
-        for(int x=0;x<5;x++)for(int z=0;z<5;z++)for(int y=1;y<=3;y++)h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(x,y,z)),Blocks.AIR.defaultBlockState());
+        NativeTestSupport.dig(h,5,5,3);
         var elder=h.spawnWithNoFreeWill(EntityType.ELDER_GUARDIAN,new BlockPos(1,1,1));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
         elder.setTarget(victim);
@@ -120,7 +119,7 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"dig offered from phase 3");
         // Clear the interior so the tall warden's line of sight is not clipped by template geometry,
         // then wait a tick, exactly like the elder ray and special-skill tests.
-        for(int x=0;x<5;x++)for(int z=0;z<5;z++)for(int y=1;y<=4;y++)h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(x,y,z)),Blocks.AIR.defaultBlockState());
+        NativeTestSupport.dig(h,5,5,4);
         var warden=h.spawnWithNoFreeWill(EntityType.WARDEN,new BlockPos(1,1,1));
         // The warden reads its target from brain ATTACK_TARGET memory rather than the mob target
         // field, so the prey is a mock player and the target is set through setAttackTarget.

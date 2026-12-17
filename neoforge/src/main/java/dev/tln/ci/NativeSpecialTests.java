@@ -7,7 +7,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
@@ -23,7 +22,7 @@ public final class NativeSpecialTests {
         h.assertTrue(!creeper.isPowered()&&NativeSpecialSkills.power(creeper)&&creeper.isPowered(),"native charge");
         h.assertTrue(!NativeSpecialSkills.power(creeper),"no duplicate charge");
         // Use interior, explicitly cleared ground and wait one tick for the entity section index.
-        for(int x=0;x<5;x++)for(int z=0;z<5;z++)for(int y=1;y<=2;y++)h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(x,y,z)),Blocks.AIR.defaultBlockState());
+        NativeTestSupport.dig(h,5,5,2);
         var spider=h.spawnWithNoFreeWill(EntityType.SPIDER,new BlockPos(1,1,3));
         var rider=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(2,1,3));
         var target=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,3));
@@ -46,12 +45,7 @@ public final class NativeSpecialTests {
     public static void nativeFangsAndArrow(GameTestHelper h){
         var evoker=h.spawnWithNoFreeWill(EntityType.EVOKER,new BlockPos(1,1,2));
         var target=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,2));
-        for(int x=0;x<5;x++)for(int z=0;z<5;z++){
-            var pos=h.absolutePos(new BlockPos(x,1,z));
-            h.getLevel().setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(pos.above(),Blocks.AIR.defaultBlockState());
-        }
+        NativeTestSupport.floor(h,5,5);
         evoker.setTarget(target);
         h.assertTrue(!NativeSpecialSkills.fangs(evoker,target,p->false),"region denied");
         h.assertTrue(NativeSpecialSkills.fangs(evoker,target,p->true),"native fangs spawned");

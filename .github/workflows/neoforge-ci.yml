@@ -75,30 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           gradle -p neoforge --no-daemon --stacktrace runGameTestServer 2>&1 | tee gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS entityPersistence' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS combatTarget' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeRegistry' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativePersistence' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeEquipment' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeSquad' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeSquadGoals' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeConversion' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeSkillCasting' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeSkillZoneAndSupport' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeOrders' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeManeuver' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeWaterVolume' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeAirVolume' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeBossPhases' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeBossBar' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeProjectileDefense' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeChargeAndMount' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeFangsAndArrow' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeLegacyImport' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeIllusionLifecycle' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeEscortSeats' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeElderRay' gametest-output.log
-          grep -F 'TLN_GAMETEST_PASS nativeWardenStates' gametest-output.log
+          bash tests/check_gametests.sh gametest-output.log
       - name: Upload compiled build probe
         uses: actions/upload-artifact@v4
         with:
