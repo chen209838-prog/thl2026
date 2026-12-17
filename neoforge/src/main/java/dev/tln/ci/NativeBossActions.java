@@ -69,6 +69,21 @@ public final class NativeBossActions {
             default->new Muster(6);
         };
     }
+    // The warden's two reveal skills both funnelled into one identical soul-particle call: the sniff's
+    // reveal pulse and the burrow's dig scatter each sent ParticleTypes.SCULK_SOUL with only anonymous
+    // inline literals to tell them apart, so the two states read as the same effect. Each skill now
+    // reads its own burst from one pure mapping — the sniff fans its reveal pulse wider, the burrow
+    // scatters tighter — while the particle type, height and offset are unchanged. Pure mapping so a
+    // test can assert the two differ; only the same native SCULK_SOUL particle is sent and no damage or
+    // attribute is written.
+    record SoulBurst(int motes){}
+    static SoulBurst soulBurst(String profile){
+        return switch(profile){
+            case "warden_sniff"->new SoulBurst(14);   // the reveal pulse fans widest
+            case "warden_dig"->new SoulBurst(10);     // the burrow scatter is tighter
+            default->new SoulBurst(12);               // any other state keeps the baseline
+        };
+    }
     // Every boss skill used to engage over one identical reach: the watcher's four skills and the
     // elder's four were all offered (NativeBosses.options) and executed at the same 100 — a 10-block
     // envelope — so their engagement envelopes were interchangeable even though the skills themselves
@@ -153,7 +168,7 @@ public final class NativeBossActions {
             case "warden_sniff"->{
                 // Sniffing state: the warden locates its prey, revealing the target with a soul pulse.
                 if(!NativeSkills.effect(source,target,MobEffects.GLOWING,duration(profile)))return false;
-                level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),12,.4,.4,.4,.02);
+                level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),soulBurst(profile).motes(),.4,.4,.4,.02);
                 return true;
             }
             case "warden_dig"->{
@@ -161,7 +176,7 @@ public final class NativeBossActions {
                 // Self-buffs only; no base attribute change and no terrain edit.
                 source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,duration(profile),0,false,false,false));
                 source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,duration(profile),0,false,false,false));
-                for(int i=0;i<10;i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+.2,source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,0,.05,0,.01);
+                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+.2,source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,0,.05,0,.01);
                 return true;
             }
             case "mutant_horde"->{

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -310,7 +310,12 @@ protector used to flash one identical 12-mote burst whatever stopped the arrow, 
 `feedback(species)` count gives each protector its own scatter (the snow bodyguard puffs widest on
 its interception at 14, the bone shield shatters brighter at 10 than the corpse sacrifice at 8,
 the 12-mote baseline for any other species), read by `tell` so the particle type, spread and every
-arrow-cancellation path stay unchanged, writing no damage (`nativeProjectileDefense`).
+arrow-cancellation path stay unchanged, writing no damage (`nativeProjectileDefense`); and the
+warden's two reveal skills are independent — the sniff and the burrow both funnelled into one
+identical SCULK_SOUL call told apart only by inline literals, now a pure `soulBurst(profile)` count
+gives each its own burst (the sniff fans widest at 14, the burrow scatters tighter at 10, the
+12-mote baseline for any other state), read by both skills so the particle type, emission point and
+every effect stay unchanged, writing no damage (`nativeWardenStates`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

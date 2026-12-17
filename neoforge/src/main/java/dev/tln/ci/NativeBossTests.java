@@ -212,6 +212,12 @@ public final class NativeBossTests {
     public static void nativeWardenStates(GameTestHelper h){
         // Full warden skill states add the sniffing (reveal) and digging (burrow) states.
         h.assertTrue(NativeBossActions.range("warden_sniff")>0&&NativeBossActions.range("warden_dig")>0&&NativeBossActions.range("warden_sniff")!=NativeBossActions.range("warden_dig"),"warden state ranges differ");
+        // The warden's two reveal skills both funnelled into one identical SCULK_SOUL call, differing
+        // only by anonymous inline literals, so the sniff and the burrow read alike. Each now reads its
+        // own burst. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.soulBurst("warden_sniff").motes()>NativeBossActions.soulBurst("warden_dig").motes(),"the sniff fans its reveal pulse wider than the burrow scatter");
+        h.assertTrue(NativeBossActions.soulBurst("warden_sniff").motes()>NativeBossActions.soulBurst("warden_roar").motes()&&NativeBossActions.soulBurst("warden_dig").motes()<NativeBossActions.soulBurst("warden_roar").motes(),"the warden soul bursts sit on either side of the baseline");
+        h.assertTrue(NativeBossActions.soulBurst("x").motes()==12,"an unlisted state keeps the baseline soul burst");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"sniff offered from phase 2");
         h.assertTrue(!NativeBosses.options(NativeBosses.WARDEN,1,25,false,false).contains("warden_sniff"),"sniff hidden at phase 1");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"dig offered from phase 3");
