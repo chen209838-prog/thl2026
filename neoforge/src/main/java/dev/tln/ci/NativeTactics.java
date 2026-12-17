@@ -73,6 +73,15 @@ public final class NativeTactics {
         if(!(mob.level() instanceof ServerLevel level))return false;
         return requestChecked(mob,target,profile,p->NativeSquads.withinRegion(level,p));
     }
+    // Role-specific geometry (creeper charge/siege/ambush) offers an explicit destination; the MOVE
+    // Goal still runs its own eligibility and collision checks, so no bypass of the movement contract.
+    static boolean requestRoute(Mob mob,LivingEntity target,String profile,Vec3 at){
+        if(!(mob.level() instanceof ServerLevel level)||at==null||!eligible(mob,target,profile))return false;
+        if(!level.noCollision(mob,mob.getBoundingBox().move(at.subtract(mob.position()))))return false;
+        var existing=mob.goalSelector.getAvailableGoals().stream().map(g->g.getGoal()).filter(g->g instanceof Maneuver).map(g->(Maneuver)g).findFirst();
+        Maneuver goal=existing.orElseGet(()->{var g=new Maneuver(mob);mob.goalSelector.addGoal(3,g);return g;});
+        return goal.offer(target,at,profile);
+    }
     static boolean requestChecked(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
         var at=destination(mob,target,profile,region);
         if(at==null)return false;

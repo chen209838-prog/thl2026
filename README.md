@@ -41,7 +41,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **技术形态**：独立 NeoForge Java 模组工程（`neoforge/`）；另一条并行路线为 KubeJS 脚本实现（`kubejs/`，alpha.6 历史版）。同一世界中两条路线的「原生战斗接管」不共存。
 - **分层类结构**（`dev.tln.ci` 平铺包）：入口引导 `CombatBootstrap`、职业注册 `RoleRegistry`、状态 `MobState`、区域策略 `RegionPolicy`、装备策略 `EquipmentPolicy` / `NativeEquipment`、小队目标 `SquadGoals`、小队账本 `CombatWorldData`、军旗 `NativeBanners`、技能 `NativeSkills` / `NativeSpecialSkills`、战术 `NativeTactics` / `NativeBrainTactics`、移动 `NativeMobility`、Boss `NativeBosses` / `NativeBossActions`、弹射物防御 `NativeProjectileDefense`、突变体兼容 `NativeMutantCompat` / `NativeMutantArrows`、幻象 `NativeIllusions`、事件挂钩 `NativeRoleHooks`、兼容迁移 `NativeLegacyImport` / `NativeConversion`。
 - **默认惰性**：需 JVM 属性 `-Dtln.ci.nativeLab=true` 才安装 hooks 启用实验实验室；若已安装 KubeJS 则原生 hooks 被屏蔽。
-- **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 25 个 GameTest）；本地 `runGameTestServer` **25/25 通过**。
+- **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 26 个 GameTest）；本地 `runGameTestServer` **26/26 通过**。
 
 ### 2. 数据驱动职业体系（29 物种 × 146 职业）
 
@@ -86,7 +86,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **Brain 协同（`NativeBrainTactics`）**：适用 piglin / piglin_brute / hoglin / zoglin / breeze；从 Brain 的 ATTACK_TARGET 读目标、写 WALK_TARGET 请求（不修改 anger）；无目标时按 `offset` 编队，距离 <9 不动，WALK_TARGET 过期 40t / 战术请求 20t。
 
-**物种专属动作（`NativeDistinctActions`）**：creeper（native_charge/siege/ambush，未点燃且距离≥9，range 100）· magma_cube（advance/flank，跳跃 hops，需在地面且不在水中）· enderman/evoker/vex 幻象（POOF 粒子 + 退避/传送）· shulker（native_anchor，距离≤100，收起窥视 + 原生传送）。
+**物种专属动作（`NativeDistinctActions`）**：creeper（native_charge/siege/ambush **三职业独立**：冲锋 `advance` 直冲、攻城 `breach` 5 格突进并在接近前抑制引信、伏击 `flank` 绕后侧翼并延迟引信；未点燃且距离≥9，range 100，**原生爆炸与 mobGriefing 仍为权威**）· magma_cube（advance/flank，跳跃 hops，需在地面且不在水中）· enderman/evoker/vex 幻象（POOF 粒子 + 退避/传送）· shulker（native_anchor，距离≤100，收起窥视 + 原生传送）。
 
 ### 4. 战术小队与军旗
 
@@ -211,7 +211,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 ### 12. 测试与 CI
 
-- **无头 GameTest（23 个，全部通过）**：nativeSkillCasting / nativeSkillZoneAndSupport / nativeLegacyImport / nativeIllusionLifecycle / nativeOrders / nativeManeuver / entityPersistence / combatTarget / nativeRegistry / nativePersistence / nativeSquadGoals / nativeEscortSeats / nativeConversion / nativeWaterVolume / nativeAirVolume / nativeBossPhases / nativeBossBar / nativeProjectileDefense / nativeElderRay / nativeChargeAndMount / nativeFangsAndArrow / nativeEquipment / nativeSquad。
+- **无头 GameTest（26 个，全部通过）**：nativeSkillCasting / nativeSkillZoneAndSupport / nativeLegacyImport / nativeIllusionLifecycle / nativeOrders / nativeManeuver / entityPersistence / combatTarget / nativeRegistry / nativePersistence / nativeSquadGoals / nativeEscortSeats / nativeConversion / nativeWaterVolume / nativeAirVolume / nativeBossPhases / nativeBossBar / nativeProjectileDefense / nativeElderRay / nativeWardenStates / nativeChargeAndMount / nativeFangsAndArrow / nativeCreeperRoles / nativeEquipment / nativeSquad / nativeHostileLoad。
 - **Node 静态/模拟测试（7 个）**：check_registry / check_scheduler / check_policy / check_policy_core / check_tactics / check_safety / check_native_registry_parity。
 - CI：GitHub Actions 覆盖静态 Node 检查 + NeoForge 构建 + GameTest（每个测试断言 `TLN_GAMETEST_PASS <name>` 标记）。
 
@@ -224,7 +224,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **实机验收（对照发布门槛）**：完整启动、模组兼容（Enhanced AI / Improved Mobs）、职业装备逐阶段逐区域、小队生命周期、游戏经济、骨盾/箭矢、雪傀儡、旧存档升级、排除项核对。
 - **性能验收**：持续 100+ 敌怪、多人跨区块/维度下的基线 MSPT / TPS、内存与日志增长观测。
 
-> 当前进度为**静态检查 + 无头模拟测试通过（25/25 GameTest）**；**实机客户端 / 专用服务器验收仍待完成**。项目文档严格区分「静态检查 / 模拟测试 / 实机验收」，**不以 CI 通过等同实机可用**。
+> 当前进度为**静态检查 + 无头模拟测试通过（26/26 GameTest）**；**实机客户端 / 专用服务器验收仍待完成**。项目文档严格区分「静态检查 / 模拟测试 / 实机验收」，**不以 CI 通过等同实机可用**。
 
 ## 仓库结构
 

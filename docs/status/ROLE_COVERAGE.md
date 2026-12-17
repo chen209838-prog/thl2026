@@ -38,9 +38,9 @@
 | minecraft:bogged | 腐毒压制 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:bogged | 腐毒游击 | `flank` | 通用技能原型；非完整职业技能 |
 | minecraft:bogged | 腐毒战术 | `poison_zone` | 临时粒子区域控制原型，非完整专属效果 |
-| minecraft:creeper | 冲锋 | `native_charge` | 既有冲锋 |
-| minecraft:creeper | 攻城 | `native_siege` | 原生爆炸；未实现攻城选择 |
-| minecraft:creeper | 伏击 | `native_ambush` | 未实现伏击专属 |
+| minecraft:creeper | 冲锋 | `native_charge` | 独立冲锋：`advance` 几何贴身直冲，不改原生引信；原生爆炸权威，未实机 |
+| minecraft:creeper | 攻城 | `native_siege` | 独立攻城：`breach` 5 格突进并在接近前抑制引信；原生爆炸权威，未实机 |
+| minecraft:creeper | 伏击 | `native_ambush` | 独立伏击：`flank` 绕后侧翼并延迟引信；原生爆炸权威，未实机 |
 | minecraft:creeper | 震荡 | `shock` | 爆炸地形保护与控制原型 |
 | minecraft:creeper | 连锁 | `chain_signal` | 协同信号原型，非自动连锁引爆 |
 | minecraft:creeper | 充能 | `charge_power` | 原生充能状态原型 |

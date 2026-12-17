@@ -61,4 +61,43 @@ public final class NativeSpecialTests {
         h.assertTrue(!NativeArrowEffects.hit(arrow,target,CombatBootstrap.ROLES),"arrow cooldown");
         arrow.discard();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeFangsAndArrow");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCreeperRoles(GameTestHelper h){
+        // Routing: the three creeper roles must be independent, not one shared movement primitive.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:creeper","native_charge"),"charge routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:creeper","native_siege"),"siege routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:creeper","native_ambush"),"ambush routed");
+        h.assertTrue(NativeDistinctActions.range("native_charge")==100&&NativeDistinctActions.range("native_siege")==100&&NativeDistinctActions.range("native_ambush")==100,"creeper skill range");
+        String charge=NativeDistinctActions.creeperMove("native_charge"),siege=NativeDistinctActions.creeperMove("native_siege"),ambush=NativeDistinctActions.creeperMove("native_ambush");
+        h.assertTrue(!charge.equals(siege)&&!siege.equals(ambush)&&!charge.equals(ambush),"distinct primitives: "+charge+"/"+siege+"/"+ambush);
+        h.assertTrue(!NativeDistinctActions.creeperHoldsFuse("native_charge")&&NativeDistinctActions.creeperHoldsFuse("native_siege")&&NativeDistinctActions.creeperHoldsFuse("native_ambush"),"fuse policy");
+        NativeTestSupport.floor(h,10,7);
+        // Geometry: the same creeper/target must yield three different approach destinations.
+        var scout=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(6,1,1));
+        var mark=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,5));
+        var chargeAt=NativeDistinctActions.creeperDestination(scout,mark,"native_charge");
+        var siegeAt=NativeDistinctActions.creeperDestination(scout,mark,"native_siege");
+        var ambushAt=NativeDistinctActions.creeperDestination(scout,mark,"native_ambush");
+        h.assertTrue(chargeAt!=null&&siegeAt!=null&&ambushAt!=null,"role destinations");
+        h.assertTrue(chargeAt.distanceToSqr(siegeAt)>1&&siegeAt.distanceToSqr(ambushAt)>1&&chargeAt.distanceToSqr(ambushAt)>1,"approach geometries differ");
+        scout.discard();mark.discard();
+        // Behaviour: charge leaves the native fuse untouched; siege and ambush actively hold it. Each
+        // fuse starts from an explicit 0 so the policy is verified, not inherited from spawn state.
+        var chargeMob=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(1,1,1));
+        var chargeTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(1,1,5));
+        chargeMob.setTarget(chargeTarget);chargeMob.setSwellDir(0);
+        h.assertTrue(NativeDistinctActions.execute(chargeMob,chargeTarget,"native_charge"),"charge executes");
+        h.assertTrue(chargeMob.getSwellDir()==0,"charge leaves the native fuse untouched");
+        var siegeMob=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(3,1,1));
+        var siegeTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,5));
+        siegeMob.setTarget(siegeTarget);siegeMob.setSwellDir(0);
+        h.assertTrue(NativeDistinctActions.execute(siegeMob,siegeTarget,"native_siege"),"siege executes");
+        h.assertTrue(siegeMob.getSwellDir()<0,"siege holds the fuse on approach");
+        var ambushMob=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(6,1,1));
+        var ambushTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,5));
+        ambushMob.setTarget(ambushTarget);ambushMob.setSwellDir(0);
+        h.assertTrue(NativeDistinctActions.execute(ambushMob,ambushTarget,"native_ambush"),"ambush executes");
+        h.assertTrue(ambushMob.getSwellDir()<0,"ambush holds the fuse on approach");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCreeperRoles");
+    }
 }

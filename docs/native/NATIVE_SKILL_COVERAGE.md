@@ -1,6 +1,6 @@
 # Native alpha.10 profile coverage
 
-146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, three creeper roles share two movement primitives, decoys are visual/retreat only, shulker anchor closes peek without custom relocation, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies but are still approach prototypes, decoys are visual/retreat only, shulker anchor closes peek without custom relocation, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -39,9 +39,9 @@
 | minecraft:bogged | suppress | poison_zone | Utility prototype |
 | minecraft:bogged | skirmish | flank | Land MOVE Goal prototype |
 | minecraft:bogged | tactical | poison_zone | Utility prototype |
-| minecraft:creeper | charge | native_charge | Species action prototype |
-| minecraft:creeper | siege | native_siege | Species action prototype |
-| minecraft:creeper | ambush | native_ambush | Species action prototype |
+| minecraft:creeper | charge | native_charge | Distinct charge prototype |
+| minecraft:creeper | siege | native_siege | Distinct siege prototype |
+| minecraft:creeper | ambush | native_ambush | Distinct ambush prototype |
 | minecraft:creeper | shock | shock | Utility prototype |
 | minecraft:creeper | chain | chain_signal | Scoped command prototype |
 | minecraft:creeper | charged | charge_power | Native special action prototype |
