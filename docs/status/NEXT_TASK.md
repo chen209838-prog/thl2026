@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirty-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Thirty-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -127,6 +127,10 @@ independent — the `advance`/`breach` lines used to be one constant reach each 
 with the zombie and zombie villager sharing both), now a pure `straightReach(species,profile)` mapping
 dispatched by the four melee approach functions (zombied piglin 3.5, zombie 3.0/5.0, husk 4.5,
 zombie villager 2.5/3.5, vindicator 2.0/4.0, ravager 4.0/5.5), native MOVE Goal only
-(`nativeInfantryRoles`). Remaining
+(`nativeInfantryRoles`); and the elder's water slows are independent — `elder_pressure` and
+`elder_cage` used to hold the prey for one identical 60-tick `MOVEMENT_SLOWDOWN`, now a pure
+`holdTicks(profile)` mapping (the open pressure field releases sooner at 40t, the cage pins far
+longer at 100t, the 60-tick baseline kept), native timed slow only, no block placed, no player
+teleport (`nativeBossPhases`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

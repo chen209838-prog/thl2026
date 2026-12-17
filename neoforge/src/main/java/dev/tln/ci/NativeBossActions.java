@@ -21,6 +21,14 @@ public final class NativeBossActions {
             default->0;
         };
     }
+    /** Hold time for the elder water slows: the cage pins prey far longer than the open pressure field. */
+    static int holdTicks(String profile){
+        return switch(profile){
+            case "elder_pressure"->40;
+            case "elder_cage"->100;
+            default->60;
+        };
+    }
     static double range(String profile){
         return switch(profile){
             case "warden_darkness","warden_roar","warden_sniff","warden_dig","elder_pressure","elder_reverse","elder_cage","elder_ray","mutant_guard_call","mutant_horde"->100;
@@ -57,13 +65,13 @@ public final class NativeBossActions {
             }
             case "mutant_consume"->{return NativeMutantCompat.sacrifice(source);}
             case "elder_cage"->{
-                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,60))return false;
+                if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,holdTicks(profile)))return false;
                 // Particle pressure cage, no block placement or player teleport.
                 for(int i=0;i<12;i++){double angle=i*Math.PI/6;level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*2,target.getY()+.7,target.getZ()+Math.sin(angle)*2,4,0,.4,0,0);}
                 return true;
             }
             case "elder_pressure"->{
-                return NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,60);
+                return NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,holdTicks(profile));
             }
             case "elder_ray"->{
                 // Elder-only mining-fatigue ray: a visible particle beam, no projectile entity or

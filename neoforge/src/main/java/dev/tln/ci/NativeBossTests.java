@@ -40,6 +40,10 @@ public final class NativeBossTests {
         // the tyrant drags it in. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeBossActions.grip("elder_reverse")>0&&NativeBossActions.grip("mutant_grab")<0,"the elder shoves downstream while the tyrant drags its prey in");
         h.assertTrue(NativeBossActions.grip("warden_roar")==0&&NativeBossActions.grip("mutant_horde")==0,"a non-gripping skill keeps the baseline");
+        // elder_cage and elder_pressure used to share one 60-tick slowdown. The cage now pins prey far
+        // longer than the open pressure field. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.holdTicks("elder_cage")>NativeBossActions.holdTicks("elder_pressure"),"the cage pins prey longer than the pressure field");
+        h.assertTrue(NativeBossActions.holdTicks("elder_pressure")<NativeBossActions.holdTicks("warden_darkness"),"the open pressure field releases sooner than the baseline hold");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)
