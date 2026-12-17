@@ -54,8 +54,8 @@
 | minecraft:cave_spider | 织网 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
 | minecraft:cave_spider | 剧毒 | `poison_zone` | 独立区域：`poison_zone` 映射原生中毒，原生定时效果承载，未实机 |
 | minecraft:cave_spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |
-| minecraft:witch | 医疗 | `medic` | 支援效果原型，非完整药水/法术 |
-| minecraft:witch | 炼金 | `support` | 支援效果原型，非完整药水/法术 |
+| minecraft:witch | 医疗 | `medic` | 独立支援：`medic` 回血（无定时效果），仅写原生回血，未实机 |
+| minecraft:witch | 炼金 | `support` | 独立支援：`support` 原生抗火（100t / 0 级），仅写原生定时状态效果，未实机 |
 | minecraft:witch | 诅咒 | `weakness` | 独立诅咒：`weakness` 长虚弱——原生虚弱 60t，仅写原生定时状态效果、不写伤害，未实机 |
 | minecraft:witch | 毒雾 | `mist_zone` | 独立区域：`mist_zone` 映射原生虚弱，原生定时效果承载，未实机 |
 | minecraft:witch | 唤灵 | `rally` | 独立号令：舰长专属集结（17 格 / 72t）——原生订单键承载，不写伤害，未实机 |
@@ -78,7 +78,7 @@
 | minecraft:evoker | 地术师 | `fang_zone` | 原型：受检尖牙线（≤3，区域/地面校验，复用原生 `EvokerFangs`），非完整尖牙环，未实机 |
 | minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |
 | minecraft:evoker | 封印师 | `web_zone` | 独立区域：`web_zone` 映射原生挖掘疲劳，原生定时效果承载，未实机 |
-| minecraft:evoker | 守护法师 | `ward` | 支援效果原型，非完整药水/法术 |
+| minecraft:evoker | 守护法师 | `ward` | 独立支援：`ward` 原生吸收，更强更久（120t / 1 级），仅写原生定时状态效果，未实机 |
 | minecraft:vex | 刺杀 | `air_flank` | 独立空中侧翼：中距侧翼（前向×2、侧移×1.5），走原生飞行控制，未实机 |
 | minecraft:vex | 护卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:vex | 干扰 | `weakness` | 独立诅咒：`weakness` 短干扰——原生虚弱 30t，仅写原生定时状态效果、不写伤害，未实机 |

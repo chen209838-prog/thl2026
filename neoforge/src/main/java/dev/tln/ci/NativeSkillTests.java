@@ -120,4 +120,21 @@ public final class NativeSkillTests {
         h.assertTrue(holds.size()==species.length,"every guard holds for its own window");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeGuardRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeSupportRoles(GameTestHelper h){
+        // The three support roles shared one flat recipe: the medic always healed 2 and both the witch's
+        // support flask and the guardian mage's ward ran for the identical 100 ticks. Each now carries
+        // its own signature. Pure mapping, so the assertions need no world and no entities.
+        var medic=NativeSkills.support("medic");
+        var support=NativeSkills.support("support");
+        var ward=NativeSkills.support("ward");
+        h.assertTrue(medic!=null&&support!=null&&ward!=null,"support signatures");
+        h.assertTrue(!medic.equals(support)&&!support.equals(ward)&&!medic.equals(ward),"pairwise distinct support");
+        h.assertTrue(medic.effect()==null&&medic.heal()>0,"the medic heals and applies no timed effect");
+        h.assertTrue(support.effect()==MobEffects.FIRE_RESISTANCE,"the witch's support flask grants fire resistance");
+        h.assertTrue(ward.effect()==MobEffects.ABSORPTION&&ward.amplifier()>support.amplifier(),"the guardian mage's ward grants a stronger absorption");
+        h.assertTrue(ward.ticks()>support.ticks(),"the ward outlasts the support flask");
+        h.assertTrue(NativeSkills.support("pull")==null,"a shove is not a support");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSupportRoles");
+    }
 }

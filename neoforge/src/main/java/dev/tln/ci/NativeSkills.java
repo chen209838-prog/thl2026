@@ -146,6 +146,21 @@ public final class NativeSkills {
             default->new Guard(20);
         };
     }
+    // The three support roles shared one flat recipe: the medic's brew always healed exactly 2 and both
+    // the witch's support flask and the guardian mage's ward ran for one identical 100 ticks at
+    // amplifier 0. Each now carries its own signature — the medic heals, the support flask grants fire
+    // resistance, and the ward grants a stronger, longer absorption. Pure mapping so a test can assert
+    // the three differ; only the native heal and timed MobEffectInstance are applied and no damage or
+    // attribute is written.
+    record Support(Holder<MobEffect> effect,int ticks,int amplifier,float heal){}
+    static Support support(String profile){
+        return switch(profile){
+            case "medic"->new Support(null,0,0,2);
+            case "support"->new Support(MobEffects.FIRE_RESISTANCE,100,0,0);
+            case "ward"->new Support(MobEffects.ABSORPTION,120,1,0);
+            default->null;
+        };
+    }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
@@ -277,9 +292,12 @@ public final class NativeSkills {
         if(NativeSpecialSkills.range(profile)>=0){NativeSpecialSkills.execute(m,t,profile);return;}
         switch(profile){
             case "bone_shield"->NativeProjectileDefense.raise(m);
-            case "medic"->t.heal(2);
-            case "support"->t.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,100,0),m);
-            case "ward"->t.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,100,0),m);
+            case "medic","support","ward"->{
+                var support=support(profile);
+                if(support==null)return;
+                if(support.heal()>0)t.heal(support.heal());
+                if(support.effect()!=null)t.addEffect(new MobEffectInstance(support.effect(),support.ticks(),support.amplifier(),false,true,true),m);
+            }
             case "weakness"->{
                 var curse=curse(id(m));
                 if(curse!=null)effect(m,t,curse.effect(),curse.ticks());
