@@ -73,13 +73,30 @@ public final class NativeBosses {
     /** Allocation-free variant for the hot entity tick: compares registry keys without a string. */
     static boolean recognized(LivingEntity m){return RECOGNIZED_KEYS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()));}
     static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableBossSkills");}
-    static int phase(float ratio){
+    // Every boss used to cross into its next phase at the same 75/50/25 percent health, so the tyrant,
+    // the bonelord, the watcher and the elder all escalated in lockstep and the four phase overlays
+    // were interchangeable. Each boss now sets its own boundaries: the 深海君主 escalates earliest
+    // (its pressure builds while still healthy), the 尸骸暴君 a touch early, the 白骨君王 latest (it
+    // holds its phase longest) and the 深渊守望者 keeps the 75/50/25 baseline. Pure mapping so a test
+    // can assert the bosses differ; the phase overlay is still monotonic and no base stat is touched.
+    record Thresholds(float second,float third,float fourth){}
+    static Thresholds threshold(String species){
+        return switch(species){
+            case ELDER->new Thresholds(.85f,.6f,.35f);
+            case MUTANT_ZOMBIE->new Thresholds(.8f,.55f,.3f);
+            case MUTANT_SKELETON->new Thresholds(.7f,.45f,.2f);
+            default->new Thresholds(.75f,.5f,.25f);
+        };
+    }
+    static int phase(float ratio){return phase("",ratio);}
+    static int phase(String species,float ratio){
         if(!Float.isFinite(ratio))return 1;
-        return ratio<=.25f?4:ratio<=.5f?3:ratio<=.75f?2:1;
+        var t=threshold(species);
+        return ratio<=t.fourth()?4:ratio<=t.third()?3:ratio<=t.second()?2:1;
     }
     static int updatePhase(Mob mob){
         var n=mob.getPersistentData();
-        int current=Math.max(Math.max(Math.clamp(n.getInt(PHASE),1,4),Math.clamp(n.getInt("tln_ci1_phase"),1,4)),phase(progress(mob.getHealth(),mob.getMaxHealth())));
+        int current=Math.max(Math.max(Math.clamp(n.getInt(PHASE),1,4),Math.clamp(n.getInt("tln_ci1_phase"),1,4)),phase(id(mob),progress(mob.getHealth(),mob.getMaxHealth())));
         n.putInt(PHASE,current);return current;
     }
     static List<String> options(String id,int phase,double d,boolean elder,boolean shield){

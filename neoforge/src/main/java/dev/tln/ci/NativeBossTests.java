@@ -26,6 +26,12 @@ public final class NativeBossTests {
         boss.setHealth(max*.5f);h.assertTrue(NativeBosses.updatePhase(boss)==3,"50 percent");
         boss.setHealth(max*.25f);h.assertTrue(NativeBosses.updatePhase(boss)==4,"25 percent");
         boss.setHealth(max);h.assertTrue(NativeBosses.updatePhase(boss)==4&&boss.getMaxHealth()==max,"monotonic phase; no base stat changes");
+        // Every boss used to cross its phase boundaries at the same 75/50/25 percent health. Each now
+        // sets its own; the watcher keeps the baseline. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.phase(NativeBosses.WARDEN,.75f)==2&&NativeBosses.phase(NativeBosses.WARDEN,.5f)==3&&NativeBosses.phase(NativeBosses.WARDEN,.25f)==4,"the watcher keeps the baseline boundaries");
+        h.assertTrue(NativeBosses.phase(NativeBosses.ELDER,.8f)>NativeBosses.phase(NativeBosses.WARDEN,.8f),"the elder escalates earliest");
+        h.assertTrue(NativeBosses.phase(NativeBosses.MUTANT_SKELETON,.72f)<NativeBosses.phase(NativeBosses.WARDEN,.72f),"the bonelord holds its phase longest");
+        h.assertTrue(NativeBosses.threshold(NativeBosses.MUTANT_SKELETON).second()<NativeBosses.threshold(NativeBosses.ELDER).second(),"the boundaries are per boss");
         var list=NativeBosses.options(NativeBosses.MUTANT_SKELETON,4,25,false,false);
         h.assertTrue(list.contains("bone_shield")&&NativeBosses.rotate(list,"mark").equals("frost_zone"),"rotation");
         h.assertTrue(!NativeBosses.options(NativeBosses.MUTANT_SKELETON,4,25,false,true).contains("bone_shield"),"no stacking bone shield");
