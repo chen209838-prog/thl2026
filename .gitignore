@@ -5,4 +5,5 @@
 .gradle/
 build/
 run/
+run-gametest/
 node_modules/

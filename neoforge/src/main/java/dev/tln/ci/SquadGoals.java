@@ -8,6 +8,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
+import java.util.UUID;
 
 /** Only idle movement and visible target sharing, scoped to a verified same-species squad. */
 public final class SquadGoals {
@@ -25,7 +26,25 @@ public final class SquadGoals {
     static boolean withinGuardRadius(Mob captain,LivingEntity target){
         return captain.distanceToSqr(target)<=36 && Math.abs(captain.getY()-target.getY())<=3;
     }
-    static Vec3 offset(String tactic,float yaw){
+    /**
+     * Deterministic, ledger-backed escort seat index for members sharing a tactic. Two same-tactic
+     * members (e.g. vindicator heavy/guard) get distinct seats; the index comes from the persistent
+     * ledger, so it survives unload instead of depending on which members are currently loaded.
+     */
+    static int seat(CombatWorldData data,UUID captain,String role,RoleRegistry.Species species){
+        String tactic=species.role(role).map(RoleRegistry.Role::tactic).orElse(null);
+        if(tactic==null)return 0;
+        int index=0;
+        for(String owned:data.roles(captain)){
+            if(species.role(owned).map(r->r.tactic().equals(tactic)).orElse(false)){
+                if(owned.equals(role))return index;
+                index++;
+            }
+        }
+        return 0;
+    }
+    static Vec3 offset(String tactic,float yaw){return offset(tactic,yaw,0);}
+    static Vec3 offset(String tactic,float yaw,int seat){
         double side=0,forward=0;
         switch(tactic){
             case "assault" -> forward=3;
@@ -36,6 +55,9 @@ public final class SquadGoals {
             case "suppress","ranged_control" -> {side=2;forward=-3;}
             default -> {side=2;forward=-2;}
         }
+        // Seat 0 keeps the tactic's base offset; later seats fan out laterally so same-tactic
+        // members never collapse onto one point. Role ownership and equipment are untouched.
+        if(seat>0)side+=((seat&1)==1?1:-1)*2.0*((seat+1)/2);
         double a=Math.toRadians(yaw),sin=Math.sin(a),cos=Math.cos(a);
         return new Vec3(cos*side-sin*forward,0,sin*side+cos*forward);
     }
@@ -58,7 +80,7 @@ public final class SquadGoals {
             if(water?(!mob.isInWater()||!captain.isInWater()):(mob.isInWater()||captain.isInWater()))return null;
             var state=MobState.read(mob.getPersistentData()).orElseThrow();
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
-            var at=captain.position().add(offset(role.tactic(),captain.getYRot()));
+            var at=captain.position().add(offset(role.tactic(),captain.getYRot(),seat(data,captain.getUUID(),state.role(),species)));
             var level=(ServerLevel)mob.level();
             if(species.id().equals("minecraft:blaze")){
                 var v=at.add(0,(species.slots().indexOf(state.role())%3-1)*1.5,0);

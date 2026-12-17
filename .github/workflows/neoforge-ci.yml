@@ -96,6 +96,7 @@ jobs:
           grep -F 'TLN_GAMETEST_PASS nativeFangsAndArrow' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeLegacyImport' gametest-output.log
           grep -F 'TLN_GAMETEST_PASS nativeIllusionLifecycle' gametest-output.log
+          grep -F 'TLN_GAMETEST_PASS nativeEscortSeats' gametest-output.log
       - name: Upload compiled build probe
         uses: actions/upload-artifact@v4
         with:
