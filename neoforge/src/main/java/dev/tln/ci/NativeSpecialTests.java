@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
@@ -138,5 +139,34 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(shulker,victim,"native_anchor"),"anchor relocates");
         h.assertTrue(!shulker.blockPosition().equals(before),"deliberate relocation moved the shulker");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeAnchorRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeMagmaRoles(GameTestHelper h){
+        // The cube's two roles must leap differently, not share one prototype.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:magma_cube","advance"),"jump routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:magma_cube","flank"),"lava routed");
+        var delta=new Vec3(0,0,6);
+        var jump=NativeDistinctActions.magmaLeap("advance",delta,1);
+        var lava=NativeDistinctActions.magmaLeap("flank",delta,1);
+        h.assertTrue(jump!=null&&lava!=null,"leap geometry");
+        h.assertTrue(jump.distanceToSqr(lava)>1,"leap geometries differ");
+        h.assertTrue(NativeDistinctActions.magmaLeap("advance",Vec3.ZERO,1)==null,"no leap when coincident");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        var cube=h.spawnWithNoFreeWill(EntityType.MAGMA_CUBE,new BlockPos(7,1,3));
+        var mark=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(7,1,12));
+        cube.setNoAi(true);cube.setTarget(mark);
+        h.runAfterDelay(2,()->{
+            var level=h.getLevel();
+            // The pounce is gated on the native ground contact; the flag is driven directly so the gate
+            // is exercised deterministically rather than relying on headless physics to settle the cube.
+            cube.setOnGround(false);
+            h.assertTrue(!NativeDistinctActions.eligible(cube,mark,"advance"),"airborne cube is not eligible");
+            cube.setOnGround(true);
+            h.assertTrue(NativeDistinctActions.eligible(cube,mark,"advance"),"grounded cube is eligible");
+            // jump pounces straight at the prey, lava hops to a flanking cell; both are checked hops.
+            h.assertTrue(NativeDistinctActions.magmaHop(cube,mark,"advance",level,p->true),"jump pounces");
+            h.assertTrue(NativeDistinctActions.magmaHop(cube,mark,"flank",level,p->true),"lava flanks");
+            h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMagmaRoles");
+        });
     }
 }

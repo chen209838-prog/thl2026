@@ -1,6 +1,6 @@
 # Native alpha.10 profile coverage
 
-146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, and the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, and the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -120,8 +120,8 @@
 | minecraft:hoglin | rage | flank | Brain walk prototype |
 | minecraft:hoglin | brood | protect | Utility prototype |
 | minecraft:hoglin | ambush | flank | Brain walk prototype |
-| minecraft:magma_cube | jump | advance | Species action prototype |
-| minecraft:magma_cube | lava | flank | Species action prototype |
+| minecraft:magma_cube | jump | advance | Distinct pounce: straight leap geometry |
+| minecraft:magma_cube | lava | flank | Distinct pounce: lateral flank leap geometry |
 | minecraft:magma_cube | surround | repel | Utility prototype |
 | minecraft:magma_cube | burn | fire_zone | Utility prototype |
 | minecraft:magma_cube | shock | repel | Utility prototype |

@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Species-aware extensions. Native fallback is explicit, never silently counted as a custom skill. */
 public final class NativeDistinctActions {
@@ -60,6 +61,33 @@ public final class NativeDistinctActions {
             case "minecraft:vex"->"air_retreat";
             default->"retreat";
         };
+    }
+    // The cube's two roles leap differently: jump pounces straight at the prey, lava hops onto a
+    // lateral flanking cell. Pure geometry; the hop still runs through the native move/jump controls
+    // and the same region/ground/volume checks, and no speed or jump attribute is changed.
+    static Vec3 magmaLeap(String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len;
+        return switch(profile){
+            case "flank"->new Vec3(fx*2-fz*4*side,0,fz*2+fx*4*side);
+            default->new Vec3(fx*4,0,fz*4);
+        };
+    }
+    // jump pounces straight at the prey, lava hops to a lateral flanking cell; both keep the native
+    // hop and the same ground/volume gates. The region gate is injected so the hop is headlessly
+    // verifiable (as NativeTactics.requestChecked does); production passes withinRegion. No attribute
+    // is touched. Callers must have established eligibility.
+    static boolean magmaHop(MagmaCube mob,LivingEntity target,String profile,ServerLevel level,Predicate<BlockPos> region){
+        var location=magmaLeap(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+        if(location==null)return false;
+        var dest=mob.position().add(location);
+        if(!region.test(BlockPos.containing(dest))||!NativeSquads.safeGround(level,BlockPos.containing(dest)))return false;
+        if(!NativeMobility.volume(mob,dest.add(0,1,0),false))return false;
+        // A native-size hop request; no speed or jump attributes changed.
+        mob.getMoveControl().setWantedPosition(dest.x,dest.y,dest.z,1);
+        mob.getJumpControl().jump();
+        return true;
     }
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
@@ -119,7 +147,6 @@ public final class NativeDistinctActions {
     static boolean execute(Mob mob,LivingEntity target,String profile){
         if(!eligible(mob,target,profile))return false;
         var level=(ServerLevel)mob.level();
-        var delta=target.position().subtract(mob.position());
         if(mob instanceof Creeper){
             // Charge rushes straight in, siege breaches with a longer lunge, ambush circles to the
             // flank; siege/ambush hold the fuse so the run is not aborted early. Native swell/ignite
@@ -130,17 +157,7 @@ public final class NativeDistinctActions {
             if(creeperHoldsFuse(profile)&&creeper.distanceToSqr(target)>DETONATE_SQR)creeper.setSwellDir(-1);
             return NativeTactics.requestRoute(creeper,target,creeperMove(profile),at);
         }
-        if(mob instanceof MagmaCube){
-            var v=NativeTactics.vector(profile,delta,(mob.getUUID().hashCode()&1)==0?1:-1);
-            if(v==null)return false;
-            var dest=mob.position().add(v);
-            if(!NativeSquads.withinRegion(level,BlockPos.containing(dest))||!NativeSquads.safeGround(level,BlockPos.containing(dest)))return false;
-            if(!NativeMobility.volume(mob,dest.add(0,1,0),false))return false;
-            // A native-size hop request; no speed or jump attributes changed.
-            mob.getMoveControl().setWantedPosition(dest.x,dest.y,dest.z,1);
-            mob.getJumpControl().jump();
-            return true;
-        }
+        if(mob instanceof MagmaCube){return magmaHop((MagmaCube)mob,target,profile,level,p->NativeSquads.withinRegion(level,p));}
         if(mob instanceof Shulker)return shulkerAnchor((Shulker)mob,target);
         // Decoy particles only, no extra living entities, drops, or target replacement. Each species
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.

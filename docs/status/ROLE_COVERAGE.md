@@ -119,8 +119,8 @@
 | minecraft:hoglin | 狂暴 | `flank` | 专属移动默认未接管原生控制器 |
 | minecraft:hoglin | 护幼 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:hoglin | 伏击 | `flank` | 专属移动默认未接管原生控制器 |
-| minecraft:magma_cube | 跃袭 | `advance` | 专属移动默认未接管原生控制器 |
-| minecraft:magma_cube | 熔岩 | `flank` | 专属移动默认未接管原生控制器 |
+| minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
+| minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 围堵 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:magma_cube | 灼烧 | `fire_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:magma_cube | 震荡 | `repel` | 通用技能原型；非完整职业技能 |
