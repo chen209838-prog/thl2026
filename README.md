@@ -199,7 +199,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **仆从识别**：对 zombie/husk/zombie_villager 反射读取 `TrackSummonerGoal.mutantZombie`，标记 `tln_ci_native_mutant_summoner`、`tln_ci_native_no_reward`，并将装备掉率清 0。
 - **生命周期**：只读上游 `Lives`；Boss 死亡且 Lives>0 → 标记 `tln_ci_native_downed`，8 格内无目标仆从回归；复活时清标记 + ENCHANT 粒子 24 个。
 - **献祭**：5 格内最近仆从被 discard，Boss 回血 2（不增 Lives）。
-- **突变箭（`NativeMutantArrows`）**：突变骷髅 phase≥2 发射，最多 48 支；mode 由阶段决定（phase2→0、phase3→0/1、phase4→0/1/2）——模式 0 基础曲线、模式 1 先慢后加速、模式 2 8t 后转向；超出 32t 或距 Boss >32 格或速度过低则终止。
+- **突变箭（`NativeMutantArrows`）**：突变骷髅 phase≥2 发射，最多 48 支；mode 由阶段决定（phase2→0、phase3→0/1、phase4→0/1/2）。每个 mode 的弹道经单一纯映射 `arc(mode)` 读取 `Arc(hold,guide,drift,launch,from,to)`，各自拥有独立弧线：模式 1 在自身窗口内以发射速度的 1/4 低速漂浮、到提交 tick 直冲目标；模式 2 在自身窗口内按 .55/.45 强引导；模式 0 全程以最宽的侧向漂移（.85/.15/.12）绕行；未知 mode 回退基础 weave。终止条件：超出 32t 或距 Boss >32 格或速度过低。
 - **箭矢附效（`NativeArrowEffects`）**：ranged_control 战术的箭命中附带——三种狙击物种各有专属时长与冷却：骷髅虚弱 44t/冷却 220t、流浪者缓慢 60t（最久）/冷却 240t、沼骸中毒 30t/冷却 260t；效果 holder 仍按物种区分（弱点/缓慢/中毒）。
 
 ### 10. 转换与继承（`NativeConversion` / `NativeLegacyImport`）

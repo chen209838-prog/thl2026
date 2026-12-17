@@ -76,6 +76,15 @@ public final class NativeBossTests {
         h.assertTrue(elderRally.radius()>tyrantRally.radius(),"the elder musters widest");
         h.assertTrue(bonelordRally.ticks()>tyrantRally.ticks(),"the bonelord holds its muster longest");
         h.assertTrue(!tyrantRally.equals(NativeTactics.commandOrder("rally")),"the tyrant no longer falls back to the base rally");
+        // The mutant skeleton's three arrow modes used to share one bare inline weave — a single
+        // .85/.15/.12 blend with hard-coded window ages (.25 float / 6 commit / 8..16 seek) that no
+        // test could tell apart. Each mode now carries its own authored arc. Pure mapping, so the
+        // assertions need no world.
+        h.assertTrue(NativeMutantArrows.arc(1).launch()>0&&NativeMutantArrows.arc(2).launch()==0&&NativeMutantArrows.arc(0).launch()==0,"only the homing bolt floats on its launch speed");
+        h.assertTrue(NativeMutantArrows.arc(2).guide()>NativeMutantArrows.arc(0).guide()&&NativeMutantArrows.arc(0).guide()>NativeMutantArrows.arc(1).guide(),"the seeker guides hardest, the weave gently, the float not at all");
+        h.assertTrue(NativeMutantArrows.arc(0).drift()>0&&NativeMutantArrows.arc(1).drift()==0&&NativeMutantArrows.arc(2).drift()==0,"only the default weave drifts sideways");
+        h.assertTrue(NativeMutantArrows.arc(1).to()<NativeMutantArrows.arc(2).from(),"the homing bolt commits before the seeker's window opens");
+        h.assertTrue(NativeMutantArrows.arc(2).from()!=NativeMutantArrows.arc(0).from()&&NativeMutantArrows.arc(2).to()!=NativeMutantArrows.arc(0).to(),"the seeker and the weave fly their own windows");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

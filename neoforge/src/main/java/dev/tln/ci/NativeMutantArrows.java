@@ -11,6 +11,27 @@ import java.util.*;
 /** Alters only existing upstream mutant arrows; bounded trajectory, no extra damage or arrow count. */
 public final class NativeMutantArrows {
     private record Shot(Projectile arrow,Mob boss,UUID target,int mode,long born,Vec3 initial){}
+    // Every mutant-arrow mode used to weave with one shared inline blend (.85 current velocity / .15
+    // toward the mark / .12 sideways) and hard-coded window ages, so the 尸骸暴君's three shots flew the
+    // same weave and only their special ages told them apart. Each mode now carries its own authored
+    // arc: the homing bolt floats low on a quarter of its launch speed then commits dead straight, the
+    // seeker blends a firm guide across its own window, and the default weave drifts widest the whole
+    // flight. Pure mapping so a test can assert the modes differ; tick still only rewrites the arrow's
+    // own delta movement and never damage or arrow count.
+    record Arc(double hold,double guide,double drift,double launch,int from,int to){}
+    static Arc arc(int mode){
+        return switch(mode){
+            case 1->new Arc(1,0,0,.25,0,5);      // float low, then commit at the release tick
+            case 2->new Arc(.55,.45,0,0,8,16);   // blend a firm guide across the seek window
+            default->new Arc(.85,.15,.12,0,0,32);// drift widest around the prey, the whole flight
+        };
+    }
+    private static Vec3 steer(Arc a,Projectile p,Vec3 v,Vec3 desired,Vec3 initial,double speed){
+        double side=(p.getUUID().hashCode()&1)==0?1:-1;
+        Vec3 perpendicular=new Vec3(-desired.z,0,desired.x);
+        Vec3 blend=v.normalize().scale(a.hold()).add(desired.scale(a.guide())).add(perpendicular.scale(a.drift()*side)).normalize();
+        return blend.scale(a.launch()>0?Math.max(.2,a.launch()*initial.length()):speed);
+    }
     private final Map<UUID,Shot> shots=new LinkedHashMap<>();
     void join(Entity e){
         if(!(e instanceof Projectile p)||!(p.level() instanceof ServerLevel level)||shots.size()>=48||
@@ -33,16 +54,11 @@ public final class NativeMutantArrows {
             Vec3 v=p.getDeltaMovement();double speed=Math.min(2.8,Math.max(.2,v.length()));
             Vec3 desired=target.getEyePosition().subtract(p.position()).normalize();
             Vec3 next;
-            if(s.mode()==1&&age<=5)next=v.normalize().scale(Math.max(.2,s.initial().length()*.25));
-            else if(s.mode()==1&&age==6)next=desired.scale(Math.min(2.8,Math.max(.2,s.initial().length())));
-            else if(s.mode()==2&&age>=8&&age<=16){
-                // Turn back toward the originally selected target, not a different entity or the shooter.
-                next=v.normalize().scale(.55).add(desired.scale(.45)).normalize().scale(speed);
-            }else{
-                double side=(p.getUUID().hashCode()&1)==0?1:-1;
-                Vec3 perpendicular=new Vec3(-desired.z,0,desired.x);
-                next=v.normalize().scale(.85).add(desired.scale(.15)).add(perpendicular.scale(.12*side)).normalize().scale(speed);
-            }
+            var a=arc(s.mode());
+            if(age>=a.from()&&age<=a.to())next=steer(a,p,v,desired,s.initial(),speed);
+            // Commit dead straight toward the originally selected target, not a different entity or the shooter.
+            else if(s.mode()==1&&age==a.to()+1)next=desired.scale(Math.min(2.8,Math.max(.2,s.initial().length())));
+            else next=steer(arc(0),p,v,desired,s.initial(),speed);
             var dest=BlockPos.containing(p.position().add(next));
             if(!level.hasChunkAt(dest)||!level.getWorldBorder().isWithinBounds(dest)){shots.remove(p.getUUID());continue;}
             p.setDeltaMovement(next);p.hurtMarked=true;

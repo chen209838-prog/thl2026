@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Fifty slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Fifty-one slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -191,6 +191,12 @@ magic window (the watcher's darkness and burrow both 60t, its roar 40t with the 
 (the watcher's reveal-mark lingers longest at 110, its roar is the shortest stagger at 34; the elder's
 ray 84, reverse 44, the open field releases soonest at 40 while the cage pins far longer at 100; the
 tyrant's grab 36), read by every timed effect the skill writes and by the warden's own self-buff
-(`nativeBossPhases`). Remaining
+(`nativeBossPhases`); and the mutant skeleton's arrow trajectories are independent — the three arrow
+modes (`mode` 0/1/2) used to fly one bare inline weave (a single .85 current-velocity / .15
+toward-mark / .12 sideways blend with hard-coded window ages of a .25 float, a 6-tick commit and an
+8..16 seek), now a pure `arc(mode)` mapping gives each mode its own authored arc (the homing bolt
+floats low on a quarter of its launch speed then commits dead straight, the seeker blends a firm
+guide across its own window, the default weave drifts widest the whole flight), read by `tick` and
+writing only the arrow's own delta movement, no damage or arrow count (`nativeBossPhases`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
