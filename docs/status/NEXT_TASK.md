@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventeen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -56,6 +56,9 @@ identical push, now a pure `shove` signature each (inward drag / baseline push /
 stagger), native slow and knockback only (`nativeControlRoles`); and the curse roles are
 independent — the witch's hex, the withered swordsman's brand and the vex's interference used to
 share one identical `Weakness`, now a pure `curse` signature per species (long Weakness / native
-Wither / short Weakness), native timed effect only (`nativeCurseRoles`).
+Wither / short Weakness), native timed effect only (`nativeCurseRoles`); and the command roles are
+independent — `rally`/`mark`/`chain_signal` used to share one order shape (`mark` and `chain_signal`
+byte-identical), now a pure `commandOrder` signature each (widest gather / focused mark / tightest
+longest sync) writing only the native order keys (`nativeCommandRoles`).
 Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

@@ -52,6 +52,21 @@ public final class NativeTacticalTests {
         goal.stop();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeManeuver");
     }
     @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCommandRoles(GameTestHelper h){
+        // rally/mark/chain_signal used to share one order shape (mark and chain_signal were byte-
+        // identical). Each now carries its own order signature. Pure mapping, so the assertions need
+        // no world and no entities.
+        var rally=NativeTactics.commandOrder("rally");
+        var mark=NativeTactics.commandOrder("mark");
+        var chain=NativeTactics.commandOrder("chain_signal");
+        h.assertTrue(rally!=null&&mark!=null&&chain!=null,"order signatures");
+        h.assertTrue(!rally.equals(mark)&&!mark.equals(chain)&&!rally.equals(chain),"pairwise distinct orders");
+        h.assertTrue(rally.radius()>mark.radius()&&mark.radius()>chain.radius(),"rally gathers widest, chain_signal tightest");
+        h.assertTrue(chain.ticks()>mark.ticks()&&mark.ticks()>rally.ticks(),"chain_signal holds longest, rally shortest");
+        h.assertTrue(NativeTactics.commandOrder("flank")==null,"a movement profile is not a command");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCommandRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeBrainFamilies(GameTestHelper h){
         // The brain-driven nether species (piglin, piglin_brute, hoglin, zoglin, breeze) must no longer
         // share one generic vector: each charges, flanks and covers along its own line. Pure geometry,

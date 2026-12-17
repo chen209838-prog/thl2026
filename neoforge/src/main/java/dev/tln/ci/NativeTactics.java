@@ -18,6 +18,20 @@ public final class NativeTactics {
     private NativeTactics(){}
     static boolean movement(String profile){return MOVES.contains(profile);}
     static boolean command(String profile){return profile.equals("rally")||profile.equals("mark")||profile.equals("chain_signal");}
+    // The command roles used to share one order shape: rally gathered at 16 blocks for 80 ticks while
+    // mark and chain_signal were byte-identical (12 blocks for 100 ticks). Each now carries its own
+    // order: rally gathers the widest squad for the shortest window, mark pins a focused order, and
+    // chain_signal calls the tightest, longest synchronisation. Pure mapping so a test can assert the
+    // three are distinct; the same order keys are written and no damage is ever written.
+    record Order(double radius,int ticks){}
+    static Order commandOrder(String profile){
+        return switch(profile){
+            case "rally"->new Order(16,80);
+            case "mark"->new Order(12,100);
+            case "chain_signal"->new Order(8,120);
+            default->null;
+        };
+    }
     static boolean canMove(Mob mob){
         return LAND.contains(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString())&&!mob.isPassenger()&&!mob.isVehicle()&&!mob.isInWater();
     }
@@ -27,8 +41,9 @@ public final class NativeTactics {
         return n.hasUUID(ORDER_TARGET)&&n.getUUID(ORDER_TARGET).equals(target.getUUID())&&mob.level().getGameTime()<n.getLong(ORDER_UNTIL);
     }
     static int issue(Mob source,LivingEntity target,String profile){
-        if(!command(profile)||NativeBrainTactics.target(source)!=target||!NativeSkills.enemy(source,target))return 0;
-        var level=(ServerLevel)source.level();double radius=profile.equals("rally")?16:12;
+        var order=commandOrder(profile);
+        if(order==null||NativeBrainTactics.target(source)!=target||!NativeSkills.enemy(source,target))return 0;
+        var level=(ServerLevel)source.level();double radius=order.radius();
         int count=0;
         for(var ally:level.getEntitiesOfClass(Mob.class,source.getBoundingBox().inflate(radius),m->
             m!=source&&m.isAlive()&&m.distanceToSqr(source)<=radius*radius&&NativeBrainTactics.target(m)==target&&NativeSkills.allied(source,m)&&
@@ -36,7 +51,7 @@ public final class NativeTactics {
             if(count>=8)break;
             if(!NativeSkills.enemy(ally,target))continue;
             var n=ally.getPersistentData();n.putUUID(ORDER_TARGET,target.getUUID());
-            n.putLong(ORDER_UNTIL,level.getGameTime()+(profile.equals("rally")?80:100));count++;
+            n.putLong(ORDER_UNTIL,level.getGameTime()+order.ticks());count++;
         }
         return count;
     }
