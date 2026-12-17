@@ -41,19 +41,43 @@ public final class SquadGoals {
         }
         return 0;
     }
-    static Vec3 offset(String tactic,float yaw){return offset(tactic,yaw,0);}
-    static Vec3 offset(String tactic,float yaw,int seat){
-        double side=0,forward=0;
+    // The escort ring used to be one shape per tactic for every species: a skeleton, a zombie, a
+    // piglin and a ravager all took the exact same `assault` seat, the same `guard` brace and the
+    // same `sniper` rear. Each species now forms its own ring — the heavy beasts (ravager, hoglin,
+    // zoglin) escort widest, the ranged and crawling species hold a wider, looser ring, and the
+    // light undead tuck in closest — while the seat index still fans same-tactic roles apart. Pure
+    // geometry so a test can assert the species differ; the escort is still a MOVE Goal request and
+    // no attribute is written.
+    record Formation(double side,double forward){}
+    static Formation formation(String species,String tactic){
+        double side,forward;
         switch(tactic){
-            case "assault" -> forward=3;
+            case "assault" -> {side=0;forward=3;}
             case "breach" -> {side=-2;forward=2;}
             case "guard" -> {side=-2;forward=-1;}
             case "control","flank" -> {side=3;forward=1;}
-            case "sniper" -> forward=-4;
+            case "sniper" -> {side=0;forward=-4;}
             case "suppress","ranged_control" -> {side=2;forward=-3;}
             default -> {side=2;forward=-2;}
         }
-        // Seat 0 keeps the tactic's base offset; later seats fan out laterally so same-tactic
+        double scale=switch(species){
+            case "minecraft:ravager"->1.4;
+            case "minecraft:hoglin","minecraft:zoglin"->1.3;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->1.2;
+            case "minecraft:spider","minecraft:cave_spider"->1.15;
+            case "minecraft:piglin_brute"->1.1;
+            case "minecraft:zombie_villager"->.95;
+            case "minecraft:husk"->.9;
+            default->1.0;
+        };
+        return new Formation(side*scale,forward*scale);
+    }
+    static Vec3 offset(String tactic,float yaw){return offset("",tactic,yaw,0);}
+    static Vec3 offset(String tactic,float yaw,int seat){return offset("",tactic,yaw,seat);}
+    static Vec3 offset(String species,String tactic,float yaw,int seat){
+        var ring=formation(species,tactic);
+        double side=ring.side(),forward=ring.forward();
+        // Seat 0 keeps the species' base offset; later seats fan out laterally so same-tactic
         // members never collapse onto one point. Role ownership and equipment are untouched.
         if(seat>0)side+=((seat&1)==1?1:-1)*2.0*((seat+1)/2);
         double a=Math.toRadians(yaw),sin=Math.sin(a),cos=Math.cos(a);
@@ -78,7 +102,7 @@ public final class SquadGoals {
             if(water?(!mob.isInWater()||!captain.isInWater()):(mob.isInWater()||captain.isInWater()))return null;
             var state=MobState.read(mob.getPersistentData()).orElseThrow();
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
-            var at=captain.position().add(offset(role.tactic(),captain.getYRot(),seat(state.role(),species)));
+            var at=captain.position().add(offset(species.id(),role.tactic(),captain.getYRot(),seat(state.role(),species)));
             var level=(ServerLevel)mob.level();
             if(species.id().equals("minecraft:blaze")){
                 var v=at.add(0,(species.slots().indexOf(state.role())%3-1)*1.5,0);

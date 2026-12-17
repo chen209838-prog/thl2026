@@ -69,6 +69,14 @@ public final class SquadGoalTests {
         int sRevenge=SquadGoals.seat("revenge",piglin),sHunter=SquadGoals.seat("hunter",piglin);
         h.assertTrue(sRevenge!=sHunter,"flank seats are independent");
         h.assertTrue(SquadGoals.offset("flank",0,sRevenge).distanceToSqr(SquadGoals.offset("flank",0,sHunter))>1,"flank seats do not overlap");
+        // The escort ring used to be one shape per tactic for every species — a skeleton, a zombie, a
+        // piglin and a ravager all took the identical `assault` seat (and the identical `guard`/`sniper`
+        // seats too). Each now forms its own ring. Pure mapping, so the assertions need no world.
+        h.assertTrue(SquadGoals.offset("minecraft:ravager","assault",0,0).distanceToSqr(SquadGoals.offset("minecraft:husk","assault",0,0))>1,"the ravager escorts wider than the husk");
+        h.assertTrue(SquadGoals.offset("minecraft:skeleton","sniper",0,0).distanceToSqr(SquadGoals.offset("minecraft:husk","sniper",0,0))>1,"the skeleton holds its rear further out than the husk");
+        h.assertTrue(SquadGoals.offset("minecraft:zombie","guard",0,0).distanceToSqr(SquadGoals.offset("minecraft:zombie","assault",0,0))>1,"the guard brace is distinct from the assault seat");
+        h.assertTrue(SquadGoals.formation("minecraft:ravager","assault").forward()!=SquadGoals.formation("minecraft:zombie","assault").forward(),"the ring depth is per species");
+        h.assertTrue(SquadGoals.offset("assault",0).equals(SquadGoals.offset("minecraft:zombie","assault",0,0)),"a species without its own ring keeps the base seat");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeEscortSeats");
     }
 }

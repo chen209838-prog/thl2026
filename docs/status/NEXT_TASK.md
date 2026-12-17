@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Forty-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Forty-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -148,6 +148,11 @@ bogged the closest and the skeleton the baseline (`nativeRangedRoles`); and the 
 tactical arrow is species-flavoured too — the hex, the frost and the venom used to share one 40-tick
 window and one 240-tick cooldown, now one pure `ArrowHit(effect,ticks,cooldown)` mapping gives the
 skeleton the shortest, quickest-refreshing hex, the frost kiter the longest slow and the bogged a
-venom between (`nativeFangsAndArrow`). Remaining
+venom between (`nativeFangsAndArrow`); and the escort formation ring is species-flavoured too — the
+escort seat used to be one shape per tactic for every species (a skeleton, a zombie, a piglin and a
+ravager all took the identical `assault` seat and the same `guard`/`sniper` seats), now one pure
+`formation(species,tactic)` mapping scales the base seat per species (heavy beasts widest, ranged
+and crawling species wider, the light undead closest) while the seat fan-out and yaw rotation are
+unchanged and the escort stays a MOVE Goal request (`nativeEscortSeats`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
