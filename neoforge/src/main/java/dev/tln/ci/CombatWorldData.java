@@ -21,8 +21,6 @@ public final class CombatWorldData extends SavedData {
     // Keep surviving extra members charged against the global budget after captain death.
     public void retire(UUID captain){String k=captain.toString();if(!squads.contains(k))return;if(squads.getCompound(k).isEmpty()){close(captain);return;}retired.putBoolean(k,true);setDirty();}
     public int memberCount(){int total=0;for(String key:squads.getAllKeys())total+=squads.getCompound(key).size();return total;}
-    // Owned slot names for a captain, sorted for deterministic escort-seat assignment; empty once closed.
-    List<String> roles(UUID captain){var out=new ArrayList<String>(squads.getCompound(captain.toString()).getAllKeys());Collections.sort(out);return out;}
     public boolean open(UUID captain){
         String key=captain.toString();if(squads.contains(key))return !retired.getBoolean(key);
         if(squads.size()>=MAX_SQUADS)return false;squads.put(key,new CompoundTag());setDirty();return true;

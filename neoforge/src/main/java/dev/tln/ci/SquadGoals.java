@@ -8,7 +8,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
-import java.util.UUID;
 
 /** Only idle movement and visible target sharing, scoped to a verified same-species squad. */
 public final class SquadGoals {
@@ -27,19 +26,18 @@ public final class SquadGoals {
         return captain.distanceToSqr(target)<=36 && Math.abs(captain.getY()-target.getY())<=3;
     }
     /**
-     * Deterministic, ledger-backed escort seat index for members sharing a tactic. Two same-tactic
-     * members (e.g. vindicator heavy/guard) get distinct seats; the index comes from the persistent
-     * ledger, so it survives unload instead of depending on which members are currently loaded.
+     * Fixed escort seat index for a role, derived purely from the species registry so it is identical
+     * every time it is queried. Two same-tactic roles (e.g. vindicator heavy/guard, zombified_piglin
+     * revenge/hunter) get distinct seats, and releasing or re-claiming a sibling never moves a member.
      */
-    static int seat(CombatWorldData data,UUID captain,String role,RoleRegistry.Species species){
+    static int seat(String role,RoleRegistry.Species species){
         String tactic=species.role(role).map(RoleRegistry.Role::tactic).orElse(null);
         if(tactic==null)return 0;
         int index=0;
-        for(String owned:data.roles(captain)){
-            if(species.role(owned).map(r->r.tactic().equals(tactic)).orElse(false)){
-                if(owned.equals(role))return index;
-                index++;
-            }
+        for(var r:species.roles()){
+            if(!r.tactic().equals(tactic))continue;
+            if(r.id().equals(role))return index;
+            index++;
         }
         return 0;
     }
@@ -80,7 +78,7 @@ public final class SquadGoals {
             if(water?(!mob.isInWater()||!captain.isInWater()):(mob.isInWater()||captain.isInWater()))return null;
             var state=MobState.read(mob.getPersistentData()).orElseThrow();
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
-            var at=captain.position().add(offset(role.tactic(),captain.getYRot(),seat(data,captain.getUUID(),state.role(),species)));
+            var at=captain.position().add(offset(role.tactic(),captain.getYRot(),seat(state.role(),species)));
             var level=(ServerLevel)mob.level();
             if(species.id().equals("minecraft:blaze")){
                 var v=at.add(0,(species.slots().indexOf(state.role())%3-1)*1.5,0);
