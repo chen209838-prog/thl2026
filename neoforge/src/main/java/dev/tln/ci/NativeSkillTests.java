@@ -110,6 +110,12 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.zoneField("void_zone").radius()!=NativeSkills.zoneField("web_zone").radius(),"the void cell differs from the web cell");
         h.assertTrue(NativeSkills.zoneField("poison_zone").lifetime()!=NativeSkills.zoneField("web_zone").lifetime(),"the venom pools hold a different spell from the web");
         h.assertTrue(NativeSkills.zoneField("frost_zone").radius()==3.0&&NativeSkills.zoneField("frost_zone").lifetime()==80&&NativeSkills.zoneField("unknown_zone").lifetime()==80,"an unlisted zone keeps the baseline field");
+        // The spillover gather that pulled nearby allies' enemies into a field also used one identical
+        // 14-block net and four-target cap for every zone. Each zone now gathers its own reach and cap.
+        // Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeSkills.zoneGather("fire_zone").reach()>NativeSkills.zoneGather("web_zone").reach(),"the fire spills to prey over a wider net than the web snare");
+        h.assertTrue(NativeSkills.zoneGather("fire_zone").max()>NativeSkills.zoneGather("poison_zone").max(),"the fire takes more extra prey than the venom");
+        h.assertTrue(NativeSkills.zoneGather("frost_zone").reach()==14&&NativeSkills.zoneGather("frost_zone").max()==4&&NativeSkills.zoneGather("unknown_zone").max()==4,"an unlisted zone keeps the baseline gather");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZoneRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

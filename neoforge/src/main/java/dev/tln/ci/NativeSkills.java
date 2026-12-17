@@ -139,6 +139,23 @@ public final class NativeSkills {
             default->new ZoneField(3.0,80);             // the baseline field (frost/sand/mist and unknown)
         };
     }
+    // The spillover gather that drags nearby allies' enemies into a lingering field used one identical
+    // 14-block net and one identical four-target cap for every zone, so the spider's venom, the evoker's
+    // web and the blaze's fire all reached for extra prey over the exact same area and took the same
+    // number. Each zone now gathers its own way: the blaze's fire spills widest and takes the most, the
+    // void folds a wide net, the web and the venom tuck in tightest and take fewer. Pure mapping so a
+    // test can assert the profiles differ; the same field membership, ally check, effect holder and
+    // pulse window still apply and no damage is written.
+    record ZoneGather(double reach,int max){}
+    static ZoneGather zoneGather(String profile){
+        return switch(profile){
+            case "fire_zone"->new ZoneGather(16,5);    // the fire spills to the most nearby prey
+            case "void_zone"->new ZoneGather(15,4);
+            case "web_zone"->new ZoneGather(13,3);     // the snare tucks in and takes few
+            case "poison_zone"->new ZoneGather(12,3);  // the venom pools tightest of all
+            default->new ZoneGather(14,4);             // the baseline gather
+        };
+    }
     // The four shove roles used to share one identical push. Each now carries its own native control:
     // pull drags the target toward the caster, repel is the baseline push, protect pins the enemy with
     // the longest slow as the guard braces, and shock is a brief heavy stagger. Effects and knockback
@@ -417,8 +434,9 @@ public final class NativeSkills {
             particles(z.source(),z.center().add(0,.2,0),false);
             Set<LivingEntity> targets=new LinkedHashSet<>();targets.add(z.target());
             double reachSqr=z.radius()*z.radius();
-            for(var ally:level.getEntitiesOfClass(Mob.class,z.source().getBoundingBox().inflate(14),m->m.isAlive()&&NativeSkills.allied(z.source(),m))){
-                if(targets.size()>=4)break;
+            var gather=zoneGather(z.profile());
+            for(var ally:level.getEntitiesOfClass(Mob.class,z.source().getBoundingBox().inflate(gather.reach()),m->m.isAlive()&&NativeSkills.allied(z.source(),m))){
+                if(targets.size()>=gather.max())break;
                 var enemy=NativeBrainTactics.target(ally);
                 if(enemy!=null&&enemy.position().distanceToSqr(z.center())<=reachSqr&&NativeSkills.enemy(ally,enemy))targets.add(enemy);
             }

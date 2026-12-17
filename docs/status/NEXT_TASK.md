@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixty-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Sixty-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -285,7 +285,12 @@ medic, the witch's support flask and the guardian mage's ward used to look for t
 identical 8-block net, now a pure `aid(profile)` reach mapping reads its own radius (the ward
 blankets widest at 10, the medic dashes only beside it at 6, the flask and any other role keeping
 the 8 baseline), read by `NativeSkills.select`, writing no heal, effect, damage or attribute
-(`nativeSupportRoles`).
+(`nativeSupportRoles`); and the lingering zones gather their spillover prey on their own net — the
+spider's venom, the evoker's web and the blaze's fire all dragged nearby allies' enemies into the
+field over one identical 14-block net and four-target cap, now a pure `zoneGather(profile)` reach
+mapping (the fire spills widest and takes the most 16/5, the void 15/4, the web and venom tightest
+13/3 and 12/3, the 14/4 baseline for any other zone), read by the zone pulse, writing no damage
+(`nativeZoneRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
