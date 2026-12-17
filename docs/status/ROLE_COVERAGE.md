@@ -27,7 +27,7 @@
 | minecraft:skeleton | 狙击 | `retreat` | 独立撤离：沿射击线直退 4 格；原生弓矢/伤害权威，未实机 |
 | minecraft:skeleton | 压制 | `cover` | 独立掩护：侧移 3 格入掩体；原生弓矢/伤害权威，未实机 |
 | minecraft:skeleton | 游击 | `flank` | 独立游击：迂回侧翼（前 2 侧 3）；原生弓矢/伤害权威，未实机 |
-| minecraft:skeleton | 战术 | `mark` | 独立号令：聚焦标记（12 格 / 100t）——原生订单键承载，不写伤害，未实机 |
+| minecraft:skeleton | 战术 | `mark` | 独立号令：聚焦标记（12 格 / 100t，中线）——原生订单键承载，不写伤害，未实机 |
 | minecraft:stray | 寒霜队长 | `rally` | 独立号令：舰长专属集结（20 格 / 74t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:stray | 寒霜狙击 | `retreat` | 独立撤离：沿射击线直退 6 格（远距风筝）；原生弓矢/伤害权威，未实机 |
 | minecraft:stray | 寒霜压制 | `frost_zone` | 独立区域：`frost_zone` 映射原生缓慢，原生定时效果承载，未实机 |
@@ -67,7 +67,7 @@
 | minecraft:pillager | 指挥官 | `rally` | 独立号令：舰长专属集结（19 格 / 70t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:pillager | 神射手 | `retreat` | 独立撤离：`retreat` 沿射击线直退并握持原生弩装填；原生箭矢/伤害权威，未实机 |
 | minecraft:pillager | 火力手 | `cover` | 独立掩体：`cover` 侧移入掩体，装填节奏交原生；原生箭矢/伤害权威，未实机 |
-| minecraft:pillager | 爆破手 | `mark` | 独立号令：聚焦标记（12 格 / 100t）——原生订单键承载，不写伤害，未实机 |
+| minecraft:pillager | 爆破手 | `mark` | 独立号令：聚焦标记（14 格 / 96t，最宽最短）——原生订单键承载，不写伤害，未实机 |
 | minecraft:pillager | 侦察兵 | `flank` | 独立侧翼：`flank` 迂回侧翼并握持原生弩装填；原生箭矢/伤害权威，未实机 |
 | minecraft:vindicator | 狂战士 | `advance` | 独立直冲：`advance` 直冲入近战距离；原生近战权威，未实机 |
 | minecraft:vindicator | 重装兵 | `shield` | 独立格挡：举盾格挡——原生副手用盾、各物种自助衡时长（18–34t），不写伤害，未实机 |
@@ -140,7 +140,7 @@
 | minecraft:guardian | 棘刺 | `protect` | 独立钉身：守卫者专属钉身（缓慢 56t + 远离击退 0.32），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:guardian | 巡猎 | `water_flank` | 独立水中侧翼：最宽侧翼（前向×2、侧移×2），走原生游泳控制，未实机 |
 | minecraft:shulker | 虚空队长 | `rally` | 独立号令：舰长专属集结（19 格 / 69t）——原生订单键承载，不写伤害，未实机 |
-| minecraft:shulker | 追踪者 | `mark` | 独立号令：聚焦标记（12 格 / 100t）——原生订单键承载，不写伤害，未实机 |
+| minecraft:shulker | 追踪者 | `mark` | 独立号令：聚焦标记（10 格 / 104t，最紧最长）——原生订单键承载，不写伤害，未实机 |
 | minecraft:shulker | 封锁者 | `void_zone` | 独立区域：`void_zone` 映射原生漂浮（离地），原生定时效果承载，未实机 |
 | minecraft:shulker | 守城者 | `protect` | 独立钉身：潜影贝专属钉身（缓慢 72t + 远离击退 0.24，最久最轻），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:shulker | 幻位者 | `native_anchor` | 独立锚点：主动选取猎物两翼候选面，复用原生附着探测与瞬移事件；潜影贝权威，未实机 |

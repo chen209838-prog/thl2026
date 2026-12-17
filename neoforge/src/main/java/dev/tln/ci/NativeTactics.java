@@ -33,10 +33,21 @@ public final class NativeTactics {
         };
     }
     // A captain's rally is its own: each captain species gathers its squad over its own radius and
-    // window instead of all sharing the base `rally` shape. Other command profiles keep their base
-    // order. Pure mapping so a test can assert the captains differ; issue writes only the same order
-    // keys and no damage.
+    // window instead of all sharing the base `rally` shape, and the three `mark` bearers likewise pin
+    // their own focus. Profiles without a per-species split keep their base order. Pure mapping so a
+    // test can assert the species differ; issue writes only the same order keys and no damage.
     static Order order(String species,String profile){
+        // The three `mark` (聚焦标记) bearers used to issue one identical focus order (12 blocks / 100t).
+        // Each now pins its own: the skeleton's tactical mark holds a mid lane, the pillager's
+        // demolition mark spreads widest and briefly, the shulker's tracker mark stays the tightest and
+        // longest. Other command profiles keep their base order. Pure mapping so a test can assert the
+        // three differ; issue writes only the same native order keys and no damage.
+        if(profile.equals("mark"))return switch(species){
+            case "minecraft:skeleton"->new Order(12,100);
+            case "minecraft:pillager"->new Order(14,96);
+            case "minecraft:shulker"->new Order(10,104);
+            default->commandOrder("mark");
+        };
         if(!profile.equals("rally"))return commandOrder(profile);
         return switch(species){
             case "minecraft:zombie"->new Order(16,80);

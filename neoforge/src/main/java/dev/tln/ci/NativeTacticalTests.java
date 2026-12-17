@@ -85,6 +85,23 @@ public final class NativeTacticalTests {
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCaptainRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeMarkRoles(GameTestHelper h){
+        // The three `mark` (聚焦标记) bearers (skeleton/pillager/shulker) used to issue one identical
+        // focus order (12 blocks / 100t). Each now pins its own. Pure mapping, so the assertions need
+        // no world and no entities.
+        String[] markers={"minecraft:skeleton","minecraft:pillager","minecraft:shulker"};
+        var orders=new HashSet<NativeTactics.Order>();
+        for(String s:markers){
+            var o=NativeTactics.order(s,"mark");
+            h.assertTrue(o!=null,"mark order "+s);
+            orders.add(o);
+        }
+        h.assertTrue(orders.size()==markers.length,"every marker pins its own order");
+        h.assertTrue(NativeTactics.order("minecraft:zombie","mark").equals(NativeTactics.commandOrder("mark")),"a non-marker keeps the base mark");
+        h.assertTrue(NativeTactics.order("minecraft:skeleton","chain_signal").equals(NativeTactics.commandOrder("chain_signal")),"mark handling leaves chain_signal alone");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMarkRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeBrainFamilies(GameTestHelper h){
         // The brain-driven nether species (piglin, piglin_brute, hoglin, zoglin, breeze) must no longer
         // share one generic vector: each charges, flanks and covers along its own line. Pure geometry,
