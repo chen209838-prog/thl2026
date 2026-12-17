@@ -113,6 +113,19 @@ public final class NativeSkills {
             default->null;
         };
     }
+    // The curse roles shared one native Weakness. Each now carries its own: the witch's hex lingers
+    // (long Weakness), the withered swordsman brands with the native Wither effect, and the vex's
+    // interference is a short Weakness. Pure mapping so a test can assert the three are distinct;
+    // the same timed MobEffectInstance is applied and no damage is written directly.
+    record Curse(Holder<MobEffect> effect,int ticks){}
+    static Curse curse(String species){
+        return switch(species){
+            case "minecraft:witch"->new Curse(MobEffects.WEAKNESS,60);
+            case "minecraft:wither_skeleton"->new Curse(MobEffects.WITHER,60);
+            case "minecraft:vex"->new Curse(MobEffects.WEAKNESS,30);
+            default->new Curse(MobEffects.WEAKNESS,40);
+        };
+    }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
@@ -247,7 +260,10 @@ public final class NativeSkills {
             case "medic"->t.heal(2);
             case "support"->t.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,100,0),m);
             case "ward"->t.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,100,0),m);
-            case "weakness"->effect(m,t,MobEffects.WEAKNESS,40);
+            case "weakness"->{
+                var curse=curse(id(m));
+                if(curse!=null)effect(m,t,curse.effect(),curse.ticks());
+            }
             case "pull","repel","protect","shock"->{
                 var shove=shove(profile);
                 if(shove!=null&&effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,shove.effectTicks())&&!t.isPassenger()){

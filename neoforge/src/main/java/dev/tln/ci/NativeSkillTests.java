@@ -92,4 +92,17 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.shove("weakness")==null,"weakness is not a shove");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeControlRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCurseRoles(GameTestHelper h){
+        // The curse roles shared one native Weakness. Each now carries its own signature. Pure mapping,
+        // so the assertions need no world and no entities.
+        var witch=NativeSkills.curse("minecraft:witch");
+        var swordsman=NativeSkills.curse("minecraft:wither_skeleton");
+        var vex=NativeSkills.curse("minecraft:vex");
+        h.assertTrue(witch!=null&&swordsman!=null&&vex!=null,"curse signatures");
+        h.assertTrue(!witch.equals(swordsman)&&!swordsman.equals(vex)&&!witch.equals(vex),"pairwise distinct curses");
+        h.assertTrue(swordsman.effect()==MobEffects.WITHER,"the withered swordsman brands with Wither");
+        h.assertTrue(witch.ticks()>vex.ticks(),"the witch's hex outlasts the vex's interference");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCurseRoles");
+    }
 }

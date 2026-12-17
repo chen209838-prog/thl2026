@@ -56,7 +56,7 @@
 | minecraft:cave_spider | 寄生 | `mount` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:witch | 医疗 | `medic` | 支援效果原型，非完整药水/法术 |
 | minecraft:witch | 炼金 | `support` | 支援效果原型，非完整药水/法术 |
-| minecraft:witch | 诅咒 | `weakness` | 通用技能原型；非完整职业技能 |
+| minecraft:witch | 诅咒 | `weakness` | 独立诅咒：`weakness` 长虚弱——原生虚弱 60t，仅写原生定时状态效果、不写伤害，未实机 |
 | minecraft:witch | 毒雾 | `mist_zone` | 独立区域：`mist_zone` 映射原生虚弱，原生定时效果承载，未实机 |
 | minecraft:witch | 唤灵 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:enderman | 追猎 | `teleport_flank` | 可选移动/骑乘原型，默认关闭 |
@@ -81,7 +81,7 @@
 | minecraft:evoker | 守护法师 | `ward` | 支援效果原型，非完整药水/法术 |
 | minecraft:vex | 刺杀 | `air_flank` | 独立空中侧翼：中距侧翼（前向×2、侧移×1.5），走原生飞行控制，未实机 |
 | minecraft:vex | 护卫 | `protect` | 独立控制：`protect` 钉身——原生缓慢最久 60t + 远离击退 0.30，仅用原生缓慢+击退、不写伤害，未实机 |
-| minecraft:vex | 干扰 | `weakness` | 通用技能原型；非完整职业技能 |
+| minecraft:vex | 干扰 | `weakness` | 独立诅咒：`weakness` 短干扰——原生虚弱 30t，仅写原生定时状态效果、不写伤害，未实机 |
 | minecraft:vex | 诱饵 | `decoy` | 独立诱饵：上空散布分身（60t）、空中撤离；恼鬼权威，未实机 |
 | minecraft:vex | 集群 | `air_cover` | 独立空中掩体：中距侧移（侧移×1.5），走原生飞行控制，未实机 |
 | minecraft:ravager | 冲撞 | `advance` | 独立冲撞：直冲目标的专属接近线（`fx*3`），经原生 MOVE Goal 受检寻路；属性不变，未实机 |
@@ -103,7 +103,7 @@
 | minecraft:wither_skeleton | 死亡骑士 | `shield` | 已有盾牌格挡原型 |
 | minecraft:wither_skeleton | 死亡枪兵 | `pull` | 独立控制：`pull` 拉扯——原生缓慢 40t + 向施法者击退 0.35，仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:wither_skeleton | 灵魂剑士 | `flank` | 独立侧翼：更长更宽的斜切接近线（前 3 侧 4），与通用 `flank` 区分；原生近战权威，未实机 |
-| minecraft:wither_skeleton | 诅咒剑士 | `weakness` | 通用技能原型；非完整职业技能 |
+| minecraft:wither_skeleton | 诅咒剑士 | `weakness` | 独立诅咒：`weakness` 凋零诅咒——原生凋零效果 60t，仅写原生定时状态效果、不写伤害，未实机 |
 | minecraft:blaze | 烈焰统领 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:blaze | 烈焰炮手 | `air_retreat` | 独立空中后撤：陡直后撤（前向×1.5），走原生飞行控制，未实机 |
 | minecraft:blaze | 弹幕使者 | `air_cover` | 独立空中掩体：最紧侧移（侧移×0.5），走原生飞行控制，未实机 |
