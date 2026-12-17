@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixty-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Sixty-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -261,7 +261,11 @@ cooldown stamp (`nativeProjectileDefense`); and the illusion's dissipate burst i
 species used to pop with one fixed 16-mote `POOF`, now a pure `poofBurst(species)` mapping gives each
 caster its own mote count (the elder brightest at 24, the bone phantom 20, the evoker 18, the
 enderman the 16 baseline, the vex faintest at 12, an unrecognised caster keeping the 16 baseline),
-stamped on the illusion's own NBT and read by `remove` (`nativeIllusionRoles`).
+stamped on the illusion's own NBT and read by `remove` (`nativeIllusionRoles`); and the swim/fly
+order's offer window is independent — every water and flight species used to hold its order for one
+fixed 20 ticks, now a pure `hold(species)` mapping gives each its own window (the ghast longest at 28,
+the guardian 24, the blaze 22, the drowned the 20 baseline, the vex soonest at 16, a species outside
+the families keeping the 20 baseline), read by `SwimFly.offer` (`nativeMobilityFamilies`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

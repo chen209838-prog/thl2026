@@ -39,6 +39,23 @@ public final class NativeMobility {
             default->16;
         };
     }
+    // The swim/fly order's offer window used to be one fixed 20 ticks for every water and flight
+    // species, so a drowned's lunge and a ghast's drift were held for the exact same spell before
+    // going stale. Each species now keeps its own offer window — the drifting artillery holds longest,
+    // the heavy sweeper next, the melee swimmer the baseline and the quick harasser a tighter hold —
+    // while the leash, speed, volume and every eligibility check are unchanged. Pure mapping so a test
+    // can assert the species differ; only the same native swim/fly request is held and no damage or
+    // attribute is written.
+    static int hold(String species){
+        return switch(species){
+            case "minecraft:ghast"->28;    // the drifting artillery holds its order longest
+            case "minecraft:guardian"->24; // the heavy sweeper next
+            case "minecraft:blaze"->22;
+            case "minecraft:drowned"->20;  // the melee swimmer keeps the baseline
+            case "minecraft:vex"->16;      // the harasser re-thinks soonest
+            default->20;
+        };
+    }
     static boolean waterCell(ServerLevel level,BlockPos p){
         if(level.isOutsideBuildHeight(p)||!level.hasChunkAt(p)||!level.getWorldBorder().isWithinBounds(p))return false;
         var b=level.getBlockState(p);
@@ -126,7 +143,7 @@ public final class NativeMobility {
         SwimFly(Mob mob){this.mob=mob;setFlags(EnumSet.of(Flag.MOVE));}
         boolean offer(LivingEntity target,String profile,Vec3 pos){
             if(moving||this.target!=null&&mob.level().getGameTime()<expires)return false;
-            this.target=target;this.profile=profile;this.pos=pos;expires=mob.level().getGameTime()+20;return true;
+            this.target=target;this.profile=profile;this.pos=pos;expires=mob.level().getGameTime()+hold(id(mob));return true;
         }
         private boolean valid(){
             double reach=leash(id(mob));

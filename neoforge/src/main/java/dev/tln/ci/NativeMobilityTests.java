@@ -79,6 +79,11 @@ public final class NativeMobilityTests {
         h.assertTrue(NativeMobility.leash("minecraft:guardian")>NativeMobility.leash("minecraft:drowned"),"the guardian holds further than the drowned");
         h.assertTrue(NativeMobility.leash("minecraft:vex")<NativeMobility.leash("minecraft:drowned"),"the vex breaks off closest of the families");
         h.assertTrue(NativeMobility.leash("minecraft:zombie")==16.0,"a species outside the families keeps the baseline leash");
+        // The swim/fly order's offer window used to be one fixed 20 ticks for every species; it is now
+        // a per-species hold. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMobility.hold("minecraft:ghast")>NativeMobility.hold("minecraft:guardian")&&NativeMobility.hold("minecraft:guardian")>NativeMobility.hold("minecraft:drowned"),"the drifters hold their order longer than the melee swimmer");
+        h.assertTrue(NativeMobility.hold("minecraft:vex")<NativeMobility.hold("minecraft:drowned"),"the harasser re-thinks soonest");
+        h.assertTrue(NativeMobility.hold("minecraft:zombie")==20,"a species outside the families keeps the baseline hold");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMobilityFamilies");
     }
 }
