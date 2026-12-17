@@ -466,7 +466,26 @@ public final class NativeSkills {
             default->{}
         }
     }
+    // Every profession struck its skill with one identical 12-mote flourish — the medic's flask, the
+    // spider's venom and the watcher's roar all burst the exact same way — so no caster's arrival read
+    // any differently from another's. Each species now casts its own flourish: the bosses and heavy
+    // artillery throw the widest, the skittering flankers the faintest, everyone else keeps the
+    // baseline. Pure mapping so a test can assert the species differ; only the same ENCHANT/POOF mote
+    // type is ever sent and no damage or attribute is written.
+    static int flourish(String species){
+        return switch(species){
+            case "minecraft:warden"->20;
+            case "minecraft:elder_guardian"->18;
+            case "minecraft:ravager","minecraft:wither"->16;
+            case "minecraft:ghast"->15;
+            case "minecraft:evoker"->14;
+            case "minecraft:shulker","minecraft:guardian"->13;
+            case "minecraft:spider","minecraft:cave_spider"->9;
+            case "minecraft:vex"->8;
+            default->12;
+        };
+    }
     private static void particles(Mob source,Vec3 pos,boolean cast){
-        if(source.level() instanceof ServerLevel level)level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,12,.5,.35,.5,.02);
+        if(source.level() instanceof ServerLevel level)level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,flourish(id(source)),.5,.35,.5,.02);
     }
 }

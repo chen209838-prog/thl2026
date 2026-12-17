@@ -53,6 +53,11 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.cooldown("minecraft:ghast")>NativeSkills.cooldown("minecraft:blaze"),"the hovering artillery re-arms slower than the nether caster");
         h.assertTrue(NativeSkills.cooldown("minecraft:enderman")<NativeSkills.cooldown("minecraft:ravager")&&NativeSkills.cooldown("minecraft:vex")<NativeSkills.cooldown("minecraft:shulker"),"the fast flankers re-arm ahead of the heavy species");
         h.assertTrue(NativeSkills.cooldown("minecraft:zombie")==200&&NativeSkills.cooldown("minecraft:unknown")==200,"the basic undead and an unknown species keep the baseline");
+        // Every profession also struck its skill with one identical 12-mote flourish. Each species now
+        // casts its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.flourish("minecraft:warden")>NativeSkills.flourish("minecraft:elder_guardian")&&NativeSkills.flourish("minecraft:elder_guardian")>NativeSkills.flourish("minecraft:evoker"),"the watcher bursts brightest, the elder and the evoker next");
+        h.assertTrue(NativeSkills.flourish("minecraft:vex")<NativeSkills.flourish("minecraft:spider")&&NativeSkills.flourish("minecraft:spider")<NativeSkills.flourish("minecraft:zombie"),"the skittering flankers flicker faintest");
+        h.assertTrue(NativeSkills.flourish("minecraft:zombie")==12&&NativeSkills.flourish("minecraft:unknown")==12,"the basic undead and an unknown species keep the baseline flourish");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)
