@@ -1,51 +1,125 @@
-# 当前版本：alpha.6
+# THE LONG NIGHT — Combat Intelligence (TLN CI)
 
-参见 [alpha.6 开发变更](ALPHA6_CHANGELOG.md) 和 [成品发布门槛](RELEASE_GATE.md)。以下为历史记录。
+> 长夜 · 战斗智能 —— 面向 Minecraft 1.21.1 / NeoForge 的敌怪职业、战术小队与世界 Boss 战斗增强。
 
-# 当前版本：alpha.5
+---
 
-参见 [alpha.5 开发变更与限制](ALPHA5_CHANGELOG.md)。下列为历史说明。
+## 简介
 
-# 当前版本：alpha.4
+TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规则**的前提下，为原版敌怪引入：
 
-参见 [本轮变更、安装和限制](ALPHA4_CHANGELOG.md)。以下为 alpha.3 历史说明（其中的旧版安装、日志及未完成项以 alpha.4 变更说明优先）。
+- **职业分工**：29 类生物 × 146 条职业配置，区分队长 / 突击 / 护卫 / 狙击 / 支援等定位；
+- **战术小队**：队长生成完整小队、背部军旗、跟随补位与同目标共享；
+- **装备约束**：世界阶段限制装备品质上限，五级区域决定数量与品质权重；
+- **世界 Boss**：突变僵尸、突变骷髅、监守者、深海君主的阶段化行动与血条；
+- **技能原型**：区域控制、支援、弹射物防御、充能与骑乘等。
 
-# TLN Combat Intelligence alpha.3 — 开发测试版
+> 本模块**不新增基础属性/伤害倍率**，不改动原有任务、生成与友方 AI。
 
-实际母包：`TLN_0.5.3-rc38_Combat-Intelligence-alpha2_TEST.mrpack`，Minecraft 1.21.1 / NeoForge 21.1.265。保留 rc38 现有 Enhanced AI 4.2.6.0、Improved Mobs 1.16.0.b、村民 alpha6、傀儡 alpha7 和全部原任务/配方/倍率/区域脚本。不是 rc39，不是已编译 Java 模组，也不是最终发行版。
+## 项目状态
 
-## 安装
-- 完整 MRPACK 导入全新测试实例。独立补丁只需将 `kubejs` 目录覆盖 alpha.2 同名目录；不要同时保留多个版本的 46 脚本。
-- 完整重启客户端和服务端。先备份，禁止直接覆盖正式世界。
-- 旧 alpha.2 职业、冷却及小队 NBT 键继续使用。现有普通怪不批量重抽装备。由新生成/合法转化事件登记后才检查阶段限制。
+仓库包含两条并行实现路线，**同一世界中二者不能同时启用原生战斗接管**：
 
-## 本轮实际实现（源码与模拟测试，不是实机通过）
-1. 29 类生物、146 职业明确配置 `profile`，20 类队长保留。具体执行情况参见 `ROLE_COVERAGE.md`。不等于 146 个独立技能。
-2. 队长死亡/明确 discard 时写入服务端持久化死亡账本（最多8192条，不自动清空旧记录）；区块卸载不解绑。成员重载后可解除已死亡队长绑定，同种族且缺少其职业槽的已加载队长可接收。暂未建立跨未加载区块的完整名册，超出账本上限会告警；不保证全局跨区块上限。转化事件尝试继承相同职业、原出生区域/阶段及额外成员标记；不再生成完整小队，不重新发放装备。不同种族转化不强制继承原小队。猪灵到僵尸猪灵等异名职业映射尚未补全。
-3. 完整小队仍是原子尝试（安全位置不足/超预算则不生成）；首次集结、高亮30秒、禁止递归逻辑保留。队长军旗采用原版 item_display 原型，按种族颜色，每5tick跟随背部位置，不占装备栏，死亡/卸载清理，存档重新加载后旧显示实体延迟清理再重建；最多64面显示旗，不是自定义动画渲染。总开关关闭时仍清理加载的旗帜。若卸载脚本，需用 `/kill @e[tag=tln_ci_banner_display]` 清理当前维度已加载显示实体；其他维度/未加载区块另行处理。
-4. 队伍非战斗站位按前排、侧翼、后排、护卫计算，水下尝试不同深度。非中立且通过原生攻击条件、视线、距离校验的成员可共享所属队长目标；不强行激怒猪灵/僵尸猪灵/末影人等。原生 Goal 可覆盖导航建议，不能称完整编队已实机完成。对特定互补职业给予短程移动建议。女巫袭击状态区分灾厄阵营和野外亡灵阵营，避免同时连接双方；仅约束本模块效果，不重写原版全部阵营关系。
-5. 临时区域：流沙/寒冷/虚空/蛛网等以粒子与短减速原型实现，毒雾/毒素以虚弱原型实现；不会生成真实蛛网、火块、沙块或新增毒伤。区域有寿命、最大32个、每次最多4个目标、共享控制保护，攻击者失效时删除。标记技能写入目标标记并通知同目标友军，不增加伤害。药水支援以抗火、临时吸收效果实现，不增加基础属性，暂不是真实药瓶选择/投掷。
-6. 充能苦力怕通过保存/读取同一实体的附加NBT并设置原版 powered 状态尝试自主充能，带原有预警/受伤中断；不召唤实际闪电，不更改爆炸半径或新增爆炸倍率（原版充能状态自身仍有效）。震荡苦力怕的爆炸事件只清除受影响方块列表，不清除受影响实体，保留原有爆炸伤害。原冲锋脚本继续负责追击，不抢占其寻路。连锁信号只做协同标记，不自动引爆同类。
-7. 阶段上限审计扩展到新登记的普通敌怪，含原版金（母包金装重平衡位于铁与钻石之间）、钻、下界合金及初期三叉戟。越级装备降级并尽量保留耐久比例；降级件不掉落，不再生成附魔。职业装备仍使用区域覆盖率和品质概率。未全面识别其他模组物品、附魔、跨转化继承；普通怪的非越级装备仍由原有模组负责。世界阶段仍按全局首次访问维度（暂定），非主世界区域采用原 alpha2 群系映射（暂定，不改变已有 In Control 难度）。
-8. 突变僵尸第4阶段控制区域、突变骷髅第3阶段标记/第4阶段寒冷区域；监守者仍使用原生索敌和震荡原型；远古守卫者新增控制区域接口但默认关闭（`elderRally=false`），保持 Boss AI Tweaks 原生行为。末影龙/凋灵不改；不写基础属性，不接管突变体原生复活。突变雪傀儡仅尝试对当前敌对 MONSTER 施加短减速，Boss 保持免控，远程拦截、护盾、救援等未实现。
-9. 可选移动试验 `experimentalMobility=false`：水下/飞行的移动建议、末影人安全瞬移、寄生蜘蛛已有友军骑乘原型。默认关闭，避免与原有 Enhanced AI/Improved Mobs 抢占控制权。潜影贝/旋风人完整小队依然禁止，防止附着点与试炼奖励异常。未启用已有禁用的方块破坏。
+| 路线 | 位置 | 形态 | 版本 |
+|---|---|---|---|
+| KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，既有实现） | alpha.1 – alpha.6 |
+| 原生 NeoForge | [`neoforge/`](neoforge/) | 独立 Java 模组工程（迁移目标） | native alpha.1 – alpha.14 |
 
-## 尚未完成 / 发布阻断项
-- 真实 NeoForge 运行、Rhino/Java API、Enhanced AI/Improved Mobs Goal/Mixin 兼容测试未完成。容器 Java 21 存在，但 NeoForge Maven 域名无法解析、Gradle/完整 MC 依赖未安装，无法编译独立 JAR 或启动真实游戏。
-- 完整146套独立技能；专属双持、弩骷髅、特殊弹药、幻象、尖牙阵列、真实药水投掷；真实蛛网/毒云/火焰区、攻坚破障、爆破手烟花等；完整空间/空中/水下/潜影贝行为；队长军旗独立纹理/动画；完整召唤/复活/战利品/任务兼容；世界阶段与主线绑定；转化全部异名映射；全部世界Boss技能、突变雪傀儡反制系统。逐职业原型/默认关闭/未实现见覆盖清单。
-- 幻翼、史莱姆、蠹虫、末影螨保持不改；可破坏部位和冰封尸骸不恢复。额外小队成员仍是实在敌怪，沿用母包奖励结算，尚未验证额外成员总经济与任务统计影响。
+- **原生版本**：`0.1.0-native-alpha.14`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **KubeJS 版本**：alpha.6（历史实现，可独立运行）。
+- **CI**：GitHub Actions 已覆盖静态/模拟 Node 测试，以及无头 NeoForge 构建与 GameTests。
 
-## 验收
-静态：`node --check` 两个 JS，`node tests/check_registry.js`，`node tests/check_scheduler.js`；后者含原7组模拟场景与新增阶段装备、阵营、卸载/死亡、归队、控制区域、充能、旗帜坐标、爆炸方块保护等断言。测试替换 Java API 为 JS mock；不是游戏内实机。
+> 本项目大量能力仍处于**原型或默认关闭**状态。仓库文档严格区分「静态检查 / 模拟测试 / 实机验收」，
+> **CI 通过不等于实机可用**。发布前须对照[正式成品发布门槛](docs/status/RELEASE_GATE.md)。
 
-新测试世界：检查日志 `[TLN-CI alpha3]`；夜间队长生成、军旗/高亮、完整小队和失败回滚；队长卸载、死亡、重载及跨区块成员；自然普通怪初始阶段高阶装备审计；通过下界、末地触发阶段；不同区域同职业装备差异；震荡爆炸不破坏建筑；充能触发和被打断；旗帜无掉落与无残留；中立怪不主动激怒；各职业预警、冷却、控制保护；突变Boss与原生动作；血月/黎明/原奖励；多人目标共享、并发队伍、TPS与旧存档兼容。逐开关关闭验证回退。全部关键路径真实测试通过后才可称最终版。
+## 仓库结构
 
-API 签名参考（非运行证明）：
-- https://lexxie.dev/neoforge/1.21.1/net/minecraft/world/entity/monster/Creeper.html
-- https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/event/entity/living/LivingConversionEvent.Post.html
-- https://lexxie.dev/neoforge/1.21.1/net/neoforged/neoforge/event/level/ExplosionEvent.Detonate.html
-- https://lexxie.dev/neoforge/1.21.1/net/minecraft/world/entity/Display.ItemDisplay.html
+```text
+.
+├── kubejs/                    # KubeJS 实现（alpha.6 实验版）
+│   ├── startup_scripts/       #   职业数据、策略、战术与安全配置
+│   └── server_scripts/        #   战斗智能执行逻辑
+├── neoforge/                  # 原生 NeoForge Java 模组工程
+│   └── src/main/java/dev/tln/ci/
+│       ├── (生产类)            #   入口引导、职业/装备/战术/Boss/Skills 等
+│       └── *Tests.java        #   同包无头 GameTests（构建/行为回归）
+├── tests/                     # Node 静态与模拟回归测试
+├── docs/                      # 项目文档（历史 / 原生 / 状态）
+├── patches/                   # 旧版 KubeJS 迁移补丁（历史）
+├── tools/                     # 一次性迁移脚本（历史）
+└── .github/workflows/         # CI：静态检查 + NeoForge 构建与 GameTests
+```
 
-## 最新开发范围（2026-12-04）
-取消枪械声音感知、换弹事件识别及相关专属事件监听；保留远程伤害和普通弹射物兼容、监守者原版震动感知。原 alpha.1–alpha.3 历史文档及审计记录不改。
-当前源码为 KubeJS 实验版；Node 模拟测试不等同于 NeoForge 实机验证。
+## 运行环境
+
+| 组件 | 版本 |
+|---|---|
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.265 |
+| Java | 21 |
+| Gradle | 9.2.1 |
+| ModDevGradle | 2.0.149 |
+| 母包基线 | `TLN_0.5.3-rc38`（Enhanced AI 4.2.6.0、Improved Mobs 1.16.0.b） |
+
+## 快速开始
+
+### KubeJS（alpha.6 实验版）
+
+1. 将 [`kubejs/`](kubejs/) 覆盖进已安装 rc38 母包的测试实例对应目录；
+2. **完整重启**客户端与服务端（不要用 `/reload` 替代）；
+3. 通过启动脚本中的 `enabled` / `equipment` / `squads` / `tactics` / `bossMonitor` 等开关独立启停模块。
+
+> 请勿覆盖正式存档；不同 alpha 版本的脚本不要同时保留。
+
+### 原生 NeoForge（构建探针）
+
+```bash
+# 编译并打包探针 JAR
+gradle -p neoforge build
+
+# 运行无头 GameTests
+gradle -p neoforge runGameTestServer
+```
+
+原生运行时默认惰性，需 JVM 属性 `-Dtln.ci.nativeLab=true` 才启用实验实验室；
+若同时安装 KubeJS，则原生接管会被屏蔽。详见 [原生迁移文档](docs/native/NATIVE_MIGRATION.md)。
+
+## 测试
+
+```bash
+# 静态语法检查 + 模拟回归（Node）
+node --check kubejs/startup_scripts/*.js
+node tests/check_registry.js
+node tests/check_scheduler.js
+node tests/check_policy.js
+node tests/check_policy_core.js
+node tests/check_tactics.js
+node tests/check_safety.js
+node tests/check_native_registry_parity.js
+```
+
+```bash
+# 真实无头 GameTests（NeoForge）
+gradle -p neoforge runGameTestServer
+```
+
+Node 测试依赖 mock，与 NeoForge 实机运行不等价。
+
+## 文档
+
+| 分类 | 内容 |
+|---|---|
+| [docs/kubejs/](docs/kubejs/) | KubeJS 实现 alpha.1 – alpha.6 的变更、状态与审计记录 |
+| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.14）与技能覆盖清单 |
+| [docs/status/](docs/status/) | 发布门槛、职业覆盖、远程/仓库与开发状态 |
+
+## 边界与排除项
+
+- 幻翼、史莱姆、蠹虫、末影螨**不修改**；
+- 不恢复可破坏部位与冰封尸骸；
+- 不含枪械声音感知、换弹事件及其专属监听（仅保留远程伤害结算兼容）；
+- 不新增基础属性倍率，不改动母包任务、生成与经济；保留与 Enhanced AI、Improved Mobs 的兼容方向。
+
+## 许可证
+
+All Rights Reserved.
