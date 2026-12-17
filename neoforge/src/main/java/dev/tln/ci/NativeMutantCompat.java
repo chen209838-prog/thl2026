@@ -6,6 +6,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import java.lang.reflect.Field;
 import java.util.*;
 import org.slf4j.Logger;
@@ -40,6 +42,21 @@ public final class NativeMutantCompat {
         if(!(boss.level() instanceof ServerLevel level))return List.of();
         return level.getEntitiesOfClass(Mob.class,boss.getBoundingBox().inflate(radius),m->minion(m,boss)&&boss.distanceToSqr(m)<=radius*radius);
     }
+    /** Wider, idle-inclusive horde call: commands up to max existing minions onto the boss target. */
+    static int horde(Mob boss,LivingEntity target,double radius,int max){
+        if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!boss.isAlive()||target==null||!(boss.level() instanceof ServerLevel level))return 0;
+        var list=minions(boss,radius);
+        list.sort(Comparator.comparingDouble(m->m.distanceToSqr(boss)));
+        int count=0;
+        for(var minion:list){
+            if(count>=max)break;
+            var n=minion.getPersistentData();
+            n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+120);
+            level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),6,.3,.3,.3,.02);
+            count++;
+        }
+        return count;
+    }
     static boolean noReward(Entity entity){return NativeIllusions.illusion(entity)||entity.getPersistentData().getBoolean(NO_REWARD);}
     static void lifecycle(Mob boss){
         if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!(boss.level() instanceof ServerLevel level))return;
@@ -53,6 +70,14 @@ public final class NativeMutantCompat {
             for(var guard:minions(boss,8))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>9)guard.getNavigation().moveTo(boss,1);
         }else if(boss.isAlive()&&n.getBoolean(DOWN)){
             n.remove(DOWN);level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+1,boss.getZ(),24,.8,.8,.8,.03);
+            // Revive synergy: surviving minions surge and rejoin the fight, driven by the boss target.
+            var t=boss.getTarget();
+            for(var minion:minions(boss,8)){
+                minion.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,100,0,false,false,false));
+                if(t!=null&&NativeSkills.enemy(minion,t)){
+                    var mn=minion.getPersistentData();mn.putUUID(NativeTactics.ORDER_TARGET,t.getUUID());mn.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+100);
+                }
+            }
         }
         n.putInt(LIVES,lives);
     }

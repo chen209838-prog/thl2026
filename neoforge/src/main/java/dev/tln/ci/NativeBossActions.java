@@ -2,6 +2,7 @@ package dev.tln.ci;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -14,7 +15,7 @@ public final class NativeBossActions {
     private NativeBossActions(){}
     static double range(String profile){
         return switch(profile){
-            case "warden_darkness","warden_roar","elder_pressure","elder_reverse","elder_cage","elder_ray","mutant_guard_call"->100;
+            case "warden_darkness","warden_roar","warden_sniff","warden_dig","elder_pressure","elder_reverse","elder_cage","elder_ray","mutant_guard_call","mutant_horde"->100;
             case "mutant_consume"->64;
             case "mutant_grab"->16;
             default->-1;
@@ -24,10 +25,11 @@ public final class NativeBossActions {
         if(source.getTarget()!=target||!NativeSkills.enemy(source,target))return false;
         String id=NativeBosses.id(source);
         return switch(profile){
-            case "warden_darkness","warden_roar"->id.equals(NativeBosses.WARDEN);
+            case "warden_darkness","warden_roar","warden_sniff","warden_dig"->id.equals(NativeBosses.WARDEN);
             case "elder_pressure","elder_reverse","elder_cage"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility")&&source.isInWater()&&target.isInWater();
             case "elder_ray"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility");
             case "mutant_grab","mutant_guard_call"->id.equals(NativeBosses.MUTANT_ZOMBIE);
+            case "mutant_horde"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!NativeMutantCompat.minions(source,12).isEmpty();
             case "mutant_consume"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!source.isOnFire()&&source.getHealth()<source.getMaxHealth()&&!NativeMutantCompat.minions(source,5).isEmpty();
             default->false;
         };
@@ -72,6 +74,24 @@ public final class NativeBossActions {
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,40))return false;
                 if(!target.isPassenger())target.knockback(.35,target.getX()-source.getX(),target.getZ()-source.getZ());
                 return true;
+            }
+            case "warden_sniff"->{
+                // Sniffing state: the warden locates its prey, revealing the target with a soul pulse.
+                if(!NativeSkills.effect(source,target,MobEffects.GLOWING,100))return false;
+                level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),12,.4,.4,.4,.02);
+                return true;
+            }
+            case "warden_dig"->{
+                // Digging/emerging state: the warden briefly burrows, gaining speed while untracked.
+                // Self-buffs only; no base attribute change and no terrain edit.
+                source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,60,0,false,false,false));
+                source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,60,0,false,false,false));
+                for(int i=0;i<10;i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+.2,source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,0,.05,0,.01);
+                return true;
+            }
+            case "mutant_horde"->{
+                // Broader undead horde call: wider radius and includes idle minions, unlike guard_call.
+                return NativeMutantCompat.horde(source,target,12,8)>0;
             }
             case "mutant_guard_call"->{
                 // Existing undead only; no extra minion creation or duplicate drops.

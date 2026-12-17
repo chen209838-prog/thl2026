@@ -81,6 +81,7 @@ public final class NativeBosses {
             case MUTANT_ZOMBIE->{
                 if(phase>=2&&d<=16)choices.add("mutant_grab");
                 if(phase>=3&&d<=100)choices.add("mutant_guard_call");
+                if(phase>=3&&d<=100)choices.add("mutant_horde");
                 if(phase>=4&&d<=64)choices.add("mutant_consume");
                 if(phase>=4&&d<=64)choices.add("repel");
                 choices.add("rally");
@@ -94,7 +95,9 @@ public final class NativeBosses {
             }
             case WARDEN->{
                 if(phase>=2&&d<=100)choices.add("warden_darkness");
+                if(phase>=2&&d<=100)choices.add("warden_sniff");
                 if(phase>=3&&d<=100)choices.add("warden_roar");
+                if(phase>=3&&d<=100)choices.add("warden_dig");
                 if(phase>=4&&d<=64)choices.add("repel");
             }
             case ELDER->{

@@ -42,6 +42,8 @@ public final class NativeProjectileDefense {
         return true;
     }
     static boolean arrow(String id){return id.equals("minecraft:arrow")||id.equals("minecraft:spectral_arrow");}
+    /** Projectiles a bodyguard may intercept: vanilla arrows plus mutant arrows. Never firearms. */
+    static boolean protectable(String id){return arrow(id)||id.equals(NativeMutantCompat.ARROW);}
     static void impact(ProjectileImpactEvent event){impactChecked(event,m->NativeBosses.id(m).equals(SNOW));}
     // Test seam substitutes the missing mod's entity type only. All owner/target/range/cooldown checks remain active.
     static void impactChecked(ProjectileImpactEvent event,Predicate<Mob> protectorType){
@@ -62,7 +64,7 @@ public final class NativeProjectileDefense {
         if(NativeBosses.enabled()&&arrow(projectileId)&&victim instanceof Mob zombie&&NativeMutantCompat.corpseShield(zombie,projectile,owner)){
             event.setCanceled(true);projectile.discard();tell(zombie,false);return;
         }
-        if(!arrow(projectileId)||!FRIENDLY.contains(NativeBosses.id(victim))||!(owner instanceof Mob hostile)||
+        if(!protectable(projectileId)||!FRIENDLY.contains(NativeBosses.id(victim))||!(owner instanceof Mob hostile)||
             hostile.getTarget()!=victim||!NativeSkills.enemy(hostile,victim))return;
         var protector=level.getEntitiesOfClass(Mob.class,victim.getBoundingBox().inflate(6),m->
             protectorType.test(m)&&m.isAlive()&&m.distanceToSqr(victim)<=36&&m.getTarget()==hostile&&

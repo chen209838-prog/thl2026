@@ -32,6 +32,10 @@ public final class NativeBossTests {
         h.assertTrue(!NativeBosses.options(NativeBosses.MUTANT_SKELETON,4,25,false,true).contains("bone_shield"),"no stacking bone shield");
         h.assertTrue(NativeBosses.options(NativeBosses.ELDER,4,25,false,false).isEmpty(),"elder native AI default");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,4,400,false,false).isEmpty(),"range limit");
+        h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"warden sniff state");
+        h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"warden dig state");
+        h.assertTrue(NativeBosses.options(NativeBosses.MUTANT_ZOMBIE,3,25,false,false).contains("mutant_horde"),"mutant horde call");
+        h.assertTrue(NativeBossActions.range("warden_sniff")==100&&NativeBossActions.range("warden_dig")==100&&NativeBossActions.range("mutant_horde")==100,"new boss skill ranges");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)
@@ -60,6 +64,8 @@ public final class NativeBossTests {
         h.assertTrue(NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&!NativeProjectileDefense.consume(n,0),"three charges only");
         n.putInt(NativeProjectileDefense.BONE_COUNT,3);h.assertTrue(NativeProjectileDefense.charges(n,160)==0,"shield expiry");
         h.assertTrue(!NativeProjectileDefense.arrow("minecraft:trident")&&!NativeProjectileDefense.arrow("mod:bullet"),"excluded projectiles");
+        h.assertTrue(NativeProjectileDefense.protectable("mutantmonsters:mutant_arrow")&&NativeProjectileDefense.protectable("minecraft:arrow"),"bodyguards intercept vanilla and mutant arrows");
+        h.assertTrue(!NativeProjectileDefense.protectable("minecraft:snowball")&&!NativeProjectileDefense.protectable("minecraft:trident"),"snowballs and tridents never intercepted");
         var hostile=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,1));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
         var protector=h.spawnWithNoFreeWill(EntityType.SNOW_GOLEM,new BlockPos(3,1,3));
@@ -103,6 +109,32 @@ public final class NativeBossTests {
             h.assertTrue(victim.hasEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN),"elder ray applies mining fatigue");
             if(previous==null)System.clearProperty("tln.ci.elderUtility");else System.setProperty("tln.ci.elderUtility",previous);
             h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeElderRay");
+        });
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeWardenStates(GameTestHelper h){
+        // Full warden skill states add the sniffing (reveal) and digging (burrow) states.
+        h.assertTrue(NativeBossActions.range("warden_sniff")==100&&NativeBossActions.range("warden_dig")==100,"warden state ranges");
+        h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"sniff offered from phase 2");
+        h.assertTrue(!NativeBosses.options(NativeBosses.WARDEN,1,25,false,false).contains("warden_sniff"),"sniff hidden at phase 1");
+        h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"dig offered from phase 3");
+        // Clear the interior so the tall warden's line of sight is not clipped by template geometry,
+        // then wait a tick, exactly like the elder ray and special-skill tests.
+        for(int x=0;x<5;x++)for(int z=0;z<5;z++)for(int y=1;y<=4;y++)h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(x,y,z)),Blocks.AIR.defaultBlockState());
+        var warden=h.spawnWithNoFreeWill(EntityType.WARDEN,new BlockPos(1,1,1));
+        // The warden reads its target from brain ATTACK_TARGET memory rather than the mob target
+        // field, so the prey is a mock player and the target is set through setAttackTarget.
+        var victim=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var at=h.absolutePos(new BlockPos(3,1,1));
+        victim.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5);
+        h.runAfterDelay(2,()->{
+            warden.setAttackTarget(victim);
+            h.assertTrue(NativeBossActions.eligible(warden,victim,"warden_sniff"),"warden sniff eligible");
+            h.assertTrue(NativeBossActions.execute(warden,victim,"warden_sniff"),"warden sniff fires");
+            h.assertTrue(victim.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING),"warden sniff reveals target");
+            h.assertTrue(NativeBossActions.execute(warden,victim,"warden_dig"),"warden dig fires");
+            h.assertTrue(warden.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY)&&warden.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED),"warden burrows and speeds up");
+            h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeWardenStates");
         });
     }
 }
