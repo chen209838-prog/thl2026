@@ -194,6 +194,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 ### 8. 弹射物防御（`NativeProjectileDefense`）
 
 - **骨盾（白骨君王）**：NBT `tln_ci_native_bone_count` / `tln_ci_native_bone_until`；最多 **3 层**、持续 160t、到期需重建；每挡一支普通箭（arrow / spectral_arrow）消耗 1 层；仅在层数=0 时可升起。
+- **骨盾形态（`boneShield(species)`）**：原先层数（3）与持续（160t）为内联字面量、仅硬编码给唯一升盾物种；现经单一纯映射按物种读取 `BoneShield(layers,ticks)`——白骨君王 (3,160)，其余/未知物种为 (0,0) 无盾；`raise` 读取该签名，仅写同一原生充能账本，不写伤害/属性。
 - **雪球击破**：投射物为雪球或 `mutantmonsters:throwable_block`(ICE) 且所有者是突变雪傀儡且目标为该 Boss → 骨盾直接清零。
 - **骨盾持久视觉 `visual()`**：每 tick 每个剩余层一个环绕轨道碎块（`CRIT` 粒子，半径 0.7、高 = Y+身高×0.6、角速度 0.2/t、每层相位 2π/3），供玩家读层数（纯视觉、无玩法改动）。
 - **雪傀儡拦截**：半径 **6 格**、冷却 **80t**（`tln_ci_native_snow_next`），取消事件 + 丢弃箭 + SNOWFLAKE 粒子。

@@ -20,9 +20,23 @@ public final class NativeProjectileDefense {
     private NativeProjectileDefense(){}
     static int charges(CompoundTag n,long now){return now<n.getLong(BONE_UNTIL)?Math.clamp(n.getInt(BONE_COUNT),0,3):0;}
     static int charges(LivingEntity e){return charges(e.getPersistentData(),e.level().getGameTime());}
+    // The bone shield once held one inline magic shape: exactly three layers for 160 ticks, hard-coded
+    // for the single species that raises it. Each shield-bearing boss now reads its own authored
+    // signature through one pure mapping, so the layers and the window are a species property rather
+    // than a bare literal, and a species that fields no shield reports none. Pure mapping so a test can
+    // assert the shielded boss carries its signature and an unshielded species carries none; only the
+    // same native charge ledger is written and no damage or attribute is touched.
+    record BoneShield(int layers,int ticks){}
+    static BoneShield boneShield(String species){
+        return switch(species){
+            case NativeBosses.MUTANT_SKELETON->new BoneShield(3,160);   // the only boss that raises a bone shield
+            default->new BoneShield(0,0);
+        };
+    }
     static boolean raise(Mob mob){
-        if(!NativeBosses.MUTANT_SKELETON.equals(NativeBosses.id(mob))||charges(mob)>0)return false;
-        var n=mob.getPersistentData();n.putInt(BONE_COUNT,3);n.putLong(BONE_UNTIL,mob.level().getGameTime()+160);
+        var shield=boneShield(NativeBosses.id(mob));
+        if(shield.layers()<=0||charges(mob)>0)return false;
+        var n=mob.getPersistentData();n.putInt(BONE_COUNT,shield.layers());n.putLong(BONE_UNTIL,mob.level().getGameTime()+shield.ticks());
         tell(mob,false);return true;
     }
     static boolean consume(CompoundTag n,long now){

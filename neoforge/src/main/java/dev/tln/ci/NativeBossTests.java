@@ -137,6 +137,10 @@ public final class NativeBossTests {
         var n=new CompoundTag();n.putInt(NativeProjectileDefense.BONE_COUNT,3);n.putLong(NativeProjectileDefense.BONE_UNTIL,160);
         h.assertTrue(NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&NativeProjectileDefense.consume(n,0)&&!NativeProjectileDefense.consume(n,0),"three charges only");
         n.putInt(NativeProjectileDefense.BONE_COUNT,3);h.assertTrue(NativeProjectileDefense.charges(n,160)==0,"shield expiry");
+        // The shield's layers and window used to be inline literals; they are now a per-species
+        // authored signature. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeProjectileDefense.boneShield(NativeBosses.MUTANT_SKELETON).layers()==3&&NativeProjectileDefense.boneShield(NativeBosses.MUTANT_SKELETON).ticks()==160,"the bonelord raises its authored shield");
+        h.assertTrue(NativeProjectileDefense.boneShield(NativeBosses.WARDEN).layers()==0&&NativeProjectileDefense.boneShield("minecraft:skeleton").ticks()==0,"a species that fields no shield carries none");
         h.assertTrue(!NativeProjectileDefense.arrow("minecraft:trident")&&!NativeProjectileDefense.arrow("mod:bullet"),"excluded projectiles");
         h.assertTrue(NativeProjectileDefense.protectable("mutantmonsters:mutant_arrow")&&NativeProjectileDefense.protectable("minecraft:arrow"),"bodyguards intercept vanilla and mutant arrows");
         h.assertTrue(!NativeProjectileDefense.protectable("minecraft:snowball")&&!NativeProjectileDefense.protectable("minecraft:trident"),"snowballs and tridents never intercepted");
