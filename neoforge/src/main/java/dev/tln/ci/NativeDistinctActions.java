@@ -207,18 +207,26 @@ public final class NativeDistinctActions {
     // The skeleton family's ranged roles each break contact along their own line instead of one shared
     // retreat: the sniper backpedals straight down its firing lane, the skeleton suppressor sidesteps
     // into cover, the skirmisher circles wide onto the flank. Species bias keeps the frost kiter
-    // furthest out and the bogged closest in. Pure geometry; the native bow's draw, arrow and damage
-    // stay authoritative and no attribute is written by this module.
+    // furthest out and the bogged closest in. The bias itself is one pure per-species signature so the
+    // cover (suppress) line is species-flavoured too, not just the retreat; native bow draw, arrow and
+    // damage stay authoritative and no attribute is written.
+    record Ranging(double back,double wide,double cover){}
+    static Ranging ranging(String species){
+        return switch(species){
+            case "minecraft:stray"->new Ranging(6,4,5);
+            case "minecraft:bogged"->new Ranging(2,2,1);
+            default->new Ranging(4,3,3);
+        };
+    }
     static Vec3 rangedApproach(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
-        double back=species.equals("minecraft:stray")?6:species.equals("minecraft:bogged")?2:4;
-        double wide=species.equals("minecraft:stray")?4:species.equals("minecraft:bogged")?2:3;
+        var r=ranging(species);
         return switch(profile){
-            case "retreat"->new Vec3(-fx*back,0,-fz*back);
-            case "cover"->new Vec3(-fz*3*side,0,fx*3*side);
-            case "flank"->new Vec3(fx*2-fz*wide*side,0,fz*2+fx*wide*side);
+            case "retreat"->new Vec3(-fx*r.back(),0,-fz*r.back());
+            case "cover"->new Vec3(-fz*r.cover()*side,0,fx*r.cover()*side);
+            case "flank"->new Vec3(fx*2-fz*r.wide()*side,0,fz*2+fx*r.wide()*side);
             default->null;
         };
     }

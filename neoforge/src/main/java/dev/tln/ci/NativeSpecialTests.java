@@ -335,6 +335,12 @@ public final class NativeSpecialTests {
         h.assertTrue(sniper!=null&&suppressor!=null&&skirmisher!=null&&frost!=null&&bogged!=null,"role approaches");
         h.assertTrue(sniper.distanceToSqr(suppressor)>1&&suppressor.distanceToSqr(skirmisher)>1&&sniper.distanceToSqr(skirmisher)>1,"role geometries differ");
         h.assertTrue(sniper.distanceToSqr(frost)>1&&frost.distanceToSqr(bogged)>1,"species ranging differs");
+        // The cover (suppress) line used to be one identical sidestep for all three species; each now
+        // reads its own species bias. Pure mapping, so the assertions need no world.
+        var frostCover=NativeDistinctActions.rangedApproach("minecraft:stray","cover",delta,1);
+        var boggedCover=NativeDistinctActions.rangedApproach("minecraft:bogged","cover",delta,1);
+        h.assertTrue(suppressor.distanceToSqr(frostCover)>1&&frostCover.distanceToSqr(boggedCover)>1&&suppressor.distanceToSqr(boggedCover)>1,"species cover lines differ");
+        h.assertTrue(NativeDistinctActions.ranging("minecraft:stray").cover()!=NativeDistinctActions.ranging("minecraft:bogged").cover(),"cover bias is per species");
         h.assertTrue(NativeDistinctActions.rangedApproach("minecraft:skeleton","retreat",Vec3.ZERO,1)==null,"no approach when coincident");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.

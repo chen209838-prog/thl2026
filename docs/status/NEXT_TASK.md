@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Thirty-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Forty slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -141,6 +141,9 @@ independent — the mutant skeleton's bone phantom and the elder guardian's doub
 enderman/evoker/vex `default` silhouette and lifetime, now `illusionOffset`/`illusionLifetime` give
 the bone phantom a forward fan (120t) and the elder's water doubles a wide lateral station (160t, the
 longest of all) on the same verified vanilla-typed illusion entity, no damage, no AI, no loot
-(`nativeIllusionRoles`). Remaining
+(`nativeIllusionRoles`); and the skeleton family's ranged cover line is species-flavoured too — the
+suppress twins' cover sidestep used to be one identical line for the skeleton, stray and bogged,
+now one pure `Ranging(back,wide,cover)` mapping gives the frost suppressor the widest cover, the
+bogged the closest and the skeleton the baseline (`nativeRangedRoles`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
