@@ -69,10 +69,10 @@
 | minecraft:pillager | 火力手 | `cover` | 独立掩体：`cover` 侧移入掩体，装填节奏交原生；原生箭矢/伤害权威，未实机 |
 | minecraft:pillager | 爆破手 | `mark` | 通用技能原型；非完整职业技能 |
 | minecraft:pillager | 侦察兵 | `flank` | 独立侧翼：`flank` 迂回侧翼并握持原生弩装填；原生箭矢/伤害权威，未实机 |
-| minecraft:vindicator | 狂战士 | `advance` | 通用技能原型；非完整职业技能 |
+| minecraft:vindicator | 狂战士 | `advance` | 独立直冲：`advance` 直冲入近战距离；原生近战权威，未实机 |
 | minecraft:vindicator | 重装兵 | `shield` | 已有盾牌格挡原型 |
-| minecraft:vindicator | 处决者 | `flank` | 通用技能原型；非完整职业技能 |
-| minecraft:vindicator | 工程兵 | `breach` | 原生/既有行为；不新增破障 |
+| minecraft:vindicator | 处决者 | `flank` | 独立侧翼：`flank` 迂回至侧方处决格；原生近战权威，未实机 |
+| minecraft:vindicator | 工程兵 | `breach` | 独立破阵：`breach` 冲刺至目标的超长接近线；不新增破障，未实机 |
 | minecraft:vindicator | 禁卫兵 | `shield` | 已有盾牌格挡原型 |
 | minecraft:evoker | 召唤师 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:evoker | 地术师 | `fang_zone` | 尖牙阵列未实现 |

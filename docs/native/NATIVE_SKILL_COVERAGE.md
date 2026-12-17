@@ -1,6 +1,6 @@
 # Native alpha.10 profile coverage
 
-146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop, the ravager ram/siege/war/shock/guard roles now use four distinct approach lines plus a native `handleEntityEvent((byte)39)` roar windup, and the pillager marksman/gunner/scout roles now break contact along three distinct lines while holding the native `setChargingCrossbow` flag (no bolt spawned, no damage written) — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop, the magma-cube `jump`/`lava` roles now leap with distinct pounce geometries over a checked native hop, the ravager ram/siege/war/shock/guard roles now use four distinct approach lines plus a native `handleEntityEvent((byte)39)` roar windup, and the pillager marksman/gunner/scout roles now break contact along three distinct lines while holding the native `setChargingCrossbow` flag (no bolt spawned, no damage written), and the vindicator berserker/executioner/engineer roles now close along three distinct melee lines (straight charge, wide execution flank, longest breaching run) on the native melee — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -70,10 +70,10 @@
 | minecraft:pillager | gunner | cover | Distinct cover prototype |
 | minecraft:pillager | demolition | mark | Scoped command prototype |
 | minecraft:pillager | scout | flank | Distinct flank prototype |
-| minecraft:vindicator | berserker | advance | Land MOVE Goal prototype |
+| minecraft:vindicator | berserker | advance | Distinct charge prototype |
 | minecraft:vindicator | heavy | shield | Utility prototype |
-| minecraft:vindicator | executioner | flank | Land MOVE Goal prototype |
-| minecraft:vindicator | engineer | breach | Land MOVE Goal prototype |
+| minecraft:vindicator | executioner | flank | Distinct flank prototype |
+| minecraft:vindicator | engineer | breach | Distinct breach prototype |
 | minecraft:vindicator | guard | shield | Utility prototype |
 | minecraft:evoker | summoner | rally | Scoped command prototype |
 | minecraft:evoker | earth | fang_zone | Native special action prototype |

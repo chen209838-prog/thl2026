@@ -11,6 +11,7 @@ import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -30,6 +31,7 @@ public final class NativeDistinctActions {
     private static final Set<String> MAGMA_PROFILES=Set.of("advance","flank");
     private static final Set<String> RAVAGER_PROFILES=Set.of("advance","breach","cover","repel","protect");
     private static final Set<String> PILLAGER_PROFILES=Set.of("retreat","cover","flank");
+    private static final Set<String> VINDICATOR_PROFILES=Set.of("advance","flank","breach");
     // Vanilla SwellGoal engages its fuse within 3 blocks; outside that the creeper keeps its distance.
     private static final double DETONATE_SQR=9.0;
     private NativeDistinctActions(){}
@@ -152,6 +154,27 @@ public final class NativeDistinctActions {
     // circling; the gunner lets vanilla own its own charge cadence. The flag written is the same one
     // vanilla RangedCrossbowAttackGoal toggles, so the native shot stays authoritative.
     static boolean pillagerHoldsCharge(String profile){return profile.equals("retreat")||profile.equals("flank");}
+    // The vindicator's three melee roles each close their own way instead of sharing one advance: the
+    // berserker charges straight into melee range, the engineer makes the longest breaching run at the
+    // prey, the executioner swings wide onto a lateral execution cell. Pure geometry so tests can
+    // assert the three lines differ; each is still a MOVE Goal request that runs its own collision and
+    // eligibility checks. No attribute, damage or equipment is written by this module.
+    static Vec3 vindicatorApproach(String profile,Vec3 delta,int side){
+        double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
+        if(len<.1)return null;
+        double fx=delta.x/len,fz=delta.z/len;
+        return switch(profile){
+            case "advance"->new Vec3(fx*3,0,fz*3);
+            case "breach"->new Vec3(fx*5,0,fz*5);
+            case "flank"->new Vec3(fx*1-fz*4*side,0,fz*1+fx*4*side);
+            default->null;
+        };
+    }
+    // Each role runs its own MOVE primitive, so the closure is a distinct goal request rather than a
+    // shared charge.
+    static String vindicatorMove(String profile){
+        return switch(profile){case "advance"->"advance";case "breach"->"breach";case "flank"->"flank";default->"";};
+    }
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
     static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
@@ -195,6 +218,7 @@ public final class NativeDistinctActions {
             species.equals("minecraft:magma_cube")&&MAGMA_PROFILES.contains(profile)||
             species.equals("minecraft:ravager")&&RAVAGER_PROFILES.contains(profile)||
             species.equals("minecraft:pillager")&&PILLAGER_PROFILES.contains(profile)||
+            species.equals("minecraft:vindicator")&&VINDICATOR_PROFILES.contains(profile)||
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
@@ -232,6 +256,13 @@ public final class NativeDistinctActions {
             if(at==null)return false;
             if(pillagerHoldsCharge(profile)&&!p.isChargingCrossbow())p.setChargingCrossbow(true);
             return NativeTactics.requestRoute(p,target,pillagerMove(profile),p.position().add(at));
+        }
+        if(mob instanceof Vindicator v){
+            // The three melee roles each close along their own line through a distinct MOVE primitive.
+            // Native melee, equipment and attributes stay authoritative; no damage is written here.
+            var at=vindicatorApproach(profile,target.position().subtract(mob.position()),(mob.getUUID().hashCode()&1)==0?1:-1);
+            if(at==null)return false;
+            return NativeTactics.requestRoute(v,target,vindicatorMove(profile),v.position().add(at));
         }
         if(mob instanceof Shulker)return shulkerAnchor((Shulker)mob,target);
         if(mob instanceof Ravager r){

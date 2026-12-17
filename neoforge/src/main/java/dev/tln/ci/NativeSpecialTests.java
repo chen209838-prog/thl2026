@@ -243,4 +243,36 @@ public final class NativeSpecialTests {
         h.assertTrue(scoutMob.isChargingCrossbow(),"native crossbow charge held on the scout");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativePillagerRoles");
     }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeVindicatorRoles(GameTestHelper h){
+        // The vindicator's three melee roles must be independent, not one shared advance.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:vindicator","advance"),"berserker routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:vindicator","flank"),"executioner routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:vindicator","breach"),"engineer routed");
+        var delta=new Vec3(0,0,6);
+        var berserker=NativeDistinctActions.vindicatorApproach("advance",delta,1);
+        var executioner=NativeDistinctActions.vindicatorApproach("flank",delta,1);
+        var engineer=NativeDistinctActions.vindicatorApproach("breach",delta,1);
+        h.assertTrue(berserker!=null&&executioner!=null&&engineer!=null,"role approaches");
+        h.assertTrue(berserker.distanceToSqr(executioner)>1&&executioner.distanceToSqr(engineer)>1&&berserker.distanceToSqr(engineer)>1,"approach geometries differ");
+        h.assertTrue(NativeDistinctActions.vindicatorApproach("advance",Vec3.ZERO,1)==null,"no approach when coincident");
+        NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
+        // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
+        var berserkerMob=h.spawnWithNoFreeWill(EntityType.VINDICATOR,new BlockPos(1,1,5));
+        var berserkerTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(1,1,2));
+        berserkerMob.setTarget(berserkerTarget);
+        var engineerMob=h.spawnWithNoFreeWill(EntityType.VINDICATOR,new BlockPos(3,1,5));
+        var engineerTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,2));
+        engineerMob.setTarget(engineerTarget);
+        var executionerMob=h.spawnWithNoFreeWill(EntityType.VINDICATOR,new BlockPos(6,1,5));
+        var executionerTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(6,1,2));
+        executionerMob.setTarget(executionerTarget);
+        // Each role issues its own charge along a distinct MOVE primitive; native melee, equipment and
+        // attributes stay authoritative and no damage is written by this module. Same-tick execution,
+        // like the creeper and pillager tests, keeps the shared floor stable.
+        h.assertTrue(NativeDistinctActions.execute(berserkerMob,berserkerTarget,"advance"),"berserker charges");
+        h.assertTrue(NativeDistinctActions.execute(engineerMob,engineerTarget,"breach"),"engineer breaches");
+        h.assertTrue(NativeDistinctActions.execute(executionerMob,executionerTarget,"flank"),"executioner flanks");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeVindicatorRoles");
+    }
 }
