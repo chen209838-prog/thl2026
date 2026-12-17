@@ -48,9 +48,44 @@ public final class NativeBanners {
         }catch(RuntimeException e){display.discard();LOGGER.warn("TLN flag: {}",e.toString());}
         finally{creating.remove(display.getUUID());}
     }
+    // Every captain used to fly its standard at the identical stance: one shared back offset and one
+    // shared height, so a zombie's flag and a hoglin's hung the same way. Each species now plants its
+    // own — the heavy beasts carry a taller standard set further back, the ranged captains a mid
+    // standard, the crawlers a low tucked banner. Pure mapping so a test can assert the species
+    // differ; only the display entity's pose is moved and no equipment slot, drop or client mod is
+    // involved.
+    record Stance(double back,double height){}
+    static Stance stance(String species){
+        return switch(species){
+            case "minecraft:hoglin"->new Stance(1.30,.94);
+            case "minecraft:zoglin"->new Stance(1.28,.92);
+            case "minecraft:guardian"->new Stance(1.20,.86);
+            case "minecraft:piglin_brute"->new Stance(1.18,.88);
+            case "minecraft:wither_skeleton"->new Stance(1.14,.90);
+            case "minecraft:shulker"->new Stance(1.12,.90);
+            case "minecraft:blaze"->new Stance(1.10,.92);
+            case "minecraft:zombified_piglin"->new Stance(1.08,.84);
+            case "minecraft:piglin"->new Stance(1.06,.82);
+            case "minecraft:witch"->new Stance(1.05,.78);
+            case "minecraft:pillager"->new Stance(1.04,.82);
+            case "minecraft:evoker"->new Stance(1.02,.80);
+            case "minecraft:zombie"->new Stance(1.00,.78);
+            case "minecraft:drowned"->new Stance(1.00,.76);
+            case "minecraft:husk"->new Stance(.98,.80);
+            case "minecraft:zombie_villager"->new Stance(.96,.78);
+            case "minecraft:skeleton"->new Stance(.94,.86);
+            case "minecraft:stray"->new Stance(.92,.88);
+            case "minecraft:bogged"->new Stance(.90,.84);
+            case "minecraft:breeze"->new Stance(.88,.82);
+            case "minecraft:spider"->new Stance(.86,.62);
+            case "minecraft:cave_spider"->new Stance(.84,.60);
+            default->new Stance(1.00,.78);
+        };
+    }
     private static void pose(Mob mob,Display.ItemDisplay display){
-        double a=Math.toRadians(mob.getYRot()),back=Math.max(.34,mob.getBbWidth()*.48);
-        display.moveTo(mob.getX()+Math.sin(a)*back,mob.getY()+mob.getBbHeight()*.78,mob.getZ()-Math.cos(a)*back,mob.getYRot(),0);
+        var st=stance(NativeBosses.id(mob));
+        double a=Math.toRadians(mob.getYRot()),back=Math.max(.34,mob.getBbWidth()*.48)*st.back();
+        display.moveTo(mob.getX()+Math.sin(a)*back,mob.getY()+mob.getBbHeight()*st.height(),mob.getZ()-Math.cos(a)*back,mob.getYRot(),0);
     }
     void tick(int tick){
         for(int i=0;i<64&&!stale.isEmpty();i++){var e=stale.removeLast();if(!e.isRemoved())e.discard();}

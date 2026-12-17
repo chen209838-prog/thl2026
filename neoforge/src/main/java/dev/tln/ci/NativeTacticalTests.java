@@ -96,6 +96,15 @@ public final class NativeTacticalTests {
         h.assertTrue(orders.size()==captains.length,"every captain rallies with its own order");
         h.assertTrue(NativeTactics.order("minecraft:zombie","mark").equals(NativeTactics.commandOrder("mark")),"mark keeps its base order");
         h.assertTrue(NativeTactics.order("minecraft:unknown","rally")!=null,"unknown captain falls back to the base rally");
+        // Every captain used to fly its banner standard at the identical stance — one shared back
+        // offset and one shared height. Each species now plants its own. Pure mapping, so the
+        // assertions need no world and no entities; only the display entity's pose is moved.
+        var stances=new HashSet<NativeBanners.Stance>();
+        for(String s:captains)stances.add(NativeBanners.stance(s));
+        h.assertTrue(stances.size()==captains.length,"every captain flies its own standard stance");
+        h.assertTrue(NativeBanners.stance("minecraft:hoglin").height()>NativeBanners.stance("minecraft:spider").height(),"the beast sets a taller standard than the crawler");
+        h.assertTrue(NativeBanners.stance("minecraft:hoglin").back()>NativeBanners.stance("minecraft:zombie").back(),"the beast sets its standard further back");
+        h.assertTrue(NativeBanners.stance("minecraft:unknown").equals(NativeBanners.stance("minecraft:zombie")),"an unknown species keeps the baseline stance");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCaptainRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

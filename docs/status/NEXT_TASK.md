@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Forty-seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Forty-eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -173,6 +173,11 @@ are independent — the 尸骸暴君, 白骨君王 and 深海君主 used to fall
 (16 blocks / 80t) and so mustered their minions on one identical order, now a per-species `order` rally
 mapping (the tyrant sweeps widest 24/72t, the bonelord holds its summons longest 18/120t, the elder
 musters widest of all 28/96t) with the base rally kept for an unknown species, writing only the native
-order keys (`nativeBossPhases`). Remaining
+order keys (`nativeBossPhases`); and the captains' standards are independent — every captain used to
+fly its banner at the identical stance (one shared `max(0.34,width×0.48)` back offset and one shared
+`height×0.78` display height), now a pure `stance(species)` mapping gives each species its own
+`Stance(back,height)` (the heavy beasts highest and furthest back, the crawlers lowest and closest,
+the skeleton family a lower, wider set) with a neutral 1.00/0.78 baseline for any other species,
+driving only the native `Display.ItemDisplay` placement (`nativeCaptainRoles`). Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
