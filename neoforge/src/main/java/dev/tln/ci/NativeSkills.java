@@ -103,13 +103,14 @@ public final class NativeSkills {
             default->null;
         };
     }
-    // The four species-shared lingering zones (poison/web/void/fire) used to pulse for one identical 30
-    // ticks no matter who cast them, even though their role names differ by species (the enderman's 虚空
-    // vs the shulker's 封锁 vs the breeze's 震荡). Each species now carries its own pulse window while
-    // the effect holder stays the profile's own native effect. The stray and bogged field two roles on
-    // one zone profile — a suppress twin and a ranged_control twin — so the window is also keyed on the
-    // role for those species. Pure mapping so a test can assert they differ; only the same timed
-    // MobEffectInstance (or fire ticks) is applied and no damage is written.
+    // The species-shared lingering zones used to pulse for one identical 30 ticks no matter who cast
+    // them, even though their role names differ by species (the enderman's 虚空 vs the shulker's 封锁
+    // vs the breeze's 震荡). Each species now carries its own pulse window while the effect holder
+    // stays the profile's own native effect. The stray and bogged field two roles on one zone profile
+    // — a suppress twin and a ranged_control twin — so the window is also keyed on the role for those
+    // species. The husk's sand wall and the witch's fog, the last two named zones with no window of
+    // their own, now pulse for their own spell too. Pure mapping so a test can assert they differ;
+    // only the same timed MobEffectInstance (or fire ticks) is applied and no damage is written.
     record ZonePulse(Holder<MobEffect> effect,int ticks){}
     static ZonePulse zonePulse(String species,String role,String profile){
         int ticks=switch(profile){
@@ -118,6 +119,8 @@ public final class NativeSkills {
             case "void_zone"->switch(species){case "minecraft:enderman"->34;case "minecraft:shulker"->44;case "minecraft:breeze"->26;default->30;};
             case "fire_zone"->switch(species){case "minecraft:blaze"->36;case "minecraft:ghast"->44;case "minecraft:magma_cube"->24;default->30;};
             case "frost_zone"->switch(species){case "minecraft:stray"->switch(role){case "suppress"->30;case "tactical"->44;default->30;};default->30;};
+            case "sand_zone"->switch(species){case "minecraft:husk"->34;default->30;};
+            case "mist_zone"->switch(species){case "minecraft:witch"->44;default->30;};
             default->30;
         };
         return new ZonePulse(zoneEffect(profile),ticks);
@@ -127,8 +130,9 @@ public final class NativeSkills {
     // blaze's fire all covered the exact same area for the same spell. Each zone now claims its own
     // footprint and lifetime: the blaze scorches the widest field but burns out soonest, the void folds
     // in a wider, longer cell, the web snare reaches a touch tighter yet lingers longest, and the venom
-    // pools the tightest. Pure mapping so a test can assert the profiles differ; only the same timed
-    // effect (or fire ticks) is applied and no damage is written.
+    // pools the tightest; the husk's sand wall settles wide and briefly while the witch's fog folds in
+    // the tightest and lingers long. Pure mapping so a test can assert the profiles differ; only the
+    // same timed effect (or fire ticks) is applied and no damage is written.
     record ZoneField(double radius,int lifetime){}
     static ZoneField zoneField(String profile){
         return switch(profile){
@@ -136,24 +140,29 @@ public final class NativeSkills {
             case "void_zone"->new ZoneField(3.5,100);   // folds in wide and holds
             case "web_zone"->new ZoneField(2.5,120);    // the snare lingers longest
             case "poison_zone"->new ZoneField(2.5,90);  // the venom pools tightest of the named zones
-            default->new ZoneField(3.0,80);             // the baseline field (frost/sand/mist and unknown)
+            case "sand_zone"->new ZoneField(3.7,75);    // the sand wall settles wide and briefly
+            case "mist_zone"->new ZoneField(2.8,110);   // the fog folds in tight and lingers
+            default->new ZoneField(3.0,80);             // the baseline field (frost and unknown)
         };
     }
     // The spillover gather that drags nearby allies' enemies into a lingering field used one identical
     // 14-block net and one identical four-target cap for every zone, so the spider's venom, the evoker's
     // web and the blaze's fire all reached for extra prey over the exact same area and took the same
     // number. Each zone now gathers its own way: the blaze's fire spills widest and takes the most, the
-    // void folds a wide net, the web and the venom tuck in tightest and take fewer. Pure mapping so a
-    // test can assert the profiles differ; the same field membership, ally check, effect holder and
-    // pulse window still apply and no damage is written.
+    // husk's sand storm sweeps up nearly as many, the void folds a wide net, the web and the venom tuck
+    // in tighter, and the witch's fog catches the fewest. Pure mapping so a test can assert the profiles
+    // differ; the same field membership, ally check, effect holder and pulse window still apply and no
+    // damage is written.
     record ZoneGather(double reach,int max){}
     static ZoneGather zoneGather(String profile){
         return switch(profile){
             case "fire_zone"->new ZoneGather(16,5);    // the fire spills to the most nearby prey
             case "void_zone"->new ZoneGather(15,4);
             case "web_zone"->new ZoneGather(13,3);     // the snare tucks in and takes few
-            case "poison_zone"->new ZoneGather(12,3);  // the venom pools tightest of all
-            default->new ZoneGather(14,4);             // the baseline gather
+            case "poison_zone"->new ZoneGather(12,3);  // the venom pools tightest of the named zones
+            case "sand_zone"->new ZoneGather(15,5);    // the sand storm sweeps up nearly as many as the fire
+            case "mist_zone"->new ZoneGather(11,3);    // the fog catches the fewest
+            default->new ZoneGather(14,4);             // the baseline gather (frost and unknown)
         };
     }
     // The four shove roles used to share one identical push. Each now carries its own native control:

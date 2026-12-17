@@ -116,6 +116,15 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.zoneGather("fire_zone").reach()>NativeSkills.zoneGather("web_zone").reach(),"the fire spills to prey over a wider net than the web snare");
         h.assertTrue(NativeSkills.zoneGather("fire_zone").max()>NativeSkills.zoneGather("poison_zone").max(),"the fire takes more extra prey than the venom");
         h.assertTrue(NativeSkills.zoneGather("frost_zone").reach()==14&&NativeSkills.zoneGather("frost_zone").max()==4&&NativeSkills.zoneGather("unknown_zone").max()==4,"an unlisted zone keeps the baseline gather");
+        // The husk's sand wall and the witch's fog were the last two named zones with no signature of
+        // their own — both fell through to the identical baseline field, gather and pulse, so the two
+        // read exactly alike. Each now claims its own footprint, gather and pulse too. Pure mapping, so
+        // the assertions need no world and no entities.
+        h.assertTrue(!NativeSkills.zoneField("sand_zone").equals(NativeSkills.zoneField("mist_zone"))&&!NativeSkills.zoneField("sand_zone").equals(NativeSkills.zoneField("unknown_zone"))&&!NativeSkills.zoneField("mist_zone").equals(NativeSkills.zoneField("unknown_zone")),"the sand wall and the fog claim their own footprints apart from each other and the baseline");
+        h.assertTrue(!NativeSkills.zoneGather("sand_zone").equals(NativeSkills.zoneGather("mist_zone"))&&NativeSkills.zoneGather("sand_zone").max()>NativeSkills.zoneGather("mist_zone").max(),"the sand storm sweeps up more prey than the fog");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:husk","","sand_zone").ticks()!=NativeSkills.zonePulse("minecraft:witch","","mist_zone").ticks(),"the sand and the fog pulse for their own window");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:husk","","sand_zone").effect()==MobEffects.BLINDNESS&&NativeSkills.zonePulse("minecraft:witch","","mist_zone").effect()==MobEffects.WEAKNESS,"the sand and the fog keep their own native holders");
+        h.assertTrue(NativeSkills.zonePulse("minecraft:zombie","","sand_zone").ticks()==30&&NativeSkills.zonePulse("minecraft:zombie","","mist_zone").ticks()==30,"an unknown caster keeps the base window for the sand and the fog");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZoneRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

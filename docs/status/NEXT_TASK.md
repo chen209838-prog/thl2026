@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -321,7 +321,13 @@ push (one identical 30-tick slow and 0.45 knockback), now carried in the same pu
 the watcher's roar-scatter hurls furthest and heavier (46t / 0.62) and the tyrant's shove is a
 quicker, heavier buffet (26t / 0.68), keeping the 30t/0.45 baseline for any other species, read
 through `shoveFor` so the native slow, knockback and `pull`/`protect`/`shock` signatures stay
-unchanged, writing no damage (`nativeRepelRoles`).
+unchanged, writing no damage (`nativeRepelRoles`); and the last two signature-less lingering zones are
+independent — the husk's `sand_zone` and the witch's `mist_zone` used to fall through to the identical
+baseline field (3.0/80t), gather (14/4) and pulse (30t), so the two read exactly alike, now
+`sand_zone` claims a wide, short wall (3.7/75t, gather 15/5, husk pulse 34t) and `mist_zone` the
+tightest, longest fog (2.8/110t, gather 11/3, witch pulse 44t) while both keep their own native
+holders (Blindness / Weakness) and the baseline stays for `frost_zone` and any unknown profile,
+writing only the same timed effect (`nativeZoneRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
