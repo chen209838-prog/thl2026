@@ -107,10 +107,26 @@ public final class NativeTactics {
         }
         return count;
     }
+    // The `cover` role's assault-partner search used one fixed 12-block net (`inflate(12)` / `<=144`)
+    // for every species, so a ravager looking for its covering partner scanned exactly as far as a
+    // spider. Each species now reads its own partner reach — the heavy beasts watch furthest for their
+    // cover and the crawlers tuck in closest. Pure mapping so a test can assert the species differ;
+    // the same assault-tactic partner filter and the `ordered` shortcut are unchanged.
+    static double partnerReach(String species){
+        return switch(species){
+            case "minecraft:ravager"->16;
+            case "minecraft:hoglin","minecraft:zoglin"->15;
+            case "minecraft:pillager","minecraft:vindicator"->13;
+            case "minecraft:husk"->10;
+            case "minecraft:spider","minecraft:cave_spider"->9;
+            default->12;
+        };
+    }
     static boolean hasAssaultPartner(Mob mob,LivingEntity target){
         if(ordered(mob,target))return true;
         var level=(ServerLevel)mob.level();
-        return !level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(12),x->x!=mob&&x.isAlive()&&x.distanceToSqr(mob)<=144&&
+        double reach=partnerReach(NativeBosses.id(mob));
+        return !level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(reach),x->x!=mob&&x.isAlive()&&x.distanceToSqr(mob)<=reach*reach&&
             NativeBrainTactics.target(x)==target&&NativeSkills.allied(mob,x)&&MobState.read(x.getPersistentData()).flatMap(s->CombatBootstrap.ROLES.species(s.species()).flatMap(d->d.role(s.role()))).filter(r->r.tactic().equals("assault")).isPresent()).isEmpty();
     }
     static boolean eligible(Mob mob,LivingEntity target,String profile){

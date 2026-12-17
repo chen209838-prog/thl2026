@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -300,7 +300,12 @@ same-tactic siblings now fan apart by their own stride — a ravager's second se
 second seat used to open out by one identical 2-block step, now a pure `seatFan(species)` stride
 (the beast widest 2.8, hoglin/zoglin 2.5, skeleton family 2.4, piglin brute 2.2, husk 1.7, crawlers
 tightest 1.4, the 2.0 baseline for any other species), read by `SquadGoals.offset`, writing no
-attribute (`nativeEscortSeats`).
+attribute (`nativeEscortSeats`); and the `cover` role now searches for its assault partner on its
+own reach — a ravager and a spider both scanned one identical 12-block net, now a pure
+`partnerReach(species)` radius (the beast furthest 16, hoglin/zoglin 15, pillager/vindicator 13,
+husk 10, the crawlers closest 9, the 12 baseline for any other species), read by
+`hasAssaultPartner` so the assault-tactic partner filter and the order shortcut stay unchanged,
+writing no damage (`nativeOrders`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

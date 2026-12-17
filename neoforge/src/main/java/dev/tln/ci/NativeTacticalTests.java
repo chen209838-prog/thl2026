@@ -30,6 +30,13 @@ public final class NativeTacticalTests {
         h.assertTrue(engine.begin(leader,target,"rally",0),"rally cast");engine.tick(20);
         h.assertTrue(NativeTactics.ordered(ally,target)&&!NativeTactics.ordered(outsider,target),"same faction only");
         h.assertTrue(NativeTactics.hasAssaultPartner(ally,target),"order permits cover");
+        // The `cover` role used to search one fixed 12-block net for its assault partner for every
+        // species. Each now reads its own reach: the ravager watches furthest, the crawlers tuck in
+        // closest. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeTactics.partnerReach("minecraft:ravager")>NativeTactics.partnerReach("minecraft:spider"),"the beast watches furthest for its cover partner, the crawler closest");
+        h.assertTrue(NativeTactics.partnerReach("minecraft:hoglin")>NativeTactics.partnerReach("minecraft:vindicator"),"the hulking hoglin scans wider than the vindicator");
+        h.assertTrue(NativeTactics.partnerReach("minecraft:husk")<NativeTactics.partnerReach("minecraft:pillager"),"the husk keeps a tighter cover search than the pillager");
+        h.assertTrue(NativeTactics.partnerReach("minecraft:zombie")==12&&NativeTactics.partnerReach("minecraft:unknown")==12,"an unlisted species keeps the baseline cover reach");
         ally.setTarget(null);ally.getPersistentData().remove(NativeTactics.ORDER_UNTIL);
         leader.getPersistentData().remove(NativeSkills.NEXT);
         h.assertTrue(engine.begin(leader,target,"mark",30),"mark cast");engine.tick(50);
