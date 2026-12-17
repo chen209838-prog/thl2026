@@ -78,6 +78,19 @@ public final class NativeDistinctActions {
             default->"retreat";
         };
     }
+    // The three decoy species each escape their own way, but they all left behind the identical
+    // 32-mote POOF, so the enderman's blink, the evoker's withdrawal and the vex's slip read exactly
+    // the same. Each now leaves its own decoy signature: the enderman vanishes in the widest burst,
+    // the evoker a full fan and the vex the faintest. Pure mapping so a test can assert the species
+    // differ; only the same POOF particle type is sent and no entity, loot or damage is created.
+    static int decoyBurst(String species){
+        return switch(species){
+            case "minecraft:enderman"->36;
+            case "minecraft:evoker"->28;
+            case "minecraft:vex"->20;
+            default->32;
+        };
+    }
     // The cube's two roles leap differently: jump pounces straight at the prey, lava hops onto a
     // lateral flanking cell. Pure geometry; the hop still runs through the native move/jump controls
     // and the same region/ground/volume checks, and no speed or jump attribute is changed.
@@ -456,7 +469,7 @@ public final class NativeDistinctActions {
         }
         // Decoy particles only, no extra living entities, drops, or target replacement. Each species
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.
-        level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),32,.6,.5,.6,.02);
+        level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),decoyBurst(NativeBosses.id(mob)),.6,.5,.6,.02);
         return switch(decoyMove(NativeBosses.id(mob))){
             case "teleport"->NativeSpecialSkills.teleport(mob,target,NativeSkills.roleOf(mob),p->NativeSquads.withinRegion(level,p));
             case "air_retreat"->NativeMobility.request(mob,target,"air_retreat");

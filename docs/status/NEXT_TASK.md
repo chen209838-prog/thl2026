@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Sixty-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Sixty-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -271,7 +271,11 @@ ENCHANT/POOF burst, now a pure `flourish(species)` mapping gives each species it
 watcher brightest at 20, the elder guardian 18, the ravager/wither 16, the ghast 15, the evoker 14,
 the shulker/guardian 13, the spiders and the vex faintest at 9/8, the basic undead and any unknown
 species keeping the 12 baseline), read by `particles`, writing only the same native particle type
-(`nativeSkillCasting`).
+(`nativeSkillCasting`); and the decoy exit burst is independent — the three decoy species used to
+leave one identical 32-mote POOF, now a pure `decoyBurst(species)` mapping gives each its own count
+(the enderman widest at 36, the evoker 28, the vex faintest at 20, an unlisted species keeping the
+32 baseline), read by `NativeDistinctActions.execute`, writing only the same native POOF type
+(`nativeIllusionRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

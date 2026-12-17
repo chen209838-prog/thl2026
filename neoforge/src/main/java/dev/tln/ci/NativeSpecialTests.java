@@ -150,6 +150,10 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.handles("minecraft:vex","decoy"),"vex decoy routed");
         String em=NativeDistinctActions.decoyMove("minecraft:enderman"),ev=NativeDistinctActions.decoyMove("minecraft:evoker"),vx=NativeDistinctActions.decoyMove("minecraft:vex");
         h.assertTrue(!em.equals(ev)&&!ev.equals(vx)&&!em.equals(vx),"distinct decoy escapes: "+em+"/"+ev+"/"+vx);
+        // The three decoy species all left behind one identical 32-mote POOF; each now leaves its own
+        // burst. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeDistinctActions.decoyBurst("minecraft:enderman")>NativeDistinctActions.decoyBurst("minecraft:evoker")&&NativeDistinctActions.decoyBurst("minecraft:evoker")>NativeDistinctActions.decoyBurst("minecraft:vex"),"the enderman vanishes widest and the vex faintest");
+        h.assertTrue(NativeDistinctActions.decoyBurst("minecraft:zombie")==32,"an unlisted species keeps the baseline decoy burst");
         var eo=NativeIllusions.illusionOffset("minecraft:enderman");var vo=NativeIllusions.illusionOffset("minecraft:evoker");var xo=NativeIllusions.illusionOffset("minecraft:vex");
         h.assertTrue(eo.distanceToSqr(vo)>1&&vo.distanceToSqr(xo)>1&&eo.distanceToSqr(xo)>1,"illusion geometries differ");
         h.assertTrue(NativeIllusions.illusionLifetime("minecraft:enderman")<NativeIllusions.illusionLifetime("minecraft:evoker")&&NativeIllusions.illusionLifetime("minecraft:vex")<NativeIllusions.illusionLifetime("minecraft:evoker"),"illusion lifetimes differ");
