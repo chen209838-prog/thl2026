@@ -92,6 +92,15 @@ public final class NativeSpecialTests {
         var arrow=EntityType.ARROW.create(h.getLevel());arrow.setOwner(skeleton);
         h.assertTrue(NativeArrowEffects.hit(arrow,target,CombatBootstrap.ROLES)&&target.hasEffect(MobEffects.WEAKNESS),"tactical arrow");
         h.assertTrue(!NativeArrowEffects.hit(arrow,target,CombatBootstrap.ROLES),"arrow cooldown");
+        // The three ranged_control species used to apply their arrow effect for one identical window
+        // and cooldown; each now carries its own signature. Pure mapping, so the assertions need no world.
+        var hex=NativeArrowEffects.arrowHit("minecraft:skeleton");
+        var frost=NativeArrowEffects.arrowHit("minecraft:stray");
+        var venom=NativeArrowEffects.arrowHit("minecraft:bogged");
+        h.assertTrue(hex!=null&&frost!=null&&venom!=null,"all three ranged species carry an arrow signature");
+        h.assertTrue(hex.ticks()!=frost.ticks()&&frost.ticks()!=venom.ticks()&&hex.ticks()!=venom.ticks(),"arrow windows differ per species");
+        h.assertTrue(hex.cooldown()!=frost.cooldown()&&frost.cooldown()!=venom.cooldown()&&hex.cooldown()!=venom.cooldown(),"arrow cooldowns differ per species");
+        h.assertTrue(hex.effect()!=venom.effect(),"the hex and the venom stay different effects");
         arrow.discard();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeFangsAndArrow");
     }
     @GameTest(template="smoke",timeoutTicks=100)
