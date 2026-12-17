@@ -1,6 +1,6 @@
 # Native alpha.10 profile coverage
 
-146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies but are still approach prototypes, decoys are visual/retreat only, shulker anchor closes peek without custom relocation, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
+146 / 146 role records now have a routed prototype. This is routing coverage, not completion: Brain walks are cooperative requests, the three creeper roles now use distinct approach primitives (advance/breach/flank) and fuse policies, the three illusion roles (enderman/evoker/vex `decoy`) now carry distinct silhouettes, lifetimes and escape primitives, and the shulker `native_anchor` selects a checked prey-relative flank surface instead of a blind hop — but these are still action prototypes, and independent combat behavior and compatibility are not accepted. All original role IDs preserved.
 
 | Species | Role | Profile | Status |
 |---|---|---|---|
@@ -62,7 +62,7 @@
 | minecraft:witch | spirit | rally | Scoped command prototype |
 | minecraft:enderman | hunter | teleport_flank | Native special action prototype |
 | minecraft:enderman | void | void_zone | Utility prototype |
-| minecraft:enderman | phantom | decoy | Species action prototype |
+| minecraft:enderman | phantom | decoy | Distinct phantom: flank blink, 80t |
 | minecraft:enderman | guard | protect | Utility prototype |
 | minecraft:enderman | exile | repel | Utility prototype |
 | minecraft:pillager | captain | rally | Scoped command prototype |
@@ -77,13 +77,13 @@
 | minecraft:vindicator | guard | shield | Utility prototype |
 | minecraft:evoker | summoner | rally | Scoped command prototype |
 | minecraft:evoker | earth | fang_zone | Native special action prototype |
-| minecraft:evoker | illusion | decoy | Species action prototype |
+| minecraft:evoker | illusion | decoy | Distinct illusion: forward fan, 140t |
 | minecraft:evoker | seal | web_zone | Utility prototype |
 | minecraft:evoker | ward | ward | Utility prototype |
 | minecraft:vex | assassin | air_flank | Air MOVE Goal prototype |
 | minecraft:vex | guard | protect | Utility prototype |
 | minecraft:vex | disrupt | weakness | Utility prototype |
-| minecraft:vex | decoy | decoy | Species action prototype |
+| minecraft:vex | decoy | decoy | Distinct decoy: overhead scatter, 60t, air escape |
 | minecraft:vex | swarm | air_cover | Air MOVE Goal prototype |
 | minecraft:ravager | ram | advance | Land MOVE Goal prototype |
 | minecraft:ravager | siege | breach | Land MOVE Goal prototype |
@@ -144,7 +144,7 @@
 | minecraft:shulker | tracker | mark | Scoped command prototype |
 | minecraft:shulker | blockade | void_zone | Utility prototype |
 | minecraft:shulker | defender | protect | Utility prototype |
-| minecraft:shulker | shift | native_anchor | Species action prototype |
+| minecraft:shulker | shift | native_anchor | Deliberate flank anchor: native surface probe reused |
 | minecraft:breeze | captain | rally | Scoped command prototype |
 | minecraft:breeze | rush | advance | Brain walk prototype |
 | minecraft:breeze | wind | repel | Utility prototype |

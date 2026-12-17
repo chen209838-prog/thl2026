@@ -61,7 +61,7 @@
 | minecraft:witch | 唤灵 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:enderman | 追猎 | `teleport_flank` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:enderman | 虚空 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |
-| minecraft:enderman | 幻影 | `decoy` | 幻象未实现 |
+| minecraft:enderman | 幻影 | `decoy` | 独立幻影：侧翼闪现分身（2 个上限、80t）；末影人瞬移权威，未实机 |
 | minecraft:enderman | 守卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:enderman | 放逐 | `repel` | 通用技能原型；非完整职业技能 |
 | minecraft:pillager | 指挥官 | `rally` | 通用技能原型；非完整职业技能 |
@@ -76,13 +76,13 @@
 | minecraft:vindicator | 禁卫兵 | `shield` | 已有盾牌格挡原型 |
 | minecraft:evoker | 召唤师 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:evoker | 地术师 | `fang_zone` | 尖牙阵列未实现 |
-| minecraft:evoker | 幻术师 | `decoy` | 幻象未实现 |
+| minecraft:evoker | 幻术师 | `decoy` | 独立幻象：前方扇形分身、寿命最长（140t）、向后撤离；唤魔者权威，未实机 |
 | minecraft:evoker | 封印师 | `web_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:evoker | 守护法师 | `ward` | 支援效果原型，非完整药水/法术 |
 | minecraft:vex | 刺杀 | `air_flank` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:vex | 护卫 | `protect` | 通用技能原型；非完整职业技能 |
 | minecraft:vex | 干扰 | `weakness` | 通用技能原型；非完整职业技能 |
-| minecraft:vex | 诱饵 | `decoy` | 幻象未实现 |
+| minecraft:vex | 诱饵 | `decoy` | 独立诱饵：上空散布分身（60t）、空中撤离；恼鬼权威，未实机 |
 | minecraft:vex | 集群 | `air_cover` | 可选移动/骑乘原型，默认关闭 |
 | minecraft:ravager | 冲撞 | `advance` | 专属移动默认未接管原生控制器 |
 | minecraft:ravager | 攻城 | `breach` | 原生/既有行为；不新增破障 |
@@ -143,7 +143,7 @@
 | minecraft:shulker | 追踪者 | `mark` | 通用技能原型；非完整职业技能 |
 | minecraft:shulker | 封锁者 | `void_zone` | 临时粒子区域控制原型，非完整专属效果 |
 | minecraft:shulker | 守城者 | `protect` | 通用技能原型；非完整职业技能 |
-| minecraft:shulker | 幻位者 | `native_anchor` | 原生附着；专属未实现 |
+| minecraft:shulker | 幻位者 | `native_anchor` | 独立锚点：主动选取猎物两翼候选面，复用原生附着探测与瞬移事件；潜影贝权威，未实机 |
 | minecraft:breeze | 风暴队长 | `rally` | 通用技能原型；非完整职业技能 |
 | minecraft:breeze | 疾风突袭者 | `advance` | 专属移动默认未接管原生控制器 |
 | minecraft:breeze | 气流控制者 | `repel` | 通用技能原型；非完整职业技能 |

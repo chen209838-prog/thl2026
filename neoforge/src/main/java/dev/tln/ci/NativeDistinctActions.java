@@ -1,6 +1,7 @@
 package dev.tln.ci;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,8 +10,14 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 /** Species-aware extensions. Native fallback is explicit, never silently counted as a custom skill. */
@@ -43,6 +50,54 @@ public final class NativeDistinctActions {
             case "flank"->creeper.position().add(fx*2-fz*3*side,0,fz*2+fx*3*side);
             default->null;
         };
+    }
+    // The three decoy species each escape their own way rather than sharing one retreat: the enderman
+    // blinks to a flank of the prey, the evoker withdraws behind its summons, the vex slips away
+    // through the air. The doubles themselves are shaped per species in NativeIllusions.
+    static String decoyMove(String species){
+        return switch(species){
+            case "minecraft:enderman"->"teleport";
+            case "minecraft:vex"->"air_retreat";
+            default->"retreat";
+        };
+    }
+    // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
+    // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
+    static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
+        var origin=shulker.blockPosition();
+        double dx=shulker.getX()-target.getX(),dz=shulker.getZ()-target.getZ(),len=Math.sqrt(dx*dx+dz*dz);
+        double ux=len<.1?-Math.sin(Math.toRadians(shulker.getYRot())):dx/len;
+        double uz=len<.1?Math.cos(Math.toRadians(shulker.getYRot())):dz/len;
+        List<BlockPos> out=new ArrayList<>();
+        for(double[] flank:new double[][]{{-uz,ux},{uz,-ux}})
+            for(int dist:new int[]{3,4,2,5})
+                for(int dy:new int[]{0,1,-1,2})
+                    out.add(new BlockPos((int)Math.floor(shulker.getX()+flank[0]*dist),origin.getY()+dy,(int)Math.floor(shulker.getZ()+flank[1]*dist)));
+        return out;
+    }
+    // The shift role braces (pending peek closed, native implementation) and relocates to a checked
+    // flank surface instead of a blind random hop, firing the same teleport event as vanilla; when no
+    // candidate attaches it falls back to the native relocation. Never creates a second shulker.
+    static boolean shulkerAnchor(Shulker shulker,LivingEntity target){
+        if(!(shulker.level() instanceof ServerLevel level))return false;
+        shulker.setRawPeekAmount(0);
+        for(var cell:anchorCandidates(shulker,target)){
+            if(level.isOutsideBuildHeight(cell)||!level.isEmptyBlock(cell)||!level.getWorldBorder().isWithinBounds(cell))continue;
+            if(!level.noCollision(shulker,new AABB(cell).deflate(1.0E-6))||shulker.findAttachableSurface(cell)==null)continue;
+            var event=new EntityTeleportEvent.EnderEntity(shulker,cell.getX()+.5,cell.getY(),cell.getZ()+.5);
+            if(NeoForge.EVENT_BUS.post(event).isCanceled())continue;
+            var to=BlockPos.containing(event.getTargetX(),event.getTargetY(),event.getTargetZ());
+            if(level.isOutsideBuildHeight(to)||!level.isEmptyBlock(to)||!level.getWorldBorder().isWithinBounds(to)||
+                !level.noCollision(shulker,new AABB(to).deflate(1.0E-6)))continue;
+            Direction face=shulker.findAttachableSurface(to);
+            if(face==null)continue;
+            shulker.setAttachFace(face);
+            shulker.setPos(to.getX()+.5,to.getY(),to.getZ()+.5);
+            level.gameEvent(GameEvent.TELEPORT,to,GameEvent.Context.of(shulker));
+            shulker.setRawPeekAmount(0);
+            return true;
+        }
+        return shulker.teleportSomewhere();
     }
     static boolean handles(String species,String profile){
         return species.equals("minecraft:creeper")&&CREEPER_PROFILES.contains(profile)||
@@ -86,17 +141,14 @@ public final class NativeDistinctActions {
             mob.getJumpControl().jump();
             return true;
         }
-        if(mob instanceof Shulker){
-            // Keep attachment and native relocation intact. Defensive peek is a distinct anchor response.
-            Shulker shulker=(Shulker)mob;
-            shulker.setRawPeekAmount(0);
-            // Native relocation validates an attachment surface and world rules; never creates a new shulker.
-            return shulker.teleportSomewhere();
-        }
-        // Decoy particles only, no extra living entities, drops, or target replacement.
+        if(mob instanceof Shulker)return shulkerAnchor((Shulker)mob,target);
+        // Decoy particles only, no extra living entities, drops, or target replacement. Each species
+        // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.
         level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),32,.6,.5,.6,.02);
-        if(NativeBosses.id(mob).equals("minecraft:vex"))return NativeMobility.request(mob,target,"air_retreat");
-        if(NativeBosses.id(mob).equals("minecraft:enderman"))return NativeSpecialSkills.teleport(mob,target,p->NativeSquads.withinRegion(level,p));
-        return NativeTactics.request(mob,target,"decoy");
+        return switch(decoyMove(NativeBosses.id(mob))){
+            case "teleport"->NativeSpecialSkills.teleport(mob,target,p->NativeSquads.withinRegion(level,p));
+            case "air_retreat"->NativeMobility.request(mob,target,"air_retreat");
+            default->NativeTactics.request(mob,target,"retreat");
+        };
     }
 }

@@ -18,6 +18,26 @@ public final class NativeIllusions {
     private static final Set<String> TYPES=Set.of("minecraft:enderman","minecraft:evoker","minecraft:vex",NativeBosses.MUTANT_SKELETON,NativeBosses.ELDER);
     boolean supported(Mob source){return TYPES.contains(NativeBosses.id(source));}
     static boolean illusion(Entity e){return e.getPersistentData().hasUUID(OWNER);}
+    // Per-species illusion silhouette, in the caster's local frame as (right, up, forward). The
+    // enderman blinks its doubles in on the flanks, the evoker fans them forward as a caster, and
+    // the vex scatters them overhead. Pure: no world access, so the roles stay independently testable.
+    static Vec3 illusionOffset(String species){
+        return switch(species){
+            case "minecraft:enderman"->new Vec3(2.5,0,0);
+            case "minecraft:evoker"->new Vec3(2.5,0,1.5);
+            case "minecraft:vex"->new Vec3(1.5,1.5,0);
+            default->new Vec3(2.5,0,0);
+        };
+    }
+    // The enderman's doubles fade fast, the evoker sustains its illusion longest, the vex's last a moment.
+    static int illusionLifetime(String species){
+        return switch(species){
+            case "minecraft:enderman"->80;
+            case "minecraft:evoker"->140;
+            case "minecraft:vex"->60;
+            default->100;
+        };
+    }
     void join(Entity entity,boolean loaded){
         if(entity instanceof Mob m&&illusion(m)&&loaded)stale.add(m);
     }
@@ -31,19 +51,23 @@ public final class NativeIllusions {
         // Use vanilla skeleton as the mutant's bone phantom: never instantiate a second true mutant.
         EntityType<?> type=NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)?EntityType.SKELETON:
             NativeBosses.id(source).equals(NativeBosses.ELDER)?EntityType.GUARDIAN:source.getType();
-        boolean water=NativeBosses.id(source).equals(NativeBosses.ELDER),air=NativeBosses.id(source).equals("minecraft:vex");
+        String species=NativeBosses.id(source);
+        boolean water=species.equals(NativeBosses.ELDER),air=species.equals("minecraft:vex");
+        var offset=illusionOffset(species);
+        long until=level.getGameTime()+illusionLifetime(species);
         int count=0;
         for(int side:new int[]{-1,1}){
             if(active.size()>=MAX)break;
             var e=type.create(level);if(!(e instanceof Mob m))continue;
             double yaw=Math.toRadians(source.getYRot());
-            var at=source.position().add(Math.cos(yaw)*2.5*side,0,Math.sin(yaw)*2.5*side);
+            double rx=Math.cos(yaw),rz=Math.sin(yaw),fx=-Math.sin(yaw),fz=Math.cos(yaw);
+            var at=source.position().add(rx*offset.x*side+fx*offset.z,offset.y,rz*offset.x*side+fz*offset.z);
             var pos=BlockPos.containing(at);
             if(!region.test(pos))continue;
             m.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,source.getYRot(),0);
             if(water||air){if(!NativeMobility.volume(m,m.position(),water))continue;}
             else if(!NativeSquads.safeGround(level,pos)||!level.noCollision(m))continue;
-            var n=m.getPersistentData();n.putUUID(OWNER,source.getUUID());n.putLong(UNTIL,level.getGameTime()+100);
+            var n=m.getPersistentData();n.putUUID(OWNER,source.getUUID());n.putLong(UNTIL,until);
             m.setNoAi(true);m.setSilent(true);m.setNoGravity(air||water);m.setCanPickUpLoot(false);
             // Empty entity, no finalizeSpawn or copied source NBT. Actual model, not a second combatant.
             for(var slot:List.of(EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND,EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET)){m.setItemSlot(slot,net.minecraft.world.item.ItemStack.EMPTY);m.setDropChance(slot,0);}

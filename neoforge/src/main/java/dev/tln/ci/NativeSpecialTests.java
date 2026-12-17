@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -99,5 +100,43 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.execute(ambushMob,ambushTarget,"native_ambush"),"ambush executes");
         h.assertTrue(ambushMob.getSwellDir()<0,"ambush holds the fuse on approach");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCreeperRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeIllusionRoles(GameTestHelper h){
+        // The three decoy species must manifest and escape differently, not share one prototype.
+        h.assertTrue(NativeDistinctActions.handles("minecraft:enderman","decoy"),"enderman phantom routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:evoker","decoy"),"evoker illusion routed");
+        h.assertTrue(NativeDistinctActions.handles("minecraft:vex","decoy"),"vex decoy routed");
+        String em=NativeDistinctActions.decoyMove("minecraft:enderman"),ev=NativeDistinctActions.decoyMove("minecraft:evoker"),vx=NativeDistinctActions.decoyMove("minecraft:vex");
+        h.assertTrue(!em.equals(ev)&&!ev.equals(vx)&&!em.equals(vx),"distinct decoy escapes: "+em+"/"+ev+"/"+vx);
+        var eo=NativeIllusions.illusionOffset("minecraft:enderman");var vo=NativeIllusions.illusionOffset("minecraft:evoker");var xo=NativeIllusions.illusionOffset("minecraft:vex");
+        h.assertTrue(eo.distanceToSqr(vo)>1&&vo.distanceToSqr(xo)>1&&eo.distanceToSqr(xo)>1,"illusion geometries differ");
+        h.assertTrue(NativeIllusions.illusionLifetime("minecraft:enderman")<NativeIllusions.illusionLifetime("minecraft:evoker")&&NativeIllusions.illusionLifetime("minecraft:vex")<NativeIllusions.illusionLifetime("minecraft:evoker"),"illusion lifetimes differ");
+        NativeTestSupport.dig(h,7,7,3);NativeTestSupport.floor(h,7,7);
+        // Enderman blinks its doubles in on the flanks of the prey, still bounded to two.
+        var ender=h.spawnWithNoFreeWill(EntityType.ENDERMAN,new BlockPos(3,1,3));
+        var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,5));
+        ender.setTarget(victim);ender.setYRot(0);
+        var engine=new NativeIllusions();
+        h.assertTrue(engine.createChecked(ender,victim,p->true),"enderman doubles manifest");
+        var doubles=h.getLevel().getEntitiesOfClass(Mob.class,ender.getBoundingBox().inflate(6),NativeIllusions::illusion);
+        h.assertTrue(!doubles.isEmpty()&&doubles.size()<=2,"bounded enderman doubles");
+        engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeIllusionRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeAnchorRoles(GameTestHelper h){
+        h.assertTrue(NativeDistinctActions.handles("minecraft:shulker","native_anchor"),"shulker anchor routed");
+        h.assertTrue(NativeDistinctActions.range("native_anchor")==100,"anchor skill range");
+        NativeTestSupport.floor(h,9,9);
+        var shulker=h.spawnWithNoFreeWill(EntityType.SHULKER,new BlockPos(4,1,2));
+        var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(4,1,6));
+        shulker.setTarget(victim);
+        var cells=NativeDistinctActions.anchorCandidates(shulker,victim);
+        h.assertTrue(!cells.isEmpty()&&cells.size()<=32,"bounded anchor candidates");
+        h.assertTrue(cells.stream().noneMatch(c->c.equals(victim.blockPosition())),"never anchors onto the prey");
+        var before=shulker.blockPosition();
+        h.assertTrue(NativeDistinctActions.execute(shulker,victim,"native_anchor"),"anchor relocates");
+        h.assertTrue(!shulker.blockPosition().equals(before),"deliberate relocation moved the shulker");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeAnchorRoles");
     }
 }
