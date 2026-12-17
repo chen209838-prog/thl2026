@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -72,6 +73,36 @@ public final class NativeBossTests {
         NativeProjectileDefense.impactChecked(repeat,m->m==protector);
         h.assertTrue(!repeat.isCanceled()&&!second.isRemoved(),"interception cooldown");
         second.discard();
+        // Bone shield shows one orbiting shard per remaining layer while it is up.
+        var shielded=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,3));
+        var shieldTag=shielded.getPersistentData();
+        shieldTag.putInt(NativeProjectileDefense.BONE_COUNT,2);shieldTag.putLong(NativeProjectileDefense.BONE_UNTIL,h.getLevel().getGameTime()+160);
+        h.assertTrue(NativeProjectileDefense.visual(shielded),"shield shards visible while charged");
+        shieldTag.putInt(NativeProjectileDefense.BONE_COUNT,0);
+        h.assertTrue(!NativeProjectileDefense.visual(shielded),"no shards without charges");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeProjectileDefense");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeElderRay(GameTestHelper h){
+        // The ray is an elder-only skill, offered only when the elder utility switch is enabled.
+        h.assertTrue(NativeBossActions.range("elder_ray")==100,"elder ray range");
+        h.assertTrue(NativeBosses.options(NativeBosses.ELDER,2,25,true,false).contains("elder_ray"),"elder ray offered with utility on");
+        h.assertTrue(!NativeBosses.options(NativeBosses.ELDER,2,25,false,false).contains("elder_ray"),"elder ray hidden by default");
+        // Clear the interior so the tall elder guardian's eye ray is not clipped by template geometry,
+        // then wait a tick for the entity section index, exactly like the special-skill mount test.
+        for(int x=0;x<5;x++)for(int z=0;z<5;z++)for(int y=1;y<=3;y++)h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(x,y,z)),Blocks.AIR.defaultBlockState());
+        var elder=h.spawnWithNoFreeWill(EntityType.ELDER_GUARDIAN,new BlockPos(1,1,1));
+        var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
+        elder.setTarget(victim);
+        String previous=System.getProperty("tln.ci.elderUtility");
+        System.setProperty("tln.ci.elderUtility","true");
+        h.runAfterDelay(2,()->{
+            h.assertTrue(NativeSkills.enemy(elder,victim),"elder sees villager as enemy");
+            h.assertTrue(NativeBossActions.eligible(elder,victim,"elder_ray"),"elder ray eligible");
+            h.assertTrue(NativeBossActions.execute(elder,victim,"elder_ray"),"elder ray fires");
+            h.assertTrue(victim.hasEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN),"elder ray applies mining fatigue");
+            if(previous==null)System.clearProperty("tln.ci.elderUtility");else System.setProperty("tln.ci.elderUtility",previous);
+            h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeElderRay");
+        });
     }
 }

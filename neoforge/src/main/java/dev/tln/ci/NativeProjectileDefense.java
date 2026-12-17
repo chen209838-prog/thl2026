@@ -28,6 +28,19 @@ public final class NativeProjectileDefense {
     static boolean consume(CompoundTag n,long now){
         int count=charges(n,now);if(count==0)return false;n.putInt(BONE_COUNT,count-1);return true;
     }
+    // Persistent bone-shield indicator: one orbiting shard per remaining layer, emitted while the
+    // shield is up so players can read how many blocks are left. Visual only, no gameplay change.
+    static boolean visual(Mob mob){
+        int layers=charges(mob);
+        if(layers<=0||!(mob.level() instanceof ServerLevel level))return false;
+        double y=mob.getY()+mob.getBbHeight()*.6;
+        long t=level.getGameTime();
+        for(int i=0;i<layers;i++){
+            double a=t*.2+i*Math.PI*2/3;
+            level.sendParticles(ParticleTypes.CRIT,mob.getX()+Math.cos(a)*.7,y,mob.getZ()+Math.sin(a)*.7,1,0,0,0,0);
+        }
+        return true;
+    }
     static boolean arrow(String id){return id.equals("minecraft:arrow")||id.equals("minecraft:spectral_arrow");}
     static void impact(ProjectileImpactEvent event){impactChecked(event,m->NativeBosses.id(m).equals(SNOW));}
     // Test seam substitutes the missing mod's entity type only. All owner/target/range/cooldown checks remain active.

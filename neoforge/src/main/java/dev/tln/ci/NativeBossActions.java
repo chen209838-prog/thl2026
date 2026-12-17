@@ -14,7 +14,7 @@ public final class NativeBossActions {
     private NativeBossActions(){}
     static double range(String profile){
         return switch(profile){
-            case "warden_darkness","warden_roar","elder_pressure","elder_reverse","elder_cage","mutant_guard_call"->100;
+            case "warden_darkness","warden_roar","elder_pressure","elder_reverse","elder_cage","elder_ray","mutant_guard_call"->100;
             case "mutant_consume"->64;
             case "mutant_grab"->16;
             default->-1;
@@ -26,6 +26,7 @@ public final class NativeBossActions {
         return switch(profile){
             case "warden_darkness","warden_roar"->id.equals(NativeBosses.WARDEN);
             case "elder_pressure","elder_reverse","elder_cage"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility")&&source.isInWater()&&target.isInWater();
+            case "elder_ray"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility");
             case "mutant_grab","mutant_guard_call"->id.equals(NativeBosses.MUTANT_ZOMBIE);
             case "mutant_consume"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!source.isOnFire()&&source.getHealth()<source.getMaxHealth()&&!NativeMutantCompat.minions(source,5).isEmpty();
             default->false;
@@ -53,6 +54,19 @@ public final class NativeBossActions {
             }
             case "elder_pressure"->{
                 return NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,60);
+            }
+            case "elder_ray"->{
+                // Elder-only mining-fatigue ray: a visible particle beam, no projectile entity or
+                // terrain change, so native attacks and the Boss AI Tweaks bar stay authoritative.
+                if(!NativeSkills.effect(source,target,MobEffects.DIG_SLOWDOWN,80))return false;
+                var from=source.position().add(0,source.getBbHeight()*.6,0);
+                var dir=target.position().add(0,target.getBbHeight()*.6,0).subtract(from);
+                int steps=(int)Math.min(24,Math.max(4,dir.length()*2));
+                for(int i=1;i<=steps;i++){
+                    var p=from.add(dir.scale(i/(double)steps));
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK,p.x,p.y,p.z,1,0,0,0,0);
+                }
+                return true;
             }
             case "elder_reverse","mutant_grab"->{
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,40))return false;

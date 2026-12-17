@@ -100,6 +100,7 @@ public final class NativeBosses {
             case ELDER->{
                 if(elder){
                     if(phase>=2&&d<=100)choices.add("elder_pressure");
+                    if(phase>=2&&d<=100)choices.add("elder_ray");
                     if(phase>=3&&d<=100)choices.add("elder_reverse");
                     if(phase>=4&&d<=144)choices.add("boss_illusion");
                     if(phase>=4&&d<=100)choices.add("elder_cage");
@@ -122,6 +123,7 @@ public final class NativeBosses {
         if(!due&&!id.equals(ELDER))return;
         int phase=updatePhase(mob);
         updateBar(mob,level,phase);
+        if(id.equals(MUTANT_SKELETON))NativeProjectileDefense.visual(mob);
         if(!due||!enabled()||phase<2)return;
         if(startTick!=tick){startTick=tick;starts=0;}
         if(starts>=2||level.getGameTime()<mob.getPersistentData().getLong(NEXT))return;
