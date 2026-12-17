@@ -121,9 +121,9 @@
 | minecraft:hoglin | 伏击 | `ambush_flank` | 独立伏击：按疣猪兽触及距离更紧贴近切（前 1 侧 8.5）；原生近战权威，未实机 |
 | minecraft:magma_cube | 跃袭 | `advance` | 独立跃袭：直冲目标的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
 | minecraft:magma_cube | 熔岩 | `flank` | 独立熔岩：侧翼落点的专属弹跳几何，受检 hop 仍走原生移动/跳跃控制；速度与跳跃属性不变，未实机 |
-| minecraft:magma_cube | 围堵 | `repel` | 独立控制：岩浆怪专属推离——原生缓慢 26t + 远离击退 0.60（快而重），仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:magma_cube | 围堵 | `repel` | 独立控制：岩浆怪专属推离——原生缓慢 30t + 远离击退 0.48（本角色围堵更久更轻），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:magma_cube | 灼烧 | `fire_zone` | 独立区域：`fire_zone` 施加火刻而非状态效果，不占用 holder（本物种脉冲 24t），未实机 |
-| minecraft:magma_cube | 震荡 | `repel` | 独立控制：岩浆怪专属推离——原生缓慢 26t + 远离击退 0.60（快而重），仅用原生缓慢+击退、不写伤害，未实机 |
+| minecraft:magma_cube | 震荡 | `repel` | 独立控制：岩浆怪专属推离——原生缓慢 24t + 远离击退 0.66（本角色震荡更短更硬），仅用原生缓慢+击退、不写伤害，未实机 |
 | minecraft:zoglin | 亡兽首领 | `rally` | 独立号令：舰长专属集结（23 格 / 71t）——原生订单键承载，不写伤害，未实机 |
 | minecraft:zoglin | 破阵 | `advance` | 独立直冲：按僵尸疣猪兽触及距离直冲（reach 8，最远）；走 `WALK_TARGET` 记忆，原生近战权威，未实机 |
 | minecraft:zoglin | 狂乱 | `flank` | 独立侧翼：按僵尸疣猪兽触及距离侧翼包抄（前 2 侧 8）；原生近战权威，未实机 |

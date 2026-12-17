@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Twenty-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Thirty slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -100,6 +100,9 @@ ranged_control twin) that pulsed for the identical species window, now the pulse
 role (frost 30t vs 44t, venom 36t vs 24t) with the effect holder unchanged (`nativeZoneTwinRoles`);
 and the vindicator's two `shield` roles are independent — the 重装兵 (heavy) and the 禁卫兵 (guard)
 used to resolve to the identical species guard window, now the window is also keyed on the role
-(30t vs 22t) with the species default kept, driving only the native off-hand use (`nativeGuardRoles`).
-Remaining slices: the rest of the 146
+(30t vs 22t) with the species default kept, driving only the native off-hand use (`nativeGuardRoles`);
+and the magma cube's two `repel` roles are independent — the 围堵 (surround) and the 震荡 (shock)
+used to resolve to the identical magma-cube push, now the push is also keyed on the role (30t / 0.48
+vs 24t / 0.66) with the species default kept, threaded through the single `shoveFor` read
+(`nativeRepelRoles`). Remaining slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

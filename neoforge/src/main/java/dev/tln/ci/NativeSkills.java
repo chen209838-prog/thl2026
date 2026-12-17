@@ -158,13 +158,20 @@ public final class NativeSkills {
     // identical shove — a 30-tick slow and 0.45 knockback for every one of them — even though the
     // ravager's own repel already runs the native roar. Each now pushes its own way: the enderman's
     // exile hurls hardest, the magma cube buffets quick and heavy, the zoglin staggers heaviest, the
-    // breeze drifts lightest and longest. Pure mapping so a test can assert the four differ; only the
-    // native slow and knockback are applied and no damage is written. The ravager is not reached here
-    // because NativeDistinctActions already handles its repel.
-    static Shove repel(String species){
+    // breeze drifts lightest and longest. The magma cube fields a second repel role too (围堵 vs 震荡),
+    // so its push is keyed on the role: the 围堵 corrals longer and lighter while the 震荡 snaps
+    // shorter and harder, the species default kept for any other magma-cube role. Pure mapping so a
+    // test can assert the species/roles differ; only the native slow and knockback are applied and no
+    // damage is written. The ravager is not reached here because NativeDistinctActions already handles
+    // its repel.
+    static Shove repel(String species,String role){
         return switch(species){
             case "minecraft:enderman"->new Shove(34,.52,false);
-            case "minecraft:magma_cube"->new Shove(26,.60,false);
+            case "minecraft:magma_cube"->switch(role){
+                case "surround"->new Shove(30,.48,false);
+                case "shock"->new Shove(24,.66,false);
+                default->new Shove(26,.60,false);
+            };
             case "minecraft:zoglin"->new Shove(30,.72,false);
             case "minecraft:breeze"->new Shove(38,.40,false);
             default->shove("repel");
@@ -186,12 +193,13 @@ public final class NativeSkills {
         };
     }
     // The shove role's species-flavoured dispatch: protect pins, repel pushes and pull drags by a
-    // per-species signature, while shock keeps its base stagger. Pulled out of the tick switch so the
-    // execute path stays a single read.
-    static Shove shoveFor(String species,String profile){
+    // per-species signature, while shock keeps its base stagger. The role is threaded in so a species
+    // that fields two roles on one profile (the magma cube's 围堵/震荡 repel) can be told apart. Pulled
+    // out of the tick switch so the execute path stays a single read.
+    static Shove shoveFor(String species,String role,String profile){
         return switch(profile){
             case "protect"->pin(species);
-            case "repel"->repel(species);
+            case "repel"->repel(species,role);
             case "pull"->pull(species);
             default->shove(profile);
         };
@@ -388,7 +396,7 @@ public final class NativeSkills {
             }
             case "pull","repel","protect","shock"->{
                 // The pin, repel and pull roles are species-flavoured; shock keeps its base signature.
-                var shove=shoveFor(id(m),profile);
+                var shove=shoveFor(id(m),roleOf(m),profile);
                 if(shove!=null&&effect(m,t,MobEffects.MOVEMENT_SLOWDOWN,shove.effectTicks())&&!t.isPassenger()){
                     double dx=t.getX()-m.getX(),dz=t.getZ()-m.getZ();
                     if(dx*dx+dz*dz>.01)t.knockback(shove.knock(),shove.toward()?dx:-dx,shove.toward()?dz:-dz);
