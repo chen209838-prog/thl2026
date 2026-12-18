@@ -45,7 +45,7 @@ public final class NativeBrainTactics {
             if(!NativeSquads.withinRegion(level,pos)||!NativeSquads.safeGround(level,pos))continue;
             var v=Vec3.atBottomCenterOf(pos);
             if(!level.noCollision(mob,mob.getBoundingBox().move(v.subtract(mob.position()))))continue;
-            brain.setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(pos,1.0f,2),order("formation").expiry());
+            brain.setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(pos,brainSpeed(species.id()),2),order("formation").expiry());
             return;
         }
     }
@@ -148,6 +148,24 @@ public final class NativeBrainTactics {
             default->40;                          // the piglin and any other species keep the baseline
         };
     }
+    // The brain adapter already gave each brain-driven species its own reach, park band and formation
+    // cadence, and each walk order its own expiry, but both native WALK_TARGET writes still carried the
+    // identical bare `1.0f` speed — the formation fallback and the taught maneuver — so the quick gust,
+    // the baseline piglin, the heavy brute, the hoglin beast and the undead zoglin all walked at the
+    // exact same fraction of their own base speed. Each species now walks at its own authored pace —
+    // the quick gust dashes fastest, the baseline piglin keeps the band, the heavy brute strides slower,
+    // the hoglin beast charges and the undead zoglin charges hardest — while the WALK_TARGET memory,
+    // native melee and anger stay authoritative and no attribute or damage is written. Pure mapping so
+    // a test can assert the species differ.
+    static float brainSpeed(String species){
+        return switch(species){
+            case "minecraft:breeze"->1.3f;        // the quick gust dashes fastest
+            case "minecraft:piglin_brute"->.95f;  // the heavy brute strides slower than the baseline
+            case "minecraft:hoglin"->1.1f;        // the beast charges
+            case "minecraft:zoglin"->1.15f;       // the undead beast charges hardest
+            default->1.0f;                        // the piglin and any other species keep the baseline
+        };
+    }
     static boolean request(Mob mob,LivingEntity target,String profile){
         if(!eligible(mob,target,profile))return false;
         var level=(ServerLevel)mob.level();
@@ -159,7 +177,7 @@ public final class NativeBrainTactics {
             if(!NativeSquads.withinRegion(level,p)||!NativeSquads.safeGround(level,p))continue;
             var pos=Vec3.atBottomCenterOf(p);
             if(!level.noCollision(mob,mob.getBoundingBox().move(pos.subtract(mob.position()))))continue;
-            mob.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(p,1.0f,1),order("maneuver").expiry());
+            mob.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(p,brainSpeed(NativeBosses.id(mob)),1),order("maneuver").expiry());
             return true;
         }
         return false;

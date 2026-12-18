@@ -251,6 +251,12 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBrainTactics.formationEvery("minecraft:breeze")<NativeBrainTactics.formationEvery("minecraft:piglin"),"the breeze snaps its escort back soonest");
         h.assertTrue(NativeBrainTactics.formationEvery("minecraft:piglin_brute")!=NativeBrainTactics.formationEvery("minecraft:hoglin")&&NativeBrainTactics.formationEvery("minecraft:hoglin")!=NativeBrainTactics.formationEvery("minecraft:zoglin"),"the formation beat is per species");
         h.assertTrue(NativeBrainTactics.formationEvery("minecraft:piglin")==40&&NativeBrainTactics.formationEvery("minecraft:zombie")==40,"the baseline species and one outside the families keep the baseline beat");
+        // Both native WALK_TARGET writes used one shared bare `1.0f` speed for every species; each now
+        // walks at its own authored pace. Pure, so the assertions need no world.
+        h.assertTrue(NativeBrainTactics.brainSpeed("minecraft:zoglin")>NativeBrainTactics.brainSpeed("minecraft:hoglin")&&NativeBrainTactics.brainSpeed("minecraft:hoglin")>NativeBrainTactics.brainSpeed("minecraft:piglin"),"the bulkier beasts stride quicker than the baseline");
+        h.assertTrue(NativeBrainTactics.brainSpeed("minecraft:breeze")>NativeBrainTactics.brainSpeed("minecraft:piglin"),"the quick gust dashes fastest");
+        h.assertTrue(NativeBrainTactics.brainSpeed("minecraft:piglin_brute")<NativeBrainTactics.brainSpeed("minecraft:piglin"),"the heavy brute strides slower than the baseline");
+        h.assertTrue(NativeBrainTactics.brainSpeed("minecraft:piglin")==1.0f&&NativeBrainTactics.brainSpeed("minecraft:zombie")==1.0f,"the baseline species and one outside the families keep the baseline pace");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBrainFamilies");
     }
     @GameTest(template="smoke",timeoutTicks=100)
