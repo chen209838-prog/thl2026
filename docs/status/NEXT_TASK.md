@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and two slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and three slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -535,7 +535,16 @@ the brute a touch more than the baseline (12.25) and the breeze tucks in tightes
 piglin and any species outside the families keep the baseline nine squared blocks (9.0), read by the
 `formation` fallback so the `WALK_TARGET`-absent/`AVOID_TARGET`-absent gates, the region/ground
 collision checks, the `WALK_TARGET` memory, the native melee and anger stay authoritative, writing no
-attribute or damage (`nativeBrainFamilies`).
+attribute or damage (`nativeBrainFamilies`); and the tyrant's downing vigil is independent — the
+`lifecycle` guard used to march every idle nearby minion back onto the downed boss over one shared
+bare nine squared blocks (a bare `guard.distanceToSqr(boss)>9`) while the revive synergy's own
+`reviveSurge` window and `revive` muster and flare around it already read authored records, the vigil
+band alone kept an anonymous number, now a pure `guardClose(species)` mapping gives each minion species
+its own squared vigil band — the husk keeps the widest watch (12.25), the zombie villager huddles in
+tightest (4.0) — while the plain zombie and any unrecognised minion keep the baseline nine squared
+blocks (9.0), read by `lifecycle` so the `Lives`-read guard, the native summoner goal's authority and
+the same native MOVE goal request stay unchanged, writing no attribute, damage or lives
+(`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

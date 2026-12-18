@@ -73,6 +73,19 @@ public final class NativeMutantCompat {
             default->100;   // the plain zombie and any unrecognised minion keep the baseline
         };
     }
+    // The tyrant's downing vigil used to march every idle nearby guard back onto the boss over one
+    // anonymous nine-block squared reach (a bare inline >9), so the husk, the plain zombie and the
+    // zombie villager all closed in from the exact same standoff. Each minion species now keeps its
+    // own vigil band — the husk holds a wider watch, the zombie villager huddles in tightest, the
+    // plain zombie keeps the baseline. Pure mapping so a test can assert the species differ; only
+    // the same native MOVE goal request is issued and no attribute, damage or lives are ever touched.
+    static double guardClose(String species){
+        return switch(species){
+            case "minecraft:husk"->12.25;          // the husk keeps the widest vigil
+            case "minecraft:zombie_villager"->4.0; // the villager huddles in tightest
+            default->9.0;                          // the plain zombie and any unrecognised minion keep the baseline
+        };
+    }
     // The tyrant's downing-and-revive talent mustered its minions over a bare inline eight blocks — used
     // at both the downing guard and the revive surge — and flared its comeback with a bare inline
     // twenty-four ENCHANT motes, the same summoner whose skill musters already read their own authored
@@ -99,7 +112,7 @@ public final class NativeMutantCompat {
         if(!boss.isAlive()&&lives>0){
             n.putBoolean(DOWN,true);
             // Existing native summoner goal remains authoritative. Position nearby minions defensively.
-            for(var guard:minions(boss,revive.reach()))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>9)guard.getNavigation().moveTo(boss,1);
+            for(var guard:minions(boss,revive.reach()))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>guardClose(NativeBosses.id(guard)))guard.getNavigation().moveTo(boss,1);
         }else if(boss.isAlive()&&n.getBoolean(DOWN)){
             n.remove(DOWN);level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+1,boss.getZ(),revive.motes(),.8,.8,.8,.03);
             // Revive synergy: surviving minions surge and rejoin the fight, driven by the boss target.

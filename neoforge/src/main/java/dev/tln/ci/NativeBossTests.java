@@ -130,6 +130,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:zombie_villager")<NativeMutantCompat.reviveSurge("minecraft:zombie"),"the zombie villager rallies briefly");
         h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:husk")!=NativeMutantCompat.reviveSurge("minecraft:zombie_villager"),"the revive window is per minion species");
         h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:skeleton")==100&&NativeMutantCompat.reviveSurge("minecraft:zombie")==100,"a minion without its own window keeps the baseline");
+        // The tyrant's downing vigil used to march every idle nearby guard back onto the boss over one
+        // anonymous nine-block squared reach, so the husk, the plain zombie and the zombie villager
+        // all closed in from the exact same standoff. Each minion species now keeps its own vigil
+        // band. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMutantCompat.guardClose("minecraft:husk")>NativeMutantCompat.guardClose("minecraft:zombie"),"the husk keeps a wider vigil than the baseline");
+        h.assertTrue(NativeMutantCompat.guardClose("minecraft:zombie_villager")<NativeMutantCompat.guardClose("minecraft:zombie"),"the zombie villager huddles in tightest");
+        h.assertTrue(NativeMutantCompat.guardClose("minecraft:husk")!=NativeMutantCompat.guardClose("minecraft:zombie_villager"),"the vigil band is per minion species");
+        h.assertTrue(NativeMutantCompat.guardClose("minecraft:skeleton")==9.0&&NativeMutantCompat.guardClose("minecraft:zombie")==9.0,"a minion without its own vigil band keeps the baseline");
         // The tyrant's revive talent used to scan its minions over a bare inline eight blocks (at both
         // the downing guard and the revive surge) and flare its comeback with a bare inline twenty-four
         // ENCHANT motes. It now reads its own authored signature. Pure mapping, no world.
