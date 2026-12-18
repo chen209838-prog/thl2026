@@ -590,6 +590,12 @@ public final class NativeSpecialTests {
         h.assertTrue(soul!=null&&generic!=null,"approach lines");
         h.assertTrue(soul.distanceToSqr(generic)>1,"role line differs from the generic flank");
         h.assertTrue(NativeDistinctActions.witherSkeletonApproach("flank",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The soul swordsman now reads its own authored flank cell from the shared table every other
+        // melee flanker reads, instead of a bare inline cut.
+        var cell=NativeDistinctActions.flankLine("minecraft:wither_skeleton");
+        h.assertTrue(cell.forward()!=NativeDistinctActions.flankLine("unknown").forward()||cell.lateral()!=NativeDistinctActions.flankLine("unknown").lateral(),"the soul swordsman no longer cuts on the generic flank baseline");
+        h.assertTrue(cell.forward()==3&&cell.lateral()==4,"the soul swordsman keeps its authored flank cell");
+        h.assertTrue(NativeDistinctActions.flankLine("unknown").forward()==2&&NativeDistinctActions.flankLine("unknown").lateral()==3,"an unlisted species keeps the baseline flank cell");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // The spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
         var mob=h.spawnWithNoFreeWill(EntityType.WITHER_SKELETON,new BlockPos(6,1,5));

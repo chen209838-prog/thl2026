@@ -72,18 +72,21 @@ public final class NativeDistinctActions {
     // hunter later collapsed onto one identical `1`-forward by `4`-lateral cell for the same reason, so
     // both melee flankers now read from this same authored table. The cave spider's tight flank was
     // still a bare inline `3`-forward by `1`-lateral while its sibling the web-spinner read this table,
-    // so it now reads its own authored cell here too. Pure geometry so a test can assert the
-    // species differ; it is still a MOVE Goal request and no attribute or damage is written.
+    // so it now reads its own authored cell here too. The wither skeleton's soul swordsman was the last
+    // melee flanker still written as a bare inline `3`-forward by `4`-lateral cut while every sibling
+    // read this table, so it now reads its own authored cell here as well. Pure geometry so a test can
+    // assert the species differ; it is still a MOVE Goal request and no attribute or damage is written.
     record Flank(double forward,double lateral){}
     static Flank flankLine(String species){
         return switch(species){
-            case "minecraft:creeper"->new Flank(2,3);          // the ambush loops in closest
-            case "minecraft:pillager"->new Flank(3,5);         // the scout circles widest
-            case "minecraft:spider"->new Flank(2.5,2);         // the web-spinner cuts in flatter
-            case "minecraft:cave_spider"->new Flank(3,1);      // the cave dweller dashes in tight on a longer lead
-            case "minecraft:vindicator"->new Flank(1,4);       // the executioner swings wide off a short lead
-            case "minecraft:zombified_piglin"->new Flank(2,5); // the revenge hunter cuts its own wide cell
-            default->new Flank(2,3);                           // the baseline and any unknown species
+            case "minecraft:creeper"->new Flank(2,3);             // the ambush loops in closest
+            case "minecraft:pillager"->new Flank(3,5);            // the scout circles widest
+            case "minecraft:spider"->new Flank(2.5,2);            // the web-spinner cuts in flatter
+            case "minecraft:cave_spider"->new Flank(3,1);         // the cave dweller dashes in tight on a longer lead
+            case "minecraft:vindicator"->new Flank(1,4);          // the executioner swings wide off a short lead
+            case "minecraft:zombified_piglin"->new Flank(2,5);    // the revenge hunter cuts its own wide cell
+            case "minecraft:wither_skeleton"->new Flank(3,4);     // the soul swordsman drives a longer, wider cut
+            default->new Flank(2,3);                              // the baseline and any unknown species
         };
     }
     // The husk's dust assault (`dust_advance`) and the zombified piglin's soul-hunter (`hunter_flank`)
@@ -414,15 +417,18 @@ public final class NativeDistinctActions {
     // Both hunters run the shared flank MOVE primitive; only the approach line differs by species.
     static String spiderMove(String profile){return profile.equals("flank")?"flank":"";}
     // The wither skeleton's soul swordsman used to share the generic flank step; now it drives a
-    // longer, wider cut-in of its own. Pure geometry so a test can assert the line differs from the
-    // generic; it still runs the shared flank MOVE primitive and the native melee, fire/wither
-    // immunity and attributes stay authoritative — no damage or attribute is written here.
+    // longer, wider cut-in of its own, read from the same authored flankLine table every other melee
+    // flanker reads rather than a bare inline cell. Pure geometry so a test can assert the line differs
+    // from the generic and matches its authored cell; it still runs the shared flank MOVE primitive and
+    // the native melee, fire/wither immunity and attributes stay authoritative — no damage or attribute
+    // is written here.
     static Vec3 witherSkeletonApproach(String profile,Vec3 delta,int side){
         if(!profile.equals("flank"))return null;
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
-        return new Vec3(fx*3-fz*4*side,0,fz*3+fx*4*side);
+        var f=flankLine("minecraft:wither_skeleton");
+        return new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
     }
     // The soul swordsman runs the shared flank MOVE primitive; only its approach line is its own.
     static String witherSkeletonMove(String profile){return profile.equals("flank")?"flank":"";}
