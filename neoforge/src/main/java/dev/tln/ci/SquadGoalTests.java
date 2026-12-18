@@ -60,6 +60,12 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.leaderLeash("minecraft:skeleton")>SquadGoals.leaderLeash("minecraft:husk"),"the ranged family musters wider than the light undead");
         h.assertTrue(SquadGoals.leaderLeash("minecraft:spider")<SquadGoals.leaderLeash("minecraft:zombie"),"the crawlers muster closest of the base ranks");
         h.assertTrue(SquadGoals.leaderLeash("minecraft:zombie")==48&&SquadGoals.leaderLeash("minecraft:unknown")==48,"a species without its own leash keeps the baseline");
+        // Every squad member re-checked its captain on one identical 20-tick window (and re-pathed on
+        // one identical 40). Each species now reacts on its own beat. Pure mapping, so the assertions
+        // need no world.
+        h.assertTrue(SquadGoals.react("minecraft:ravager")>SquadGoals.react("minecraft:zombie")&&SquadGoals.react("minecraft:zombie")>SquadGoals.react("minecraft:spider"),"the heavy beasts lumber after the captain while the skitterers snap");
+        h.assertTrue(SquadGoals.react("minecraft:skeleton")<SquadGoals.react("minecraft:zombie"),"the ranged family tracks the captain ahead of the basic undead");
+        h.assertTrue(SquadGoals.react("minecraft:zombie")==20&&SquadGoals.react("minecraft:unknown")==20,"the basic undead and an unlisted species keep the baseline beat");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");

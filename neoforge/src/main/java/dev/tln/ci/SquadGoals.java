@@ -27,6 +27,21 @@ public final class SquadGoals {
             default->48;   // the plain zombie/husk and any unrecognised species keep the baseline
         };
     }
+    // Every squad member re-checked its captain and re-adopted a shared target on one identical
+    // 20-tick window, and re-pathed on one identical 40, so a skittering flanker reacted to its
+    // captain's move exactly as slowly as a lumbering beast. Each species now reacts on its own beat —
+    // the heavy beasts lumber after the captain, the ranged family tracks steady and the skitterers
+    // snap to the captain soonest, while the basic undead keep the baseline — and the repath stays
+    // twice the recheck. Pure mapping so a test can assert the species differ; only the goal's own
+    // timestamps change and no damage or attribute is written.
+    static int react(String species){
+        return switch(species){
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin"->30;   // the heavy beasts lumber after the captain
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->18;   // the ranged family tracks the captain steady
+            case "minecraft:spider","minecraft:cave_spider","minecraft:vex"->12;  // the skitterers snap to the captain
+            default->20;                                                          // the baseline beat
+        };
+    }
     static Mob leader(Mob member,CombatWorldData data,RoleRegistry.Species species){
         if(!NativeSquads.supports(species.id())||!(member.level() instanceof ServerLevel level))return null;
         var state=MobState.read(member.getPersistentData()).orElse(null);
@@ -210,12 +225,12 @@ public final class SquadGoals {
             return null;
         }
         @Override public boolean canUse(){
-            if(mob.tickCount<nextCheck)return false;nextCheck=mob.tickCount+20;
+            if(mob.tickCount<nextCheck)return false;nextCheck=mob.tickCount+react(species.id());
             destination=destination();return destination!=null&&mob.distanceToSqr(destination)>9;
         }
         @Override public void start(){moving=false;repath();}
         private void repath(){
-            nextPath=mob.tickCount+40;
+            nextPath=mob.tickCount+react(species.id())*2;
             if(destination==null){if(moving)mob.getNavigation().stop();moving=false;return;}
             boolean wasMoving=moving;
             if(species.id().equals("minecraft:blaze")){mob.getMoveControl().setWantedPosition(destination.x,destination.y,destination.z,1);moving=true;}
@@ -250,7 +265,7 @@ public final class SquadGoals {
             if(state!=null&&state.leader().filter(captain.getUUID()::equals).isPresent())return null;
             return t;
         }
-        @Override public boolean canUse(){if(mob.tickCount<nextCheck)return false;nextCheck=mob.tickCount+20;selected=candidate();return selected!=null;}
+        @Override public boolean canUse(){if(mob.tickCount<nextCheck)return false;nextCheck=mob.tickCount+react(species.id());selected=candidate();return selected!=null;}
         @Override public void start(){var now=candidate();if(now!=null&&now==selected)mob.setTarget(now);}
         @Override public boolean canContinueToUse(){return false;}
         @Override public void stop(){selected=null;}

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-two slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-three slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -445,7 +445,18 @@ family (skeleton/stray/bogged) snags briefly (88) and the skitterers (spider/cav
 prey soonest (72), the basic undead and an unknown species keeping the 100 baseline, read by that
 stamp point so the `controlled` boss-or-timestamp gate, the `enemy`/illusion/line-of-sight checks, the
 same timed `MobEffectInstance`, the fire-zone residual-ticks path and the shared control cooldown stay
-unchanged, writing no damage or attribute (`nativeSkillCasting`).
+unchanged, writing no damage or attribute (`nativeSkillCasting`); and every squad member's reaction
+beat is independent — `Follow.canUse` and `ShareTarget.canUse` re-checked over a bare `tickCount+20`
+and `Follow.repath` recomputed over a bare `tickCount+40`, so a skittering flanker reacted to its
+captain's move as slowly as a lumbering beast, now a pure `react(species)` mapping gives each species
+its own beat — the heavy beasts (ravager/hoglin/zoglin) lumber after the captain (30), the ranged
+family (skeleton/stray/bogged) tracks the captain steady (18) and the skitterers
+(spider/cave_spider/vex) snap soonest (12), the basic undead and any unlisted species keeping the 20
+baseline, the repath staying twice the recheck, read by all three sites so the same-species/paid-seat/
+live-captain gates, the `offset`/`formation` escort geometry, the poached-target and guard and
+line-of-sight checks, the blaze and water move-control paths and the path-following
+`canContinueToUse`/`stop` behavior stay unchanged, writing no damage or attribute
+(`nativeSquadGoals`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
