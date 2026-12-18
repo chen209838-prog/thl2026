@@ -77,6 +77,15 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeTactics.arrive("minecraft:spider")<NativeTactics.arrive("minecraft:zombie"),"the skitterer presses right onto the point, ahead of the baseline");
         h.assertTrue(NativeTactics.arrive("minecraft:ravager")>NativeTactics.arrive("minecraft:creeper"),"the broad beast releases its ram wider out than the creeper's charge");
         h.assertTrue(NativeTactics.arrive("minecraft:zombie")==1.0&&NativeTactics.arrive("minecraft:unknown")==1.0,"a species without its own arrival keeps the baseline");
+        // Every moving species used to drive its maneuver at one identical navigation-speed factor — a
+        // bare inline `1` at the MOVE Goal's `moveTo` — even though each already carries its own line,
+        // hold and arrival. Each now drives its own. Pure mapping, so the assertions need no world and
+        // no entities.
+        h.assertTrue(NativeTactics.moveSpeed("minecraft:ravager")>NativeTactics.moveSpeed("minecraft:skeleton"),"the heavy ram drives its charge harder than the measured kiter");
+        h.assertTrue(NativeTactics.moveSpeed("minecraft:spider")>NativeTactics.moveSpeed("minecraft:zombie"),"the skittering flanker flickers faster than the baseline");
+        h.assertTrue(NativeTactics.moveSpeed("minecraft:skeleton")<NativeTactics.moveSpeed("minecraft:zombie"),"the ranged family holds a slower measured pace than the baseline");
+        h.assertTrue(NativeTactics.moveSpeed("minecraft:spider")!=NativeTactics.moveSpeed("minecraft:ravager"),"the skitter and the ram drive their own speeds");
+        h.assertTrue(NativeTactics.moveSpeed("minecraft:zombie")==1.0&&NativeTactics.moveSpeed("minecraft:unknown")==1.0,"the plain zombie and an unknown species keep the baseline drive");
         mob.setTarget(target);
         h.assertTrue(!NativeTactics.requestChecked(mob,target,"advance",p->false),"region denial");
         h.assertTrue(NativeTactics.requestChecked(mob,target,"advance",p->true),"safe move request");

@@ -210,6 +210,27 @@ public final class NativeTactics {
             default->1.0;                                                   // the baseline one-block arrival
         };
     }
+    // Every moving species used to drive its maneuver at one identical navigation-speed factor — a bare
+    // inline `1` at the MOVE Goal's `moveTo` — so a zombie's advance, a ravager's ram, a spider's flank
+    // and a skeleton's kiting all stepped at the exact same fraction of their own base speed even
+    // though each already carries its own line, hold and arrival. Each species now drives its own: the
+    // heavy ram pushes its charge hardest, the skittering flankers flicker fastest, the ranged family
+    // holds a measured pace, and the plain zombie and any unlisted species keep the baseline. Pure
+    // mapping so a test can assert the species differ; only our own MOVE Goal's speed factor moves, the
+    // mob's own speed attribute is never touched, and no damage or attribute is written.
+    static double moveSpeed(String species){
+        return switch(species){
+            case "minecraft:ravager"->1.25;                                       // the heavy ram drives its charge hardest
+            case "minecraft:spider","minecraft:cave_spider"->1.3;                 // the skittering flankers flicker fastest
+            case "minecraft:creeper"->1.2;                                        // the rushing charge bursts forward
+            case "minecraft:vindicator"->1.15;
+            case "minecraft:zombie_villager"->1.1;
+            case "minecraft:wither_skeleton"->1.05;
+            case "minecraft:skeleton","minecraft:bogged","minecraft:evoker"->.9;  // the ranged family holds a measured pace
+            case "minecraft:stray"->.85;                                          // the frost kiter holds back the most
+            default->1.0;                                                         // the plain zombie and any unlisted species keep the baseline
+        };
+    }
     static Vec3 vector(String profile,Vec3 delta,int side){return vector("",profile,delta,side);}
     static Vec3 vector(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
@@ -264,7 +285,7 @@ public final class NativeTactics {
                 mob.distanceToSqr(target)<=NativeSkills.range(profile)&&mob.distanceToSqr(destination)>arrive(NativeBosses.id(mob));
         }
         @Override public boolean canUse(){return valid();}
-        @Override public void start(){moving=valid()&&mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1);}
+        @Override public void start(){moving=valid()&&mob.getNavigation().moveTo(destination.x,destination.y,destination.z,moveSpeed(NativeBosses.id(mob)));}
         @Override public boolean canContinueToUse(){return moving&&valid()&&!mob.getNavigation().isDone();}
         @Override public void stop(){
             if(moving)mob.getNavigation().stop();
