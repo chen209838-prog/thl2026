@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -525,7 +525,17 @@ check around it already read authored records, the arrival alone kept an anonymo
 from wider out (2.25), the heavy sweeper next (1.0) and the harasser presses right onto the point
 (0.25) — while the melee swimmer and the blaze keep the baseline half block (0.5), read by the
 `SwimFly` goal's `valid` gate so the same leash, offer window, native swim/fly control and every
-volume check stay unchanged, writing no damage or attribute (`nativeMobilityFamilies`).
+volume check stay unchanged, writing no damage or attribute (`nativeMobilityFamilies`); and the brain
+formation fallback still considered a squad member parked on its captain's slot within one shared bare
+nine squared blocks for every species (a bare `distanceToSqr(at)<9`) while the same adapter's own
+per-species reach, per-mode order window and the escort offset around it already read authored
+records, the park band alone kept an anonymous number, now a pure `park(species)` mapping gives each
+species its own squared park band — the bulky zoglin the widest berth (20.25), the hoglin next (16.0),
+the brute a touch more than the baseline (12.25) and the breeze tucks in tightest (4.0) — while the
+piglin and any species outside the families keep the baseline nine squared blocks (9.0), read by the
+`formation` fallback so the `WALK_TARGET`-absent/`AVOID_TARGET`-absent gates, the region/ground
+collision checks, the `WALK_TARGET` memory, the native melee and anger stay authoritative, writing no
+attribute or damage (`nativeBrainFamilies`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

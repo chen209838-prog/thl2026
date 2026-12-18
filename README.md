@@ -93,6 +93,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **Brain 协同（`NativeBrainTactics`）**：适用 piglin / piglin_brute / hoglin / zoglin / breeze；从 Brain 的 ATTACK_TARGET 读目标、写 WALK_TARGET 请求（不修改 anger）；无目标时按 `offset` 编队，距离 <9 不动，WALK_TARGET 过期 40t / 战术请求 20t。
 - **步行订单窗口 `order(mode)`**：`NativeBrainTactics` 以两种方式写原生 `WALK_TARGET`——把队员停在队长席位的编队回退（`formation`，`40L`）与把队员重定位向猎物的受教机动（`request`，`20L`）——原先都以裸字面量写订单过期窗口（编队 40t / 机动 20t）。现经单一纯映射按用途读取——稳健编队持有 40t、快速机动 20t、未知订单回退 20t 基准；两处写入点共读该窗口，目标/速度/接近距离、`WALK_TARGET`-缺席/`AVOID_TARGET`-缺席关闸、区域/地面/碰撞检查与原生近战/怒气权威不变、不写属性/伤害。
+- **编队停驻带 `park(species)`**：`formation` 原先对所有脑驱动物种以同一裸 9 平方格（`distanceToSqr(at)<9`）判定队员是否已停驻在队长席位；现按物种读取各自平方停驻带——zoglin 20.25 最宽、hoglin 16.0、piglin_brute 12.25、breeze 4.0 最紧，piglin 与家族外物种保留 9.0 基准。仅改门闸自身停驻距离，不写伤害/属性。
 
 **物种专属动作（`NativeDistinctActions`）**：creeper（native_charge/siege/ambush **三职业独立**：冲锋 `advance` 直冲、攻城 `breach` 5 格突进并在接近前抑制引信、伏击 `flank` 绕后侧翼并延迟引信；引信交还原生 `SwellGoal` 的站位经单一 `detonateStandoffSqr(profile)` 纯映射按角色读取——攻城从更宽触及 12.25（约 3.5 格）发起破阵、伏击直到贴身 6.25（约 2.5 格）才松开引信、冲锋/未知档保留 9.0（约 3 格）基准；未点燃，range 100，**原生爆炸与 mobGriefing 仍为权威**）· magma_cube（advance/flank，跳跃 hops，需在地面且不在水中）· enderman/evoker/vex 幻象（POOF 粒子 + 退避/传送）· shulker（native_anchor，距离≤100，收起窥视 + 原生传送；锚点候选网格经单一 `anchor(species)` 纯映射读取——潜影贝以自身近-外距离环与竖向散布铺满两侧翼共 4×4×2 格，其余物种 0/0 不铺格）· 近战直冲/突进（`advance`/`breach` 直线距离按物种区分：僵尸 3.0/5.0、尸壳 4.5、僵尸村民 2.5/3.5、僵尸猪灵 3.5、卫道士 2.0/4.0、劫掠兽 4.0/5.5，均经原生 MOVE Goal 受检寻路）。
 

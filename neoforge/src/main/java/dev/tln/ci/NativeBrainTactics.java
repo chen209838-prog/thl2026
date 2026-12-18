@@ -39,7 +39,7 @@ public final class NativeBrainTactics {
         var s=MobState.read(mob.getPersistentData()).orElse(null);if(s==null)return;
         var role=species.role(s.role()).orElse(null);if(role==null)return;
         var level=(ServerLevel)mob.level();var at=captain.position().add(SquadGoals.offset(species.id(),role.tactic(),captain.getYRot(),0));
-        if(mob.distanceToSqr(at)<9)return;
+        if(mob.distanceToSqr(at)<park(species.id()))return;
         for(int dy:new int[]{0,-1,1}){
             var pos=BlockPos.containing(at.x,at.y+dy,at.z);
             if(!NativeSquads.withinRegion(level,pos)||!NativeSquads.safeGround(level,pos))continue;
@@ -97,6 +97,21 @@ public final class NativeBrainTactics {
             case "formation"->new Order(40);   // the steady captain-follow holds its slot longer
             case "maneuver"->new Order(20);    // a taught reposition is brief
             default->new Order(20);            // any other walk order keeps the brief baseline
+        };
+    }
+    // The formation fallback used to consider a member parked on its captain's slot once it lay within
+    // one shared bare nine squared blocks, so a breeze and a zoglin both stopped their escort over the
+    // exact same three-block band. Each species now keeps its own squared park band — the bulky zoglin
+    // needs the widest berth, the hoglin next, the brute a touch more than the baseline and the breeze
+    // tucks in tightest — while the WALK_TARGET memory, native melee and anger stay authoritative and
+    // no attribute or damage is written. Pure mapping so a test can assert the species differ.
+    static double park(String species){
+        return switch(species){
+            case "minecraft:breeze"->4.0;         // the quick gust tucks in tightest
+            case "minecraft:piglin_brute"->12.25; // the brute holds a wider berth
+            case "minecraft:hoglin"->16.0;        // the beast next
+            case "minecraft:zoglin"->20.25;       // the undead beast the widest
+            default->9.0;                         // the piglin and any other species keep the baseline
         };
     }
     static boolean request(Mob mob,LivingEntity target,String profile){

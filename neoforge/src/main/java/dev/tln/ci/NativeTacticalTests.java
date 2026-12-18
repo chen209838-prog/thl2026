@@ -194,6 +194,13 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBrainTactics.order("formation").expiry()>NativeBrainTactics.order("maneuver").expiry(),"a steady formation holds its slot longer than a quick maneuver");
         h.assertTrue(NativeBrainTactics.order("formation").expiry()==40&&NativeBrainTactics.order("maneuver").expiry()==20,"each walk order keeps its authored window");
         h.assertTrue(NativeBrainTactics.order("unknown").expiry()==NativeBrainTactics.order("maneuver").expiry(),"an unknown walk order falls back to the brief baseline");
+        // The formation fallback used to consider a member parked on its captain's slot within one
+        // shared bare nine squared blocks for every species; it is now a per-species park band. Pure,
+        // so the assertions need no world.
+        h.assertTrue(NativeBrainTactics.park("minecraft:zoglin")>NativeBrainTactics.park("minecraft:hoglin")&&NativeBrainTactics.park("minecraft:hoglin")>NativeBrainTactics.park("minecraft:piglin"),"the bulkier beasts park from wider out than the baseline");
+        h.assertTrue(NativeBrainTactics.park("minecraft:breeze")<NativeBrainTactics.park("minecraft:piglin"),"the breeze tucks in tightest");
+        h.assertTrue(NativeBrainTactics.park("minecraft:piglin")==9.0,"the baseline species keeps the baseline park band");
+        h.assertTrue(NativeBrainTactics.park("minecraft:zombie")==9.0,"a species outside the families keeps the baseline park band");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBrainFamilies");
     }
     @GameTest(template="smoke",timeoutTicks=100)
