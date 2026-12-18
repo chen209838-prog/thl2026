@@ -143,6 +143,12 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.zonePulse("minecraft:husk","","sand_zone").ticks()!=NativeSkills.zonePulse("minecraft:witch","","mist_zone").ticks(),"the sand and the fog pulse for their own window");
         h.assertTrue(NativeSkills.zonePulse("minecraft:husk","","sand_zone").effect()==MobEffects.BLINDNESS&&NativeSkills.zonePulse("minecraft:witch","","mist_zone").effect()==MobEffects.WEAKNESS,"the sand and the fog keep their own native holders");
         h.assertTrue(NativeSkills.zonePulse("minecraft:zombie","","sand_zone").ticks()==30&&NativeSkills.zonePulse("minecraft:zombie","","mist_zone").ticks()==30,"an unknown caster keeps the base window for the sand and the fog");
+        // Every lingering zone also re-pulsed its effect and housekeeping on one identical ten-tick
+        // poll no matter which species cast it. Each species now carries its own zone cadence.
+        h.assertTrue(NativeSkills.zoneEvery("minecraft:spider")<NativeSkills.zoneEvery("minecraft:zombie"),"the skitterers re-pulse their field sooner than the baseline");
+        h.assertTrue(NativeSkills.zoneEvery("minecraft:witch")>NativeSkills.zoneEvery("minecraft:zombie"),"the fog settles on a slower beat than the baseline");
+        h.assertTrue(NativeSkills.zoneEvery("minecraft:spider")!=NativeSkills.zoneEvery("minecraft:witch"),"the zone pulse cadence is per species");
+        h.assertTrue(NativeSkills.zoneEvery("minecraft:zombie")==10&&NativeSkills.zoneEvery("minecraft:unknown")==10,"a species without its own zone beat keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZoneRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

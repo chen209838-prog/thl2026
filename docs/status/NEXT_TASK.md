@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and ten slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and eleven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -608,7 +608,15 @@ soon after (170) and the heavily plated husk re-checks slowest (240) — while t
 other species keep the 200-tick baseline, read by the audit hook so the `MobState`-presence and
 legacy-block gates, the per-tick `audits` budget, the `PENDING` enqueue, the `DONE` gate and the same
 native `enforceCap` re-cap stay unchanged, writing no equipment slot, drop or attribute
-(`nativeEquipment`).
+(`nativeEquipment`); and the lingering zone's pulse cadence is independent — every zone re-pulsed its
+effect and ran its housekeeping on one identical bare `tick%10` gate, so a spider's venom, a husk's
+sand wall and the watcher's flood all woke on the exact same beat, now a pure `zoneEvery(species)`
+mapping gives each species its own cadence — the skittering spiders re-pulse soonest (8), the breeze
+and the ranged twins next (9), the heavy spells step back through magma_cube 11, blaze/enderman 12,
+ghast/shulker 13, evoker/husk 14 and witch 15, the elder 16, the watcher's flood slowest (18), while
+the plain zombie and any unknown species keep the 10-tick baseline, read by the zone loop so the
+expiry/validity/chunk/ally/effect-holder/footprint/gather/pulse-window logic stays unchanged,
+writing no damage or attribute (`nativeZoneRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

@@ -165,6 +165,28 @@ public final class NativeSkills {
             default->new ZoneGather(14,4);             // the baseline gather (frost and unknown)
         };
     }
+    // Every lingering zone re-pulsed its effect and ran its housekeeping on one identical ten-tick
+    // poll (the shared `tick%10` gate), so the spider's venom, the husk's sand wall and the watcher's
+    // flood all woke on the exact same beat and no field pulsed faster than the rest. Each species now
+    // carries its own zone cadence: the skitterers re-pulse soonest, the quick flankers and ranged
+    // twins pulse a shade tight, the heavy spells pulse slower and the watcher's flood beats slowest,
+    // while the basic undead keep the ten-tick baseline. Pure mapping so a test can assert the species
+    // differ; the same effect holder, footprint, gather and pulse window still apply and no damage or
+    // attribute is written.
+    static int zoneEvery(String species){
+        return switch(species){
+            case "minecraft:spider","minecraft:cave_spider"->8;              // the skitterers re-pulse soonest
+            case "minecraft:breeze","minecraft:bogged","minecraft:stray"->9; // the quick flankers and ranged twins
+            case "minecraft:magma_cube"->11;
+            case "minecraft:blaze","minecraft:enderman"->12;
+            case "minecraft:ghast","minecraft:shulker"->13;
+            case "minecraft:evoker","minecraft:husk"->14;
+            case "minecraft:witch"->15;                                      // the fog lingers on its own slow beat
+            case NativeBosses.ELDER->16;
+            case NativeBosses.WARDEN->18;                                    // the watcher's flood beats slowest
+            default->10;                                                     // the basic undead keep the baseline
+        };
+    }
     // The four shove roles used to share one identical push. Each now carries its own native control:
     // pull drags the target toward the caster, repel is the baseline push, protect pins the enemy with
     // the longest slow as the guard braces, and shock is a brief heavy stagger. Effects and knockback
@@ -494,10 +516,10 @@ public final class NativeSkills {
                 releaseGuard(m);g.remove();
             }
         }
-        if(tick%10!=0)return;
         var zi=zones.iterator();
         while(zi.hasNext()){
             var z=zi.next();
+            if(Math.floorMod(tick,zoneEvery(id(z.source())))!=0)continue;
             if(tick>=z.expires()||!valid(z.source(),z.target())||NativeBrainTactics.target(z.source())!=z.target()){zi.remove();continue;}
             var level=(ServerLevel)z.source().level();
             if(!level.hasChunkAt(BlockPos.containing(z.center()))){zi.remove();continue;}
