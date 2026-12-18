@@ -42,6 +42,22 @@ public final class SquadGoals {
             default->20;                                                          // the baseline beat
         };
     }
+    // A marching squad member used to break into its follow move at one shared 3-block gap and settle
+    // at one shared 1.5-block gap for every species, so a ravager and a spider both started and stopped
+    // their escort run over the identical band. Each species now keeps its own docking band — the heavy
+    // beasts break from furthest and settle while still broad of the seat, the skitterers tuck in
+    // tightest — while the goal still only issues a MOVE request and no attribute is written. Pure
+    // mapping so a test can assert the species differ; the two values are the squared engage/settle
+    // distances the goal compares against distanceToSqr().
+    record Dock(double engage,double settle){}
+    static Dock dock(String species){
+        return switch(species){
+            case "minecraft:ravager"->new Dock(16.0,6.25);                        // the heavy ram breaks from furthest and settles broad
+            case "minecraft:hoglin","minecraft:zoglin","minecraft:guardian"->new Dock(12.25,4.0);
+            case "minecraft:spider","minecraft:cave_spider"->new Dock(6.25,1.0);  // the skitterers tuck in tightest
+            default->new Dock(9.0,2.25);                                          // the baseline band (3 blocks in, 1.5 out)
+        };
+    }
     static Mob leader(Mob member,CombatWorldData data,RoleRegistry.Species species){
         if(!NativeSquads.supports(species.id())||!(member.level() instanceof ServerLevel level))return null;
         var state=MobState.read(member.getPersistentData()).orElse(null);
@@ -226,7 +242,7 @@ public final class SquadGoals {
         }
         @Override public boolean canUse(){
             if(mob.tickCount<nextCheck)return false;nextCheck=mob.tickCount+react(species.id());
-            destination=destination();return destination!=null&&mob.distanceToSqr(destination)>9;
+            destination=destination();return destination!=null&&mob.distanceToSqr(destination)>dock(species.id()).engage();
         }
         @Override public void start(){moving=false;repath();}
         private void repath(){
@@ -238,7 +254,7 @@ public final class SquadGoals {
             if(!moving&&wasMoving)mob.getNavigation().stop();
         }
         @Override public boolean canContinueToUse(){
-            return moving&&mob.getTarget()==null&&leader(mob,data,species)!=null&&(species.id().equals("minecraft:blaze")||!mob.getNavigation().isDone())&&destination!=null&&mob.distanceToSqr(destination)>2.25;
+            return moving&&mob.getTarget()==null&&leader(mob,data,species)!=null&&(species.id().equals("minecraft:blaze")||!mob.getNavigation().isDone())&&destination!=null&&mob.distanceToSqr(destination)>dock(species.id()).settle();
         }
         @Override public void tick(){
             if(mob.tickCount>=nextPath){destination=destination();repath();}

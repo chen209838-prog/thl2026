@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -498,7 +498,17 @@ anonymous particle emission, now a pure `roarBurst(profile)` mapping gives it it
 `RoarBurst(motes,height)` — one mote flung from chest height (.7) — while any skill that does not roar
 bursts nothing (0/0), read by the `warden_roar` execute branch so the same SONIC_BOOM particle, the
 `roar(profile)` push, the slowdown `duration(profile)`, the `eligible` gate and the `range(profile)`
-engagement stay unchanged, writing no damage, minion or attribute (`nativeWardenStates`).
+engagement stay unchanged, writing no damage, minion or attribute (`nativeWardenStates`); and the
+squad follow move still broke into motion at the same bare 3-block gap and settled at the same bare
+1.5-block gap for every species (a bare `>9` engage and a bare `>2.25` settle on `distanceToSqr`)
+while the member's own muster leash, react beat, escort ring and focus reach around it already read
+authored records, the docking band alone kept anonymous numbers, now a pure `dock(species)` mapping
+gives each species its own `Dock(engage,settle)` — the heavy ram breaks from furthest (4 blocks) and
+settles broad (2.5), the hoglin/zoglin and the deep guardian between (3.5/2), the skitterers tuck in
+tightest (2.5/1) — while any species without its own band keeps the baseline (3/1.5), read by the
+`Follow` goal's `canUse`/`canContinueToUse` so the same leader/seat/region checks, the same MOVE Goal
+request and the same `NativeSquads` tick stay unchanged, writing no damage or attribute
+(`nativeSquadGoals`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

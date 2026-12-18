@@ -66,6 +66,14 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.react("minecraft:ravager")>SquadGoals.react("minecraft:zombie")&&SquadGoals.react("minecraft:zombie")>SquadGoals.react("minecraft:spider"),"the heavy beasts lumber after the captain while the skitterers snap");
         h.assertTrue(SquadGoals.react("minecraft:skeleton")<SquadGoals.react("minecraft:zombie"),"the ranged family tracks the captain ahead of the basic undead");
         h.assertTrue(SquadGoals.react("minecraft:zombie")==20&&SquadGoals.react("minecraft:unknown")==20,"the basic undead and an unlisted species keep the baseline beat");
+        // The follow move used to break into motion at one shared 3-block gap and settle at one shared
+        // 1.5-block gap for every species. Each now keeps its own docking band. Pure mapping, so the
+        // assertions need no world and no entities.
+        h.assertTrue(SquadGoals.dock("minecraft:ravager").engage()>SquadGoals.dock("minecraft:zombie").engage(),"the heavy ram breaks into its escort move from furthest");
+        h.assertTrue(SquadGoals.dock("minecraft:ravager").settle()>SquadGoals.dock("minecraft:zombie").settle(),"the heavy ram settles while still broad of its seat");
+        h.assertTrue(SquadGoals.dock("minecraft:spider").engage()<SquadGoals.dock("minecraft:zombie").engage()&&SquadGoals.dock("minecraft:spider").settle()<SquadGoals.dock("minecraft:zombie").settle(),"the skitterer tucks in tightest of the base ranks");
+        h.assertTrue(SquadGoals.dock("minecraft:zombie").engage()==9.0&&SquadGoals.dock("minecraft:unknown").engage()==9.0,"a species without its own band keeps the baseline engage");
+        h.assertTrue(SquadGoals.dock("minecraft:zombie").settle()==2.25&&SquadGoals.dock("minecraft:unknown").settle()==2.25,"a species without its own band keeps the baseline settle");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");
