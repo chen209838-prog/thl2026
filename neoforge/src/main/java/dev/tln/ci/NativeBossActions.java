@@ -204,11 +204,18 @@ public final class NativeBossActions {
     // reads its own authored beam signature from one pure mapping. Pure so a test can assert it differs
     // from the cage ring; only the same ELECTRIC_SPARK beam is emitted and no projectile, terrain change
     // or damage is ever written.
-    record Ray(int floor,int cap,int perBlock){}
+    // The elder's ray already read its beam resolution — a step count clamped between four and
+    // twenty-four at two per block — but still emitted exactly one ELECTRIC_SPARK mote per step as a
+    // bare inline literal, so the beam's density stayed a magic number while every other boss emission
+    // (the cage, the bursts, the musters, the burrow scatter) already reads an authored record. The ray
+    // now reads its own authored per-step mote count from the same pure mapping. Pure so a test can
+    // assert it is its own density; only the same native ELECTRIC_SPARK beam is emitted and no
+    // projectile, terrain change or damage is ever written.
+    record Ray(int floor,int cap,int perBlock,int motes){}
     static Ray ray(String profile){
         return switch(profile){
-            case "elder_ray"->new Ray(4,24,2);   // a checked beam, four to twenty-four steps at two per block
-            default->new Ray(0,0,0);             // any other skill draws no beam
+            case "elder_ray"->new Ray(4,24,2,1);   // a checked beam, four to twenty-four steps at two per block, one mote each
+            default->new Ray(0,0,0,0);             // any other skill draws no beam
         };
     }
     // The elder's ray and the watcher's sniff both anchored their native particle work at the identical
@@ -296,7 +303,7 @@ public final class NativeBossActions {
                 int steps=(int)Math.min(beam.cap(),Math.max(beam.floor(),dir.length()*beam.perBlock()));
                 for(int i=1;i<=steps;i++){
                     var p=from.add(dir.scale(i/(double)steps));
-                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK,p.x,p.y,p.z,1,0,0,0,0);
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK,p.x,p.y,p.z,beam.motes(),0,0,0,0);
                 }
                 return true;
             }

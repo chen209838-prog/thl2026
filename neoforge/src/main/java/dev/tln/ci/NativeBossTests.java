@@ -296,6 +296,11 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.ray("elder_ray").floor()>0&&NativeBossActions.ray("elder_ray").cap()>NativeBossActions.ray("elder_ray").floor(),"the elder ray carries its own authored beam");
         h.assertTrue(NativeBossActions.ray("elder_ray").cap()!=NativeBossActions.cage("elder_cage").points(),"the ray beam and the pressure cage are their own shapes");
         h.assertTrue(NativeBossActions.ray("elder_cage").cap()==0&&NativeBossActions.ray("elder_pressure").floor()==0,"a skill that fires no ray draws no beam");
+        // The ray's per-step mote count was still a bare inline 1 while every other boss emission
+        // already reads an authored record. The ray now reads its own density from the same pure
+        // mapping. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.ray("elder_ray").motes()==1,"the elder ray carries its own authored per-step density");
+        h.assertTrue(NativeBossActions.ray("elder_ray").motes()>NativeBossActions.ray("elder_cage").motes()&&NativeBossActions.ray("elder_cage").motes()==NativeBossActions.ray("x").motes(),"a skill that fires no ray emits no mote");
         // The elder's ray and the watcher's sniff both anchored their native particle work at the
         // identical .6-of-body band, so two different boss skills read the same emit height even though
         // each already carries its own beam and soul-burst shape. Each now anchors from its own band.
