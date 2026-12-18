@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and eleven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twelve slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -616,7 +616,17 @@ and the ranged twins next (9), the heavy spells step back through magma_cube 11,
 ghast/shulker 13, evoker/husk 14 and witch 15, the elder 16, the watcher's flood slowest (18), while
 the plain zombie and any unknown species keep the 10-tick baseline, read by the zone loop so the
 expiry/validity/chunk/ally/effect-holder/footprint/gather/pulse-window logic stays unchanged,
-writing no damage or attribute (`nativeZoneRoles`).
+writing no damage or attribute (`nativeZoneRoles`); and the queued-cast abandonment grace is
+independent — every queued cast used to linger for one identical ten-tick grace past its due tick
+before the engine dropped it (the shared bare `tick>due+10` gate), so a skitterer's snapped cast and
+a heavy beast's planted one abandoned the battlefield on the exact same beat, now a pure
+`castGrace(species)` mapping gives each species its own window — the elder's flood lingers longest
+(18), the watcher 16, the tyrant 15, the boneshard skeleton and the heavy beasts (ravager/hoglin/
+zoglin) 14, the guardian and brute 12, the nether ranks/evoker/shulker 11, the ranged family gives up
+quick (8) and the skitterers drop a lost cast soonest (6), while the plain zombie and any unknown
+species keep the 10-tick baseline, read by the cast sweep so the eligibility/retarget recheck, the
+due-tick resolution and the same `execute` stay unchanged, writing no damage or attribute
+(`nativeSkillCasting`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

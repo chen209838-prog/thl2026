@@ -397,6 +397,30 @@ public final class NativeSkills {
             default->20;                                                                                 // the basic undead keep the baseline
         };
     }
+    // Every queued cast used to linger for one identical ten-tick grace past its due tick before the
+    // engine gave up and dropped it (the shared `tick>due+10` gate), so a skitterer's snapped cast and
+    // a heavy beast's planted one abandoned the battlefield on the exact same beat even though the
+    // same engine already gave each species its own windup (`windup`), re-arm window (`cooldown`) and
+    // consideration cadence (`considerEvery`) — the abandonment grace alone kept an anonymous number.
+    // Each species now holds a queued cast for its own window: the heavy beasts let their heavy spell
+    // linger longest, the ranged family and skitterers give up soonest, while the basic undead keep
+    // the original ten-tick grace. Pure mapping so a test can assert the species differ; the same
+    // eligibility/retarget recheck, the due-tick resolution and the same `execute` are unchanged and
+    // no damage or attribute is ever written.
+    static int castGrace(String species){
+        return switch(species){
+            case NativeBosses.ELDER->18;                                          // the elder's flood lingers longest
+            case NativeBosses.WARDEN->16;
+            case NativeBosses.MUTANT_ZOMBIE->15;
+            case NativeBosses.MUTANT_SKELETON->14;
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin"->14;   // the heavy beasts hold their spell
+            case "minecraft:guardian","minecraft:piglin_brute"->12;
+            case "minecraft:piglin","minecraft:wither_skeleton","minecraft:zombified_piglin","minecraft:evoker","minecraft:shulker"->11;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->8;    // the ranged family gives up quick
+            case "minecraft:spider","minecraft:cave_spider","minecraft:vex"->6;   // the skitterers drop a lost cast soonest
+            default->10;                                                          // the basic undead keep the baseline
+        };
+    }
     // The three support roles shared one flat recipe: the medic's brew always healed exactly 2 and both
     // the witch's support flask and the guardian mage's ward ran for one identical 100 ticks at
     // amplifier 0. Each now carries its own signature — the medic heals, the support flask grants fire
@@ -504,7 +528,7 @@ public final class NativeSkills {
         var it=casts.values().iterator();
         while(it.hasNext()){
             var c=it.next();
-            if(c.boss()&&!NativeBosses.enabled()||!eligible(c.source(),c.target(),c.profile())||tick>c.due()+10){it.remove();continue;}
+            if(c.boss()&&!NativeBosses.enabled()||!eligible(c.source(),c.target(),c.profile())||tick>c.due()+castGrace(id(c.source()))){it.remove();continue;}
             if(tick<c.due())continue;
             it.remove();
             try{execute(c,tick);}catch(RuntimeException e){LOGGER.warn("TLN skill {} failed: {}",c.profile(),e.toString());}

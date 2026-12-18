@@ -76,6 +76,12 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.considerEvery("minecraft:spider")<NativeSkills.considerEvery("minecraft:zombie"),"the skittering flankers scan ahead of the basic undead");
         h.assertTrue(NativeSkills.considerEvery("minecraft:piglin")!=NativeSkills.considerEvery("minecraft:guardian")&&NativeSkills.considerEvery("minecraft:guardian")!=NativeSkills.considerEvery("minecraft:zombie"),"the nether rank and the deep guardian poll their own way");
         h.assertTrue(NativeSkills.considerEvery("minecraft:zombie")==20&&NativeSkills.considerEvery("minecraft:unknown")==20,"the basic undead and an unknown species keep the baseline cadence");
+        // Every queued cast also lingered for one identical ten-tick grace past its due tick before the
+        // engine dropped it. Each species now holds a queued cast for its own window.
+        h.assertTrue(NativeSkills.castGrace("minecraft:ravager")>NativeSkills.castGrace("minecraft:zombie"),"the heavy beasts let their spell linger longer than the baseline");
+        h.assertTrue(NativeSkills.castGrace("minecraft:spider")<NativeSkills.castGrace("minecraft:zombie"),"the skitterers drop a lost cast sooner than the baseline");
+        h.assertTrue(NativeSkills.castGrace("minecraft:ravager")!=NativeSkills.castGrace("minecraft:spider"),"the cast abandonment grace is per species");
+        h.assertTrue(NativeSkills.castGrace("minecraft:zombie")==10&&NativeSkills.castGrace("minecraft:unknown")==10,"the basic undead and an unknown species keep the baseline grace");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)
