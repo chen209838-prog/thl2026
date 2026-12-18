@@ -451,10 +451,22 @@ public final class NativeSkills {
             default->new Aid(8);          // the flask and any other role keep the baseline
         };
     }
+    // The medic's wounded gate held one anonymous magic number: it dashed only to an ally below a bare
+    // 75% of its maximum, while the flask and the ward gated on a missing effect instead of on health.
+    // The cut is now its own authored value from this pure mapping — the medic treats three quarters as
+    // its wounded line and any role that gates on something else reports none — so the threshold is a
+    // data property rather than a magic number. The same ally filter, line-of-sight and the rest of
+    // `supportTarget` still apply and no heal or effect is written here.
+    static double wounded(String profile){
+        return switch(profile){
+            case "medic"->.75;  // the medic dashes only to an ally below three quarters of its health
+            default->0;         // the flask and the ward gate on effect absence, not on health
+        };
+    }
     private static boolean supportTarget(Mob source,LivingEntity target,String profile){
         if(!valid(source,target)||NativeIllusions.illusion(target)||!(target instanceof Mob)||!allied(source,target)||BOSSES.contains(id(target))||!source.getSensing().hasLineOfSight(target))return false;
         return switch(profile){
-            case "medic"->target.getHealth()<target.getMaxHealth()*.75;
+            case "medic"->target.getHealth()<target.getMaxHealth()*wounded(profile);
             case "support"->!target.hasEffect(MobEffects.FIRE_RESISTANCE);
             case "ward"->!target.hasEffect(MobEffects.ABSORPTION);
             default->false;

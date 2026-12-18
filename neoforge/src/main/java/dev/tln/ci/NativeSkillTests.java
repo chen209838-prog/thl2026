@@ -250,6 +250,11 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.aid("ward").radius()>NativeSkills.aid("medic").radius(),"the ward blankets a wider net than the medic dashes");
         h.assertTrue(NativeSkills.aid("ward").radius()!=NativeSkills.aid("medic").radius(),"the support reach is per role");
         h.assertTrue(NativeSkills.aid("support").radius()==8&&NativeSkills.aid("pull").radius()==8,"the flask and a non-support keep the baseline reach");
+        // The medic's wounded gate held one anonymous bare 75% cut. Each role now reads its own wounded
+        // line; a role that gates on something else reports none. Pure, so the assertions need no world.
+        h.assertTrue(NativeSkills.wounded("medic")==.75,"the medic keeps its authored wounded line");
+        h.assertTrue(NativeSkills.wounded("medic")!=NativeSkills.wounded("support")&&NativeSkills.wounded("ward")==NativeSkills.wounded("support"),"the flask and the ward gate on effect absence, not on health");
+        h.assertTrue(NativeSkills.wounded("unknown")==0,"an unlisted role has no wounded line");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSupportRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)
