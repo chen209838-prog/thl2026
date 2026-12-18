@@ -330,6 +330,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.roarBurst("warden_roar").motes()==1&&NativeBossActions.roarBurst("warden_roar").height()==.7,"the roar scatters its own authored burst");
         h.assertTrue(NativeBossActions.roarBurst("warden_roar").motes()!=NativeBossActions.soulBurst("warden_dig").motes()&&NativeBossActions.roarBurst("warden_sniff").motes()==0,"the roar burst is its own scatter");
         h.assertTrue(NativeBossActions.roarBurst("warden_darkness").height()==0&&NativeBossActions.roarBurst("x").motes()==0,"a state that does not roar bursts nothing");
+        // The elder's pressure cage and the watcher's burrow scatter were the last two boss emissions
+        // that still anchored their particles with a bare inline rise — .7 and .2 — even though every
+        // other boss emission already reads an authored record. Each now reads its own authored rise.
+        // Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.anchorRise("elder_cage")>NativeBossActions.anchorRise("warden_dig"),"the cage hoists its bubble ring higher than the burrow scatters its souls");
+        h.assertTrue(NativeBossActions.anchorRise("elder_cage")!=NativeBossActions.anchorRise("warden_dig"),"the two remaining boss anchors sit on their own bands");
+        h.assertTrue(NativeBossActions.anchorRise("warden_darkness")==0&&NativeBossActions.anchorRise("x")==0,"a skill without its own anchor keeps the baseline rise");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"sniff offered from phase 2");
         h.assertTrue(!NativeBosses.options(NativeBosses.WARDEN,1,25,false,false).contains("warden_sniff"),"sniff hidden at phase 1");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"dig offered from phase 3");

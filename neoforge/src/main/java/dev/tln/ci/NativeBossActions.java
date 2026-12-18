@@ -152,6 +152,20 @@ public final class NativeBossActions {
             default->new Cage(0,0,0);                // any other skill lays no cage
         };
     }
+    // The elder's pressure cage and the watcher's burrow scatter were the last two boss emissions that
+    // still anchored their particles with a bare inline rise — the cage hoisted its bubble ring a flat
+    // .7 above the prey's feet, the burrow scattered its souls a mere .2 off the ground — even though
+    // every other boss emission (the roar, the ray, the soul bursts, the musters) already reads an
+    // authored record. Each now reads its own authored rise from one pure mapping. Pure so a test can
+    // assert the two differ; only the same native BUBBLE and SCULK_SOUL particles are emitted and no
+    // damage, minion or attribute is written.
+    static double anchorRise(String profile){
+        return switch(profile){
+            case "elder_cage"->.7;    // the cage hoists its bubble ring to chest height
+            case "warden_dig"->.2;    // the burrow scatters its souls low off the ground
+            default->0;               // any other skill anchors at the feet
+        };
+    }
     // The elder's ray draws a visible particle beam from its chest to the prey, but it sized that beam
     // with bare inline literals — a step count clamped between four and twenty-four at two steps per
     // block — the same elder kit whose pressure cage already reads its own authored Cage record (and
@@ -235,7 +249,7 @@ public final class NativeBossActions {
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
                 // Particle pressure cage, no block placement or player teleport.
                 var cage=cage(profile);
-                for(int i=0;i<cage.points();i++){double angle=i*(2*Math.PI/cage.points());level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*cage.radius(),target.getY()+.7,target.getZ()+Math.sin(angle)*cage.radius(),cage.motes(),0,.4,0,0);}
+                for(int i=0;i<cage.points();i++){double angle=i*(2*Math.PI/cage.points());level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*cage.radius(),target.getY()+anchorRise(profile),target.getZ()+Math.sin(angle)*cage.radius(),cage.motes(),0,.4,0,0);}
                 return true;
             }
             case "elder_pressure"->{
@@ -275,7 +289,7 @@ public final class NativeBossActions {
                 // Self-buffs only; no base attribute change and no terrain edit.
                 source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,duration(profile),0,false,false,false));
                 source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,duration(profile),0,false,false,false));
-                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+.2,source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,0,.05,0,.01);
+                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+anchorRise(profile),source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,0,.05,0,.01);
                 return true;
             }
             case "mutant_horde"->{

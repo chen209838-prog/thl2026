@@ -201,6 +201,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **射线粒子束（`ray(profile)`）**：`elder_ray` 原先以裸内联字面量计算粒子束步数（`min(24, max(4, 距离×2))`），而同属深海君主技能包、紧邻的禁锢笼（`cage(profile)`）与唤魔者尖牙环（`fangRing`）均已参数化，唯射线束分辨率匿名；现经单一纯映射按 profile 读取 `Ray(floor,cap,perBlock)`——深海君主 4/24/2（至少四步、至多二十四步、每格两步），其余技能 0/0/0 不绘束；由射线执行点读取，仅发送同一原生 ELECTRIC_SPARK 粒子、不写伤害/属性。
 - `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 49）。
 - **禁锢笼环（`cage(profile)`）**：`elder_cage` 原先内联硬编码十二点两格 BUBBLE 环（`for(i<12)`、半径 2、每点 4 粒子），与唤魔者已参数化的尖牙环 `NativeSpecialSkills.fangRing` 同型却唯独未参数化；现经单一纯映射按 profile 读取 `Cage(points,radius,motes)`——深海君主 12/2.0/4，其余技能 0/0/0 不铺环；仍仅发同一原生 BUBBLE 粒子、不放置方块、不传送玩家、不写伤害。
+- **粒子锚高（`anchorRise(profile)`）**：`elder_cage` 的 BUBBLE 笼环与 `warden_dig` 的 SCULK_SOUL 潜地散布是 Boss 技能里最后两处仍以裸内联上升量锚定粒子的发射点（笼环在猎物足上恒定 `.7`、潜地散布仅离地 `.2`），而其余发射（咆哮、射线、灵魂爆散、召唤标记）均已读取授权记录；现经单一纯映射按技能读取专属锚高——禁锢笼环升至胸口（.7）、潜地散布贴地铺开（.2），未知技能回退 0；仅发同一原生 BUBBLE 与 SCULK_SOUL 粒子、不写伤害/仆从/属性。
 
 ### 7. 技能系统
 

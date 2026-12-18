@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -731,7 +731,14 @@ at the minion, now a pure `musterMark(profile)` record reads the horde's wider, 
 (.34/.024 at 1.0) and the guard call's fainter tap (.24/.016 at .85), while any other skill keeps the
 baseline `.3` scatter at `.02` from `+1`, read by both the guard-call loop and `NativeMutantCompat.horde`
 so the same ENCHANT mote type, the count from `muster`, the order keys and every reach/hold stay
-unchanged, writing no damage, minion or attribute (`nativeBossPhases`).
+unchanged, writing no damage, minion or attribute (`nativeBossPhases`); and the boss kit's last two
+anonymous particle anchors are independent — the elder's pressure cage ring and the watcher's burrow
+scatter both still wrote a bare inline rise (`.7` above the prey's feet and `.2` off the ground) while
+every other boss emission already read an authored record, now a pure `anchorRise(profile)` mapping
+reads the cage hoisting its bubble ring to chest height (.7) and the burrow scattering its souls low
+(.2) with any other skill anchored at the feet, while the BUBBLE and SCULK_SOUL particles, the cage
+ring shape and every self-buff stay unchanged, writing no damage, minion or attribute
+(`nativeWardenStates`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
