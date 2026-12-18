@@ -14,6 +14,11 @@ neoForge {
             gameDirectory = project.file('run-gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'tln_combat_ci'
         }
+        server {
+            server()
+            gameDirectory = project.file('run-server')
+            systemProperty 'tln.ci.nativeLab', 'true'
+        }
     }
     mods {
         tln_combat_ci {

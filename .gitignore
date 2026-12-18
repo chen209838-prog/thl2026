@@ -6,4 +6,5 @@
 build/
 run/
 run-gametest/
+run-server/
 node_modules/
