@@ -195,6 +195,11 @@ public final class NativeSpecialTests {
         shulker.setTarget(victim);
         var cells=NativeDistinctActions.anchorCandidates(shulker,victim);
         h.assertTrue(!cells.isEmpty()&&cells.size()<=32,"bounded anchor candidates");
+        // The anchor grid is the shulker's own shape, not a bare inline ring; a species that fields
+        // no anchor lays nothing.
+        h.assertTrue(NativeDistinctActions.anchor("minecraft:shulker").distances().length==4&&NativeDistinctActions.anchor("minecraft:shulker").rise().length==4,"the shulker carries its own anchor ring and spread");
+        h.assertTrue(NativeDistinctActions.anchor("minecraft:shulker").distances().length*NativeDistinctActions.anchor("minecraft:shulker").rise().length*2==cells.size(),"two flanks ringed by the shulker's own shape");
+        h.assertTrue(NativeDistinctActions.anchor("minecraft:zombie").distances().length==0&&NativeDistinctActions.anchor("minecraft:skeleton").rise().length==0,"a species that fields no anchor lays nothing");
         h.assertTrue(cells.stream().noneMatch(c->c.equals(victim.blockPosition())),"never anchors onto the prey");
         var before=shulker.blockPosition();
         h.assertTrue(NativeDistinctActions.execute(shulker,victim,"native_anchor"),"anchor relocates");

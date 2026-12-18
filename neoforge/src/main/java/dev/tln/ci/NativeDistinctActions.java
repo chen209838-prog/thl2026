@@ -325,6 +325,17 @@ public final class NativeDistinctActions {
     }
     // The soul swordsman runs the shared flank MOVE primitive; only its approach line is its own.
     static String witherSkeletonMove(String profile){return profile.equals("flank")?"flank":"";}
+    // The shulker's deliberate anchor searched a bare inline grid: both prey-relative flanks crossed
+    // with an anonymous distance ring {3,4,2,5} and vertical spread {0,1,-1,2}. Pure geometry so a
+    // test can assert the shulker carries its own anchor shape; a species that fields no anchor lays
+    // no cells. No world access here.
+    record Anchor(int[] distances,int[] rise){}
+    static Anchor anchor(String species){
+        return switch(species){
+            case "minecraft:shulker"->new Anchor(new int[]{3,4,2,5},new int[]{0,1,-1,2}); // two flanks ringed near-out
+            default->new Anchor(new int[0],new int[0]);                                   // a species with no anchor lays nothing
+        };
+    }
     // Ordered, bounded candidate cells for a deliberate flank anchor: the two prey-relative flanks,
     // nearest first, each with a small vertical spread. Pure: no world access, so tests can assert it.
     static List<BlockPos> anchorCandidates(Shulker shulker,LivingEntity target){
@@ -332,10 +343,11 @@ public final class NativeDistinctActions {
         double dx=shulker.getX()-target.getX(),dz=shulker.getZ()-target.getZ(),len=Math.sqrt(dx*dx+dz*dz);
         double ux=len<.1?-Math.sin(Math.toRadians(shulker.getYRot())):dx/len;
         double uz=len<.1?Math.cos(Math.toRadians(shulker.getYRot())):dz/len;
+        var anchor=anchor(NativeBosses.id(shulker));
         List<BlockPos> out=new ArrayList<>();
         for(double[] flank:new double[][]{{-uz,ux},{uz,-ux}})
-            for(int dist:new int[]{3,4,2,5})
-                for(int dy:new int[]{0,1,-1,2})
+            for(int dist:anchor.distances())
+                for(int dy:anchor.rise())
                     out.add(new BlockPos((int)Math.floor(shulker.getX()+flank[0]*dist),origin.getY()+dy,(int)Math.floor(shulker.getZ()+flank[1]*dist)));
         return out;
     }

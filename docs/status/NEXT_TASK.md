@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -417,7 +417,15 @@ anonymous, now a pure `revive(species)` mapping gives the tyrant its own revive 
 summoning nothing at 0/0), read by the talent so the `Lives`-read guard, the native summoner goal's
 authority, the native timed `MOVEMENT_SPEED` surge, the existing `ORDER_TARGET`/`ORDER_UNTIL` keys,
 the same ENCHANT type and the same 0.3-vs-0.8 spread stay unchanged, writing no attribute, damage or
-lives (`nativeBossPhases`).
+lives (`nativeBossPhases`); and the shulker's deliberate anchor is independent — its candidate cells
+were built from an anonymous distance ring {3,4,2,5} and vertical spread {0,1,-1,2} crossed with the
+two prey-relative flanks while every sibling executor already read its own authored shape, so the
+shulker's anchor shape alone stayed anonymous, now a pure `anchor(species)` mapping gives the shulker
+its own ring and spread (four distances by four rises across both flanks) with any species that
+fields no anchor laying nothing (0/0), read by the candidate builder so the two-flank order, the
+prey-relative direction with the facing fallback, the attachable-surface/collision/world-border
+checks, the same teleport event and the native relocation fallback stay unchanged, placing no block
+and writing no damage or attribute (`nativeAnchorRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
