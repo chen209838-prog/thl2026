@@ -40,8 +40,9 @@ public final class NativeBanners {
         if(Math.floorMod(tick,20)!=Math.floorMod(mob.getUUID().hashCode(),20)||flags.size()>=64||flags.containsKey(mob.getUUID())||!mob.isAlive()||!captain(mob,registry)||!mob.getPersistentData().getBoolean(NativeEquipment.DONE)||!(mob.level() instanceof ServerLevel level))return;
         var display=EntityType.ITEM_DISPLAY.create(level);if(display==null)return;
         try{
-            var n=new CompoundTag();var item=new CompoundTag();item.putString("id","minecraft:"+COLORS.getOrDefault(NativeBosses.id(mob),"gray")+"_banner");item.putInt("count",1);
-            n.put("item",item);n.putString("item_display","fixed");n.putString("billboard","fixed");n.putInt("teleport_duration",5);n.putFloat("view_range",.75f);
+            String species=NativeBosses.id(mob);var d=display(species);
+            var n=new CompoundTag();var item=new CompoundTag();item.putString("id","minecraft:"+COLORS.getOrDefault(species,"gray")+"_banner");item.putInt("count",1);
+            n.put("item",item);n.putString("item_display","fixed");n.putString("billboard","fixed");n.putInt("teleport_duration",d.glide());n.putFloat("view_range",(float)d.view());
             display.load(n);display.getPersistentData().putUUID(OWNER,mob.getUUID());
             pose(mob,display);creating.add(display.getUUID());
             if(level.addFreshEntity(display))flags.put(mob.getUUID(),new Flag(mob,display));
@@ -80,6 +81,40 @@ public final class NativeBanners {
             case "minecraft:spider"->new Stance(.86,.62);
             case "minecraft:cave_spider"->new Stance(.84,.60);
             default->new Stance(1.00,.78);
+        };
+    }
+    // Every captain used to open its standard with the identical item-display settings: one shared
+    // teleport glide and one shared view range, so a hoglin's banner and a spider's read the same to
+    // nearby players. Each species now flies its own display signature — the heavy beasts let their
+    // standard glide into place slowly and stay legible from further off, the crawlers snap theirs in
+    // and cull sooner. Pure mapping so a test can assert the species differ; only the display entity's
+    // NBT is written and no equipment slot, drop or client mod is involved.
+    record DisplaySpec(int glide,double view){}
+    static DisplaySpec display(String species){
+        return switch(species){
+            case "minecraft:hoglin"->new DisplaySpec(10,1.05);
+            case "minecraft:zoglin"->new DisplaySpec(10,1.02);
+            case "minecraft:guardian"->new DisplaySpec(9,1.00);
+            case "minecraft:piglin_brute"->new DisplaySpec(9,.98);
+            case "minecraft:wither_skeleton"->new DisplaySpec(8,.96);
+            case "minecraft:shulker"->new DisplaySpec(8,.94);
+            case "minecraft:blaze"->new DisplaySpec(7,.92);
+            case "minecraft:zombified_piglin"->new DisplaySpec(7,.90);
+            case "minecraft:piglin"->new DisplaySpec(6,.88);
+            case "minecraft:witch"->new DisplaySpec(6,.86);
+            case "minecraft:pillager"->new DisplaySpec(6,.84);
+            case "minecraft:evoker"->new DisplaySpec(5,.82);
+            case "minecraft:husk"->new DisplaySpec(4,.80);
+            case "minecraft:zombie_villager"->new DisplaySpec(4,.78);
+            case "minecraft:skeleton"->new DisplaySpec(4,.76);
+            case "minecraft:zombie"->new DisplaySpec(5,.75);
+            case "minecraft:drowned"->new DisplaySpec(5,.74);
+            case "minecraft:stray"->new DisplaySpec(3,.72);
+            case "minecraft:bogged"->new DisplaySpec(3,.70);
+            case "minecraft:breeze"->new DisplaySpec(3,.68);
+            case "minecraft:spider"->new DisplaySpec(2,.64);
+            case "minecraft:cave_spider"->new DisplaySpec(2,.62);
+            default->new DisplaySpec(5,.75);
         };
     }
     private static void pose(Mob mob,Display.ItemDisplay display){

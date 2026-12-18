@@ -123,6 +123,17 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBanners.stance("minecraft:hoglin").height()>NativeBanners.stance("minecraft:spider").height(),"the beast sets a taller standard than the crawler");
         h.assertTrue(NativeBanners.stance("minecraft:hoglin").back()>NativeBanners.stance("minecraft:zombie").back(),"the beast sets its standard further back");
         h.assertTrue(NativeBanners.stance("minecraft:unknown").equals(NativeBanners.stance("minecraft:zombie")),"an unknown species keeps the baseline stance");
+        // Every captain used to open its standard with the identical item-display settings — one
+        // shared teleport glide and one shared view range — so a hoglin's banner and a spider's read
+        // the same to nearby players. Each species now flies its own display signature. Pure mapping,
+        // so the assertions need no world and no entities; only the display entity's NBT is written.
+        var displays=new HashSet<NativeBanners.DisplaySpec>();
+        for(String s:captains)displays.add(NativeBanners.display(s));
+        h.assertTrue(displays.size()==captains.length,"every captain flies its own standard display");
+        h.assertTrue(NativeBanners.display("minecraft:hoglin").glide()>NativeBanners.display("minecraft:spider").glide(),"the beast glides its standard in slower than the crawler");
+        h.assertTrue(NativeBanners.display("minecraft:hoglin").view()>NativeBanners.display("minecraft:zombie").view(),"the beast keeps its standard in view further than the baseline");
+        h.assertTrue(NativeBanners.display("minecraft:spider").view()<NativeBanners.display("minecraft:zombie").view(),"the crawler culls its standard sooner than the baseline");
+        h.assertTrue(NativeBanners.display("minecraft:unknown").equals(NativeBanners.display("minecraft:zombie")),"an unknown species keeps the baseline display");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCaptainRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

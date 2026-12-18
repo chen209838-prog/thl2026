@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -472,7 +472,17 @@ at 3.0, the guardian 104 at 2.8, the ranged family a wider berth (104 at 2.4), t
 2.2, the husk 88 at 2.0 and the crawlers pack tightest on the smallest budget (spider/cave_spider 72
 at 1.5), the baseline and any unlisted species keeping 96 at 2.0, read by `spots` so the `ring`/`rise`
 band, the region/ground/volume checks and the all-or-nothing assembly stay unchanged, writing no
-attribute (`nativeSquad`).
+attribute (`nativeSquad`); and every captain opens its standard with its own view signature —
+`NativeBanners.consider` flew every species' banner from the identical item-display NBT (one bare
+`teleport_duration=5` and one bare `view_range=.75f`), so a hoglin's banner glided into place and
+stayed legible exactly like a spider's, now a pure `display(species)` mapping gives each species its
+own `DisplaySpec(glide,view)` — the heavy beasts glide their standard in slowest and keep it in view
+furthest (hoglin 10/1.05, zoglin 10/1.02), the guardian 9/1.00, the nether and ranged captains
+stepping down, and the crawlers snap theirs in and cull soonest (spider 2/.64, cave_spider 2/.62),
+the baseline and any unlisted species keeping 5/.75, read by `consider` so the `COLORS` banner id,
+the fixed `item_display`/`billboard`, the owner UUID, the `pose`/`stance` placement, the
+every-20-tick cadence and the stale/`leave` lifecycle stay unchanged, writing no attribute
+(`nativeCaptainRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
