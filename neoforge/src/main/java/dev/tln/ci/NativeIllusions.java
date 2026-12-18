@@ -82,6 +82,25 @@ public final class NativeIllusions {
             default->new PoofSpread(.4,.5,.4,.02,.5);                                // any unlisted caster keeps the baseline
         };
     }
+    // The doubles were counted by one shared anonymous shape — `for(int side:new int[]{-1,1})` made
+    // every caster blink exactly one double per flank — so the evoker's illusory fan, the elder's wide
+    // doubles and the vex's overhead swarm all manifested the bare two the enderman blinks. Each
+    // species now reads its own authored volley from one pure mapping: the elder throws the widest fan,
+    // the evoker and the vex the next out, and the enderman, the bone phantom and every unlisted caster
+    // keep the lone baseline double per flank, so the count is a species property rather than a bare
+    // literal. Pure mapping so a test can assert the species differ; createChecked still only spawns
+    // the same no-AI, no-drop native doubles and no damage or attribute is ever touched.
+    record Volley(int perSide){}
+    static Volley volley(String species){
+        return switch(species){
+            case NativeBosses.ELDER->new Volley(3);             // the elder throws its doubles widest
+            case "minecraft:evoker"->new Volley(2);             // the caster fans a full volley forward
+            case "minecraft:vex"->new Volley(2);                // the vex scatters a small swarm overhead
+            case "minecraft:enderman"->new Volley(1);           // the enderman blinks a lone double per flank
+            case NativeBosses.MUTANT_SKELETON->new Volley(1);   // the bone phantom blinks a lone double per flank
+            default->new Volley(1);                             // any unlisted caster keeps the baseline pair
+        };
+    }
     void join(Entity entity,boolean loaded){
         if(entity instanceof Mob m&&illusion(m)&&loaded)stale.add(m);
     }
@@ -99,23 +118,27 @@ public final class NativeIllusions {
         boolean water=species.equals(NativeBosses.ELDER),air=species.equals("minecraft:vex");
         var offset=illusionOffset(species);
         long until=level.getGameTime()+illusionLifetime(species);
+        var fan=volley(species);
         int count=0;
         for(int side:new int[]{-1,1}){
-            if(active.size()>=MAX)break;
-            var e=type.create(level);if(!(e instanceof Mob m))continue;
-            double yaw=Math.toRadians(source.getYRot());
-            double rx=Math.cos(yaw),rz=Math.sin(yaw),fx=-Math.sin(yaw),fz=Math.cos(yaw);
-            var at=source.position().add(rx*offset.x*side+fx*offset.z,offset.y,rz*offset.x*side+fz*offset.z);
-            var pos=BlockPos.containing(at);
-            if(!region.test(pos))continue;
-            m.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,source.getYRot(),0);
-            if(water||air){if(!NativeMobility.volume(m,m.position(),water))continue;}
-            else if(!NativeSquads.safeGround(level,pos)||!level.noCollision(m))continue;
-            var n=m.getPersistentData();n.putUUID(OWNER,source.getUUID());n.putLong(UNTIL,until);n.putString(SPECIES,species);
-            m.setNoAi(true);m.setSilent(true);m.setNoGravity(air||water);m.setCanPickUpLoot(false);
-            // Empty entity, no finalizeSpawn or copied source NBT. Actual model, not a second combatant.
-            for(var slot:List.of(EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND,EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET)){m.setItemSlot(slot,net.minecraft.world.item.ItemStack.EMPTY);m.setDropChance(slot,0);}
-            if(level.addFreshEntity(m)){active.put(m.getUUID(),m);count++;}
+            for(int rank=1;rank<=fan.perSide();rank++){
+                if(active.size()>=MAX)break;
+                var e=type.create(level);if(!(e instanceof Mob m))continue;
+                double yaw=Math.toRadians(source.getYRot());
+                double rx=Math.cos(yaw),rz=Math.sin(yaw),fx=-Math.sin(yaw),fz=Math.cos(yaw);
+                double lateral=offset.x*side*rank;
+                var at=source.position().add(rx*lateral+fx*offset.z,offset.y,rz*lateral+fz*offset.z);
+                var pos=BlockPos.containing(at);
+                if(!region.test(pos))continue;
+                m.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,source.getYRot(),0);
+                if(water||air){if(!NativeMobility.volume(m,m.position(),water))continue;}
+                else if(!NativeSquads.safeGround(level,pos)||!level.noCollision(m))continue;
+                var n=m.getPersistentData();n.putUUID(OWNER,source.getUUID());n.putLong(UNTIL,until);n.putString(SPECIES,species);
+                m.setNoAi(true);m.setSilent(true);m.setNoGravity(air||water);m.setCanPickUpLoot(false);
+                // Empty entity, no finalizeSpawn or copied source NBT. Actual model, not a second combatant.
+                for(var slot:List.of(EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND,EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET)){m.setItemSlot(slot,net.minecraft.world.item.ItemStack.EMPTY);m.setDropChance(slot,0);}
+                if(level.addFreshEntity(m)){active.put(m.getUUID(),m);count++;}
+            }
         }
         return count>0;
     }

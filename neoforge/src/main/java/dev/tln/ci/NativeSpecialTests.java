@@ -243,6 +243,13 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeIllusions.poofSpread(NativeBosses.ELDER).speed()>NativeIllusions.poofSpread("minecraft:vex").speed(),"the elder flings its dissipate motes fastest");
         h.assertTrue(NativeIllusions.poofSpread(NativeBosses.ELDER).height()!=NativeIllusions.poofSpread(NativeBosses.MUTANT_SKELETON).height()&&NativeIllusions.poofSpread(NativeBosses.MUTANT_SKELETON).height()!=NativeIllusions.poofSpread("minecraft:vex").height(),"each caster pops its dissipate motes from its own band");
         h.assertTrue(NativeIllusions.poofSpread("minecraft:zombie").x()==.4&&NativeIllusions.poofSpread("minecraft:zombie").y()==.5&&NativeIllusions.poofSpread("minecraft:zombie").z()==.4&&NativeIllusions.poofSpread("minecraft:zombie").speed()==.02&&NativeIllusions.poofSpread("minecraft:zombie").height()==.5&&NativeIllusions.poofSpread("minecraft:unknown").x()==.4&&NativeIllusions.poofSpread("minecraft:unknown").height()==.5,"an unlisted caster keeps the baseline dissipate envelope");
+        // Every caster used to blink exactly one double per flank — `for(int side:new int[]{-1,1})` —
+        // so the evoker's fan, the elder's wide throw and the vex's swarm all matched the enderman's
+        // lone pair. Each now reads its own authored volley. Pure mapping, so the assertions need no
+        // world.
+        h.assertTrue(NativeIllusions.volley(NativeBosses.ELDER).perSide()>NativeIllusions.volley("minecraft:evoker").perSide()&&NativeIllusions.volley("minecraft:evoker").perSide()>NativeIllusions.volley("minecraft:enderman").perSide(),"the elder throws the widest volley and the evoker fans past the enderman's lone pair");
+        h.assertTrue(NativeIllusions.volley("minecraft:vex").perSide()>NativeIllusions.volley(NativeBosses.MUTANT_SKELETON).perSide(),"the vex swarms wider than the bone phantom's lone double");
+        h.assertTrue(NativeIllusions.volley("minecraft:zombie").perSide()==1&&NativeIllusions.volley("minecraft:unknown").perSide()==1,"an unlisted caster keeps the baseline lone double per flank");
         // The enderman's two blink roles used to resolve to one identical prey-relative flank: the
         // 追猎 hunter's teleport_flank and the 幻影 phantom's decoy both blinked 3 blocks straight out.
         // Each now bolts along its own line. Pure mapping, so the assertion needs no world.
@@ -251,7 +258,8 @@ public final class NativeSpecialTests {
         h.assertTrue(!hunterBlink.equals(phantomBlink)&&hunterBlink.flank()>phantomBlink.flank(),"the enderman's hunter cuts in wider than the phantom slips out");
         h.assertTrue(NativeSpecialSkills.blink("minecraft:zombie","hunter").equals(NativeSpecialSkills.blink("minecraft:zombie","phantom")),"a non-blinking species keeps the baseline");
         NativeTestSupport.dig(h,7,7,3);NativeTestSupport.floor(h,7,7);
-        // Enderman blinks its doubles in on the flanks of the prey, still bounded to two.
+        // Enderman blinks a lone double in on each flank of the prey — still a bounded pair, now read
+        // from its own authored volley.
         var ender=h.spawnWithNoFreeWill(EntityType.ENDERMAN,new BlockPos(3,1,3));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,5));
         ender.setTarget(victim);ender.setYRot(0);
