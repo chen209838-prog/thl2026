@@ -103,6 +103,20 @@ public final class NativeMutantCompat {
             default->9.0;                          // the plain zombie and any unrecognised minion keep the baseline
         };
     }
+    // The tyrant's downing vigil already gave each minion species its own standoff band (guardClose),
+    // but the march itself was still issued at one shared bare `1` speed, so the husk, the plain zombie
+    // and the zombie villager all padded back onto the boss at the exact same pace. Each minion species
+    // now pads back at its own pace — the zombie villager scurries back quickest, the husk trudges its
+    // wider vigil slower — while the plain zombie and any unrecognised minion keep the baseline. Pure
+    // mapping so a test can assert the species differ; only the same native MOVE goal request is issued
+    // and no attribute, damage or lives are ever touched.
+    static double guardSpeed(String species){
+        return switch(species){
+            case "minecraft:zombie_villager"->1.15; // the villager scurries back quickest
+            case "minecraft:husk"->.9;              // the husk trudges its wider vigil slower
+            default->1.0;                           // the plain zombie and any unrecognised minion keep the baseline
+        };
+    }
     // The tyrant's downing-and-revive talent mustered its minions over a bare inline eight blocks — used
     // at both the downing guard and the revive surge — and flared its comeback with a bare inline
     // twenty-four ENCHANT motes, the same summoner whose skill musters already read their own authored
@@ -143,7 +157,7 @@ public final class NativeMutantCompat {
         if(!boss.isAlive()&&lives>0){
             n.putBoolean(DOWN,true);
             // Existing native summoner goal remains authoritative. Position nearby minions defensively.
-            for(var guard:minions(boss,revive.reach()))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>guardClose(NativeBosses.id(guard)))guard.getNavigation().moveTo(boss,1);
+            for(var guard:minions(boss,revive.reach()))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>guardClose(NativeBosses.id(guard)))guard.getNavigation().moveTo(boss,guardSpeed(NativeBosses.id(guard)));
         }else if(boss.isAlive()&&n.getBoolean(DOWN)){
             n.remove(DOWN);var flare=reviveFlare(NativeBosses.id(boss));level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+flare.height(),boss.getZ(),revive.motes(),flare.spread(),flare.spread(),flare.spread(),flare.speed());
             // Revive synergy: surviving minions surge and rejoin the fight, driven by the boss target.

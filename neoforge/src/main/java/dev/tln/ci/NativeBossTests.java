@@ -168,6 +168,12 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantCompat.guardClose("minecraft:zombie_villager")<NativeMutantCompat.guardClose("minecraft:zombie"),"the zombie villager huddles in tightest");
         h.assertTrue(NativeMutantCompat.guardClose("minecraft:husk")!=NativeMutantCompat.guardClose("minecraft:zombie_villager"),"the vigil band is per minion species");
         h.assertTrue(NativeMutantCompat.guardClose("minecraft:skeleton")==9.0&&NativeMutantCompat.guardClose("minecraft:zombie")==9.0,"a minion without its own vigil band keeps the baseline");
+        // The vigil march itself used one shared bare `1` speed for every minion species; each now pads
+        // back at its own pace. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMutantCompat.guardSpeed("minecraft:zombie_villager")>NativeMutantCompat.guardSpeed("minecraft:zombie"),"the zombie villager scurries back quickest");
+        h.assertTrue(NativeMutantCompat.guardSpeed("minecraft:husk")<NativeMutantCompat.guardSpeed("minecraft:zombie"),"the husk trudges its wider vigil slower");
+        h.assertTrue(NativeMutantCompat.guardSpeed("minecraft:husk")!=NativeMutantCompat.guardSpeed("minecraft:zombie_villager"),"the vigil march is per minion species");
+        h.assertTrue(NativeMutantCompat.guardSpeed("minecraft:skeleton")==1.0&&NativeMutantCompat.guardSpeed("minecraft:zombie")==1.0,"a minion without its own pace keeps the baseline");
         // The tyrant's revive talent used to scan its minions over a bare inline eight blocks (at both
         // the downing guard and the revive surge) and flare its comeback with a bare inline twenty-four
         // ENCHANT motes. It now reads its own authored signature. Pure mapping, no world.
