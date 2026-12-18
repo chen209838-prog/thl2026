@@ -635,7 +635,29 @@ public final class NativeSkills {
             default->12;
         };
     }
+    // Every profession scattered its motes over one identical .5 x .35 x .5 envelope at speed .02, so a
+    // hulking ravager and a skittering spider threw their flourish across the exact same spread even
+    // though flourish() had already given each its own count. Each species now scatters its own. Pure
+    // mapping (no world access) so a test can assert the envelopes never collapse; the particle type,
+    // the count from flourish and the execution path stay unchanged.
+    record Spread(double x,double y,double z,double speed){}
+    static Spread castSpread(String species){
+        return switch(species){
+            case "minecraft:warden"->new Spread(1.2,.9,1.2,.032);        // the watcher throws widest
+            case "minecraft:elder_guardian"->new Spread(1.05,.8,1.05,.03); // the elder's flood spreads next
+            case "minecraft:ravager","minecraft:wither"->new Spread(.95,.7,.95,.027);
+            case "minecraft:ghast"->new Spread(.85,.62,.85,.025);
+            case "minecraft:evoker"->new Spread(.78,.56,.78,.023);
+            case "minecraft:shulker","minecraft:guardian"->new Spread(.7,.5,.7,.021);
+            case "minecraft:spider","minecraft:cave_spider"->new Spread(.42,.3,.42,.017);
+            case "minecraft:vex"->new Spread(.32,.24,.32,.015);          // the skittering flankers scatter tightest
+            default->new Spread(.5,.35,.5,.02);                          // the baseline and any unknown species
+        };
+    }
     private static void particles(Mob source,Vec3 pos,boolean cast){
-        if(source.level() instanceof ServerLevel level)level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,flourish(id(source)),.5,.35,.5,.02);
+        if(source.level() instanceof ServerLevel level){
+            var s=castSpread(id(source));
+            level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,flourish(id(source)),s.x(),s.y(),s.z(),s.speed());
+        }
     }
 }

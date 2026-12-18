@@ -82,6 +82,12 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.castGrace("minecraft:spider")<NativeSkills.castGrace("minecraft:zombie"),"the skitterers drop a lost cast sooner than the baseline");
         h.assertTrue(NativeSkills.castGrace("minecraft:ravager")!=NativeSkills.castGrace("minecraft:spider"),"the cast abandonment grace is per species");
         h.assertTrue(NativeSkills.castGrace("minecraft:zombie")==10&&NativeSkills.castGrace("minecraft:unknown")==10,"the basic undead and an unknown species keep the baseline grace");
+        // Every profession also scattered its motes over one identical .5 x .35 x .5 envelope at speed
+        // .02. Each species now scatters its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.castSpread("minecraft:warden").x()>NativeSkills.castSpread("minecraft:elder_guardian").x()&&NativeSkills.castSpread("minecraft:elder_guardian").x()>NativeSkills.castSpread("minecraft:evoker").x(),"the watcher throws its flourish widest, the elder and the evoker next");
+        h.assertTrue(NativeSkills.castSpread("minecraft:vex").x()<NativeSkills.castSpread("minecraft:spider").x()&&NativeSkills.castSpread("minecraft:spider").x()<NativeSkills.castSpread("minecraft:zombie").x(),"the skittering flankers scatter tightest");
+        h.assertTrue(NativeSkills.castSpread("minecraft:ravager").speed()>NativeSkills.castSpread("minecraft:skeleton").speed(),"the heavy beasts fling their motes faster than the ranged family");
+        h.assertTrue(NativeSkills.castSpread("minecraft:zombie").x()==.5&&NativeSkills.castSpread("minecraft:zombie").speed()==.02&&NativeSkills.castSpread("minecraft:unknown").x()==.5&&NativeSkills.castSpread("minecraft:unknown").speed()==.02,"the basic undead and an unknown species keep the baseline spread");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)

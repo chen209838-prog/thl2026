@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and sixteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and seventeen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -660,7 +660,17 @@ on the exact same beat and the overworld's players shared that beat while advanc
 pure `advanceEvery(dimension)` mapping gives each dimension its own cadence — the End climbs quickest
 (16) and the Nether slowest (24) — with the twenty-tick baseline kept for the overworld and any
 unknown dimension, read by the stage tick so the monotonic `advance` and its 0–2 cap stay
-authoritative, placing no block and writing no item, attribute or damage (`nativePersistence`).
+authoritative, placing no block and writing no item, attribute or damage (`nativePersistence`); and
+every caster's flourish spread is independent — `NativeSkills.particles` threw every species' cast
+motes over one identical .5 x .35 x .5 envelope at speed .02, so a hulking ravager and a skittering
+spider cast their burst across the exact same spread even though the method already gave each its own
+mote count (`flourish`), now a pure `castSpread(species)` record mapping gives each its own
+`Spread(x,y,z,speed)` — the watcher throws widest (1.2/.032), the elder's flood next (1.05), the heavy
+beasts (ravager/wither) .95, the ghast .85, the evoker .78, the shulker/guardian .7 and the skittering
+spiders (.42) and vex (.32) scatter tightest — while the plain undead and any unknown species keep the
+.5 x .35 x .5 at .02, read by the particle emitter so the particle type (ENCHANT on cast, POOF
+otherwise), the mote count from `flourish` and every cast/boss/zone execution path stay unchanged,
+writing no block, item, attribute or damage (`nativeSkillCasting`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
