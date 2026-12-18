@@ -21,6 +21,22 @@ public final class NativeMutantCompat {
     private static final Logger LOGGER=LogUtils.getLogger();
     private static boolean warned;
     private NativeMutantCompat(){}
+    // The summoner-identify scan and the tyrant lifecycle vigil were both re-run for every mob on one
+    // shared bare twenty-tick poll (the hook's `floorMod(tick+hash,20)` gate), so the husk, the plain
+    // zombie, the zombie villager host and the downed tyrant were all re-read on the exact same beat.
+    // Each species now keeps its own scan cadence — the tyrant watches its lives quickest, the villager
+    // host re-reads its summon soonest, the husk shrugs the slowest — while the plain zombie and any
+    // species outside the summoner family keep the baseline. Pure mapping so a test can assert the
+    // species never collapse onto one beat; the read-only native lifecycle inspection and the existing
+    // summoner-goal hook stay authoritative and no lives, attribute or damage is ever written.
+    static int scanEvery(String species){
+        return switch(species){
+            case NativeBosses.MUTANT_ZOMBIE->16;   // the tyrant watches its lives quickest
+            case "minecraft:zombie_villager"->18;  // the villager host re-reads its summon soonest
+            case "minecraft:husk"->24;             // the husk shrugs the slowest
+            default->20;                           // the plain zombie and any other species keep the baseline
+        };
+    }
     static void identify(Mob mob){
         if(!SUMMONER_HOSTS.contains(NativeBosses.id(mob))||mob.getPersistentData().hasUUID(MINION))return;
         for(var wrapped:mob.goalSelector.getAvailableGoals()){

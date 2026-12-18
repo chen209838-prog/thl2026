@@ -144,7 +144,7 @@ public final class NativeRoleHooks {
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         int tick=level.getServer().getTickCount();
         if(NativeIllusions.illusion(mob))return;
-        if(Math.floorMod(tick+mob.getUUID().hashCode(),20)==0){NativeMutantCompat.identify(mob);NativeMutantCompat.lifecycle(mob);}
+        if(Math.floorMod(tick+mob.getUUID().hashCode(),NativeMutantCompat.scanEvery(NativeBosses.id(mob)))==0){NativeMutantCompat.identify(mob);NativeMutantCompat.lifecycle(mob);}
         if(mob.getPersistentData().contains(MobState.KEY)){
             skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);
             String bid=NativeBosses.id(mob);

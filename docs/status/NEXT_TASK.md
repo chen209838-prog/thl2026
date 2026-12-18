@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -582,7 +582,15 @@ back soonest (28), the baseline piglin keeps the forty-tick beat (40), the brute
 the hoglin next (48) and the zoglin slowest (52) — while any other species keeps the 40 baseline,
 read by the hook so the `supports` gate, the `MobState.KEY` presence check, the `extra`/species
 resolution, the `WALK_TARGET`-absent/`AVOID_TARGET`-absent gates and the `formation` walk order stay
-unchanged, writing no damage or attribute (`nativeBrainFamilies`).
+unchanged, writing no damage or attribute (`nativeBrainFamilies`); and the mutant-summon scan is
+independent — the hook re-ran every mob's `identify` summoner scan and the tyrant's `lifecycle` vigil
+on one shared bare twenty-tick poll (the shared `floorMod(tick+hash,20)` gate), so the husk, the pure
+zombie, the zombie villager host and the downed tyrant were all re-read on the exact same beat, now a
+pure `scanEvery(species)` mapping gives each its own cadence — the tyrant watches its lives quickest
+(16), the villager host re-reads its summon soonest (18), the husk shrugs the slowest (24) — while the
+plain zombie and any species outside the summoner family keep the 20-tick baseline, read by the hook
+so the read-only native lifecycle inspection and the existing summoner-goal hook stay authoritative,
+writing no lives, attribute or damage (`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

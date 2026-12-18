@@ -161,6 +161,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()!=NativeBossActions.musterReach("mutant_horde")&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()!=NativeBossActions.musterReach("mutant_consume"),"the revive muster is its own reach, not a skill muster");
         h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()!=NativeBossActions.muster("mutant_horde").motes()&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()!=NativeBossActions.muster("mutant_guard_call").motes(),"the comeback flare is its own burst, not a muster mark");
         h.assertTrue(NativeMutantCompat.revive("minecraft:wither").reach()==0&&NativeMutantCompat.revive("minecraft:skeleton").motes()==0,"a species that fields no revive summons nothing");
+        // The summoner-identify scan and the tyrant lifecycle vigil used to run for every mob on one
+        // shared bare twenty-tick poll, so the husk, the plain zombie, the zombie villager host and the
+        // downed tyrant were all re-read on the exact same beat. Each species now scans on its own
+        // cadence. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMutantCompat.scanEvery(NativeBosses.MUTANT_ZOMBIE)<NativeMutantCompat.scanEvery("minecraft:zombie_villager")&&NativeMutantCompat.scanEvery("minecraft:zombie_villager")<NativeMutantCompat.scanEvery("minecraft:husk"),"the tyrant watches its lives quickest and the husk shrugs the slowest");
+        h.assertTrue(NativeMutantCompat.scanEvery("minecraft:husk")>NativeMutantCompat.scanEvery("minecraft:zombie"),"the husk re-reads its summon slower than the baseline zombie");
+        h.assertTrue(NativeMutantCompat.scanEvery(NativeBosses.MUTANT_ZOMBIE)!=NativeMutantCompat.scanEvery("minecraft:zombie_villager")&&NativeMutantCompat.scanEvery("minecraft:husk")!=NativeMutantCompat.scanEvery("minecraft:zombie"),"the scan cadence is per species");
+        h.assertTrue(NativeMutantCompat.scanEvery("minecraft:zombie")==20&&NativeMutantCompat.scanEvery("minecraft:skeleton")==20,"a species outside the summoner family keeps the baseline cadence");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)
