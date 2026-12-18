@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and thirty slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -758,7 +758,12 @@ used to collapse onto one identical 1-forward by 4-lateral flank cell, so two di
 cut to the same place even though each already ran its own MOVE primitive, now both read their own
 authored flank line from the shared `flankLine(species)` table (the executioner 1/4, the revenge
 hunter 2/5) while the native melee/equipment/anger and every MOVE primitive stay unchanged, writing
-no damage or attribute (`nativeVindicatorRoles`).
+no damage or attribute (`nativeVindicatorRoles`); and the two wide cuts are independent — the husk's
+dust assault and the zombified piglin's soul-hunter used to cut in on one identical 3-forward by
+2-lateral diagonal, so two different species' wide cuts drove to byte-identical destinations even
+though each already ran its own MOVE primitive, now each reads its own authored diagonal from one
+pure `diagonalCut(species)` mapping (the husk 3/2, the soul-hunter 4/2.5) while the native melee/anger
+and every MOVE primitive stay unchanged, writing no damage or attribute (`nativeInfantryRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

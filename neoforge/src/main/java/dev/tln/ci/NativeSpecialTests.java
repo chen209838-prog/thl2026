@@ -509,6 +509,14 @@ public final class NativeSpecialTests {
         var huskBreach=NativeDistinctActions.infantryApproach("minecraft:husk","breach",delta,1);
         h.assertTrue(huskBreach!=null&&breach.distanceToSqr(huskBreach)>0.1,"husk and zombie breaches differ");
         h.assertTrue(NativeDistinctActions.infantryApproach("minecraft:zombie","advance",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The husk's dust assault and the zombified piglin's soul-hunter used to cut in on the exact
+        // same 3-forward by 2-lateral diagonal, so two different species' wide cuts drove to
+        // byte-identical destinations even though each already ran its own MOVE primitive. Each now
+        // reads its own authored diagonal from one pure mapping. Pure geometry, so the assertions need
+        // no world.
+        h.assertTrue(NativeDistinctActions.diagonalCut("minecraft:husk").forward()!=NativeDistinctActions.diagonalCut("minecraft:zombified_piglin").forward()&&NativeDistinctActions.diagonalCut("minecraft:husk").lateral()!=NativeDistinctActions.diagonalCut("minecraft:zombified_piglin").lateral(),"the husk's dust assault and the soul-hunter cut their own diagonals");
+        h.assertTrue(dust.distanceToSqr(NativeDistinctActions.zombifiedPiglinApproach("hunter_flank",delta,1))>1,"the two wide cuts no longer share one diagonal");
+        h.assertTrue(NativeDistinctActions.diagonalCut("minecraft:zombie").forward()==NativeDistinctActions.diagonalCut("minecraft:husk").forward()&&NativeDistinctActions.diagonalCut("unknown").lateral()==NativeDistinctActions.diagonalCut("minecraft:husk").lateral(),"an unlisted species keeps the baseline diagonal");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
         var assaultMob=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(2,1,5));

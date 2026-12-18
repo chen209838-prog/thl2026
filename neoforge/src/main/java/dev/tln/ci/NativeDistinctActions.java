@@ -83,6 +83,18 @@ public final class NativeDistinctActions {
             default->new Flank(2,3);                           // the baseline and any unknown species
         };
     }
+    // The husk's dust assault (`dust_advance`) and the zombified piglin's soul-hunter (`hunter_flank`)
+    // both cut in on the exact same `3`-forward by `2`-lateral diagonal, so two different species' wide
+    // cuts drove to byte-identical destinations even though each already ran its own MOVE primitive.
+    // Each now reads its own authored diagonal from one pure mapping. Pure geometry so a test can
+    // assert the species differ; it is still a MOVE Goal request and no attribute or damage is written.
+    static Flank diagonalCut(String species){
+        return switch(species){
+            case "minecraft:husk"->new Flank(3,2);              // the dust assault swirls wide off the advance
+            case "minecraft:zombified_piglin"->new Flank(4,2.5); // the soul-hunter cuts its own wider diagonal
+            default->new Flank(3,2);                            // the baseline and any unknown species
+        };
+    }
     /** Role-specific approach destination, or null when the roles cannot act. Package-private for tests. */
     static Vec3 creeperDestination(Creeper creeper,LivingEntity target,String profile){
         var delta=target.position().subtract(creeper.position());
@@ -322,7 +334,10 @@ public final class NativeDistinctActions {
             // The soul-hunter used to reuse the revenge role's identical wide flank. It now drives
             // forward on a tighter lateral of its own. Pure geometry; native melee/fire immunity and
             // anger stay authoritative.
-            case "hunter_flank"->new Vec3(fx*3-fz*2*side,0,fz*3+fx*2*side);
+            case "hunter_flank"->{
+                var d=diagonalCut("minecraft:zombified_piglin");
+                yield new Vec3(fx*d.forward()-fz*d.lateral()*side,0,fz*d.forward()+fx*d.lateral()*side);
+            }
             default->null;
         };
     }
@@ -344,7 +359,10 @@ public final class NativeDistinctActions {
         double r=straightReach(species,profile);
         return switch(profile){
             case "advance"->new Vec3(fx*r,0,fz*r);
-            case "dust_advance"->new Vec3(fx*3-fz*2*side,0,fz*3+fx*2*side);
+            case "dust_advance"->{
+                var d=diagonalCut(species);
+                yield new Vec3(fx*d.forward()-fz*d.lateral()*side,0,fz*d.forward()+fx*d.lateral()*side);
+            }
             case "breach"->new Vec3(fx*r,0,fz*r);
             default->null;
         };
