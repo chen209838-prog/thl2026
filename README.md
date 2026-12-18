@@ -90,6 +90,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **掌握窗口 `hold(species)`**：`SwimFly.offer` 原先对所有物种固定 20t 过期；现按物种读取各自 offer 窗口——ghast 28 最久、guardian 24、blaze 22、drowned 20 基准、vex 16 最短，其余物种保留 20 基准。仅持有同一原生 swim/fly 请求，不写伤害/属性。
 
 **Brain 协同（`NativeBrainTactics`）**：适用 piglin / piglin_brute / hoglin / zoglin / breeze；从 Brain 的 ATTACK_TARGET 读目标、写 WALK_TARGET 请求（不修改 anger）；无目标时按 `offset` 编队，距离 <9 不动，WALK_TARGET 过期 40t / 战术请求 20t。
+- **步行订单窗口 `order(mode)`**：`NativeBrainTactics` 以两种方式写原生 `WALK_TARGET`——把队员停在队长席位的编队回退（`formation`，`40L`）与把队员重定位向猎物的受教机动（`request`，`20L`）——原先都以裸字面量写订单过期窗口（编队 40t / 机动 20t）。现经单一纯映射按用途读取——稳健编队持有 40t、快速机动 20t、未知订单回退 20t 基准；两处写入点共读该窗口，目标/速度/接近距离、`WALK_TARGET`-缺席/`AVOID_TARGET`-缺席关闸、区域/地面/碰撞检查与原生近战/怒气权威不变、不写属性/伤害。
 
 **物种专属动作（`NativeDistinctActions`）**：creeper（native_charge/siege/ambush **三职业独立**：冲锋 `advance` 直冲、攻城 `breach` 5 格突进并在接近前抑制引信、伏击 `flank` 绕后侧翼并延迟引信；未点燃且距离≥9，range 100，**原生爆炸与 mobGriefing 仍为权威**）· magma_cube（advance/flank，跳跃 hops，需在地面且不在水中）· enderman/evoker/vex 幻象（POOF 粒子 + 退避/传送）· shulker（native_anchor，距离≤100，收起窥视 + 原生传送）· 近战直冲/突进（`advance`/`breach` 直线距离按物种区分：僵尸 3.0/5.0、尸壳 4.5、僵尸村民 2.5/3.5、僵尸猪灵 3.5、卫道士 2.0/4.0、劫掠兽 4.0/5.5，均经原生 MOVE Goal 受检寻路）。
 

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -388,7 +388,13 @@ and the consume's 5 duplicating `sacrifice`, now a pure `musterReach(profile)` m
 sweeps 12, the corpse consume reaches 5, a skill that commands no minions scans none at 0), the horde's
 `call` sourcing its radius from the same mapping and `NativeMutantCompat.sacrifice` reading it too so
 the reach is authored once across gate and action, writing no attribute, damage or lives
-(`nativeBossPhases`).
+(`nativeBossPhases`); and the brain adapter's walk orders are independent — the formation fallback
+that parks a squad member on the captain's slot and the taught maneuver that repositions it toward
+the prey both wrote their native `WALK_TARGET` expiry window as a bare literal (a 40-tick hold and a
+20-tick reposition), so the two orders' lifetimes were anonymous numbers, now a pure `order(mode)`
+mapping (a steady formation holds 40t, a quick maneuver 20t, an unknown order on the 20t baseline),
+read by both `formation` and `request` so the `WALK_TARGET` memory, native melee and anger stay
+authoritative, writing no attribute or damage (`nativeBrainFamilies`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

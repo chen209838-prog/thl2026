@@ -45,7 +45,7 @@ public final class NativeBrainTactics {
             if(!NativeSquads.withinRegion(level,pos)||!NativeSquads.safeGround(level,pos))continue;
             var v=Vec3.atBottomCenterOf(pos);
             if(!level.noCollision(mob,mob.getBoundingBox().move(v.subtract(mob.position()))))continue;
-            brain.setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(pos,1.0f,2),40L);
+            brain.setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(pos,1.0f,2),order("formation").expiry());
             return;
         }
     }
@@ -83,6 +83,22 @@ public final class NativeBrainTactics {
             default->new Vec3(fx*reach,0,fz*reach);
         };
     }
+    // The brain adapter issues a native walk order two ways — the formation fallback that parks a squad
+    // member on the captain's slot, and the taught maneuver that repositions it toward the prey — and
+    // both wrote the order's expiry window as a bare literal (forty ticks for the steady hold, twenty
+    // for the quick reposition), so the two orders' lifetimes were anonymous numbers. Each now reads
+    // its own window from one pure mapping, so a formation holds its slot longer while a maneuver
+    // releases sooner for the brain to re-evaluate. Pure mapping so a test can assert the two differ;
+    // the WALK_TARGET memory, native melee and anger stay authoritative and no attribute or damage is
+    // written.
+    record Order(int expiry){}
+    static Order order(String mode){
+        return switch(mode){
+            case "formation"->new Order(40);   // the steady captain-follow holds its slot longer
+            case "maneuver"->new Order(20);    // a taught reposition is brief
+            default->new Order(20);            // any other walk order keeps the brief baseline
+        };
+    }
     static boolean request(Mob mob,LivingEntity target,String profile){
         if(!eligible(mob,target,profile))return false;
         var level=(ServerLevel)mob.level();
@@ -94,7 +110,7 @@ public final class NativeBrainTactics {
             if(!NativeSquads.withinRegion(level,p)||!NativeSquads.safeGround(level,p))continue;
             var pos=Vec3.atBottomCenterOf(p);
             if(!level.noCollision(mob,mob.getBoundingBox().move(pos.subtract(mob.position()))))continue;
-            mob.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(p,1.0f,1),20L);
+            mob.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(p,1.0f,1),order("maneuver").expiry());
             return true;
         }
         return false;

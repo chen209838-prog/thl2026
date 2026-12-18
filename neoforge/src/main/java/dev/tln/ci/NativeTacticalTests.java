@@ -168,6 +168,14 @@ public final class NativeTacticalTests {
         var zoglinCover=NativeBrainTactics.brainApproach("minecraft:zoglin","cover",delta,1);
         h.assertTrue(piglinCover!=null&&zoglinCover!=null&&piglinCover.distanceToSqr(zoglinCover)>1,"cover differs by species");
         h.assertTrue(NativeBrainTactics.brainApproach("minecraft:hoglin","advance",Vec3.ZERO,1)==null,"no line when coincident");
+        // The brain adapter issues a native WALK_TARGET two ways — a formation fallback that parks a
+        // squad member on the captain's slot, and a taught maneuver that repositions it toward the prey
+        // — and both wrote the order's expiry window as a bare literal. Each now reads its own window
+        // from one pure mapping. Pure, so the assertions need no world.
+        h.assertTrue(NativeBrainTactics.order("formation").expiry()!=NativeBrainTactics.order("maneuver").expiry(),"the two walk orders live for different windows");
+        h.assertTrue(NativeBrainTactics.order("formation").expiry()>NativeBrainTactics.order("maneuver").expiry(),"a steady formation holds its slot longer than a quick maneuver");
+        h.assertTrue(NativeBrainTactics.order("formation").expiry()==40&&NativeBrainTactics.order("maneuver").expiry()==20,"each walk order keeps its authored window");
+        h.assertTrue(NativeBrainTactics.order("unknown").expiry()==NativeBrainTactics.order("maneuver").expiry(),"an unknown walk order falls back to the brief baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBrainFamilies");
     }
     @GameTest(template="smoke",timeoutTicks=100)
