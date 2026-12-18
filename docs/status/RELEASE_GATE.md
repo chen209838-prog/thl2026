@@ -25,4 +25,4 @@
 实机证据：单人开发客户端的一次联合运行（thl2026 `2c7ade8` + guardian-combat-ai `68722b9`，源码联合构建）已留档于 [docs/joint-client/README.md](../joint-client/README.md)，涉及职业/装备自然生成、小队生命周期（观察到一次组队回滚）、骨盾/箭矢与雪傀儡的交战数值。该证据为**单人、未做发行版/专用服**，**不改变上表任何状态**；专用服、发行版、多人、性能、世界级 Boss、旧存档仍须实机验收。
 
 
-整合包 v17 的另一次本地单人验收（漫漫长夜 0.5.3-rc38，走 KubeJS 路线，软件渲染）已留档于 [docs/pack-v17/README.md](../pack-v17/README.md)。脚本能够加载，但运行期有 `getGameTime` / `getDirectEntity` 映射错误；同档重进后监守者的阶段计数有推进，标题血量没有同步。`compat.patch` 只归档，没有应用到源码。该证据同样**不改变上表任何状态**。
+整合包 v17 的另一次本地单人验收（漫漫长夜 0.5.3-rc38，走 KubeJS 路线，软件渲染）已留档于 [docs/pack-v17/README.md](../pack-v17/README.md)。脚本能够加载，但运行期有 `getGameTime` / `getDirectEntity` 映射错误；同档重进后监守者的阶段计数有推进，标题血量没有同步。`compat.patch`（KubeJS 方法映射修复）随后已应用到 `kubejs` 源码，但尚未在包内原样复验。该证据同样**不改变上表任何状态**。

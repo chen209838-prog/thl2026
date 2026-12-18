@@ -117,11 +117,11 @@
   function faction(m){var x=id(m);if(x==='minecraft:witch'){try{return m.hasActiveRaid()?'raid':'undead'}catch(ignore){return 'witch'}}if(undead.indexOf(x)>=0)return 'undead';if(raiders.indexOf(x)>=0)return 'raid';if(x==='minecraft:piglin'||x==='minecraft:piglin_brute')return 'piglin';if(x==='minecraft:wither_skeleton'||x==='minecraft:blaze')return 'nether_undead';if(x==='minecraft:elder_guardian'||x==='minecraft:guardian')return 'temple';if(x==='minecraft:drowned')return 'drowned';return x}
   function allied(a,b){if(!a||!b)return false;if(a===b)return true;if(a.isAlliedTo&&a.isAlliedTo(b))return true;var x=id(a),y=id(b);if(x==='minecraft:zoglin'||y==='minecraft:zoglin')return x===y&&pd(a).getString(P+'leader')!==''&&pd(a).getString(P+'leader')===pd(b).getString(P+'leader');if(x==='minecraft:enderman'||y==='minecraft:enderman')return x===y;return faction(a)===faction(b)}
   function target(m){var t=m.getTarget();return t&&t.isAlive()&&!t.isRemoved()&&same(m,t)?t:null}
-  function control(m,t){if(!current(m,t,true))return;var p=pd(m),v=pd(t),now=Number(levelOf(m).getGameTime());if(now<p.getLong(P+'skill_next')||now<v.getLong(P+'control_until'))return
+  function control(m,t){if(!current(m,t,true))return;var p=pd(m),v=pd(t),now=clock(m);if(now<p.getLong(P+'skill_next')||now<v.getLong(P+'control_until'))return
     if(C.bosses.indexOf(id(t))>=0||id(t)==='minecraft:ender_dragon'||id(t)==='minecraft:wither')return
     if(t.addEffect(new Effect(Effects.MOVEMENT_SLOWDOWN,40,0,false,true,true))){p.putLong(P+'skill_next',now+240);v.putLong(P+'control_until',now+100)}
   }
-  function medic(m){var now=Number(levelOf(m).getGameTime()),p=pd(m);if(now<p.getLong(P+'skill_next'))return;var best=null,ratio=1
+  function medic(m){var now=clock(m),p=pd(m);if(now<p.getLong(P+'skill_next'))return;var best=null,ratio=1
     neighbors(m,8,x=>{if(x===m||!valid(x)||bossImmune(x)||!same(m,x)||!allied(m,x)||m.distanceToSqr(x)>64||!m.hasLineOfSight(x))return;var q=x.getHealth()/x.getMaxHealth();if(q<ratio&&q<.75){best=x;ratio=q}})
     if(best){best.heal(2.0);p.putLong(P+'skill_next',now+240)}
   }
@@ -130,7 +130,10 @@
   var Hand=Java.loadClass('net.minecraft.world.InteractionHand')
   var Particles=Java.loadClass('net.minecraft.core.particles.ParticleTypes')
   var active=new Map(), guarding=new Map(), grid=new Map(), zones=[], banners=new Map(), staleDisplays=[], creatingFlags=new Set(), snow=new Map(), roster=new Map()
-  function clock(m){return Number(levelOf(m).getGameTime())}
+  function clock(m){
+    var level=levelOf(m)
+    return Number(typeof level.getTime==='function'?level.getTime():level.getGameTime())
+  }
   function ready(m,k){return clock(m)>=pd(m).getLong(P+k)}
   function cd(m,k,n){pd(m).putLong(P+k,clock(m)+n)}
   function cell(m,x,z){return dim(levelOf(m))+'/'+x+'/'+z}
@@ -247,7 +250,7 @@
   try {
     var Arrow=Java.loadClass('net.minecraft.world.entity.projectile.AbstractArrow')
     var ConfirmedDamage=Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingDamageEvent$Post')
-    NativeEvents.onEvent(ConfirmedDamage,e=>{try{if(!C.tactics||e.getNewDamage()<=0)return;var a=e.getSource().getDirectEntity();if(!(a instanceof Arrow)||levelOf(a).isClientSide())return;var m=a.getOwner(),t=e.getEntity();if(!(m instanceof Mob)||!valid(m)||!pd(m).getBoolean(P+'initialized'))return;var r=role(m);if(r&&r.tactic==='ranged_control'&&current(m,t,true)){if(C.skills&&id(m)==='minecraft:skeleton'){if(ready(m,'skill_next')&&debuff(m,t,Effects.WEAKNESS,40))cd(m,'skill_next',240)}else control(m,t)}}catch(err){warn('confirmed arrow',err)}})
+    NativeEvents.onEvent(ConfirmedDamage,e=>{try{if(!C.tactics||e.getNewDamage()<=0)return;var source=e.getSource(),a=typeof source.getImmediate==='function'?source.getImmediate():source.getDirectEntity();if(!(a instanceof Arrow)||levelOf(a).isClientSide())return;var m=a.getOwner(),t=e.getEntity();if(!(m instanceof Mob)||!valid(m)||!pd(m).getBoolean(P+'initialized'))return;var r=role(m);if(r&&r.tactic==='ranged_control'&&current(m,t,true)){if(C.skills&&id(m)==='minecraft:skeleton'){if(ready(m,'skill_next')&&debuff(m,t,Effects.WEAKNESS,40))cd(m,'skill_next',240)}else control(m,t)}}catch(err){warn('confirmed arrow',err)}})
   }catch(err){warn('confirmed arrow registration',err)}
   function snowProtector(victim,owner){if(!C.snowArrowProtection||!C.mutantSnowSupport||!Safety.friendly(id(victim)))return null;var best=null,bd=36;snow.forEach(m=>{if(!valid(m)||!same(m,victim)||!ready(m,'snow_intercept')||!current(m,owner,true)||!m.hasLineOfSight(victim))return;var d=m.distanceToSqr(victim);if(d<=bd){best=m;bd=d}});return best}
   function projectileImpact(e){if(e.isCanceled())return;var a=e.getProjectile(),hit=e.getRayTraceResult();if(levelOf(a).isClientSide()||a.isRemoved()||!(hit instanceof EntityHit))return;var victim=hit.getEntity(),owner=a.getOwner();if(!(victim instanceof Living)||!(owner instanceof Living)||!valid(victim)||!valid(owner)||!same(owner,victim))return;
