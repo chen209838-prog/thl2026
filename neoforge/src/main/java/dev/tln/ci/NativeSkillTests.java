@@ -88,6 +88,13 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.castSpread("minecraft:vex").x()<NativeSkills.castSpread("minecraft:spider").x()&&NativeSkills.castSpread("minecraft:spider").x()<NativeSkills.castSpread("minecraft:zombie").x(),"the skittering flankers scatter tightest");
         h.assertTrue(NativeSkills.castSpread("minecraft:ravager").speed()>NativeSkills.castSpread("minecraft:skeleton").speed(),"the heavy beasts fling their motes faster than the ranged family");
         h.assertTrue(NativeSkills.castSpread("minecraft:zombie").x()==.5&&NativeSkills.castSpread("minecraft:zombie").speed()==.02&&NativeSkills.castSpread("minecraft:unknown").x()==.5&&NativeSkills.castSpread("minecraft:unknown").speed()==.02,"the basic undead and an unknown species keep the baseline spread");
+        // The cast and begin flourish was also emitted from one identical chest-high band — every
+        // species threw its motes from its own height times the exact same .65 fraction. Each species
+        // now emits from its own band. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.castHeight("minecraft:ghast")>NativeSkills.castHeight("minecraft:evoker")&&NativeSkills.castHeight("minecraft:evoker")>NativeSkills.castHeight("minecraft:zombie"),"the drifting artillery casts from higher than the evoker and the baseline");
+        h.assertTrue(NativeSkills.castHeight("minecraft:spider")<NativeSkills.castHeight("minecraft:zombie"),"the low skitterers cast below the baseline band");
+        h.assertTrue(NativeSkills.castHeight("minecraft:ghast")!=NativeSkills.castHeight("minecraft:spider"),"the cast emit band is per species");
+        h.assertTrue(NativeSkills.castHeight("minecraft:zombie")==.65&&NativeSkills.castHeight("minecraft:unknown")==.65,"the basic undead and an unknown species keep the baseline emit band");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)

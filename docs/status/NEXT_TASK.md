@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -703,7 +703,13 @@ doubles burst widest (.55) and fastest (.026) from .56, the bone phantoms next (
 the evoker a full fan (.42/.021 from .52), the enderman the baseline and the vex faintest (.26/.015
 from .42) — while an unlisted caster keeps the `.4/.5/.4` at `.02` from the `.5` band, read by the
 removal burst so the single POOF type, the mote count from `poofBurst` and the discard stay
-unchanged, writing no damage, loot or attribute (`nativeIllusionRoles`).
+unchanged, writing no damage, loot or attribute (`nativeIllusionRoles`); and the cast/begin flourish
+emits from a per-species band — every species threw its motes from its own height times the identical
+`.65` fraction, now a pure `castHeight(species)` mapping reads the drifting artillery highest (.8),
+the watcher .78, the small harasser .74, the heavy beasts .7, the deep guardian .62, the shulker .58
+and the low skitterers .55, while the basic undead and any unknown species keep the `.65` band, read
+by the cast, boss-cast and execute emit points so the particle type, the count from `flourish` and the
+spread from `castSpread` stay unchanged, writing no damage or attribute (`nativeSkillCasting`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

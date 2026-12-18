@@ -499,7 +499,7 @@ public final class NativeSkills {
         if(casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||source.level().getGameTime()<source.getPersistentData().getLong(NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NEXT,source.level().getGameTime()+cooldown(id(source)));
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+windup(id(source)),false));
-        particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
+        particles(source,source.position().add(0,source.getBbHeight()*castHeight(id(source)),0),true);
         return true;
     }
     boolean beginBoss(Mob source,LivingEntity target,String profile,int tick){
@@ -507,7 +507,7 @@ public final class NativeSkills {
             source.level().getGameTime()<source.getPersistentData().getLong(NativeBosses.NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+NativeBosses.bossCooldown(id(source)));
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+windup(id(source)),true));
-        particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);return true;
+        particles(source,source.position().add(0,source.getBbHeight()*castHeight(id(source)),0),true);return true;
     }
     public void interrupt(LivingEntity e){casts.remove(e.getUUID());}
     public void leave(LivingEntity e){
@@ -569,7 +569,7 @@ public final class NativeSkills {
     }
     private void execute(Cast c,int tick){
         var m=c.source();var t=c.target();String profile=c.profile();
-        particles(m,m.position().add(0,m.getBbHeight()*.65,0),false);
+        particles(m,m.position().add(0,m.getBbHeight()*castHeight(id(m)),0),false);
         if(ZONES.contains(profile)){
             var field=zoneField(profile);
             if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,roleOf(m),t.position(),tick+field.lifetime(),field.radius()));
@@ -659,5 +659,25 @@ public final class NativeSkills {
             var s=castSpread(id(source));
             level.sendParticles(cast?ParticleTypes.ENCHANT:ParticleTypes.POOF,pos.x,pos.y,pos.z,flourish(id(source)),s.x(),s.y(),s.z(),s.speed());
         }
+    }
+    // The cast and begin flourish was emitted from one identical chest-high band — every species threw
+    // its motes from its own height times the exact same .65 fraction — so a towering watcher and a
+    // squat spider cast from the identical relative height even though castSpread had already given
+    // each its own envelope. Each species now emits from its own band. Pure mapping (no world access)
+    // so a test can assert the species differ; only the same particle type, count and spread are used
+    // and no damage or attribute is written.
+    static double castHeight(String species){
+        return switch(species){
+            case "minecraft:ghast"->.8;                                        // the drifting artillery casts from highest
+            case "minecraft:warden"->.78;
+            case "minecraft:vex"->.74;                                         // the small harasser floats its flourish high
+            case "minecraft:ravager","minecraft:wither"->.7;
+            case "minecraft:elder_guardian"->.68;
+            case "minecraft:evoker"->.66;
+            case "minecraft:guardian"->.62;
+            case "minecraft:shulker"->.58;
+            case "minecraft:spider","minecraft:cave_spider"->.55;             // the low skitterers cast from their bellies
+            default->.65;                                                      // the baseline band and any unknown species
+        };
     }
 }
