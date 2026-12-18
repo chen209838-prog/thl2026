@@ -65,6 +65,21 @@ public final class NativeDistinctActions {
             default->9.0;
         };
     }
+    // The creeper's three roles (charge/siege/ambush) all gated their engage on one shared inline
+    // squared three-block standoff (`distance>=9`), so a breaching siege, a circling ambush and a
+    // rushing charge all opened from the exact same near gate even though each already authored its
+    // own fuse-release standoff (detonateStandoffSqr). Each role now reads its own authored minimum
+    // engage distance: the siege needs the most room to build its breach, the ambush circles from the
+    // middle and the charge opens at point-blank. Squared units, so a test can assert the roles
+    // differ; only the eligibility near gate moves and no attribute or damage is written.
+    static double engageSqr(String profile){
+        return switch(profile){
+            case "native_siege"->9.0;    // the breaching siege needs the most room to build up
+            case "native_ambush"->6.25;  // the circling ambush opens from the middle gate
+            case "native_charge"->4.0;   // the rush opens at point-blank
+            default->9.0;                // any other profile keeps the baseline near gate
+        };
+    }
     // The creeper's ambush, the pillager's scout and the spider's web-spinner all circled out onto the
     // exact same `2`-forward by `3`-lateral flank cell, so three different species' flanking move drove
     // to byte-identical destinations even though each already ran its own MOVE primitive. Each species
@@ -536,7 +551,7 @@ public final class NativeDistinctActions {
     static boolean eligible(Mob mob,LivingEntity target,String profile){
         if(!handles(NativeBosses.id(mob),profile)||NativeBrainTactics.target(mob)!=target||!NativeSkills.enemy(mob,target)||mob.isPassenger()||mob.isVehicle())return false;
         double distance=mob.distanceToSqr(target);
-        if(mob instanceof Creeper c)return !c.isIgnited()&&c.getSwellDir()<=0&&distance>=9;
+        if(mob instanceof Creeper c)return !c.isIgnited()&&c.getSwellDir()<=0&&distance>=engageSqr(profile);
         if(mob instanceof MagmaCube)return mob.onGround()&&!mob.isInWater();
         if(mob instanceof Shulker)return distance<=range("native_anchor");
         if(mob instanceof Ravager r)return !profile.equals("repel")||r.getStunnedTick()==0&&r.getRoarTick()==0;

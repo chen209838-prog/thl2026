@@ -124,6 +124,14 @@ public final class NativeSpecialTests {
         h.assertTrue(siegeStandoff!=ambushStandoff,"siege and ambush commit from different standoffs");
         h.assertTrue(siegeStandoff>baseStandoff&&ambushStandoff<baseStandoff,"each holding role leans its own way off the baseline");
         h.assertTrue(NativeDistinctActions.detonateStandoffSqr("unknown")==baseStandoff,"an unknown species keeps the baseline standoff");
+        // The three creeper roles all gated their engage on one shared inline squared three-block
+        // standoff (`distance>=9`), so each opened from the exact same near gate even though its fuse
+        // standoff was already its own. Each role now reads its own authored minimum engage distance.
+        // Pure geometry, so no world is needed.
+        double chargeEngage=NativeDistinctActions.engageSqr("native_charge"),siegeEngage=NativeDistinctActions.engageSqr("native_siege"),ambushEngage=NativeDistinctActions.engageSqr("native_ambush");
+        h.assertTrue(chargeEngage!=siegeEngage&&ambushEngage!=siegeEngage&&chargeEngage!=ambushEngage,"each creeper role opens from its own near gate");
+        h.assertTrue(siegeEngage>ambushEngage&&ambushEngage>chargeEngage,"the siege needs the most room and the charge the least");
+        h.assertTrue(NativeDistinctActions.engageSqr("unknown")==9.0,"an unknown profile keeps the baseline near gate");
         NativeTestSupport.floor(h,10,7);
         // Geometry: the same creeper/target must yield three different approach destinations.
         var scout=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(6,1,1));
