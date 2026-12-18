@@ -12,8 +12,9 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and thirty-two slices are done: creeper charge/siege/ambush use distinct approach
-geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
+independent skills. One hundred and thirty-three slices are done: creeper charge/siege/ambush use distinct approach
+geometries and fuse policies, with the charge/siege reading their own `creeperLunge` line instead of
+the melee baseline (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
 (`nativeIllusionRoles`, `nativeAnchorRoles`); the magma cube `jump`/`lava` roles leap with distinct

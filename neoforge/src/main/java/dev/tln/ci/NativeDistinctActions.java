@@ -98,6 +98,16 @@ public final class NativeDistinctActions {
             default->new Flank(3,2);                            // the baseline and any unknown species
         };
     }
+    // The creeper's straight charge and breaching siege wrote their run as bare inline `fx*3`/`fx*5` —
+    // the exact generic melee baseline (`straightReach` default), so a creeper charged and breached to
+    // the identical destination as any generic undead even though it already carried its own flank cell
+    // and detonate standoff. Each role now reads its own authored lunge. Pure geometry so a test can
+    // assert the charge/siege leave the melee baseline; still a MOVE Goal request and no attribute or
+    // damage is written.
+    record CreeperLunge(double charge,double siege){}
+    static CreeperLunge creeperLunge(){
+        return new CreeperLunge(1.5,4.8); // slips in close to detonate, breaches on its own long run
+    }
     /** Role-specific approach destination, or null when the roles cannot act. Package-private for tests. */
     static Vec3 creeperDestination(Creeper creeper,LivingEntity target,String profile){
         var delta=target.position().subtract(creeper.position());
@@ -106,9 +116,10 @@ public final class NativeDistinctActions {
         double fx=delta.x/len,fz=delta.z/len;
         int side=(creeper.getUUID().hashCode()&1)==0?1:-1;
         var f=flankLine("minecraft:creeper");
+        var l=creeperLunge();
         return switch(creeperMove(profile)){
-            case "advance"->creeper.position().add(fx*3,0,fz*3);
-            case "breach"->creeper.position().add(fx*5,0,fz*5);
+            case "advance"->creeper.position().add(fx*l.charge(),0,fz*l.charge());
+            case "breach"->creeper.position().add(fx*l.siege(),0,fz*l.siege());
             case "flank"->creeper.position().add(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             default->null;
         };

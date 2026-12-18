@@ -133,6 +133,15 @@ public final class NativeSpecialTests {
         var ambushAt=NativeDistinctActions.creeperDestination(scout,mark,"native_ambush");
         h.assertTrue(chargeAt!=null&&siegeAt!=null&&ambushAt!=null,"role destinations");
         h.assertTrue(chargeAt.distanceToSqr(siegeAt)>1&&siegeAt.distanceToSqr(ambushAt)>1&&chargeAt.distanceToSqr(ambushAt)>1,"approach geometries differ");
+        // The creeper's charge and siege used to write their straight run as bare inline `fx*3`/`fx*5` —
+        // the exact generic melee baseline (`straightReach` default) — so a creeper charged and breached
+        // to the same destination as any generic undead. They now read their own authored lunge. Pure
+        // geometry, so no world is needed.
+        var lunge=NativeDistinctActions.creeperLunge();
+        h.assertTrue(lunge.charge()!=NativeDistinctActions.straightReach("minecraft:zombie","advance"),"the creeper charge leaves the melee baseline");
+        h.assertTrue(lunge.siege()!=NativeDistinctActions.straightReach("minecraft:zombie","breach"),"the creeper siege leaves the melee baseline");
+        h.assertTrue(lunge.siege()>lunge.charge(),"the siege breaches on a longer run than the charge");
+        h.assertTrue(NativeDistinctActions.straightReach("unknown","advance")==NativeDistinctActions.straightReach("minecraft:zombie","advance"),"an unlisted melee species keeps the baseline advance");
         scout.discard();mark.discard();
         // The creeper's ambush flank, the pillager's scout circle and the spider's web-spinner all used
         // to cut in on the identical 2-forward by 3-lateral cell, so three species flanked to the same
