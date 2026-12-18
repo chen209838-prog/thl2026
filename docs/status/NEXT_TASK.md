@@ -13,8 +13,9 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and sixty-five slices are done; the latest gives the creeper's
-charged (充能) commit signature its own profile-authored geometry and fuse policy. The per-slice
+independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
+professions (毒/雾/沙/火/蛛网/霜/虚空) their own profile-authored cast reach instead of one shared
+100-block reach. The per-slice
 detail is no longer duplicated here — see [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md) /
 [CHANGELOG.md](CHANGELOG.md).
 

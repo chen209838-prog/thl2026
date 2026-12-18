@@ -177,6 +177,14 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.zoneEvery("minecraft:witch")>NativeSkills.zoneEvery("minecraft:zombie"),"the fog settles on a slower beat than the baseline");
         h.assertTrue(NativeSkills.zoneEvery("minecraft:spider")!=NativeSkills.zoneEvery("minecraft:witch"),"the zone pulse cadence is per species");
         h.assertTrue(NativeSkills.zoneEvery("minecraft:zombie")==10&&NativeSkills.zoneEvery("minecraft:unknown")==10,"a species without its own zone beat keeps the baseline");
+        // Every lingering zone also opened its field from one identical 100-block cast reach, so the
+        // blaze's fire, the witch's fog and the spider's venom all had to catch sight of their prey from
+        // the same distance. Each zone now casts from its own reach. Pure mapping, so the assertions need
+        // no world and no entities.
+        h.assertTrue(NativeSkills.zoneReach("fire_zone")>NativeSkills.zoneReach("poison_zone"),"the blaze opens its zone furthest, the venom pools closest");
+        h.assertTrue(NativeSkills.zoneReach("poison_zone")!=NativeSkills.zoneReach("mist_zone")&&NativeSkills.zoneReach("sand_zone")!=NativeSkills.zoneReach("web_zone"),"the named zones each cast from their own reach");
+        h.assertTrue(NativeSkills.zoneReach("frost_zone")==100&&NativeSkills.zoneReach("unknown_zone")==100,"an unlisted zone keeps the baseline cast reach");
+        h.assertTrue(NativeSkills.range("fire_zone")==NativeSkills.zoneReach("fire_zone"),"range reads the zone cast reach");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeZoneRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

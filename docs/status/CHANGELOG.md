@@ -6,8 +6,9 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 176 条）
+## 条目（新 → 旧，共 177 条）
 
+- 区域施法射程（`zoneReach(profile)`）：七个领域职业（毒/雾/沙/火/蛛网/霜/虚空）此前共用一个恒定的 100 射程开放领域，烈焰的火焰、女巫的雾与蜘蛛的毒液都必须从完全相同的距离捕捉到猎物——尽管各领域早已各自授权了原生效果（`zoneEffect`）、足迹与寿命（`zoneField`）、溢出（`zoneGather`）、脉动窗口（`zonePulse`）与脉动节拍（`zoneEvery`）；现经单一纯映射按 profile 读取各自施法射程——fire_zone 144 最远、void_zone 121、sand_zone 110、web_zone 90、poison_zone 81、mist_zone 72 最近，frost 与未列名领域保留 100 基准，`range` 读取该表以取代裸 100，同一领域效果/足迹/溢出/脉动与全部资格关闸不变、不写伤害/属性，含 GameTest
 - 充能签名（`charge(profile)`）：苦力怕充能的角色签名此前以裸工厂 `charge()` 恒定返回同一对（`powered` 真、5 格 `armRange`），与紧邻已按 profile 授权的尖牙环同型却唯独未参数化，现经单一纯映射按 profile 读取专属签名——`charge_power` 自充能并以 5 格 arming 距离自武装原生引信、其余技能读取空转签名（false/0 不引信），`power`/`commit` 与 `execute` 读取该签名，仅驱动原生 powered 状态与原生引信方向（`setSwellDir`）、爆炸与 mobGriefing 仍为权威、不写属性/伤害，含 GameTest
 - 纯技能射程表（`profileReach(profile)`）：技能引擎对普通技能的施法者射程此前折在 `range` 内以裸 `switch(profile)` 字面量给出（pull/shield/weakness/repel/protect/shock/advance/dust_advance/breach/retreat/flank/decoy/ambush_flank/hunter_flank/cover/rally/mark/chain_signal），每一普通技能的射程皆为魔数，现抽为单一纯映射按 profile 读取各自射程——pull 最近 16、shield 与推进技能次之 100、weakness/repel/protect 控制族中距 64、shock 贴身 36、flank 族最远 144、cover/rally/mark/chain_signal 支援信号最广 256、未知 profile 回退 -1，`range` 读取该表而其余 boss/distinct/special/mobility 委托、区域/支援宽近分支、`supports`/`begin`/`tick` 施法管线与全部资格关闸不变、不写属性/伤害，含 GameTest）
 - 步行订单抵达带（`closeEnough`）：`order(mode)` 已承载过期窗口，但同一 `WALK_TARGET` 的第三个抵达带参数仍以裸内联 `2`/`1` 给出（编队计两格席位停驻、受教机动一格内即释放），现随 `Order(expiry,closeEnough)` 同读——编队更宽抵达带 2、机动一经抵达即释放 1、未知订单回退 1，仅改自身抵达带字段、绝不改生物速度属性，`WALK_TARGET` 记忆/编队/重定位原语与区域/地面/碰撞检查不变、不写属性/伤害，含 GameTest）

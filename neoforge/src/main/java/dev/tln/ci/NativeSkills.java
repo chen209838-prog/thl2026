@@ -64,6 +64,25 @@ public final class NativeSkills {
             default->-1;                                              // any other profile is not a plain skill at all
         };
     }
+    // The seven lingering-zone professions used to open their field from one identical 100-block cast
+    // reach, so the blaze's fire, the witch's fog and the spider's venom all had to catch sight of their
+    // prey from the exact same distance before the ground could be claimed — even after each zone had
+    // already authored its own footprint, gather and pulse. Each zone now casts from its own reach: the
+    // blaze opens furthest out, the void cell and the sand wall next, the web snare and the venom tuck
+    // in and the witch's fog folds closest, while the frost and any unlisted zone keep the baseline. Pure
+    // mapping so a test can assert the zones differ; `range` reads it where it folded the bare 100 and no
+    // damage or attribute is written.
+    static double zoneReach(String profile){
+        return switch(profile){
+            case "fire_zone"->144;    // the blaze opens its field furthest out
+            case "void_zone"->121;    // the void cell folds in wide
+            case "sand_zone"->110;    // the husk's wall settles just short of the void
+            case "web_zone"->90;      // the evoker's snare tucks in
+            case "poison_zone"->81;   // the spider's venom pools closer still
+            case "mist_zone"->72;     // the witch's fog folds closest
+            default->100;             // the frost and any unlisted zone keep the baseline reach
+        };
+    }
     static double range(String profile){
         if(profile.equals("boss_illusion"))return 144;
         if(NativeBossActions.range(profile)>=0)return NativeBossActions.range(profile);
@@ -71,7 +90,7 @@ public final class NativeSkills {
         if(NativeSpecialSkills.range(profile)>=0)return NativeSpecialSkills.range(profile);
         if(profile.equals("bone_shield"))return 256;
         if(NativeMobility.special(profile))return 256;
-        if(ZONES.contains(profile))return 100;
+        if(ZONES.contains(profile))return zoneReach(profile);
         if(SUPPORT.contains(profile))return 64;
         return profileReach(profile);
     }
