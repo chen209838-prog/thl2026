@@ -91,6 +91,20 @@ public final class NativeMobilityTests {
         h.assertTrue(NativeMobility.arrive("minecraft:vex")<NativeMobility.arrive("minecraft:drowned"),"the harasser presses right onto the point");
         h.assertTrue(NativeMobility.arrive("minecraft:drowned")==.5&&NativeMobility.arrive("minecraft:blaze")==.5,"the melee swimmer and the blaze keep the baseline arrival");
         h.assertTrue(NativeMobility.arrive("minecraft:zombie")==.5,"a species outside the families keeps the baseline arrival");
+        // The vertical clamp used to be one shared [-1,1] band for every species; each now rides its own
+        // authored column. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMobility.column("minecraft:ghast").up()>NativeMobility.column("minecraft:guardian").up()
+            &&NativeMobility.column("minecraft:guardian").up()>NativeMobility.column("minecraft:vex").up(),"the drifters climb a taller column than the harasser");
+        h.assertTrue(NativeMobility.column("minecraft:blaze").down()<NativeMobility.column("minecraft:drowned").down()
+            &&NativeMobility.column("minecraft:drowned").down()<NativeMobility.column("minecraft:vex").down(),"the blaze dives deepest and the harasser shallowest");
+        h.assertTrue(NativeMobility.column("minecraft:ghast").down()==-1.35&&NativeMobility.column("minecraft:guardian").down()==-1.15,"the drifters keep their authored columns");
+        h.assertTrue(NativeMobility.column("minecraft:zombie").down()==-1&&NativeMobility.column("minecraft:zombie").up()==1,"a species outside the families keeps the baseline column");
+        // The vertical component actually rides that column: on a steep tack the ghast climbs higher than
+        // the vex.
+        var steep=new Vec3(0,6,1);
+        var ghastClimb=NativeMobility.vector("minecraft:ghast","air_flank",steep,1);
+        var vexClimb=NativeMobility.vector("minecraft:vex","air_flank",steep,1);
+        h.assertTrue(ghastClimb!=null&&vexClimb!=null&&ghastClimb.y>vexClimb.y,"the ghast climbs a taller column than the vex on the same tack");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMobilityFamilies");
     }
 }

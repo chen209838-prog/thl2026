@@ -90,6 +90,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **交战 leash `leash(species)`**：`SwimFly` 原先对所有水/空物种使用固定 16 格触发距离；现按物种读取各自交战 leash——ghast 28、guardian 22、blaze 20、drowned 16、vex 14，其余物种保留 16 基准。仅重写原生 swim/fly 移动请求，不写伤害/属性。
 - **掌握窗口 `hold(species)`**：`SwimFly.offer` 原先对所有物种固定 20t 过期；现按物种读取各自 offer 窗口——ghast 28 最久、guardian 24、blaze 22、drowned 20 基准、vex 16 最短，其余物种保留 20 基准。仅持有同一原生 swim/fly 请求，不写伤害/属性。
 - **到达阈值 `arrive(species)`**：`SwimFly.valid` 原先对所有水/空物种以同一裸半平方格（`distanceToSqr(pos)>.5`）判定订单是否抵达；现按物种读取各自平方抵达——ghast 2.25 从更宽处收束、guardian 1.0、vex 0.25 直抵点上、drowned/blaze 保留 .5 基准，其余物种保留 .5 基准。仅改门闸自身到达距离，不写伤害/属性。
+- **竖直列 `column(species)`**：`SwimFly` 的前向/横向量已按物种分档、leash/hold/arrive 各自独立，但竖直分量仍共用同一裸 `Math.max(-1,Math.min(1,...))` 带，飘浮炮台、近战泳者与小骚扰者爬升/俯冲在同一列上；现按物种读取各自 `Column(down,up)` 竖直列——ghast 最高 ±1.35、guardian 宽 −1.15/1.05、blaze 回撤最陡 −1.25/1.10、drowned 更紧 ±.95、vex 最紧 −.75/.80，其余物种保留 ±1 基准。仅改同一原生 swim/fly 移动请求的竖直钳制，水/空控制与全部体积检查仍权威，不写伤害/属性。
 
 **Brain 协同（`NativeBrainTactics`）**：适用 piglin / piglin_brute / hoglin / zoglin / breeze；从 Brain 的 ATTACK_TARGET 读目标、写 WALK_TARGET 请求（不修改 anger）；无目标时按 `offset` 编队，距离 <9 不动，WALK_TARGET 过期 40t / 战术请求 20t，编队回检节拍**按物种**（`formationEvery(species)`，28–52t，基准 40t）。
 - **步行订单窗口 `order(mode)`**：`NativeBrainTactics` 以两种方式写原生 `WALK_TARGET`——把队员停在队长席位的编队回退（`formation`，`40L`）与把队员重定位向猎物的受教机动（`request`，`20L`）——原先都以裸字面量写订单过期窗口（编队 40t / 机动 20t）。现经单一纯映射按用途读取——稳健编队持有 40t、快速机动 20t、未知订单回退 20t 基准；两处写入点共读该窗口，目标/速度/接近距离、`WALK_TARGET`-缺席/`AVOID_TARGET`-缺席关闸、区域/地面/碰撞检查与原生近战/怒气权威不变、不写属性/伤害。

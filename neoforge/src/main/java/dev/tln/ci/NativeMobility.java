@@ -98,6 +98,25 @@ public final class NativeMobility {
         if(water(id(mob)))return mob.isInWater()&&target.isInWater();
         return !mob.isInWater();
     }
+    // The swim/fly line already gave each species its own forward and lateral multipliers, but every
+    // one of them still clamped its vertical component over the identical bare band — a shared
+    // `Math.max(-1,Math.min(1,...))` — so the drifting artillery, the melee swimmer and the small
+    // harasser all climbed and dived over the exact same column. Each species now rides its own
+    // authored column: the ghast drifts the tallest, the guardian a wide one, the blaze peels back
+    // steepest, the drowned keeps a tighter one and the vex rides the tightest, while any other
+    // species keeps the baseline. Pure geometry, so tests can assert the bands differ; the native
+    // swim/fly controls and every volume check stay authoritative.
+    record Column(double down,double up){}
+    static Column column(String species){
+        return switch(species){
+            case "minecraft:ghast"->new Column(-1.35,1.35);   // the drifting artillery rides the tallest column
+            case "minecraft:guardian"->new Column(-1.15,1.05); // the heavy sweeper rides a wide column
+            case "minecraft:blaze"->new Column(-1.25,1.10);    // the blaze peels back steepest
+            case "minecraft:drowned"->new Column(-.95,.95);    // the melee swimmer keeps a tighter column
+            case "minecraft:vex"->new Column(-.75,.80);        // the small harasser rides the tightest column
+            default->new Column(-1,1);                         // any other species keeps the baseline band
+        };
+    }
     static Vec3 vector(String profile,Vec3 delta,int side){return vector("","",profile,delta,side);}
     static Vec3 vector(String species,String profile,Vec3 delta,int side){return vector(species,"",profile,delta,side);}
     // Water and flight families no longer share one generic vector: each species swims or flies its own
@@ -131,7 +150,8 @@ public final class NativeMobility {
             default->1;
         };
         forward*=forwardMul;lateral*=lateralMul;
-        double vertical=cover?0:Math.max(-1,Math.min(1,delta.y/len*forward));
+        var c=column(species);
+        double vertical=cover?0:Math.max(c.down(),Math.min(c.up(),delta.y/len*forward));
         return new Vec3(delta.x/len*forward-(horizontal>.1?delta.z/horizontal*lateral:0),vertical,delta.z/len*forward+(horizontal>.1?delta.x/horizontal*lateral:0));
     }
     static Vec3 destination(Mob mob,LivingEntity target,String profile,Predicate<BlockPos> region){
