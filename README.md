@@ -75,6 +75,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **移动/指挥 maneuver（`NativeTactics`）**：
 - 移动类：`advance`(前3) · `dust_advance` · `breach` · `retreat`(后3) · `flank`(前2侧3) · `ambush_flank`(前1侧4) · `hunter_flank`(前3侧2) · `cover`(侧2) · `decoy`(后2侧2)（以上为 profile 基础几何；`line(species,profile)` 再按物种缩放前向/侧向——劫掠兽前向×1.4/侧向×0.6 最直最窄、苦力怕前向×1.25/侧向×0.85、蜘蛛家族侧向×1.5/前向×0.95 最宽、骷髅家族前向×0.85/侧向×1.3、尸壳×1.1、唤魔者×0.9、卫道士侧向×1.15、其余 ×1.0）
+- **profile 基础几何 `base(profile)`**：`line` 原先把每档 profile 的前向/侧向基准写成一段内联 switch，移退/诱敌/掩护/侧翼/伏击/猎杀六档共用同一匿名基准对后再由物种倍率缩放；现抽为纯 `base(profile)` 映射——移退直退（前-3/侧0）、诱敌边退边张（-2/2）、掩护守住并张（0/2）、侧翼切入且宽（2/3）、伏击在最大圈几乎不前（1/4）、猎杀冲得最前（3/2），advance 与未列名档保留前向基准（3/0）。纯几何，`line` 读一次后乘物种倍率；同一 `Line` 形状、`vector`/`destination`/MOVE Goal 链与全部区域/碰撞关闸不变，不写伤害/属性。
 - 指挥类：`rally`(半径16/80t) · `mark`(半径12/100t) · `chain_signal`(半径8/120t)
 - **指挥征兵上限 `commandMax(profile)`**：`issue` 原先对所有指挥档一律同一内联上限 8 人，rally/mark/chain_signal 召集人头数完全相同（半径却已各自不同）；现按指档案读取各自上限——`rally` 10 人最多、聚焦 `mark` 8 人基准、紧凑 `chain_signal` 6 人最少，其余档保留 8 基准。仅写原生订单键，不写伤害。
 - 参数：优先级 3、offer 过期 `hold(species)`（基准 30t）、速度 `moveSpeed(species)`（基准 1.0）、cover 需 `partnerReach(species)` 格内 assault 友军（基准 12）。

@@ -154,9 +154,27 @@ public final class NativeTactics {
     // casting distance, and the vindicator edges its flank wide. Pure geometry, so tests can assert the
     // species never collapse; the MOVE Goal and every collision/region check stay authoritative.
     record Line(double forward,double lateral){}
+    // Every moving profile used to share the identical hard-coded base geometry — a retreat, a decoy, a
+    // cover, a flank, an ambush and a hunter all read the same bare per-profile forward/lateral pair
+    // before the species multipliers were applied. Each profile now carries its own authored base line —
+    // the retreat backs straight off, the decoy withdraws while flaring, the cover holds ground and
+    // flares, the flank steps in and wide, the ambush barely advances at its widest, the hunter drives
+    // in the furthest — while an unlisted profile keeps the forward baseline. Pure geometry so a test
+    // can assert the profiles stay distinct; the MOVE Goal and every collision/region check stay
+    // authoritative and no attribute or damage is written.
+    static Line base(String profile){
+        return switch(profile){
+            case "retreat"->new Line(-3,0);      // back straight off, no flare
+            case "decoy"->new Line(-2,2);        // withdraw while flaring sideways
+            case "cover"->new Line(0,2);         // hold ground and flare
+            case "flank"->new Line(2,3);         // step in and wide
+            case "ambush_flank"->new Line(1,4);  // barely advance at the widest circle
+            case "hunter_flank"->new Line(3,2);  // drive in the furthest
+            default->new Line(3,0);              // the advance and any unlisted profile keep the forward baseline
+        };
+    }
     static Line line(String species,String profile){
-        double forward=switch(profile){case "retreat"->-3;case "decoy"->-2;case "cover"->0;case "flank"->2;case "ambush_flank"->1;case "hunter_flank"->3;default->3;};
-        double lateral=switch(profile){case "flank"->3;case "ambush_flank"->4;case "hunter_flank"->2;case "cover","decoy"->2;default->0;};
+        Line base=base(profile);
         double forwardMul=switch(species){
             case "minecraft:ravager"->1.4;
             case "minecraft:creeper"->1.25;
@@ -176,7 +194,7 @@ public final class NativeTactics {
             case "minecraft:ravager"->.6;
             default->1.0;
         };
-        return new Line(forward*forwardMul,lateral*lateralMul);
+        return new Line(base.forward()*forwardMul,base.lateral()*lateralMul);
     }
     // Every moving species used to offer its maneuver over one identical 30-tick window, so a zombie's
     // advance, a husk's push, a ravager's ram and a spider's flank all stayed valid for the same spell.

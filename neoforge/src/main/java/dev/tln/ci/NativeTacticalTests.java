@@ -62,6 +62,14 @@ public final class NativeTacticalTests {
         h.assertTrue(ravager.distanceToSqr(skeleton)>1,"the ravager advances further than the skeleton kiter");
         h.assertTrue(spiderFlank.z-spiderFlank.x>ravagerFlank.z-ravagerFlank.x,"the spider flanks wider than the ravager");
         h.assertTrue(NativeTactics.line("minecraft:skeleton","flank").lateral()!=NativeTactics.line("minecraft:ravager","flank").lateral(),"the flank flare is per species");
+        // Every moving profile used to share the identical hard-coded base geometry. Each profile now
+        // reads its own. Pure geometry, so the assertions need no world and no entities.
+        h.assertTrue(NativeTactics.base("retreat").forward()<0&&NativeTactics.base("advance").forward()>0,"the retreat backs straight off while the advance steps in");
+        h.assertTrue(NativeTactics.base("flank").lateral()>NativeTactics.base("hunter_flank").lateral(),"the flank flares wider than the hunter's drive");
+        h.assertTrue(NativeTactics.base("ambush_flank").forward()!=NativeTactics.base("hunter_flank").forward(),"the ambush and the hunter keep their own forward base");
+        h.assertTrue(NativeTactics.base("ambush_flank").lateral()>NativeTactics.base("flank").lateral(),"the ambush circles widest");
+        h.assertTrue(NativeTactics.base("advance").forward()==3&&NativeTactics.base("advance").lateral()==0,"the advance keeps the forward baseline");
+        h.assertTrue(NativeTactics.base("unknown").forward()==3&&NativeTactics.base("unknown").lateral()==0,"an unlisted profile keeps the baseline");
         h.assertTrue(NativeTactics.vector("advance",delta,1).equals(NativeTactics.vector("minecraft:zombie","advance",delta,1)),"a species without its own line keeps the base seat");
         h.assertTrue(NativeTactics.vector("minecraft:ravager","advance",Vec3.ZERO,1)==null,"no line when coincident");
         // Every moving species used to offer its maneuver over one identical 30-tick window. Each now
