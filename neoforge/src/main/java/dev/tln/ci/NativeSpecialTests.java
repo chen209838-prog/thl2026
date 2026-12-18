@@ -152,8 +152,10 @@ public final class NativeSpecialTests {
         splitSiege.setTarget(splitTarget);splitSiege.setSwellDir(0);
         h.assertTrue(NativeDistinctActions.execute(splitSiege,splitTarget,"native_siege"),"siege executes at the split range");
         h.assertTrue(splitSiege.getSwellDir()==0,"siege has released its wider hold at the split range");
-        var splitAmbush=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(8,1,3));
-        var ambushMark=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(8,1,6));
+        // Kept off x=8: the ambush flank steps +/-3 chosen by the random UUID hash, and x+3=11 would
+        // leave the 10-wide cleared floor, so the probe is placed where both outcomes stay on it.
+        var splitAmbush=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(5,1,3));
+        var ambushMark=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(5,1,6));
         splitAmbush.setTarget(ambushMark);splitAmbush.setSwellDir(0);
         h.assertTrue(NativeDistinctActions.execute(splitAmbush,ambushMark,"native_ambush"),"ambush executes at the split range");
         h.assertTrue(splitAmbush.getSwellDir()<0,"ambush still keeps the fuse down at the split range");

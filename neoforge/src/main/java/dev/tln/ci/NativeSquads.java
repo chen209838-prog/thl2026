@@ -26,9 +26,9 @@ public final class NativeSquads {
     // The squad muster ring used to be one fixed 2.5..7.5 band for every species, so a hoglin's squad
     // and a spider's squad closed in at exactly the same distance from their captain. Each species now
     // forms its own ring — the heavy beasts muster widest, the ranged family a wider band, the mid
-    // ranks a moderate one and the crawlers tightest — while the region/ground/volume checks and the
-    // 2-block minimum spacing are unchanged. Pure mapping so a test can assert the species differ; the
-    // same all-or-nothing assembly runs and no attribute is written.
+    // ranks a moderate one and the crawlers tightest — while the region/ground/volume checks are
+    // unchanged. Pure mapping so a test can assert the species differ; the same all-or-nothing assembly
+    // runs and no attribute is written.
     record Ring(double min,double max){}
     static Ring ring(String species){
         return switch(species){
@@ -61,9 +61,8 @@ public final class NativeSquads {
     // The muster ring also spread every species over one identical vertical band (a fixed -1..1 step),
     // so a hoglin's squad and a spider's squad stacked exactly as tall. Each species now reads its own
     // rise band — the bulky beasts stack a taller muster, the brute a shallow one, and the crawlers
-    // spread dead flat — while the 96 attempts, the 2-block spacing and every region/ground/volume
-    // check are unchanged. Pure mapping so a test can assert the species differ; the same
-    // all-or-nothing assembly runs and no attribute is written.
+    // spread dead flat — while every region/ground/volume check is unchanged. Pure mapping so a test
+    // can assert the species differ; the same all-or-nothing assembly runs and no attribute is written.
     record Rise(int min,int max){}
     static Rise rise(String species){
         return switch(species){
@@ -92,6 +91,27 @@ public final class NativeSquads {
             default->new Territory(48,2);                                                          // the baseline (also any unknown species)
         };
     }
+    // The muster ring, rise and territory already differ per species, but the placement search itself
+    // still ran on one identical budget — the same 96 candidate tries at one identical 2-block minimum
+    // spacing for every species — so a hoglin's ranks packed exactly as tight as a spider's and no
+    // species' frame told the search how much room it needs. Each species now searches its own way:
+    // the bulky beasts need a wider berth and more tries to find it, the mid ranks a moderate one, and
+    // the crawlers pack close on the smallest budget. Pure mapping so a test can assert the species
+    // differ; the same physical region/ground/volume checks and the same all-or-nothing assembly run
+    // and no attribute is written.
+    record Muster(int attempts,double spacing){}
+    static Muster muster(String species){
+        return switch(species){
+            case "minecraft:hoglin","minecraft:zoglin"->new Muster(120,3.0);                        // the bulky beasts need the widest berth
+            case "minecraft:ravager"->new Muster(112,3.0);
+            case "minecraft:guardian"->new Muster(104,2.8);
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->new Muster(104,2.4);    // the ranged family a wider berth
+            case "minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin"->new Muster(96,2.2);
+            case "minecraft:husk"->new Muster(88,2.0);
+            case "minecraft:spider","minecraft:cave_spider"->new Muster(72,1.5);                    // the crawlers pack the tightest
+            default->new Muster(96,2.0);                                                            // the baseline (also any unknown species)
+        };
+    }
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
     static String groundFailure(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
@@ -116,11 +136,12 @@ public final class NativeSquads {
     private static List<BlockPos> spots(Mob captain,int count){
         var level=(ServerLevel)captain.level();var found=new ArrayList<BlockPos>();var rng=captain.getRandom();
         var ring=ring(NativeMobility.id(captain));var rise=rise(NativeMobility.id(captain));
-        for(int i=0;i<96&&found.size()<count;i++){
+        var muster=muster(NativeMobility.id(captain));
+        for(int i=0;i<muster.attempts()&&found.size()<count;i++){
             double a=rng.nextDouble()*Math.PI*2,d=ring.min()+rng.nextDouble()*(ring.max()-ring.min());
             int dy=rng.nextInt(rise.max()-rise.min()+1)+rise.min();
             var p=BlockPos.containing(captain.getX()+Math.cos(a)*d,captain.getY()+dy,captain.getZ()+Math.sin(a)*d);
-            if(withinRegion(level,p)&&placementFailure(captain,p).isEmpty()&&found.stream().noneMatch(q->Math.abs(q.getX()-p.getX())<2&&Math.abs(q.getZ()-p.getZ())<2))found.add(p);
+            if(withinRegion(level,p)&&placementFailure(captain,p).isEmpty()&&found.stream().noneMatch(q->Math.abs(q.getX()-p.getX())<muster.spacing()&&Math.abs(q.getZ()-p.getZ())<muster.spacing()))found.add(p);
         }
         return found;
     }

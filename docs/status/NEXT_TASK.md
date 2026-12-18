@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-four slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-five slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -464,7 +464,15 @@ and the ambush keeps the fuse down until it is right on the prey (6.25, ~2.5 blo
 never holds) and any unlisted profile keeping the 9.0 (~3-block) baseline, read by that gate so the
 `creeperMove`/`creeperHoldsFuse` policy, the distinct approach destinations, the `eligible`/collision
 gate and the same native `setSwellDir` direction stay unchanged, writing no damage or attribute
-(`nativeCreeperRoles`).
+(`nativeCreeperRoles`); and every squad musters on its own search budget — `NativeSquads.spots` probed
+every species over the bare `96`-tries / `2`-block inline loop, so a hoglin's ranks packed as tight as
+a spider's, now a pure `muster(species)` mapping gives each species its own `Muster(attempts,spacing)`
+— the bulky beasts (hoglin/zoglin) need the widest berth and most tries (120 at 3.0), the ravager 112
+at 3.0, the guardian 104 at 2.8, the ranged family a wider berth (104 at 2.4), the nether rank 96 at
+2.2, the husk 88 at 2.0 and the crawlers pack tightest on the smallest budget (spider/cave_spider 72
+at 1.5), the baseline and any unlisted species keeping 96 at 2.0, read by `spots` so the `ring`/`rise`
+band, the region/ground/volume checks and the all-or-nothing assembly stay unchanged, writing no
+attribute (`nativeSquad`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

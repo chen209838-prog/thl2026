@@ -99,6 +99,13 @@ public final class NativeExecutionTests {
         h.assertTrue(NativeSquads.territory("minecraft:hoglin").reach()>NativeSquads.territory("minecraft:zombie").reach()&&NativeSquads.territory("minecraft:hoglin").maxCaptains()<NativeSquads.territory("minecraft:zombie").maxCaptains(),"the heavy beasts hold a wider, sparser territory than the baseline");
         h.assertTrue(NativeSquads.territory("minecraft:spider").reach()<NativeSquads.territory("minecraft:zombie").reach()&&NativeSquads.territory("minecraft:spider").maxCaptains()>NativeSquads.territory("minecraft:zombie").maxCaptains(),"the crawlers pack a tighter, denser territory than the baseline");
         h.assertTrue(NativeSquads.territory("minecraft:unknown").reach()==48&&NativeSquads.territory("minecraft:unknown").maxCaptains()==2,"a species without its own territory keeps the baseline");
+        // Every squad muster also searched on one identical budget — the same 96 candidate tries at one
+        // identical 2-block minimum spacing — so a hoglin's ranks packed exactly as tight as a spider's.
+        // Each species now searches its own way. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSquads.muster("minecraft:hoglin").spacing()>NativeSquads.muster("minecraft:zombie").spacing()&&NativeSquads.muster("minecraft:hoglin").attempts()>NativeSquads.muster("minecraft:zombie").attempts(),"the bulky beasts need a wider berth and more tries than the baseline");
+        h.assertTrue(NativeSquads.muster("minecraft:skeleton").spacing()>NativeSquads.muster("minecraft:husk").spacing(),"the ranged family needs a wider berth than the light undead");
+        h.assertTrue(NativeSquads.muster("minecraft:spider").spacing()<NativeSquads.muster("minecraft:zombie").spacing()&&NativeSquads.muster("minecraft:spider").attempts()<NativeSquads.muster("minecraft:zombie").attempts(),"the crawlers pack tightest on the smallest budget");
+        h.assertTrue(NativeSquads.muster("minecraft:unknown").attempts()==96&&NativeSquads.muster("minecraft:unknown").spacing()==2.0,"a species without its own muster keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquad");
     }
 }
