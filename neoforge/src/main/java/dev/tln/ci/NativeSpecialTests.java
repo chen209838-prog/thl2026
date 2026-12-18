@@ -25,6 +25,12 @@ public final class NativeSpecialTests {
         // (the swell direction vanilla SwellGoal drives) — the opposite of the siege/ambush hold. The
         // pure shape is checked first, then the commit; no damage or attribute is written.
         h.assertTrue(NativeSpecialSkills.charge().powered()&&NativeSpecialSkills.charge().armRange()>3.0,"charged role arms wider than the native swell gate");
+        // The charged creeper's 充能 commit and the enderman's 传送 flank used to open over the identical
+        // 144 (twelve-block) provision envelope, so neither read as its own action. Each now carries its
+        // own. Pure mapping, so these assertions need no world.
+        h.assertTrue(NativeSpecialSkills.range("charge_power")!=NativeSpecialSkills.range("teleport_flank"),"the charged commit and the blink engage over different envelopes, not one shared reach");
+        h.assertTrue(NativeSpecialSkills.range("charge_power")>0&&NativeSpecialSkills.range("teleport_flank")>0,"both armed roles still carry an envelope");
+        h.assertTrue(NativeSpecialSkills.range("nonexistent")<0,"an unknown profile is not a special action at all");
         var unit=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(1,1,1));
         var spare=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,3));
         h.assertTrue(!unit.isPowered()&&NativeSpecialSkills.power(unit)&&unit.isPowered(),"native charge");

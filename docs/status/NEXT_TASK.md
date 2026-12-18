@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and fourteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and fifteen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -644,7 +644,16 @@ over its own near-out ring (121, eleven blocks), the ambush circles from the mid
 and the charge rushes straight in from the closest (64, eight blocks) — read by the offer gate and the
 shulker eligibility so the `handles` routing, the move/fuse/standoff policies, the anchor candidate
 grid and the native explode/teleport authority stay unchanged, writing no damage or attribute
-(`nativeCreeperRoles`, `nativeAnchorRoles`).
+(`nativeCreeperRoles`, `nativeAnchorRoles`); and the special actions no longer share one provision
+envelope — `NativeSpecialSkills.range` opened the charged creeper's 充能 commit and the enderman's
+传送 flank at the identical 144 (a twelve-block reach), so a creeper would prime its fused blast from
+as far as an enderman blinks, now a per-profile pure mapping gives each its own reach — the charged
+commit opens a little wider than a plain charge yet close in (81, nine blocks), the blink repositions
+from the furthest (144, twelve blocks), the snare opens at close quarters (64, eight blocks) and the
+fang ring wards the whole cell (100, ten blocks) — an unknown profile reporting -1, read by the
+`supports`/`eligible`/execute gates so the native powered/fuse state, the native `randomTeleport` with
+every region/ground/volume check, the native `startRiding` and the native `EvokerFangs` stay
+unchanged, writing no damage or attribute (`nativeChargeAndMount`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

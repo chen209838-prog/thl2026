@@ -20,8 +20,23 @@ import java.util.function.Predicate;
 public final class NativeSpecialSkills {
     private static final Set<String> RIDERS=Set.of("minecraft:zombie","minecraft:husk","minecraft:skeleton","minecraft:stray","minecraft:bogged");
     private NativeSpecialSkills(){}
+    // Every special action used to share one inline provision envelope: the charged creeper's 充能
+    // commit and the enderman's 传送 flank both opened at the identical 144 (a twelve-block reach), so a
+    // creeper would prime its fused blast from as far as an enderman blinks and neither read as its own
+    // action. Each action now carries its own authored envelope: the charged commit opens a little wider
+    // than a plain charge (its arming reach is deliberately wider than the native swell gate) but only
+    // close in, the blink is a long prey-relative reposition, the snare opens at close quarters and the
+    // fang ring wards the whole cell. Pure mapping so a test can assert the two armed roles differ; only
+    // the native powered/fuse state, the native randomTeleport and the native fangs are ever driven and
+    // no damage or attribute is written.
     static double range(String profile){
-        return switch(profile){case "charge_power","teleport_flank"->144;case "mount"->64;case "fang_zone"->100;default->-1;};
+        return switch(profile){
+            case "charge_power"->81;    // the charged commit opens wider than a plain charge, yet close in
+            case "teleport_flank"->144; // the blink is a long prey-relative reposition
+            case "mount"->64;           // the snare opens at close quarters
+            case "fang_zone"->100;      // the fang ring wards the whole cell
+            default->-1;                // an unknown profile is not a special action at all
+        };
     }
     static boolean supported(Mob mob,String profile){
         return switch(profile){
