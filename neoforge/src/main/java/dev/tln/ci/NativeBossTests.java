@@ -344,6 +344,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.anchorRise("elder_cage")>NativeBossActions.anchorRise("warden_dig"),"the cage hoists its bubble ring higher than the burrow scatters its souls");
         h.assertTrue(NativeBossActions.anchorRise("elder_cage")!=NativeBossActions.anchorRise("warden_dig"),"the two remaining boss anchors sit on their own bands");
         h.assertTrue(NativeBossActions.anchorRise("warden_darkness")==0&&NativeBossActions.anchorRise("x")==0,"a skill without its own anchor keeps the baseline rise");
+        // The elder's pressure cage and the watcher's two soul emissions all sized their native particle
+        // scatter with bare inline literals — the cage ring and the sniff reveal even shared the same .4
+        // spread — so two different boss skills read alike at the particle. Each now reads its own
+        // authored scatter. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.scatter("elder_cage").x()==0&&NativeBossActions.scatter("warden_sniff").x()>0&&NativeBossActions.scatter("elder_cage").y()==NativeBossActions.scatter("warden_sniff").y(),"the cage bobs only vertically while the sniff fans uniformly off the same rise");
+        h.assertTrue(NativeBossActions.scatter("warden_dig").y()!=NativeBossActions.scatter("warden_sniff").y()&&NativeBossActions.scatter("warden_dig").speed()!=NativeBossActions.scatter("warden_sniff").speed(),"the burrow scatter is its own tight flare, not a sniff");
+        h.assertTrue(NativeBossActions.scatter("elder_cage").speed()!=NativeBossActions.scatter("warden_sniff").speed()&&NativeBossActions.scatter("warden_darkness").y()==0&&NativeBossActions.scatter("x").speed()==0,"every emission keeps its own scatter and an unlisted skill stays confined");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"sniff offered from phase 2");
         h.assertTrue(!NativeBosses.options(NativeBosses.WARDEN,1,25,false,false).contains("warden_sniff"),"sniff hidden at phase 1");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"dig offered from phase 3");

@@ -202,6 +202,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 49）。
 - **禁锢笼环（`cage(profile)`）**：`elder_cage` 原先内联硬编码十二点两格 BUBBLE 环（`for(i<12)`、半径 2、每点 4 粒子），与唤魔者已参数化的尖牙环 `NativeSpecialSkills.fangRing` 同型却唯独未参数化；现经单一纯映射按 profile 读取 `Cage(points,radius,motes)`——深海君主 12/2.0/4，其余技能 0/0/0 不铺环；仍仅发同一原生 BUBBLE 粒子、不放置方块、不传送玩家、不写伤害。
 - **粒子锚高（`anchorRise(profile)`）**：`elder_cage` 的 BUBBLE 笼环与 `warden_dig` 的 SCULK_SOUL 潜地散布是 Boss 技能里最后两处仍以裸内联上升量锚定粒子的发射点（笼环在猎物足上恒定 `.7`、潜地散布仅离地 `.2`），而其余发射（咆哮、射线、灵魂爆散、召唤标记）均已读取授权记录；现经单一纯映射按技能读取专属锚高——禁锢笼环升至胸口（.7）、潜地散布贴地铺开（.2），未知技能回退 0；仅发同一原生 BUBBLE 与 SCULK_SOUL 粒子、不写伤害/仆从/属性。
+- **粒子散布包络（`scatter(profile)`）**：`elder_cage` 的 BUBBLE 笼环与守望者两条 SCULK_SOUL 魂发射原先都以裸内联字面量定粒子散布/速度（笼环仅纵向 `.4`、嗅探揭示均匀 `.4/.4/.4`@`.02`、潜地散布近乎平的 `.05`@`.01`），导致禁锢笼环与嗅探揭示这两个不同技能共用同一 `.4` 散布、潜地紧凑散布匿名；现经单一纯映射按技能读取专属 `Scatter(x,y,z,speed)`——笼环仅纵向抖动、嗅探揭示在猎物周身均匀散开、潜地铺开更紧更慢，未知技能回退 0 只发单点受限粒子；仅发同一原生 BUBBLE 与 SCULK_SOUL 粒子、不写伤害/仆从/属性。
 
 ### 7. 技能系统
 

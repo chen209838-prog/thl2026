@@ -166,6 +166,22 @@ public final class NativeBossActions {
             default->0;               // any other skill anchors at the feet
         };
     }
+    // The elder's pressure cage and the watcher's two soul emissions all sized their native particle
+    // scatter with bare inline literals — the cage's bubble ring only bobbed its points vertically
+    // (.4), the sniff's reveal fanned uniformly (.4/.4/.4 at .02) and the burrow scattered a near-flat
+    // .05 at .01 — so two different boss skills (the cage and the sniff) shared the exact same .4 spread
+    // and the burrow's tight flare stayed anonymous. Each now reads its own authored scatter from one
+    // pure mapping. Pure so a test can assert the three differ; only the same native BUBBLE and
+    // SCULK_SOUL particles are emitted and no damage, minion or attribute is written.
+    record Scatter(double x,double y,double z,double speed){}
+    static Scatter scatter(String profile){
+        return switch(profile){
+            case "elder_cage"->new Scatter(0,.4,0,0);       // the bubble ring only bobs on its vertical axis
+            case "warden_sniff"->new Scatter(.4,.4,.4,.02); // the reveal fans uniformly off the prey's frame
+            case "warden_dig"->new Scatter(0,.05,0,.01);    // the burrow scatters a near-flat, slow flare
+            default->new Scatter(0,0,0,0);                  // any other skill emits a single confined mote
+        };
+    }
     // The elder's ray draws a visible particle beam from its chest to the prey, but it sized that beam
     // with bare inline literals — a step count clamped between four and twenty-four at two steps per
     // block — the same elder kit whose pressure cage already reads its own authored Cage record (and
@@ -248,8 +264,8 @@ public final class NativeBossActions {
             case "elder_cage"->{
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
                 // Particle pressure cage, no block placement or player teleport.
-                var cage=cage(profile);
-                for(int i=0;i<cage.points();i++){double angle=i*(2*Math.PI/cage.points());level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*cage.radius(),target.getY()+anchorRise(profile),target.getZ()+Math.sin(angle)*cage.radius(),cage.motes(),0,.4,0,0);}
+                var cage=cage(profile);var sc=scatter(profile);
+                for(int i=0;i<cage.points();i++){double angle=i*(2*Math.PI/cage.points());level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*cage.radius(),target.getY()+anchorRise(profile),target.getZ()+Math.sin(angle)*cage.radius(),cage.motes(),sc.x(),sc.y(),sc.z(),sc.speed());}
                 return true;
             }
             case "elder_pressure"->{
@@ -281,7 +297,8 @@ public final class NativeBossActions {
             case "warden_sniff"->{
                 // Sniffing state: the warden locates its prey, revealing the target with a soul pulse.
                 if(!NativeSkills.effect(source,target,MobEffects.GLOWING,duration(profile)))return false;
-                level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*emitBand(profile),target.getZ(),soulBurst(profile).motes(),.4,.4,.4,.02);
+                var sc=scatter(profile);
+                level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*emitBand(profile),target.getZ(),soulBurst(profile).motes(),sc.x(),sc.y(),sc.z(),sc.speed());
                 return true;
             }
             case "warden_dig"->{
@@ -289,7 +306,8 @@ public final class NativeBossActions {
                 // Self-buffs only; no base attribute change and no terrain edit.
                 source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,duration(profile),0,false,false,false));
                 source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,duration(profile),0,false,false,false));
-                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+anchorRise(profile),source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,0,.05,0,.01);
+                var sc=scatter(profile);
+                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+anchorRise(profile),source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,sc.x(),sc.y(),sc.z(),sc.speed());
                 return true;
             }
             case "mutant_horde"->{

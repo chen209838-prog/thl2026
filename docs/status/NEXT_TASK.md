@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -744,7 +744,15 @@ a bare inline `+1` body offset over a bare `.8`-wide scatter at `.03` beside eve
 authored envelope (`musterMark`), now a pure `reviveFlare(species)` record reads the wide, fast
 comeback flare (1.0/.8/.03) with any other species flaring nothing, while the same native ENCHANT
 mote type, the mote count from `revive`, the timed `MOVEMENT_SPEED` surge and every order key stay
-unchanged, writing no lives, attribute or damage (`nativeBossPhases`).
+unchanged, writing no lives, attribute or damage (`nativeBossPhases`); and the boss kit's particle
+scatter is independent — the elder's pressure cage ring and the watcher's two soul emissions all
+still sized their native scatter with bare inline literals (the cage ring bobbing only vertically at
+`.4`, the sniff reveal fanning uniformly at `.4/.4/.4` and `.02`, the burrow a near-flat `.05` at
+`.01`), so the cage and the sniff shared the exact same `.4` spread even though they are different
+skills, now a pure `scatter(profile)` record reads the cage's vertical-only bob, the sniff's uniform
+fan and the burrow's tight slow flare with any other skill emitting a single confined mote, while the
+same BUBBLE and SCULK_SOUL particles, the cage ring shape, `anchorRise`, `emitBand` and `soulBurst`
+stay unchanged, writing no damage, minion or attribute (`nativeWardenStates`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
