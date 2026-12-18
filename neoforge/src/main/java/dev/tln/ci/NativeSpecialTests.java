@@ -200,6 +200,12 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.decoySpread("minecraft:enderman").x()>NativeDistinctActions.decoySpread("minecraft:evoker").x()&&NativeDistinctActions.decoySpread("minecraft:evoker").x()>NativeDistinctActions.decoySpread("minecraft:vex").x(),"the enderman scatters widest and the vex tightest");
         h.assertTrue(NativeDistinctActions.decoySpread("minecraft:enderman").speed()>NativeDistinctActions.decoySpread("minecraft:vex").speed(),"the enderman flings its decoy puff faster than the vex");
         h.assertTrue(NativeDistinctActions.decoySpread("minecraft:zombie").x()==.6&&NativeDistinctActions.decoySpread("minecraft:zombie").speed()==.02&&NativeDistinctActions.decoySpread("minecraft:unknown").x()==.6&&NativeDistinctActions.decoySpread("minecraft:unknown").speed()==.02,"an unlisted species keeps the baseline decoy spread");
+        // The three decoy species each leave their own count and envelope, but they all still popped that
+        // POOF from the identical .5-of-body band. Each now emits from its own. Pure mapping, so the
+        // assertions need no world.
+        h.assertTrue(NativeDistinctActions.decoyEmit("minecraft:vex")>NativeDistinctActions.decoyEmit("minecraft:enderman")&&NativeDistinctActions.decoyEmit("minecraft:enderman")>NativeDistinctActions.decoyEmit("minecraft:evoker"),"the small vex pops highest on its frame and the evoker withdraws from mid-chest");
+        h.assertTrue(NativeDistinctActions.decoyEmit("minecraft:enderman")!=NativeDistinctActions.decoyEmit("minecraft:vex"),"the enderman and the vex erupt from their own bands");
+        h.assertTrue(NativeDistinctActions.decoyEmit("minecraft:zombie")==.5&&NativeDistinctActions.decoyEmit("minecraft:unknown")==.5,"an unlisted species keeps the baseline decoy emit band");
         var eo=NativeIllusions.illusionOffset("minecraft:enderman");var vo=NativeIllusions.illusionOffset("minecraft:evoker");var xo=NativeIllusions.illusionOffset("minecraft:vex");
         h.assertTrue(eo.distanceToSqr(vo)>1&&vo.distanceToSqr(xo)>1&&eo.distanceToSqr(xo)>1,"illusion geometries differ");
         h.assertTrue(NativeIllusions.illusionLifetime("minecraft:enderman")<NativeIllusions.illusionLifetime("minecraft:evoker")&&NativeIllusions.illusionLifetime("minecraft:vex")<NativeIllusions.illusionLifetime("minecraft:evoker"),"illusion lifetimes differ");

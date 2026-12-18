@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-two slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-three slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -709,7 +709,14 @@ emits from a per-species band — every species threw its motes from its own hei
 the watcher .78, the small harasser .74, the heavy beasts .7, the deep guardian .62, the shulker .58
 and the low skitterers .55, while the basic undead and any unknown species keep the `.65` band, read
 by the cast, boss-cast and execute emit points so the particle type, the count from `flourish` and the
-spread from `castSpread` stay unchanged, writing no damage or attribute (`nativeSkillCasting`).
+spread from `castSpread` stay unchanged, writing no damage or attribute (`nativeSkillCasting`); and
+the decoy puff emits from a per-species band — the enderman, the evoker and the vex each left their
+own mote count and envelope but all still popped that POOF from the identical `.5`-of-body band, now
+a pure `decoyEmit(species)` mapping reads the tall blink high on its frame (.62), the withdrawal from
+mid-chest (.46) and the small slip near its crown (.68), while an unlisted species keeps the `.5`
+band, read by the decoy emit point so the single POOF type, the count from `decoyBurst`, the envelope
+from `decoySpread` and the per-species escape stay unchanged, writing no entity, loot or damage
+(`nativeIllusionRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
