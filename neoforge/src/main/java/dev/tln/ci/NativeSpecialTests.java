@@ -180,6 +180,11 @@ public final class NativeSpecialTests {
         // burst. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeDistinctActions.decoyBurst("minecraft:enderman")>NativeDistinctActions.decoyBurst("minecraft:evoker")&&NativeDistinctActions.decoyBurst("minecraft:evoker")>NativeDistinctActions.decoyBurst("minecraft:vex"),"the enderman vanishes widest and the vex faintest");
         h.assertTrue(NativeDistinctActions.decoyBurst("minecraft:zombie")==32,"an unlisted species keeps the baseline decoy burst");
+        // The three decoy species also scattered that POOF over one identical .6 x .5 x .6 envelope at
+        // speed .02; each now scatters its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeDistinctActions.decoySpread("minecraft:enderman").x()>NativeDistinctActions.decoySpread("minecraft:evoker").x()&&NativeDistinctActions.decoySpread("minecraft:evoker").x()>NativeDistinctActions.decoySpread("minecraft:vex").x(),"the enderman scatters widest and the vex tightest");
+        h.assertTrue(NativeDistinctActions.decoySpread("minecraft:enderman").speed()>NativeDistinctActions.decoySpread("minecraft:vex").speed(),"the enderman flings its decoy puff faster than the vex");
+        h.assertTrue(NativeDistinctActions.decoySpread("minecraft:zombie").x()==.6&&NativeDistinctActions.decoySpread("minecraft:zombie").speed()==.02&&NativeDistinctActions.decoySpread("minecraft:unknown").x()==.6&&NativeDistinctActions.decoySpread("minecraft:unknown").speed()==.02,"an unlisted species keeps the baseline decoy spread");
         var eo=NativeIllusions.illusionOffset("minecraft:enderman");var vo=NativeIllusions.illusionOffset("minecraft:evoker");var xo=NativeIllusions.illusionOffset("minecraft:vex");
         h.assertTrue(eo.distanceToSqr(vo)>1&&vo.distanceToSqr(xo)>1&&eo.distanceToSqr(xo)>1,"illusion geometries differ");
         h.assertTrue(NativeIllusions.illusionLifetime("minecraft:enderman")<NativeIllusions.illusionLifetime("minecraft:evoker")&&NativeIllusions.illusionLifetime("minecraft:vex")<NativeIllusions.illusionLifetime("minecraft:evoker"),"illusion lifetimes differ");

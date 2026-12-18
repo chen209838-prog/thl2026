@@ -102,6 +102,19 @@ public final class NativeDistinctActions {
             default->32;
         };
     }
+    // The three decoy species each left the identical .6 x .5 x .6 POOF at speed .02, so the enderman's
+    // blink, the evoker's withdrawal and the vex's slip read exactly the same burst even though
+    // decoyBurst had already given each its own mote count. Each now scatters its own. Pure mapping so
+    // a test can assert the species differ; only the same POOF particle type is sent and no entity,
+    // loot or damage is created.
+    static NativeSkills.Spread decoySpread(String species){
+        return switch(species){
+            case "minecraft:enderman"->new NativeSkills.Spread(.85,.7,.85,.028); // the blink leaves the widest puff
+            case "minecraft:evoker"->new NativeSkills.Spread(.7,.55,.7,.023);    // the withdrawal a full fan
+            case "minecraft:vex"->new NativeSkills.Spread(.45,.38,.45,.016);     // the slip the faintest
+            default->new NativeSkills.Spread(.6,.5,.6,.02);                      // the baseline and any unknown species
+        };
+    }
     // The cube's two roles leap differently: jump pounces straight at the prey, lava hops onto a
     // lateral flanking cell. Pure geometry; the hop still runs through the native move/jump controls
     // and the same region/ground/volume checks, and no speed or jump attribute is changed.
@@ -506,7 +519,8 @@ public final class NativeDistinctActions {
         }
         // Decoy particles only, no extra living entities, drops, or target replacement. Each species
         // escapes its own way; the doubles themselves are shaped per species in NativeIllusions.
-        level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),decoyBurst(NativeBosses.id(mob)),.6,.5,.6,.02);
+        var spread=decoySpread(NativeBosses.id(mob));
+        level.sendParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+mob.getBbHeight()*.5,mob.getZ(),decoyBurst(NativeBosses.id(mob)),spread.x(),spread.y(),spread.z(),spread.speed());
         return switch(decoyMove(NativeBosses.id(mob))){
             case "teleport"->NativeSpecialSkills.teleport(mob,target,NativeSkills.roleOf(mob),p->NativeSquads.withinRegion(level,p));
             case "air_retreat"->NativeMobility.request(mob,target,"air_retreat");

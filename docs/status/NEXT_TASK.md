@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and seventeen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and eighteen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -670,7 +670,16 @@ beasts (ravager/wither) .95, the ghast .85, the evoker .78, the shulker/guardian
 spiders (.42) and vex (.32) scatter tightest — while the plain undead and any unknown species keep the
 .5 x .35 x .5 at .02, read by the particle emitter so the particle type (ENCHANT on cast, POOF
 otherwise), the mote count from `flourish` and every cast/boss/zone execution path stay unchanged,
-writing no block, item, attribute or damage (`nativeSkillCasting`).
+writing no block, item, attribute or damage (`nativeSkillCasting`); and every decoy exit's particle
+spread is independent — `NativeDistinctActions.execute` threw the three decoy species' exit POOF over
+one identical .6 x .5 x .6 envelope at speed .02, so the enderman's blink, the evoker's withdrawal and
+the vex's slip scattered the exact same burst even though the same call already gave each its own mote
+count (`decoyBurst`), now a pure `decoySpread(species)` record mapping gives each its own
+`Spread(x,y,z,speed)` — the enderman scatters widest (.85/.028), the evoker a full fan (.7/.023) and
+the vex tightest (.45/.016) — while an unlisted species keeps the .6 x .5 x .6 at .02, read by the exit
+burst so the particle type (always POOF), the mote count from `decoyBurst`, the escape move each
+species takes and every decoy path stay unchanged, writing no entity, loot or damage
+(`nativeIllusionRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
