@@ -348,6 +348,13 @@ public final class NativeSpecialTests {
         h.assertTrue(marksman!=null&&gunner!=null&&scout!=null,"role approaches");
         h.assertTrue(marksman.distanceToSqr(gunner)>1&&gunner.distanceToSqr(scout)>1&&marksman.distanceToSqr(scout)>1,"approach geometries differ");
         h.assertTrue(NativeDistinctActions.pillagerApproach("retreat",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The crossbowman's withdrawal and cover used to sit on the exact bow baseline cells (4 back /
+        // 3 wide), so a pillager and a skeleton broke contact identically even though their flanks were
+        // already split. It now reads its own authored line and the bow family keeps its baseline
+        // untouched. Pure geometry, so these assertions need no world.
+        h.assertTrue(NativeDistinctActions.pillagerLine().back()!=NativeDistinctActions.ranging("minecraft:skeleton").back()&&NativeDistinctActions.pillagerLine().cover()!=NativeDistinctActions.ranging("minecraft:skeleton").cover(),"the crossbowman no longer breaks contact on the bow baseline");
+        h.assertTrue(NativeDistinctActions.pillagerLine().back()==5&&NativeDistinctActions.pillagerLine().cover()==4,"the crossbowman keeps its authored retreat cell");
+        h.assertTrue(NativeDistinctActions.ranging("unknown").back()==NativeDistinctActions.ranging("minecraft:skeleton").back()&&NativeDistinctActions.ranging("unknown").cover()==NativeDistinctActions.ranging("minecraft:skeleton").cover(),"the bow family keeps its baseline retreat cell");
         h.assertTrue(NativeDistinctActions.pillagerHoldsCharge("retreat")&&NativeDistinctActions.pillagerHoldsCharge("flank"),"marksman/scout hold the charge");
         h.assertTrue(!NativeDistinctActions.pillagerHoldsCharge("cover"),"gunner leaves the charge to vanilla");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);

@@ -243,17 +243,26 @@ public final class NativeDistinctActions {
     }
     // The pillagers' three mobile roles each break contact their own way instead of sharing one
     // retreat: the marksman falls straight back down the firing lane, the gunner sidesteps into cover,
-    // the scout circles out onto a flank. Pure geometry so tests can assert the three lines differ; the
-    // native charge flag the roles hold is the same field vanilla RangedCrossbowAttackGoal drives, and
-    // this module never spawns a projectile, writes arrow damage or changes an attribute.
+    // the scout circles out onto a flank. The retreat and cover used the exact same `4`-back and
+    // `3`-lateral cells as the skeleton family's baseline ranged roles, so a crossbowman and a bowman
+    // broke contact identically even though their flanks were already split; the marksman/gunner now
+    // read their own authored line. Pure geometry so tests can assert the three lines differ and the
+    // pillager no longer collapses onto the bow baseline; the native charge flag the roles hold is the
+    // same field vanilla RangedCrossbowAttackGoal drives, and this module never spawns a projectile,
+    // writes arrow damage or changes an attribute.
+    record PillagerLine(double back,double cover){}
+    static PillagerLine pillagerLine(){
+        return new PillagerLine(5,4); // the crossbowman backs off further and sidesteps wider than the bow baseline
+    }
     static Vec3 pillagerApproach(String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
         var f=flankLine("minecraft:pillager");
+        var line=pillagerLine();
         return switch(profile){
-            case "retreat"->new Vec3(-fx*4,0,-fz*4);
-            case "cover"->new Vec3(-fz*3*side,0,fx*3*side);
+            case "retreat"->new Vec3(-fx*line.back(),0,-fz*line.back());
+            case "cover"->new Vec3(-fz*line.cover()*side,0,fx*line.cover()*side);
             case "flank"->new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             default->null;
         };

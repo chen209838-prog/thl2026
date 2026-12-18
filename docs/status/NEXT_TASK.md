@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and thirty-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and thirty-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -22,7 +22,8 @@ roles are independent — four distinct approach lines plus a native `handleEnti
 roar windup that leaves the strong knockback to vanilla `aiStep` (`nativeRavagerRoles`); and the
 pillager's marksman/gunner/scout roles are independent — three distinct contact-breaking lines plus
 a native crossbow-charge hold (`setChargingCrossbow`, the field vanilla `RangedCrossbowAttackGoal`
-drives) that spawns no bolt and writes no damage (`nativePillagerRoles`); and the vindicator's
+drives) that spawns no bolt and writes no damage, with the withdrawal and cover reading their own
+authored `pillagerLine` cells instead of the bow baseline (`nativePillagerRoles`); and the vindicator's
 berserker/executioner/engineer roles are independent — three distinct closing lines (straight charge,
 wide execution flank, longest breaching run) on the native melee, writing no damage
 (`nativeVindicatorRoles`); and the skeleton family's sniper/suppress/skirmish roles are independent —
