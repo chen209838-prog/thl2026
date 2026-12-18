@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-four slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-five slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -381,7 +381,14 @@ stayed tied at exactly the same range, now a pure `leaderLeash(species)` mapping
 its own muster leash (the heavy beasts widest at 64, the ranged family 56, the nether/mid ranks 52,
 the crawlers closest at 40, the 48 baseline for the plain zombie/husk and any unknown species), read
 by `leader` so the same-species, live-captain and paid-seat gates stay unchanged, writing no attribute
-(`nativeSquadGoals`).
+(`nativeSquadGoals`); and the tyrant's two minion-dependent skills now scan for their undead on their
+own reach — `mutant_horde` and `mutant_consume` used to gate eligibility on bare inline radii (a
+twelve-block net and a five-block net), with the horde's 12 silently duplicating its own `call` radius
+and the consume's 5 duplicating `sacrifice`, now a pure `musterReach(profile)` mapping (the broad horde
+sweeps 12, the corpse consume reaches 5, a skill that commands no minions scans none at 0), the horde's
+`call` sourcing its radius from the same mapping and `NativeMutantCompat.sacrifice` reading it too so
+the reach is authored once across gate and action, writing no attribute, damage or lives
+(`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

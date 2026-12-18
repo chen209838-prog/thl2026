@@ -50,9 +50,23 @@ public final class NativeBossActions {
     record Call(double radius,int count,int ticks){}
     static Call call(String profile){
         return switch(profile){
-            case "mutant_horde"->new Call(12,8,120);
+            case "mutant_horde"->new Call(musterReach("mutant_horde"),8,120);
             case "mutant_guard_call"->new Call(8,4,100);
             default->null;
+        };
+    }
+    // The tyrant's two minion-dependent skills each gated their eligibility on a bare inline scan
+    // radius — the broad horde swept a twelve-block net while the corpse consume reached only five —
+    // so the two gates were anonymous numbers even though every other tyrant shape (call, muster,
+    // range, duration) already reads its own record. Each now reads its own muster reach from one pure
+    // mapping, shared by the eligibility gate, the horde's command radius and the consume action so the
+    // skill's reach is authored once. Pure so a test can assert the two differ; only a read-only
+    // membership query, no attribute or damage is written.
+    static double musterReach(String profile){
+        return switch(profile){
+            case "mutant_horde"->12;    // the broad horde sweeps the widest net of its own summons
+            case "mutant_consume"->5;   // the corpse consume reaches only the closest bodyguard
+            default->0;                 // a skill that commands no minions scans none
         };
     }
     // The tyrant's two muster skills already differ in how far they reach, how many undead they gather
@@ -128,8 +142,8 @@ public final class NativeBossActions {
             case "elder_pressure","elder_reverse","elder_cage"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility")&&source.isInWater()&&target.isInWater();
             case "elder_ray"->id.equals(NativeBosses.ELDER)&&Boolean.getBoolean("tln.ci.elderUtility");
             case "mutant_grab","mutant_guard_call"->id.equals(NativeBosses.MUTANT_ZOMBIE);
-            case "mutant_horde"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!NativeMutantCompat.minions(source,12).isEmpty();
-            case "mutant_consume"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!source.isOnFire()&&source.getHealth()<source.getMaxHealth()&&!NativeMutantCompat.minions(source,5).isEmpty();
+            case "mutant_horde"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!NativeMutantCompat.minions(source,musterReach("mutant_horde")).isEmpty();
+            case "mutant_consume"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!source.isOnFire()&&source.getHealth()<source.getMaxHealth()&&!NativeMutantCompat.minions(source,musterReach("mutant_consume")).isEmpty();
             default->false;
         };
     }

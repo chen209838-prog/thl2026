@@ -99,7 +99,7 @@ public final class NativeMutantCompat {
     }
     static boolean sacrifice(Mob boss){
         if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!boss.isAlive()||boss.isOnFire()||boss.getHealth()>=boss.getMaxHealth())return false;
-        var m=minions(boss,5).stream().min(Comparator.comparingDouble(x->x.distanceToSqr(boss))).orElse(null);
+        var m=minions(boss,NativeBossActions.musterReach("mutant_consume")).stream().min(Comparator.comparingDouble(x->x.distanceToSqr(boss))).orElse(null);
         if(m==null)return false;
         m.discard();boss.heal(2); // same amount as upstream periodic regeneration, never adds lives
         return true;

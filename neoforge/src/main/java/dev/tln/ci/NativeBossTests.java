@@ -71,6 +71,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.muster("mutant_horde").motes()>NativeBossActions.muster("mutant_guard_call").motes(),"the broad horde marks its minions brighter than the tight guard call");
         h.assertTrue(NativeBossActions.muster("mutant_horde").motes()!=NativeBossActions.muster("mutant_guard_call").motes(),"the muster mark is per skill");
         h.assertTrue(NativeBossActions.muster("mutant_grab").motes()==6,"a non-muster skill keeps the baseline mark");
+        // The tyrant's two minion-dependent skills each gated eligibility on a bare inline scan radius
+        // (the broad horde a twelve-block net, the corpse consume only five), while every other tyrant
+        // shape already read its own record. Each now reads its own muster reach. Pure mapping, so the
+        // assertions need no world.
+        h.assertTrue(NativeBossActions.musterReach("mutant_horde")>NativeBossActions.musterReach("mutant_consume"),"the broad horde sweeps a wider net of its summons than the corpse consume");
+        h.assertTrue(NativeBossActions.musterReach("mutant_horde")==NativeBossActions.call("mutant_horde").radius(),"the horde scans over exactly the net it commands");
+        h.assertTrue(NativeBossActions.musterReach("mutant_consume")!=NativeBossActions.musterReach("mutant_horde"),"the muster reach is per skill");
+        h.assertTrue(NativeBossActions.musterReach("mutant_grab")==0&&NativeBossActions.musterReach("warden_roar")==0,"a skill that commands no minions scans none");
         // The three rally-bearing bosses used to fall through to the base captain rally (16 blocks /
         // 80t), so they all mustered their minions identically. Each now gathers its own. Pure mapping,
         // so the assertions need no world.

@@ -177,6 +177,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - `mutant_guard_call`：8 格内最近 4 个同目标仆从集结 100t + ENCHANT 粒子（range 100）。
 - `mutant_horde` / `mutant_guard_call`：尸群召唤半径 12、最多 8 个、持有 120t（含闲置仆从，range 144）；护卫呼唤半径 8、最多 4 个、持有 100t（仅在场同目标僵尸类，range 100）；两职业召唤签名经单一 `call(profile)` 纯映射读取。
 - **召唤显形（`muster(profile)`）**：尸骸暴君的两条召唤技能原先都以同一 6 个 ENCHANT 粒子标记每个被重新下令的仆从，二者在仆从处读起来完全一致；现经单一纯映射按技能读取专属标记——尸群召唤（广域）最亮 8、护卫呼唤（贴身）最淡 4，未知技能回退 6 基准；`NativeBossActions` 与 `NativeMutantCompat.horde` 均读取该签名，仅发送同一原生 ENCHANT 粒子类型、不写伤害/召唤/属性。
+- **仆从扫描半径（`musterReach(profile)`）**：`mutant_horde`/`mutant_consume` 原先在 `NativeBossActions.eligible` 中以裸内联半径扫描自身仆从（尸群 12、献祭 5），且尸群的 12 又重复了自身 `call` 半径、献祭的 5 又重复了 `NativeMutantCompat.sacrifice` 的 `minions(boss,5)`；现经单一纯映射按技能读取专属扫描半径——尸群 12、献祭 5、非仆从技能 0 不扫描；`call("mutant_horde")` 与 `NativeMutantCompat.sacrifice` 亦从同一映射取值，使该技能半径在门槛与动作间只授权一次，仅只读成员判定、不写属性/伤害/Lives。
 - `elder_pressure`：缓慢 40t（range 196）。
 - `elder_ray`：挖掘疲劳 84t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 144，需 `tln.ci.elderUtility`）。
 - `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 49）。
