@@ -210,6 +210,17 @@ public final class NativeDistinctActions {
             default->new Vec3(fx*l.pounce(),0,fz*l.pounce());
         };
     }
+    // The pounce and the lateral lava hop also drove their native move request at the identical bare
+    // speed `1`, so the straight pounce and the wide swinging hop read the exact same pace even after
+    // magmaLine had already given each its own leap cells. Each role now reads its own authored hop
+    // speed and the fallback keeps the baseline. Pure mapping; no speed or jump attribute is changed.
+    static double magmaSpeed(String profile){
+        return switch(profile){
+            case "advance"->1.15;  // the jump pounces briskly straight at the prey
+            case "flank"->.9;      // the lava hop swings wide at a calmer pace
+            default->1.0;          // any other cube role keeps the baseline hop speed
+        };
+    }
     // jump pounces straight at the prey, lava hops to a lateral flanking cell; both keep the native
     // hop and the same ground/volume gates. The region gate is injected so the hop is headlessly
     // verifiable (as NativeTactics.requestChecked does); production passes withinRegion. No attribute
@@ -221,7 +232,7 @@ public final class NativeDistinctActions {
         if(!region.test(BlockPos.containing(dest))||!NativeSquads.safeGround(level,BlockPos.containing(dest)))return false;
         if(!NativeMobility.volume(mob,dest.add(0,1,0),false))return false;
         // A native-size hop request; no speed or jump attributes changed.
-        mob.getMoveControl().setWantedPosition(dest.x,dest.y,dest.z,1);
+        mob.getMoveControl().setWantedPosition(dest.x,dest.y,dest.z,magmaSpeed(profile));
         mob.getJumpControl().jump();
         return true;
     }
