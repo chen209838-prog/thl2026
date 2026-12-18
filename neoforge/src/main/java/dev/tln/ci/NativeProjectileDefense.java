@@ -40,11 +40,17 @@ public final class NativeProjectileDefense {
     // that raises no shield lays none. Pure mapping so a test can assert the shield boss carries its
     // orbit and an unshielded species carries none; only the same native CRIT particle is emitted and
     // no damage or attribute is touched.
-    record Orbit(double rise,double radius,double spin){}
+    // The shield's orbiting shard already read its band, ring and spin from the authored Orbit record,
+    // but still emitted exactly one CRIT mote per layer as a bare inline literal, so the shard density
+    // stayed a magic number while every neighbouring emission (the tell burst, its spread, the elder's
+    // cage and ray) already reads an authored record. The orbit now reads its own per-layer mote count
+    // from the same pure mapping. Pure so a test can assert it is its own density; only the same native
+    // CRIT particle is emitted and no damage or attribute is touched.
+    record Orbit(double rise,double radius,double spin,int motes){}
     static Orbit boneOrbit(String species){
         return switch(species){
-            case NativeBosses.MUTANT_SKELETON->new Orbit(.6,.7,.2);   // the only boss that raises a bone shield
-            default->new Orbit(0,0,0);
+            case NativeBosses.MUTANT_SKELETON->new Orbit(.6,.7,.2,1);   // the only boss that raises a bone shield
+            default->new Orbit(0,0,0,0);
         };
     }
     static boolean raise(Mob mob){
@@ -66,7 +72,7 @@ public final class NativeProjectileDefense {
         long t=level.getGameTime();
         for(int i=0;i<layers;i++){
             double a=t*orbit.spin()+i*Math.PI*2/3;
-            level.sendParticles(ParticleTypes.CRIT,mob.getX()+Math.cos(a)*orbit.radius(),y,mob.getZ()+Math.sin(a)*orbit.radius(),1,0,0,0,0);
+            level.sendParticles(ParticleTypes.CRIT,mob.getX()+Math.cos(a)*orbit.radius(),y,mob.getZ()+Math.sin(a)*orbit.radius(),orbit.motes(),0,0,0,0);
         }
         return true;
     }
