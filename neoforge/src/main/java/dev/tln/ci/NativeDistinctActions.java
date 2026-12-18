@@ -177,15 +177,22 @@ public final class NativeDistinctActions {
         };
     }
     // The cube's two roles leap differently: jump pounces straight at the prey, lava hops onto a
-    // lateral flanking cell. Pure geometry; the hop still runs through the native move/jump controls
+    // lateral flanking cell. Both cells were still bare inline literals — the sole DistinctAction whose
+    // leap geometry had not been authored as a record while every sibling reads its own — so each now
+    // reads its own pure line. Pure geometry; the hop still runs through the native move/jump controls
     // and the same region/ground/volume checks, and no speed or jump attribute is changed.
+    record MagmaLeap(double pounce,double forward,double lateral){}
+    static MagmaLeap magmaLine(){
+        return new MagmaLeap(4,2,4); // jump pounces straight; lava swings wider than it leads
+    }
     static Vec3 magmaLeap(String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
+        var l=magmaLine();
         return switch(profile){
-            case "flank"->new Vec3(fx*2-fz*4*side,0,fz*2+fx*4*side);
-            default->new Vec3(fx*4,0,fz*4);
+            case "flank"->new Vec3(fx*l.forward()-fz*l.lateral()*side,0,fz*l.forward()+fx*l.lateral()*side);
+            default->new Vec3(fx*l.pounce(),0,fz*l.pounce());
         };
     }
     // jump pounces straight at the prey, lava hops to a lateral flanking cell; both keep the native

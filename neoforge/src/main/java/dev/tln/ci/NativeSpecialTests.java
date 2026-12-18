@@ -285,6 +285,12 @@ public final class NativeSpecialTests {
         h.assertTrue(jump!=null&&lava!=null,"leap geometry");
         h.assertTrue(jump.distanceToSqr(lava)>1,"leap geometries differ");
         h.assertTrue(NativeDistinctActions.magmaLeap("advance",Vec3.ZERO,1)==null,"no leap when coincident");
+        // The pounce and the lateral lava hop were both bare inline cells; each now reads its own
+        // authored line. Pure mapping, so the assertions need no world.
+        var line=NativeDistinctActions.magmaLine();
+        h.assertTrue(line.pounce()!=line.forward()&&line.forward()!=line.lateral(),"the cube reads its own authored leap cells");
+        h.assertTrue(line.pounce()==4&&line.forward()==2&&line.lateral()==4,"the cube keeps its authored leap cells");
+        h.assertTrue(NativeDistinctActions.magmaLeap("unknown",delta,1).distanceToSqr(jump)<1E-9,"an unlisted profile falls back to the straight pounce");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         var cube=h.spawnWithNoFreeWill(EntityType.MAGMA_CUBE,new BlockPos(7,1,3));
         var mark=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(7,1,12));
