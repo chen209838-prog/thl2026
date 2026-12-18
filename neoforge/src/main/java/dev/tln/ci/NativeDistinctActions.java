@@ -42,8 +42,6 @@ public final class NativeDistinctActions {
     private static final Set<String> SPIDER_PROFILES=Set.of("flank");
     private static final Set<String> WITHER_SKELETON_SPECIES=Set.of("minecraft:wither_skeleton");
     private static final Set<String> WITHER_SKELETON_PROFILES=Set.of("flank");
-    // Vanilla SwellGoal engages its fuse within 3 blocks; outside that the creeper keeps its distance.
-    private static final double DETONATE_SQR=9.0;
     private NativeDistinctActions(){}
     // Creeper roles are independent: charge rushes straight in, siege breaches with a longer lunge,
     // ambush circles to the flank. Each maps to a distinct MOVE primitive and every approach is
@@ -54,6 +52,19 @@ public final class NativeDistinctActions {
     // Siege and ambush hold the fuse during the approach so a premature native swell cannot abort the
     // run; charge leaves it alone. The held value is the same field vanilla SwellGoal itself drives.
     static boolean creeperHoldsFuse(String profile){return profile.equals("native_siege")||profile.equals("native_ambush");}
+    // Vanilla SwellGoal engages its fuse within 3 blocks; outside that a holding creeper keeps its
+    // distance. Both holding roles used to read the exact same 3-block standoff, so a breaching siege
+    // and a flanking ambush released the native fuse at the identical range. Each holding role now
+    // commits from its own standoff — the siege breaches from a wider reach, the ambush keeps the fuse
+    // down until it is right on the prey. Squared units, so a test can assert the roles differ; only
+    // the native swell direction is steered here and no attribute or damage is written.
+    static double detonateStandoffSqr(String profile){
+        return switch(profile){
+            case "native_siege"->12.25;
+            case "native_ambush"->6.25;
+            default->9.0;
+        };
+    }
     /** Role-specific approach destination, or null when the roles cannot act. Package-private for tests. */
     static Vec3 creeperDestination(Creeper creeper,LivingEntity target,String profile){
         var delta=target.position().subtract(creeper.position());
@@ -415,7 +426,7 @@ public final class NativeDistinctActions {
             var creeper=(Creeper)mob;
             var at=creeperDestination(creeper,target,profile);
             if(at==null)return false;
-            if(creeperHoldsFuse(profile)&&creeper.distanceToSqr(target)>DETONATE_SQR)creeper.setSwellDir(-1);
+            if(creeperHoldsFuse(profile)&&creeper.distanceToSqr(target)>detonateStandoffSqr(profile))creeper.setSwellDir(-1);
             return NativeTactics.requestRoute(creeper,target,creeperMove(profile),at);
         }
         if(mob instanceof MagmaCube){return magmaHop((MagmaCube)mob,target,profile,level,p->NativeSquads.withinRegion(level,p));}

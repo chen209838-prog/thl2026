@@ -113,6 +113,10 @@ public final class NativeSpecialTests {
         String charge=NativeDistinctActions.creeperMove("native_charge"),siege=NativeDistinctActions.creeperMove("native_siege"),ambush=NativeDistinctActions.creeperMove("native_ambush");
         h.assertTrue(!charge.equals(siege)&&!siege.equals(ambush)&&!charge.equals(ambush),"distinct primitives: "+charge+"/"+siege+"/"+ambush);
         h.assertTrue(!NativeDistinctActions.creeperHoldsFuse("native_charge")&&NativeDistinctActions.creeperHoldsFuse("native_siege")&&NativeDistinctActions.creeperHoldsFuse("native_ambush"),"fuse policy");
+        double siegeStandoff=NativeDistinctActions.detonateStandoffSqr("native_siege"),ambushStandoff=NativeDistinctActions.detonateStandoffSqr("native_ambush"),baseStandoff=NativeDistinctActions.detonateStandoffSqr("native_charge");
+        h.assertTrue(siegeStandoff!=ambushStandoff,"siege and ambush commit from different standoffs");
+        h.assertTrue(siegeStandoff>baseStandoff&&ambushStandoff<baseStandoff,"each holding role leans its own way off the baseline");
+        h.assertTrue(NativeDistinctActions.detonateStandoffSqr("unknown")==baseStandoff,"an unknown species keeps the baseline standoff");
         NativeTestSupport.floor(h,10,7);
         // Geometry: the same creeper/target must yield three different approach destinations.
         var scout=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(6,1,1));
@@ -140,6 +144,19 @@ public final class NativeSpecialTests {
         ambushMob.setTarget(ambushTarget);ambushMob.setSwellDir(0);
         h.assertTrue(NativeDistinctActions.execute(ambushMob,ambushTarget,"native_ambush"),"ambush executes");
         h.assertTrue(ambushMob.getSwellDir()<0,"ambush holds the fuse on approach");
+        // A creeper caught between the two standoffs splits the roles: at three blocks the siege has
+        // already released its wider hold, while the ambush still keeps the native fuse down. Each
+        // role gets its own creeper so the MOVE route gate is not shared between the two probes.
+        var splitSiege=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(8,1,1));
+        var splitTarget=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(8,1,4));
+        splitSiege.setTarget(splitTarget);splitSiege.setSwellDir(0);
+        h.assertTrue(NativeDistinctActions.execute(splitSiege,splitTarget,"native_siege"),"siege executes at the split range");
+        h.assertTrue(splitSiege.getSwellDir()==0,"siege has released its wider hold at the split range");
+        var splitAmbush=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(8,1,3));
+        var ambushMark=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(8,1,6));
+        splitAmbush.setTarget(ambushMark);splitAmbush.setSwellDir(0);
+        h.assertTrue(NativeDistinctActions.execute(splitAmbush,ambushMark,"native_ambush"),"ambush executes at the split range");
+        h.assertTrue(splitAmbush.getSwellDir()<0,"ambush still keeps the fuse down at the split range");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCreeperRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

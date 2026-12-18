@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -456,7 +456,15 @@ baseline, the repath staying twice the recheck, read by all three sites so the s
 live-captain gates, the `offset`/`formation` escort geometry, the poached-target and guard and
 line-of-sight checks, the blaze and water move-control paths and the path-following
 `canContinueToUse`/`stop` behavior stay unchanged, writing no damage or attribute
-(`nativeSquadGoals`).
+(`nativeSquadGoals`); and every fuse-holding creeper's detonate standoff is independent — siege and
+ambush both read the shared `DETONATE_SQR=9.0` gate, so a breaching siege and a flanking ambush
+released the native swell at the identical range, now a pure `detonateStandoffSqr(profile)` mapping
+gives each holding role its own standoff — the siege breaches from a wider reach (12.25, ~3.5 blocks)
+and the ambush keeps the fuse down until it is right on the prey (6.25, ~2.5 blocks), charge (which
+never holds) and any unlisted profile keeping the 9.0 (~3-block) baseline, read by that gate so the
+`creeperMove`/`creeperHoldsFuse` policy, the distinct approach destinations, the `eligible`/collision
+gate and the same native `setSwellDir` direction stay unchanged, writing no damage or attribute
+(`nativeCreeperRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
