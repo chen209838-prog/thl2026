@@ -33,6 +33,20 @@ public final class NativeProjectileDefense {
             default->new BoneShield(0,0);
         };
     }
+    // The bone-shield indicator once orbited its shards on one inline shape — a chest-high band, a
+    // fixed .7 ring and a fixed .2 spin — the exact analogue of the elder's authored `cage`/`ray` and
+    // the tyrant's `corpseShield`, which already read their own records, so the shield indicator alone
+    // kept anonymous literals. Each shield-bearing boss now reads its own authored orbit and a species
+    // that raises no shield lays none. Pure mapping so a test can assert the shield boss carries its
+    // orbit and an unshielded species carries none; only the same native CRIT particle is emitted and
+    // no damage or attribute is touched.
+    record Orbit(double rise,double radius,double spin){}
+    static Orbit boneOrbit(String species){
+        return switch(species){
+            case NativeBosses.MUTANT_SKELETON->new Orbit(.6,.7,.2);   // the only boss that raises a bone shield
+            default->new Orbit(0,0,0);
+        };
+    }
     static boolean raise(Mob mob){
         var shield=boneShield(NativeBosses.id(mob));
         if(shield.layers()<=0||charges(mob)>0)return false;
@@ -47,11 +61,12 @@ public final class NativeProjectileDefense {
     static boolean visual(Mob mob){
         int layers=charges(mob);
         if(layers<=0||!(mob.level() instanceof ServerLevel level))return false;
-        double y=mob.getY()+mob.getBbHeight()*.6;
+        var orbit=boneOrbit(NativeBosses.id(mob));
+        double y=mob.getY()+mob.getBbHeight()*orbit.rise();
         long t=level.getGameTime();
         for(int i=0;i<layers;i++){
-            double a=t*.2+i*Math.PI*2/3;
-            level.sendParticles(ParticleTypes.CRIT,mob.getX()+Math.cos(a)*.7,y,mob.getZ()+Math.sin(a)*.7,1,0,0,0,0);
+            double a=t*orbit.spin()+i*Math.PI*2/3;
+            level.sendParticles(ParticleTypes.CRIT,mob.getX()+Math.cos(a)*orbit.radius(),y,mob.getZ()+Math.sin(a)*orbit.radius(),1,0,0,0,0);
         }
         return true;
     }

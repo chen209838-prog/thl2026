@@ -174,6 +174,11 @@ public final class NativeBossTests {
         // authored signature. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeProjectileDefense.boneShield(NativeBosses.MUTANT_SKELETON).layers()==3&&NativeProjectileDefense.boneShield(NativeBosses.MUTANT_SKELETON).ticks()==160,"the bonelord raises its authored shield");
         h.assertTrue(NativeProjectileDefense.boneShield(NativeBosses.WARDEN).layers()==0&&NativeProjectileDefense.boneShield("minecraft:skeleton").ticks()==0,"a species that fields no shield carries none");
+        // The shield indicator's orbit used to be one inline shape — a chest-high band, a fixed ring
+        // and a fixed spin — while the elder's cage/ray and the tyrant's corpse shield already read
+        // authored records. The shield now reads its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeProjectileDefense.boneOrbit(NativeBosses.MUTANT_SKELETON).rise()==.6&&NativeProjectileDefense.boneOrbit(NativeBosses.MUTANT_SKELETON).radius()==.7&&NativeProjectileDefense.boneOrbit(NativeBosses.MUTANT_SKELETON).spin()==.2,"the bonelord orbits its authored shards");
+        h.assertTrue(NativeProjectileDefense.boneOrbit(NativeBosses.WARDEN).radius()==0&&NativeProjectileDefense.boneOrbit("minecraft:skeleton").rise()==0,"a species that raises no shield orbits nothing");
         h.assertTrue(!NativeProjectileDefense.arrow("minecraft:trident")&&!NativeProjectileDefense.arrow("mod:bullet"),"excluded projectiles");
         h.assertTrue(NativeProjectileDefense.protectable("mutantmonsters:mutant_arrow")&&NativeProjectileDefense.protectable("minecraft:arrow"),"bodyguards intercept vanilla and mutant arrows");
         h.assertTrue(!NativeProjectileDefense.protectable("minecraft:snowball")&&!NativeProjectileDefense.protectable("minecraft:trident"),"snowballs and tridents never intercepted");

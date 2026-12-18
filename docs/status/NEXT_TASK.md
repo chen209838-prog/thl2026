@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -482,7 +482,15 @@ stepping down, and the crawlers snap theirs in and cull soonest (spider 2/.64, c
 the baseline and any unlisted species keeping 5/.75, read by `consider` so the `COLORS` banner id,
 the fixed `item_display`/`billboard`, the owner UUID, the `pose`/`stance` placement, the
 every-20-tick cadence and the stale/`leave` lifecycle stay unchanged, writing no attribute
-(`nativeCaptainRoles`).
+(`nativeCaptainRoles`); and the bonelord's bone-shield indicator orbited on its own authored shape —
+`NativeProjectileDefense.visual` laid every shard from the same inline literals (a bare chest-height
+`*.6` band, a bare `*.7` ring and a bare `*.2` spin), the exact analogue of the elder's authored
+`cage`/`ray` and the tyrant's `corpseShield` which already read their own records, so the shield
+indicator alone kept anonymous numbers, now a pure `boneOrbit(species)` mapping gives each
+shield-bearing boss its own `Orbit(rise,radius,spin)` — the bonelord orbits its shards at .6/.7/.2 —
+while any species that raises no shield lays none (0/0/0), read by `visual` so the same CRIT particle,
+the `charges` layer count, the per-layer `2π/3` phase and the `NativeBosses` tick hook stay
+unchanged, writing no damage or attribute (`nativeProjectileDefense`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
