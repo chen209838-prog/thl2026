@@ -50,6 +50,12 @@ public final class NativeBossTests {
         // the tyrant drags it in. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeBossActions.grip("elder_reverse")>0&&NativeBossActions.grip("mutant_grab")<0,"the elder shoves downstream while the tyrant drags its prey in");
         h.assertTrue(NativeBossActions.grip("warden_roar")==0&&NativeBossActions.grip("mutant_horde")==0,"a non-gripping skill keeps the baseline");
+        // The warden's roar also staggered its prey with a native knockback, but it wrote that burst as
+        // a bare inline literal while the two grip skills already read their shove from grip(profile).
+        // The roar now reads its own outward burst. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.roar("warden_roar").push()>0,"the roar bursts prey outward");
+        h.assertTrue(NativeBossActions.roar("warden_roar").push()!=Math.abs(NativeBossActions.grip("elder_reverse"))&&NativeBossActions.roar("warden_roar").push()!=Math.abs(NativeBossActions.grip("mutant_grab")),"the roar burst is its own push");
+        h.assertTrue(NativeBossActions.roar("elder_reverse").push()==0&&NativeBossActions.roar("mutant_horde").push()==0,"a skill that does not roar keeps the baseline");
         // Every boss skill used to write its native effect for one inline magic window (the warden's
         // darkness and burrow both ran 60t, its roar shared 40t with the two grips, the sniff and the
         // cage coincided at 100t). Each now owns its own effect window. Pure mapping, so the assertions

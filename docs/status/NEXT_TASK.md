@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -394,7 +394,14 @@ the prey both wrote their native `WALK_TARGET` expiry window as a bare literal (
 20-tick reposition), so the two orders' lifetimes were anonymous numbers, now a pure `order(mode)`
 mapping (a steady formation holds 40t, a quick maneuver 20t, an unknown order on the 20t baseline),
 read by both `formation` and `request` so the `WALK_TARGET` memory, native melee and anger stay
-authoritative, writing no attribute or damage (`nativeBrainFamilies`).
+authoritative, writing no attribute or damage (`nativeBrainFamilies`); and the warden's roar is
+independent — its `warden_roar` burst wrote its native knockback as a bare inline literal (.45) while
+the two grip skills already read their shove from `grip(profile)`, so the roar's push was the last
+anonymous knockback among the boss skills, now a pure `roar(profile)` mapping gives the watcher's roar
+its own outward burst (the roar bursts straight out hardest of the boss shoves at .6, any other skill
+not staggering at 0), read by the roar's execution so the identity gate, the `MOVEMENT_SLOWDOWN` at its
+own `duration`, the `isPassenger` guard, the outward direction and the `SONIC_BOOM` particle stay
+unchanged, writing no damage or attribute (`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

@@ -21,6 +21,20 @@ public final class NativeBossActions {
             default->0;
         };
     }
+    // The warden's roar staggered its prey with a native knockback too, but it wrote that burst as a
+    // bare inline literal while the two grip skills already read their shove from grip(profile), so the
+    // roar's push was the last anonymous knockback among the boss skills. The roar now reads its own
+    // outward burst from one pure mapping — always away from the caster, never a drag — so the stagger
+    // is a skill property rather than a magic number. Pure mapping so a test can assert it differs from
+    // the two grips; the native knockback and the slow stay authoritative and no damage or attribute is
+    // written.
+    record Roar(double push){}
+    static Roar roar(String profile){
+        return switch(profile){
+            case "warden_roar"->new Roar(.6);   // the roar bursts prey straight outward, hardest of the boss shoves
+            default->new Roar(0);               // any other skill does not stagger
+        };
+    }
     // Every boss skill used to write its native effect for one inline magic window — the warden's
     // darkness and burrow both ran 60t, its roar shared 40t with the two grips, and the sniff happened
     // to coincide with the cage at 100t — so the skills' windows were interchangeable even though the
@@ -156,7 +170,8 @@ public final class NativeBossActions {
             }
             case "warden_roar"->{
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
-                if(!target.isPassenger())target.knockback(.45,source.getX()-target.getX(),source.getZ()-target.getZ());
+                double push=roar(profile).push();
+                if(!target.isPassenger()&&push!=0)target.knockback(push,source.getX()-target.getX(),source.getZ()-target.getZ());
                 level.sendParticles(ParticleTypes.SONIC_BOOM,source.getX(),source.getY()+source.getBbHeight()*.7,source.getZ(),1,0,0,0,0);
                 return true;
             }

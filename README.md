@@ -169,7 +169,8 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - 每个 Boss 技能的**原生效果持续窗口各自独立**（`NativeBossActions.duration(profile)`）：原先各技能以内联魔法数字写效果（守望者黑暗与潜地外壳都 60t、咆哮与两次抓取共 40t、嗅探与禁锢笼恰好都 100t），现各技能持有自己的窗口。
 - `warden_darkness`：黑暗 70t（range 169）。
 - `warden_sniff`：发光 110t（最久，标记猎物）+ SCULK_SOUL 粒子（range 225）。
-- `warden_roar`：缓慢 34t（最短的一次性踉跄）+ 击退(0.45) + SONIC_BOOM 粒子（range 64）。
+- `warden_roar`：缓慢 34t（最短的一次性踉跄）+ 击退(0.6) + SONIC_BOOM 粒子（range 64）。
+- **咆哮击退（`roar(profile)`）**：`warden_roar` 原先以裸内联字面量写原生击退（`.45`），而同文件两处抓取技能（`elder_reverse`/`mutant_grab`）已从 `grip(profile)` 读取其推离，咆哮遂成为 Boss 技能中最后一处匿名击退；现经单一纯映射按技能读取专属向外爆散——守望者咆哮向外推得最重 0.6、其余技能 0 不震荡；由咆哮执行点读取，身份关闸、`MOVEMENT_SLOWDOWN`（按其自身 `duration`）、`isPassenger` 守卫、向外方向与 `SONIC_BOOM` 粒子均不变，仅施加同一原生击退、不写伤害/属性。
 - `warden_dig`：隐身 54t + 加速 54t（潜地）+ SCULK_SOUL 粒子（range 81）。
 - **灵魂爆散（`soulBurst(profile)`）**：守望者两条显形技能（嗅探揭示与潜地挖掘）原先都汇入同一次 SCULK_SOUL 粒子调用、仅靠匿名内联字面量区分，两个状态读起来一样；现经单一纯映射按技能读取专属粒子数——嗅探揭示铺得最宽 14、潜地散布更紧 10，未知状态回退 12 基准；粒子类型（SCULK_SOUL）、高度与散布不变，仅发送同一原生粒子、不写伤害/属性。
 - `mutant_consume`：献祭 5 格内最近仆从回血 2（range 64，需未着火/未满血/有仆从）。
