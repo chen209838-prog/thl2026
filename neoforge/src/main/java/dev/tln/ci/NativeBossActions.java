@@ -125,6 +125,20 @@ public final class NativeBossActions {
             default->new Cage(0,0,0);                // any other skill lays no cage
         };
     }
+    // The elder's ray draws a visible particle beam from its chest to the prey, but it sized that beam
+    // with bare inline literals — a step count clamped between four and twenty-four at two steps per
+    // block — the same elder kit whose pressure cage already reads its own authored Cage record (and
+    // mirrors the evoker's fang ring), yet the ray's beam resolution alone stayed anonymous. The ray now
+    // reads its own authored beam signature from one pure mapping. Pure so a test can assert it differs
+    // from the cage ring; only the same ELECTRIC_SPARK beam is emitted and no projectile, terrain change
+    // or damage is ever written.
+    record Ray(int floor,int cap,int perBlock){}
+    static Ray ray(String profile){
+        return switch(profile){
+            case "elder_ray"->new Ray(4,24,2);   // a checked beam, four to twenty-four steps at two per block
+            default->new Ray(0,0,0);             // any other skill draws no beam
+        };
+    }
     // Every boss skill used to engage over one identical reach: the watcher's four skills and the
     // elder's four were all offered (NativeBosses.options) and executed at the same 100 — a 10-block
     // envelope — so their engagement envelopes were interchangeable even though the skills themselves
@@ -192,7 +206,8 @@ public final class NativeBossActions {
                 if(!NativeSkills.effect(source,target,MobEffects.DIG_SLOWDOWN,duration(profile)))return false;
                 var from=source.position().add(0,source.getBbHeight()*.6,0);
                 var dir=target.position().add(0,target.getBbHeight()*.6,0).subtract(from);
-                int steps=(int)Math.min(24,Math.max(4,dir.length()*2));
+                var beam=ray(profile);
+                int steps=(int)Math.min(beam.cap(),Math.max(beam.floor(),dir.length()*beam.perBlock()));
                 for(int i=1;i<=steps;i++){
                     var p=from.add(dir.scale(i/(double)steps));
                     level.sendParticles(ParticleTypes.ELECTRIC_SPARK,p.x,p.y,p.z,1,0,0,0,0);

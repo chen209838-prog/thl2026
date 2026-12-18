@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -401,7 +401,14 @@ anonymous knockback among the boss skills, now a pure `roar(profile)` mapping gi
 its own outward burst (the roar bursts straight out hardest of the boss shoves at .6, any other skill
 not staggering at 0), read by the roar's execution so the identity gate, the `MOVEMENT_SLOWDOWN` at its
 own `duration`, the `isPassenger` guard, the outward direction and the `SONIC_BOOM` particle stay
-unchanged, writing no damage or attribute (`nativeBossPhases`).
+unchanged, writing no damage or attribute (`nativeBossPhases`); and the elder's ray beam is independent
+— its `elder_ray` step count was a bare `(int)Math.min(24,Math.max(4,dir.length()*2))` while the cage
+beside it already read its own authored ring, so the ray's beam resolution alone stayed anonymous, now a
+pure `ray(profile)` mapping gives the ray its own authored beam (four to twenty-four steps at two per
+block, 4/24/2) with any other skill drawing no beam (0/0/0), read by the ray's execution so the
+elder-only gate, the `DIG_SLOWDOWN` at its own `duration`, the chest-to-prey direction, the
+`ELECTRIC_SPARK` particle type and the per-step emission point stay unchanged, writing no projectile,
+terrain change or damage (`nativeElderRay`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

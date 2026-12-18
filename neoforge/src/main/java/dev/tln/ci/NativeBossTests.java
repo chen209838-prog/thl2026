@@ -224,6 +224,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.cage("elder_cage").points()==12&&NativeBossActions.cage("elder_cage").radius()==2.0&&NativeBossActions.cage("elder_cage").motes()==4,"the elder lays its authored cage ring");
         h.assertTrue(NativeBossActions.cage("elder_cage").points()!=NativeSpecialSkills.fangRing().count()&&NativeBossActions.cage("elder_cage").radius()!=NativeSpecialSkills.fangRing().radius(),"the pressure cage and the evoker's fang ring are their own rings");
         h.assertTrue(NativeBossActions.cage("elder_pressure").points()==0&&NativeBossActions.cage("elder_ray").motes()==0,"a skill that lays no cage carries none");
+        // The elder's ray sized its particle beam with bare inline literals — a step count clamped
+        // between four and twenty-four at two per block — while the cage beside it already read its own
+        // authored ring. The ray now reads its own authored beam signature. Pure mapping, so the
+        // assertions need no world.
+        h.assertTrue(NativeBossActions.ray("elder_ray").floor()>0&&NativeBossActions.ray("elder_ray").cap()>NativeBossActions.ray("elder_ray").floor(),"the elder ray carries its own authored beam");
+        h.assertTrue(NativeBossActions.ray("elder_ray").cap()!=NativeBossActions.cage("elder_cage").points(),"the ray beam and the pressure cage are their own shapes");
+        h.assertTrue(NativeBossActions.ray("elder_cage").cap()==0&&NativeBossActions.ray("elder_pressure").floor()==0,"a skill that fires no ray draws no beam");
         // Clear the interior so the tall elder guardian's eye ray is not clipped by template geometry,
         // then wait a tick for the entity section index, exactly like the special-skill mount test.
         NativeTestSupport.dig(h,5,5,3);

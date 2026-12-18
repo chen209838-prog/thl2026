@@ -181,7 +181,8 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **召唤显形（`muster(profile)`）**：尸骸暴君的两条召唤技能原先都以同一 6 个 ENCHANT 粒子标记每个被重新下令的仆从，二者在仆从处读起来完全一致；现经单一纯映射按技能读取专属标记——尸群召唤（广域）最亮 8、护卫呼唤（贴身）最淡 4，未知技能回退 6 基准；`NativeBossActions` 与 `NativeMutantCompat.horde` 均读取该签名，仅发送同一原生 ENCHANT 粒子类型、不写伤害/召唤/属性。
 - **仆从扫描半径（`musterReach(profile)`）**：`mutant_horde`/`mutant_consume` 原先在 `NativeBossActions.eligible` 中以裸内联半径扫描自身仆从（尸群 12、献祭 5），且尸群的 12 又重复了自身 `call` 半径、献祭的 5 又重复了 `NativeMutantCompat.sacrifice` 的 `minions(boss,5)`；现经单一纯映射按技能读取专属扫描半径——尸群 12、献祭 5、非仆从技能 0 不扫描；`call("mutant_horde")` 与 `NativeMutantCompat.sacrifice` 亦从同一映射取值，使该技能半径在门槛与动作间只授权一次，仅只读成员判定、不写属性/伤害/Lives。
 - `elder_pressure`：缓慢 40t（range 196）。
-- `elder_ray`：挖掘疲劳 84t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 144，需 `tln.ci.elderUtility`）。
+- `elder_ray`：挖掘疲劳 84t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数经 `ray(profile)` 读取）（range 144，需 `tln.ci.elderUtility`）。
+- **射线粒子束（`ray(profile)`）**：`elder_ray` 原先以裸内联字面量计算粒子束步数（`min(24, max(4, 距离×2))`），而同属深海君主技能包、紧邻的禁锢笼（`cage(profile)`）与唤魔者尖牙环（`fangRing`）均已参数化，唯射线束分辨率匿名；现经单一纯映射按 profile 读取 `Ray(floor,cap,perBlock)`——深海君主 4/24/2（至少四步、至多二十四步、每格两步），其余技能 0/0/0 不绘束；由射线执行点读取，仅发送同一原生 ELECTRIC_SPARK 粒子、不写伤害/属性。
 - `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 49）。
 - **禁锢笼环（`cage(profile)`）**：`elder_cage` 原先内联硬编码十二点两格 BUBBLE 环（`for(i<12)`、半径 2、每点 4 粒子），与唤魔者已参数化的尖牙环 `NativeSpecialSkills.fangRing` 同型却唯独未参数化；现经单一纯映射按 profile 读取 `Cage(points,radius,motes)`——深海君主 12/2.0/4，其余技能 0/0/0 不铺环；仍仅发同一原生 BUBBLE 粒子、不放置方块、不传送玩家、不写伤害。
 
