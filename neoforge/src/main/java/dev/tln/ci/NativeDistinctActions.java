@@ -227,6 +227,15 @@ public final class NativeDistinctActions {
             default->breach?5.0:3.0;
         };
     }
+    // The ravager's war (cover) and guard (protect) roles were the last two of its five that still
+    // wrote their geometry as bare inline cells (`fx*1` and `fx*1-fz*2*side`) while the ram and siege
+    // already read the authored straightReach. The war holds a short suppression lope and the guard
+    // braces one step out onto a wide lateral cell; each now reads its own authored line. Pure geometry
+    // so tests can assert the war/guard leave bare constants; no attribute or explosion is touched.
+    record RavagerLine(double lope,double brace,double braceLateral){}
+    static RavagerLine ravagerLine(){
+        return new RavagerLine(1,1,2); // the war lopes just short of contact; the guard braces one step out onto a wide cell
+    }
     // The ravager's five roles each commit to their own line instead of a shared advance: ram drives
     // straight through the prey, siege makes the longest breaching run, war holds a short suppression
     // lope, shock plants and unleashes the native roar, guard braces to the protected ally's flank.
@@ -236,10 +245,11 @@ public final class NativeDistinctActions {
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
         double r=straightReach("minecraft:ravager",profile);
+        var l=ravagerLine();
         return switch(profile){
             case "breach"->new Vec3(fx*r,0,fz*r);
-            case "cover"->new Vec3(fx*1,0,fz*1);
-            case "protect"->new Vec3(fx*1-fz*2*side,0,fz*1+fx*2*side);
+            case "cover"->new Vec3(fx*l.lope(),0,fz*l.lope());
+            case "protect"->new Vec3(fx*l.brace()-fz*l.braceLateral()*side,0,fz*l.brace()+fx*l.braceLateral()*side);
             case "advance"->new Vec3(fx*r,0,fz*r);
             default->null;
         };

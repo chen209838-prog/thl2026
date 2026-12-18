@@ -325,6 +325,14 @@ public final class NativeSpecialTests {
         h.assertTrue(ram!=null&&siege!=null&&war!=null&&guard!=null,"role approaches");
         h.assertTrue(ram.distanceToSqr(siege)>1&&siege.distanceToSqr(war)>1&&war.distanceToSqr(guard)>1&&ram.distanceToSqr(guard)>1,"approach geometries differ");
         h.assertTrue(NativeDistinctActions.ravagerApproach("repel",delta,1)==null,"shock does not advance");
+        // The war (cover) and guard (protect) roles used to write bare inline cells while the ram and
+        // siege already read the authored straightReach; each now reads its own authored line.
+        var cell=NativeDistinctActions.ravagerLine();
+        h.assertTrue(cell.lope()!=cell.braceLateral(),"the war lope is not the guard brace");
+        h.assertTrue(cell.lope()==1&&cell.brace()==1&&cell.braceLateral()==2,"the ravager keeps its authored war/guard cells");
+        var unit=new Vec3(0,0,1);
+        h.assertTrue(NativeDistinctActions.ravagerApproach("cover",unit,1).distanceToSqr(new Vec3(0,0,cell.lope()))<1E-9,"the war lope reads its authored cell");
+        h.assertTrue(NativeDistinctActions.ravagerApproach("protect",unit,1).distanceToSqr(new Vec3(-cell.braceLateral(),0,cell.brace()))<1E-9,"the guard brace reads its authored cell");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // The ravager is a wide mob; every spawn stays inside the small proven footprint (x<=7) so the
         // large bounding box never lands in a neighbouring structure slot.
