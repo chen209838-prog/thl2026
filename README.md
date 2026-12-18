@@ -89,6 +89,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - 水生物种：drowned、guardian；飞行物种：blaze、ghast、vex。
 - 体积检查：包围盒内全为水/空气，最大 216 格（6×6×6），飞行另检 4 段中间体积防穿墙。
 - SwimFly Goal：优先级 3、offer 过期按物种、速度按物种（见下）。
+- **profile 基础几何 `base(profile)`**：`vector` 原先把每档水/空 profile 的前向/侧向基准写成裸三元链（`retreat?-2:flank?1:cover?0:2` 与 `flank||cover?2*side:0`），移退/侧翼/掩护/突进四档共用同一匿名基准对后再由物种倍率缩放；现抽为纯 `base(profile)` 映射——移退直退（前-2/侧0）、侧翼切入且张（1/2）、掩护守住并张（0/2），突进与其余水/空档保留前向基准（2/0）。纯几何，`vector` 读一次后乘物种倍率；同一 `Base` 形状、`destination`/`request`/SwimFly 链、区域/体积关闸与飞行中间体积检查不变，不写伤害/属性。
 - **交战 leash `leash(species)`**：`SwimFly` 原先对所有水/空物种使用固定 16 格触发距离；现按物种读取各自交战 leash——ghast 28、guardian 22、blaze 20、drowned 16、vex 14，其余物种保留 16 基准。仅重写原生 swim/fly 移动请求，不写伤害/属性。
 - **掌握窗口 `hold(species)`**：`SwimFly.offer` 原先对所有物种固定 20t 过期；现按物种读取各自 offer 窗口——ghast 28 最久、guardian 24、blaze 22、drowned 20 基准、vex 16 最短，其余物种保留 20 基准。仅持有同一原生 swim/fly 请求，不写伤害/属性。
 - **到达阈值 `arrive(species)`**：`SwimFly.valid` 原先对所有水/空物种以同一裸半平方格（`distanceToSqr(pos)>.5`）判定订单是否抵达；现按物种读取各自平方抵达——ghast 2.25 从更宽处收束、guardian 1.0、vex 0.25 直抵点上、drowned/blaze 保留 .5 基准，其余物种保留 .5 基准。仅改门闸自身到达距离，不写伤害/属性。

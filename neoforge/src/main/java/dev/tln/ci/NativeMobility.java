@@ -145,11 +145,29 @@ public final class NativeMobility {
     // role: the sniper pulls back furthest to hold its firing line while the counter steps back shorter
     // before it turns. Pure geometry, so tests can assert the lines differ; native swim/fly controls and
     // every volume check stay authoritative.
+    // Every water and flight profile used to share the identical hard-coded base geometry — a retreat,
+    // a flank, a cover and an advance all read the same bare per-profile forward/lateral pair (a bare
+    // ternary chain) before the per-species multipliers were applied. Each profile now carries its own
+    // authored base line — the retreat backs straight off along its line, the flank steps in a touch and
+    // flares wide, the cover holds ground and flares, and the advance drives straight in — while any
+    // other water/fly profile keeps the forward baseline. Pure geometry so a test can assert the
+    // profiles stay distinct; the native swim/fly controls and every volume check stay authoritative
+    // and no attribute or damage is written.
+    record Base(double forward,double lateral){}
+    static Base base(String profile){
+        return switch(profile){
+            case "water_retreat","air_retreat"->new Base(-2,0);  // back straight off along its line
+            case "water_flank","air_flank"->new Base(1,2);       // step in a touch and flare wide
+            case "water_cover","air_cover"->new Base(0,2);       // hold ground and flare
+            default->new Base(2,0);                              // the advance and any other profile keep the forward baseline
+        };
+    }
     static Vec3 vector(String species,String role,String profile,Vec3 delta,int side){
         double len=delta.length(),horizontal=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(!special(profile)||len<.1)return null;
-        boolean retreat=profile.endsWith("retreat"),flank=profile.endsWith("flank"),cover=profile.endsWith("cover");
-        double forward=retreat?-2:flank?1:cover?0:2,lateral=flank||cover?2*side:0;
+        boolean cover=profile.endsWith("cover");
+        var base=base(profile);
+        double forward=base.forward(),lateral=base.lateral()*side;
         double forwardMul=switch(species){
             case "minecraft:drowned","minecraft:guardian","minecraft:ghast","minecraft:vex"->2;
             case "minecraft:blaze"->1.5;

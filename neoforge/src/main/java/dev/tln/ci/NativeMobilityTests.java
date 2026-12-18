@@ -75,6 +75,14 @@ public final class NativeMobilityTests {
         h.assertTrue(ghastSniper!=null&&ghastCounter!=null,"ghast twin retreats");
         h.assertTrue(ghastSniper.distanceToSqr(ghastCounter)>1,"the ghast's sniper and counter retreat on different lines");
         h.assertTrue(NativeMobility.vector("minecraft:guardian","water_retreat",Vec3.ZERO,1)==null,"no line when coincident");
+        // Every water and flight profile used to share the identical hard-coded base geometry. Each
+        // profile now reads its own. Pure geometry, so the assertions need no world.
+        h.assertTrue(NativeMobility.base("water_retreat").forward()<0&&NativeMobility.base("water_advance").forward()>0,"the retreat backs off while the advance steps in");
+        h.assertTrue(NativeMobility.base("water_cover").lateral()>NativeMobility.base("water_advance").lateral(),"the cover flares while the advance drives straight");
+        h.assertTrue(NativeMobility.base("water_flank").forward()>NativeMobility.base("water_cover").forward(),"the flank steps in past the cover");
+        h.assertTrue(NativeMobility.base("air_retreat").forward()==NativeMobility.base("water_retreat").forward(),"the flight and the swim retreat share their authored base");
+        h.assertTrue(NativeMobility.base("water_advance").forward()==2&&NativeMobility.base("water_advance").lateral()==0,"the advance keeps the forward baseline");
+        h.assertTrue(NativeMobility.base("air_unknown").forward()==2&&NativeMobility.base("air_unknown").lateral()==0,"an unlisted profile keeps the baseline");
         h.assertTrue(NativeMobility.leash("minecraft:ghast")>NativeMobility.leash("minecraft:blaze")&&NativeMobility.leash("minecraft:blaze")>NativeMobility.leash("minecraft:drowned"),"the flyers hold a longer leash than the melee swimmer");
         h.assertTrue(NativeMobility.leash("minecraft:guardian")>NativeMobility.leash("minecraft:drowned"),"the guardian holds further than the drowned");
         h.assertTrue(NativeMobility.leash("minecraft:vex")<NativeMobility.leash("minecraft:drowned"),"the vex breaks off closest of the families");
