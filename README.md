@@ -316,7 +316,7 @@
 ### 12. 测试与 CI
 
 - **无头 GameTest（54 个，全部通过）**：nativeSkillCasting / nativeSkillZoneAndSupport / nativeZonePrototypes / nativeZoneRoles / nativeZoneTwinRoles / nativeDuplicateFlankRoles / nativeControlRoles / nativeCurseRoles / nativeCommandRoles / nativeGuardRoles / nativeCaptainRoles / nativeMarkRoles / nativeSupportRoles / nativeMountRoles / nativeProtectRoles / nativeRepelRoles / nativePullRoles / nativeLegacyImport / nativeIllusionLifecycle / nativeIllusionRoles / nativeOrders / nativeManeuver / nativeBrainFamilies / entityPersistence / combatTarget / nativeRegistry / nativePersistence / nativeSquadGoals / nativeEscortSeats / nativeConversion / nativeWaterVolume / nativeAirVolume / nativeMobilityFamilies / nativeBossPhases / nativeBossBar / nativeProjectileDefense / nativeElderRay / nativeWardenStates / nativeChargeAndMount / nativeFangsAndArrow / nativeCreeperRoles / nativeAnchorRoles / nativeMagmaRoles / nativeRavagerRoles / nativePillagerRoles / nativeVindicatorRoles / nativeRangedRoles / nativeZombifiedPiglinRoles / nativeInfantryRoles / nativeSpiderRoles / nativeWitherSkeletonRoles / nativeEquipment / nativeSquad / nativeHostileLoad。
-- **Node 静态/模拟测试（7 个）**：check_registry / check_scheduler / check_policy / check_policy_core / check_tactics / check_safety / check_native_registry_parity。
+- **Node 静态/模拟测试（8 个）**：check_registry / check_scheduler / check_policy / check_policy_core / check_tactics / check_safety / check_native_registry_parity / check_kubejs_remaps（后者防 KubeJS JS 方法名映射回归）。
 - CI：GitHub Actions 覆盖静态 Node 检查 + NeoForge 构建 + GameTest（每个测试断言 `TLN_GAMETEST_PASS <name>` 标记）。
 
 ### 13. 预估要实现（规划）
@@ -394,6 +394,7 @@ node tests/check_policy_core.js
 node tests/check_tactics.js
 node tests/check_safety.js
 node tests/check_native_registry_parity.js
+node tests/check_kubejs_remaps.js
 ```
 
 ```bash

@@ -32,4 +32,4 @@
 
 本目录是上述验收包的原样归档，含日志摘录、两轮采样源码、存档读数、截图和最初未应用的 `compat.patch`。归档这次提交只增加文档：`compat.patch` 当时没有应用到 `kubejs` 或 `neoforge` 源码，发布门槛表的状态也不因此改变。
 
-后续：`compat.patch` 已在 `main` 上应用到 `kubejs/server_scripts/46_tln_combat_intelligence.js`（仅修方法映射，未改行为），详见 [../status/DEVELOPMENT_STATE.md](../status/DEVELOPMENT_STATE.md)。该修复尚未在包内原样复验，本目录的验收结论与 RELEASE_GATE.md 的状态均不变。
+后续：`compat.patch` 已在 `main` 上应用到 `kubejs/server_scripts/46_tln_combat_intelligence.js`（仅修方法映射，未改行为），详见 [../status/DEVELOPMENT_STATE.md](../status/DEVELOPMENT_STATE.md)。为使这一类「Java 名 vs JS 重映射名」隐患不再漏网，新增 `tests/check_kubejs_remaps.js` 并对 `kubejs/**/*.js` 做静态门禁（已接入两处 CI），用于固化本目录 `remapped.js` 所发现的映射问题。该修复尚未在包内原样复验，本目录的验收结论与 RELEASE_GATE.md 的状态均不变。

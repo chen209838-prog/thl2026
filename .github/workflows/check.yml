@@ -24,3 +24,4 @@ jobs:
           node tests/check_tactics.js
           node tests/check_safety.js
           node tests/check_native_registry_parity.js
+          node tests/check_kubejs_remaps.js
