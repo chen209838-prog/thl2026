@@ -65,11 +65,12 @@ public final class NativeMutantCompat {
         var list=minions(boss,radius);
         list.sort(Comparator.comparingDouble(m->m.distanceToSqr(boss)));
         int count=0;
+        var mark=NativeBossActions.musterMark("mutant_horde");
         for(var minion:list){
             if(count>=max)break;
             var n=minion.getPersistentData();
             n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+ticks);
-            level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),NativeBossActions.muster("mutant_horde").motes(),.3,.3,.3,.02);
+            level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+mark.height(),minion.getZ(),NativeBossActions.muster("mutant_horde").motes(),mark.spread(),mark.spread(),mark.spread(),mark.speed());
             count++;
         }
         return count;

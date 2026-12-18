@@ -110,6 +110,20 @@ public final class NativeBossActions {
             default->new Muster(6);
         };
     }
+    // The tyrant's two muster skills already differ in how far they reach, how many they gather, how long
+    // they hold and how many motes they mark with — but both marked every re-ordered minion at the
+    // identical +1 body offset over the very same .3-wide ENCHANT scatter at .02, so the tight bodyguard
+    // call and the broad horde read the same at the minion even though muster(profile) had already given
+    // each its own mote count. Each now marks its own way. Pure mapping so a test can assert the two
+    // differ; only the same ENCHANT mote type is ever sent and no damage, minion or attribute is written.
+    record MusterMark(double height,double spread,double speed){}
+    static MusterMark musterMark(String profile){
+        return switch(profile){
+            case "mutant_horde"->new MusterMark(1.0,.34,.024);      // the broad net flares wider and faster
+            case "mutant_guard_call"->new MusterMark(.85,.24,.016); // the tight bodyguard taps a fainter mark
+            default->new MusterMark(1.0,.3,.02);                    // any other skill keeps the baseline mark
+        };
+    }
     // The warden's two reveal skills both funnelled into one identical soul-particle call: the sniff's
     // reveal pulse and the burrow's dig scatter each sent ParticleTypes.SCULK_SOUL with only anonymous
     // inline literals to tell them apart, so the two states read as the same effect. Each skill now
@@ -276,11 +290,12 @@ public final class NativeBossActions {
                 var minions=level.getEntitiesOfClass(Mob.class,source.getBoundingBox().inflate(call.radius()),m->m!=source&&m.isAlive()&&MINIONS.contains(NativeBosses.id(m))&&m.getTarget()==target&&m.distanceToSqr(source)<=call.radius()*call.radius()&&NativeSkills.enemy(m,target));
                 minions.sort(Comparator.comparingDouble(m->m.distanceToSqr(source)));
                 int count=0;
+                var mark=musterMark(profile);
                 for(var minion:minions){
                     if(count>=call.count())break;
                     var n=minion.getPersistentData();
                     n.putUUID(NativeTactics.ORDER_TARGET,target.getUUID());n.putLong(NativeTactics.ORDER_UNTIL,level.getGameTime()+call.ticks());
-                    level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+1,minion.getZ(),muster(profile).motes(),.3,.3,.3,.02);count++;
+                    level.sendParticles(ParticleTypes.ENCHANT,minion.getX(),minion.getY()+mark.height(),minion.getZ(),muster(profile).motes(),mark.spread(),mark.spread(),mark.spread(),mark.speed());count++;
                 }
                 return count>0;
             }

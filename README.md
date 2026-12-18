@@ -194,6 +194,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - `mutant_guard_call`：8 格内最近 4 个同目标仆从集结 100t + ENCHANT 粒子（range 100）。
 - `mutant_horde` / `mutant_guard_call`：尸群召唤半径 12、最多 8 个、持有 120t（含闲置仆从，range 144）；护卫呼唤半径 8、最多 4 个、持有 100t（仅在场同目标僵尸类，range 100）；两职业召唤签名经单一 `call(profile)` 纯映射读取。
 - **召唤显形（`muster(profile)`）**：尸骸暴君的两条召唤技能原先都以同一 6 个 ENCHANT 粒子标记每个被重新下令的仆从，二者在仆从处读起来完全一致；现经单一纯映射按技能读取专属标记——尸群召唤（广域）最亮 8、护卫呼唤（贴身）最淡 4，未知技能回退 6 基准；`NativeBossActions` 与 `NativeMutantCompat.horde` 均读取该签名，仅发送同一原生 ENCHANT 粒子类型、不写伤害/召唤/属性。
+- **召唤标记包络（`musterMark(profile)`）**：尸骸暴君的两条召唤技能虽已各持专属粒子数，却都以同一 `+1` 身高偏移、同一 `.3` 宽散开、同一 `.02` 速度标记每个被重新下令的仆从，护卫呼唤与尸群召唤在仆从处仍读得一样；现经单一纯映射按技能读取 `MusterMark(height,spread,speed)`——尸群召唤（广域）散得更宽更快（1.0/.34/.024）、护卫呼唤（贴身）点得更淡（.85/.24/.016），未知技能回退基准（1.0/.3/.02）；`NativeBossActions` 循环与 `NativeMutantCompat.horde` 均读取该包络，仅发送同一原生 ENCHANT 粒子类型、不写伤害/召唤/属性。
 - **仆从扫描半径（`musterReach(profile)`）**：`mutant_horde`/`mutant_consume` 原先在 `NativeBossActions.eligible` 中以裸内联半径扫描自身仆从（尸群 12、献祭 5），且尸群的 12 又重复了自身 `call` 半径、献祭的 5 又重复了 `NativeMutantCompat.sacrifice` 的 `minions(boss,5)`；现经单一纯映射按技能读取专属扫描半径——尸群 12、献祭 5、非仆从技能 0 不扫描；`call("mutant_horde")` 与 `NativeMutantCompat.sacrifice` 亦从同一映射取值，使该技能半径在门槛与动作间只授权一次，仅只读成员判定、不写属性/伤害/Lives。
 - `elder_pressure`：缓慢 40t（range 196）。
 - `elder_ray`：挖掘疲劳 84t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数经 `ray(profile)` 读取）（range 144，需 `tln.ci.elderUtility`）。

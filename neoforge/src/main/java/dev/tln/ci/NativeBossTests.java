@@ -77,6 +77,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.muster("mutant_horde").motes()>NativeBossActions.muster("mutant_guard_call").motes(),"the broad horde marks its minions brighter than the tight guard call");
         h.assertTrue(NativeBossActions.muster("mutant_horde").motes()!=NativeBossActions.muster("mutant_guard_call").motes(),"the muster mark is per skill");
         h.assertTrue(NativeBossActions.muster("mutant_grab").motes()==6,"a non-muster skill keeps the baseline mark");
+        // The tyrant's two muster skills already marked with their own mote count, but both popped that
+        // ENCHANT at the identical +1 body offset over the same .3-wide scatter at .02, so the tight
+        // guard call and the broad horde read the same at the minion. Each now marks its own way. Pure
+        // mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.musterMark("mutant_horde").spread()>NativeBossActions.musterMark("mutant_guard_call").spread(),"the broad horde scatters its mark wider than the tight guard call");
+        h.assertTrue(NativeBossActions.musterMark("mutant_horde").speed()>NativeBossActions.musterMark("mutant_guard_call").speed(),"the broad horde flings its mark faster than the tight guard call");
+        h.assertTrue(NativeBossActions.musterMark("mutant_horde").height()!=NativeBossActions.musterMark("mutant_guard_call").height(),"each muster marks at its own body offset");
+        h.assertTrue(NativeBossActions.musterMark("mutant_grab").height()==1.0&&NativeBossActions.musterMark("mutant_grab").spread()==.3&&NativeBossActions.musterMark("mutant_grab").speed()==.02,"a non-muster skill keeps the baseline mark envelope");
         // The tyrant's two minion-dependent skills each gated eligibility on a bare inline scan radius
         // (the broad horde a twelve-block net, the corpse consume only five), while every other tyrant
         // shape already read its own record. Each now reads its own muster reach. Pure mapping, so the

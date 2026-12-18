@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-four slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-five slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -724,7 +724,14 @@ touch higher (.64) and the watcher's reveal a touch lower (.56), while any other
 baseline `.6` band, read by the ray's from/aim anchors and the sniff's soul pulse so the same native
 ELECTRIC_SPARK beam and SCULK_SOUL reveal are emitted, the beam resolution from `ray`, the mote count
 from `soulBurst` and every timed effect stay unchanged, writing no damage or attribute
-(`nativeElderRay`).
+(`nativeElderRay`); and the tyrant muster mark scatters by skill — the broad horde and the tight
+guard call already marked with their own mote count (`muster`) but both popped that ENCHANT at the
+identical `+1` body offset over the same `.3`-wide scatter at `.02`, so the two skills read the same
+at the minion, now a pure `musterMark(profile)` record reads the horde's wider, faster flare
+(.34/.024 at 1.0) and the guard call's fainter tap (.24/.016 at .85), while any other skill keeps the
+baseline `.3` scatter at `.02` from `+1`, read by both the guard-call loop and `NativeMutantCompat.horde`
+so the same ENCHANT mote type, the count from `muster`, the order keys and every reach/hold stay
+unchanged, writing no damage, minion or attribute (`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
