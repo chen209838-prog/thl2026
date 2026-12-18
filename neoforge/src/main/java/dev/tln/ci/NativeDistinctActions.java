@@ -70,7 +70,9 @@ public final class NativeDistinctActions {
     // to byte-identical destinations even though each already ran its own MOVE primitive. Each species
     // now cuts its own wide flank. The vindicator's executioner and the zombified piglin's revenge
     // hunter later collapsed onto one identical `1`-forward by `4`-lateral cell for the same reason, so
-    // both melee flankers now read from this same authored table. Pure geometry so a test can assert the
+    // both melee flankers now read from this same authored table. The cave spider's tight flank was
+    // still a bare inline `3`-forward by `1`-lateral while its sibling the web-spinner read this table,
+    // so it now reads its own authored cell here too. Pure geometry so a test can assert the
     // species differ; it is still a MOVE Goal request and no attribute or damage is written.
     record Flank(double forward,double lateral){}
     static Flank flankLine(String species){
@@ -78,6 +80,7 @@ public final class NativeDistinctActions {
             case "minecraft:creeper"->new Flank(2,3);          // the ambush loops in closest
             case "minecraft:pillager"->new Flank(3,5);         // the scout circles widest
             case "minecraft:spider"->new Flank(2.5,2);         // the web-spinner cuts in flatter
+            case "minecraft:cave_spider"->new Flank(3,1);      // the cave dweller dashes in tight on a longer lead
             case "minecraft:vindicator"->new Flank(1,4);       // the executioner swings wide off a short lead
             case "minecraft:zombified_piglin"->new Flank(2,5); // the revenge hunter cuts its own wide cell
             default->new Flank(2,3);                           // the baseline and any unknown species
@@ -373,7 +376,8 @@ public final class NativeDistinctActions {
         return switch(profile){case "advance"->"advance";case "dust_advance"->"dust_advance";case "breach"->"breach";default->"";};
     }
     // The spider family's hunter flank used to collapse onto one shared lateral step; now the
-    // web-spinner encircles wide while the cave dweller dashes in tight. Pure geometry so tests can
+    // web-spinner encircles wide while the cave dweller dashes in tight. Both cells are authored in the
+    // shared flankLine table so neither species carries an anonymous literal. Pure geometry so tests can
     // assert the two lines differ; both run the shared flank MOVE primitive and native melee, venom
     // and climbing stay authoritative.
     static Vec3 spiderApproach(String species,String profile,Vec3 delta,int side){
@@ -381,10 +385,9 @@ public final class NativeDistinctActions {
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
-        var f=flankLine("minecraft:spider");
+        var f=flankLine(species);
         return switch(species){
-            case "minecraft:spider"->new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
-            case "minecraft:cave_spider"->new Vec3(fx*3-fz*1*side,0,fz*3+fx*1*side);
+            case "minecraft:spider","minecraft:cave_spider"->new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             default->null;
         };
     }

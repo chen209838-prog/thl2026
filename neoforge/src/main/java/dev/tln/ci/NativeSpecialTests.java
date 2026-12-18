@@ -543,6 +543,11 @@ public final class NativeSpecialTests {
         h.assertTrue(wide!=null&&tight!=null,"family approaches");
         h.assertTrue(wide.distanceToSqr(tight)>1,"family geometries differ");
         h.assertTrue(NativeDistinctActions.spiderApproach("minecraft:spider","flank",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The cave spider's tight flank used to be a bare inline literal while its sibling read the
+        // shared flankLine table; both now read their own authored cell from that one pure mapping.
+        h.assertTrue(NativeDistinctActions.flankLine("minecraft:cave_spider").forward()!=NativeDistinctActions.flankLine("minecraft:spider").forward()&&NativeDistinctActions.flankLine("minecraft:cave_spider").lateral()!=NativeDistinctActions.flankLine("minecraft:spider").lateral(),"the cave dweller and the web-spinner own their own flank cells");
+        h.assertTrue(NativeDistinctActions.flankLine("minecraft:cave_spider").forward()==3&&NativeDistinctActions.flankLine("minecraft:cave_spider").lateral()==1,"the cave dweller keeps its tight authored cell");
+        h.assertTrue(NativeDistinctActions.flankLine("minecraft:zombie").forward()==NativeDistinctActions.flankLine("minecraft:creeper").forward()&&NativeDistinctActions.flankLine("unknown").lateral()==NativeDistinctActions.flankLine("minecraft:creeper").lateral(),"an unlisted species keeps the baseline flank cell");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // Every spawn stays inside the proven x<=7 footprint and the flank stays inside the dug span.
         var spider=h.spawnWithNoFreeWill(EntityType.SPIDER,new BlockPos(6,1,5));
