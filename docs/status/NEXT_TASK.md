@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-one slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -425,7 +425,17 @@ its own ring and spread (four distances by four rises across both flanks) with a
 fields no anchor laying nothing (0/0), read by the candidate builder so the two-flank order, the
 prey-relative direction with the facing fallback, the attachable-surface/collision/world-border
 checks, the same teleport event and the native relocation fallback stay unchanged, placing no block
-and writing no damage or attribute (`nativeAnchorRoles`).
+and writing no damage or attribute (`nativeAnchorRoles`); and every caster's windup is independent —
+`begin` queued every profession's cast on a bare inline `tick+20` and `beginBoss` queued every boss's
+on a bare inline `tick+30`, so the windup before the queued effect resolved was an anonymous constant
+shared by every caster in the game, now a pure `windup(species)` mapping gives each its own beat — the
+elder's flood builds furthest (36), the watcher braces longest (34), the mutant zombie (32) and mutant
+skeleton (30) wind up slowest of the living, the heavy beasts (ravager/hoglin/zoglin) plant before
+they hit (26), the ranged family (skeleton/stray/bogged) draws quick (18) and the skitterers
+(spider/cave_spider/vex) snap soonest (14), the basic undead and an unknown species keeping the 20
+baseline, read by both queue points so the shared control cooldown, the per-species and per-boss
+re-arm windows, the `eligible`/faction/range recheck on release, the interrupt path and the same cast
+particle flourish stay unchanged, writing no damage or attribute (`nativeSkillCasting`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

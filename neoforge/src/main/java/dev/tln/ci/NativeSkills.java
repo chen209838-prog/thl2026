@@ -319,6 +319,25 @@ public final class NativeSkills {
             default->200;
         };
     }
+    // Every profession struck its skill after one identical 20-tick windup, and every boss after one
+    // identical 30-tick windup, so no species' cast landed on its own beat — the windup before the
+    // queued effect resolves was an anonymous constant shared by all of them. Each species now commits
+    // its own windup: the elder's flood builds furthest and the watcher braces longest, the heavy
+    // beasts plant before they hit, the ranged family draws fast and the skittering flankers snap
+    // soonest, while the basic undead keep the 20 baseline. Pure mapping so a test can assert the
+    // species differ; only the queued cast's due tick changes and no damage or attribute is written.
+    static int windup(String species){
+        return switch(species){
+            case NativeBosses.ELDER->36;                                          // the elder's flood builds furthest
+            case NativeBosses.WARDEN->34;                                         // the watcher braces longest
+            case NativeBosses.MUTANT_ZOMBIE->32;
+            case NativeBosses.MUTANT_SKELETON->30;
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin"->26;   // the heavy beasts plant before they hit
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->18;   // the ranged family draws quick
+            case "minecraft:spider","minecraft:cave_spider","minecraft:vex"->14;  // the skitterers snap soonest
+            default->20;                                                          // the baseline cast
+        };
+    }
     // The three support roles shared one flat recipe: the medic's brew always healed exactly 2 and both
     // the witch's support flask and the guardian mage's ward ran for one identical 100 ticks at
     // amplifier 0. Each now carries its own signature — the medic heals, the support flask grants fire
@@ -396,7 +415,7 @@ public final class NativeSkills {
     boolean begin(Mob source,LivingEntity target,String profile,int tick){
         if(casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||source.level().getGameTime()<source.getPersistentData().getLong(NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NEXT,source.level().getGameTime()+cooldown(id(source)));
-        casts.put(source.getUUID(),new Cast(source,target,profile,tick+20,false));
+        casts.put(source.getUUID(),new Cast(source,target,profile,tick+windup(id(source)),false));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);
         return true;
     }
@@ -404,7 +423,7 @@ public final class NativeSkills {
         if(!NativeBosses.enabled()||!NativeBosses.recognized(id(source))||casts.size()>=MAX_CASTS||casts.containsKey(source.getUUID())||
             source.level().getGameTime()<source.getPersistentData().getLong(NativeBosses.NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+NativeBosses.bossCooldown(id(source)));
-        casts.put(source.getUUID(),new Cast(source,target,profile,tick+30,true));
+        casts.put(source.getUUID(),new Cast(source,target,profile,tick+windup(id(source)),true));
         particles(source,source.position().add(0,source.getBbHeight()*.65,0),true);return true;
     }
     public void interrupt(LivingEntity e){casts.remove(e.getUUID());}

@@ -200,8 +200,9 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **距离表**：boss_illusion 144 · bone_shield 256 · 区域 100 · 支援 64 · pull 16 · shield 100 · weakness/repel/protect 64 · shock 36 · advance/dust_advance/breach 100 · retreat 64 · flank/decoy/ambush_flank/hunter_flank 144 · cover/rally/mark/chain_signal 256。
 
-**施法系统参数**：最大同时施法 64 · 每 tick 最多开始 8 · 普通技能冷却**按物种**（`cooldown(species)`，160–260t，基准 200t）/延迟 20t · Boss 冷却**按 Boss**（`bossCooldown(species)`，260–320t，基准 300t）/延迟 30t · 开始 ENCHANT / 完成 POOF 粒子**按物种**（`flourish(species)`，8–20，基准 12）· 最大守卫 64。
+**施法系统参数**：最大同时施法 64 · 每 tick 最多开始 8 · 普通技能冷却**按物种**（`cooldown(species)`，160–260t，基准 200t） · Boss 冷却**按 Boss**（`bossCooldown(species)`，260–320t，基准 300t） · 施法前摇**按物种**（`windup(species)`，14–36t，基准 20t） · 开始 ENCHANT / 完成 POOF 粒子**按物种**（`flourish(species)`，8–20，基准 12）· 最大守卫 64。
 - **技能冷却（`cooldown(species)`）**：原先所有职业共用同一 200t 冷却、施法节奏完全同步，现每物种持有自己的再充能窗口——快速侧翼最先就绪（恼鬼 165、蜘蛛/洞穴蜘蛛 170、旋风人 175、猪灵/末影人 180），重装头目最久（劫掠兽 260、恶魂 245、唤魔者 240、潜影贝 235），基础亡灵保留 200 基准。
+- **施法前摇（`windup(species)`）**：`begin` 原先对每个职业的施法一律以裸内联 `tick+20` 入队、`beginBoss` 对每个 Boss 一律以裸内联 `tick+30` 入队，所有施法者在同一节拍落招、前摇为全场共用的匿名常量，现经单一纯映射按物种读取专属前摇——深海君主洪流蓄得最久 36、深渊守望者支撑最久 34、尸骸暴君 32、白骨君王 30 为生者最慢，重装兽（劫掠兽/疣猪兽/僵尸疣猪兽）出击前先扎稳 26、远程家族（骷髅/流浪者/沼骸）拉弓最快 18、疾行者（蜘蛛/洞穴蜘蛛/恼鬼）落招最早 14，基础亡灵与未知物种保留 20 基准；仅改排入施法的生效 tick，不写伤害/属性。
 - **施法粒子（`flourish(species)`）**：原先所有职业一律 12 个 ENCHANT/POOF 粒子、各物种施法完全相同，现经单一纯映射按物种读取专属粒子数——Boss 与重装炮兵最亮（深渊守望者 20、深海君主 18、劫掠兽/凋灵 16、恶魂 15、唤魔者 14、潜影贝/守卫者 13），灵巧侧翼最淡（蜘蛛/洞穴蜘蛛 9、恼鬼 8），基础亡灵与未知物种保留 12 基准；仅发送同一原生粒子类型，不写伤害/属性。
 
 **阵营（`faction`）**：overworld_hostile（僵尸系/骷髅系/蜘蛛系/苦力怕 + 突变僵尸/骷髅）· raid（掠夺者/卫道士/唤魔者/恼鬼/劫掠兽 + 参与袭击女巫）· piglin（猪灵/蛮兵）· nether_undead（凋灵骷髅/烈焰人）· temple（守卫者/远古守卫者）· 其他=实体 ID。

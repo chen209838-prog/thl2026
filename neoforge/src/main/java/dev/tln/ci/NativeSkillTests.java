@@ -58,6 +58,12 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.flourish("minecraft:warden")>NativeSkills.flourish("minecraft:elder_guardian")&&NativeSkills.flourish("minecraft:elder_guardian")>NativeSkills.flourish("minecraft:evoker"),"the watcher bursts brightest, the elder and the evoker next");
         h.assertTrue(NativeSkills.flourish("minecraft:vex")<NativeSkills.flourish("minecraft:spider")&&NativeSkills.flourish("minecraft:spider")<NativeSkills.flourish("minecraft:zombie"),"the skittering flankers flicker faintest");
         h.assertTrue(NativeSkills.flourish("minecraft:zombie")==12&&NativeSkills.flourish("minecraft:unknown")==12,"the basic undead and an unknown species keep the baseline flourish");
+        // Every profession also landed its cast after one identical windup. Each species now braces its
+        // own before the queued effect resolves. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.windup(NativeBosses.ELDER)>NativeSkills.windup(NativeBosses.WARDEN)&&NativeSkills.windup(NativeBosses.WARDEN)>NativeSkills.windup("minecraft:zombie"),"the elder's flood builds furthest and the watcher braces past the basic undead");
+        h.assertTrue(NativeSkills.windup("minecraft:ravager")>NativeSkills.windup("minecraft:skeleton")&&NativeSkills.windup("minecraft:skeleton")>NativeSkills.windup("minecraft:spider"),"the heavy beasts plant, the ranged family draws fast and the skitterers snap");
+        h.assertTrue(NativeSkills.windup("minecraft:spider")<NativeSkills.windup("minecraft:zombie"),"the skittering flankers land ahead of the basic undead");
+        h.assertTrue(NativeSkills.windup("minecraft:zombie")==20&&NativeSkills.windup("minecraft:unknown")==20,"the basic undead and an unknown species keep the baseline windup");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)
