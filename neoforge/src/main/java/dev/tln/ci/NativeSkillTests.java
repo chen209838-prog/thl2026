@@ -95,6 +95,15 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.castHeight("minecraft:spider")<NativeSkills.castHeight("minecraft:zombie"),"the low skitterers cast below the baseline band");
         h.assertTrue(NativeSkills.castHeight("minecraft:ghast")!=NativeSkills.castHeight("minecraft:spider"),"the cast emit band is per species");
         h.assertTrue(NativeSkills.castHeight("minecraft:zombie")==.65&&NativeSkills.castHeight("minecraft:unknown")==.65,"the basic undead and an unknown species keep the baseline emit band");
+        // Every plain skill's caster reach was still one anonymous bare switch of inline literals folded
+        // straight into range, so the pull, the shield and the flanking family all read magic numbers.
+        // Each plain skill now carries its own reach. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.profileReach("pull")==16&&NativeSkills.profileReach("pull")<NativeSkills.profileReach("shield"),"the drag reaches shortest of the plain skills, ahead of the brace");
+        h.assertTrue(NativeSkills.profileReach("shock")<NativeSkills.profileReach("weakness")&&NativeSkills.profileReach("weakness")<NativeSkills.profileReach("flank"),"the burst pins closest, the control family mid and the flanking family furthest");
+        h.assertTrue(NativeSkills.profileReach("cover")>NativeSkills.profileReach("flank")&&NativeSkills.profileReach("cover")>NativeSkills.profileReach("shield"),"the support signals blanket the field widest of the plain skills");
+        h.assertTrue(NativeSkills.profileReach("advance")==NativeSkills.profileReach("shield")&&NativeSkills.profileReach("advance")==NativeSkills.profileReach("breach"),"the driving skills share their authored reach with the brace");
+        h.assertTrue(NativeSkills.profileReach("unknown")==-1&&NativeSkills.range("unknown")==-1,"an unknown profile is not a plain skill at all");
+        h.assertTrue(NativeSkills.range("pull")==NativeSkills.profileReach("pull"),"range reads the plain skill reach table");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)

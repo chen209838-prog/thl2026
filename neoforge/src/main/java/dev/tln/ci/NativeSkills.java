@@ -41,6 +41,29 @@ public final class NativeSkills {
     // through the cast path.
     static String roleOf(LivingEntity e){return MobState.read(e.getPersistentData()).map(MobState::role).orElse("");}
     public static boolean supports(String profile){return range(profile)>=0;}
+    // The engine's own base reach table — the distance a plain skill's caster must be within — was still
+    // one anonymous bare switch of inline literals folded straight into `range`, so the pull, the shield,
+    // the control family and the flanking family all read magic numbers even after every other skill
+    // property (cooldown, windup, protect, flourish, spread, height, cadence, grace and the zone / shove /
+    // guard / support signatures) had been authored. The table now reads a new pure `profileReach(profile)`
+    // mapping (the pull reaches shortest, the shield and the driving skills next, the control family at
+    // mid reach, the shock pin close in, the flanking family wider and the support signals widest; any
+    // profile that is not a plain skill returns -1), so each plain skill's own reach is a data property
+    // rather than a magic number. `range` now reads `profileReach` where it folded the bare switch; no
+    // other primitive, gate or native authority is touched.
+    static double profileReach(String profile){
+        return switch(profile){
+            case "pull"->16;                                          // the drag reaches shortest
+            case "shield"->100;                                       // the brace opens at arm's length
+            case "weakness","repel","protect"->64;                    // the control family holds the mind at mid reach
+            case "shock"->36;                                         // the burst pins the prey close in
+            case "advance","dust_advance","breach"->100;              // the driving skills open wide
+            case "retreat"->64;                                       // the fallback reads mid reach
+            case "flank","decoy","ambush_flank","hunter_flank"->144; // the flanking family reaches furthest out
+            case "cover","rally","mark","chain_signal"->256;         // the support signals blanket the field
+            default->-1;                                              // any other profile is not a plain skill at all
+        };
+    }
     static double range(String profile){
         if(profile.equals("boss_illusion"))return 144;
         if(NativeBossActions.range(profile)>=0)return NativeBossActions.range(profile);
@@ -50,7 +73,7 @@ public final class NativeSkills {
         if(NativeMobility.special(profile))return 256;
         if(ZONES.contains(profile))return 100;
         if(SUPPORT.contains(profile))return 64;
-        return switch(profile){case "pull"->16;case "shield"->100;case "weakness","repel","protect"->64;case "shock"->36;case "advance","dust_advance","breach"->100;case "retreat"->64;case "flank","decoy","ambush_flank","hunter_flank"->144;case "cover","rally","mark","chain_signal"->256;default->-1;};
+        return profileReach(profile);
     }
     private static String faction(LivingEntity e){
         String id=id(e);
