@@ -231,6 +231,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **仆从识别**：对 zombie/husk/zombie_villager 反射读取 `TrackSummonerGoal.mutantZombie`，标记 `tln_ci_native_mutant_summoner`、`tln_ci_native_no_reward`，并将装备掉率清 0。
 - **生命周期**：只读上游 `Lives`；Boss 死亡且 Lives>0 → 标记 `tln_ci_native_downed`，8 格内无目标仆从回归；复活时清标记 + ENCHANT 粒子 24 个。
 - **复活协同（`reviveSurge(species)`）**：原先复活时所有存活仆从共用同一 100t 加速窗口与 100t 订单，现按小兵物种各自读取——尸壳最久 140t、普通僵尸保留 100t 基准、僵尸村民最短 70t；仅写原生定时 `MOVEMENT_SPEED` 与既有订单键，不写属性/伤害/Lives。
+- **复活征募与回魂爆散（`revive(species)`）**：原先复活天赋以裸内联 `minions(boss,8)` 两处扫描仆从（压制守卫与复活提振）、并以裸内联 24 ENCHANT 粒子回魂，而同召唤师的召唤技能早已读取各自授权半径与显形；现经单一 `revive(species)` 纯映射读取 `Revive(reach,motes)`——尸骸暴君守卫征募 8 格、回魂爆散 24 粒子，其余物种 0/0 不征募；仅写原生定时 `MOVEMENT_SPEED` 与既有订单键、不写属性/伤害/Lives。
 - **献祭**：5 格内最近仆从被 discard，Boss 回血 2（不增 Lives）。
 - **突变箭（`NativeMutantArrows`）**：突变骷髅 phase≥2 发射，最多 48 支；mode 由阶段决定（phase2→0、phase3→0/1、phase4→0/1/2）。每个 mode 的弹道经单一纯映射 `arc(mode)` 读取 `Arc(hold,guide,drift,launch,from,to)`，各自拥有独立弧线：模式 1 在自身窗口内以发射速度的 1/4 低速漂浮、到提交 tick 直冲目标；模式 2 在自身窗口内按 .55/.45 强引导；模式 0 全程以最宽的侧向漂移（.85/.15/.12）绕行；未知 mode 回退基础 weave。终止条件：超出 32t 或距 Boss >32 格或速度过低。
 - **箭矢附效（`NativeArrowEffects`）**：ranged_control 战术的箭命中附带——三种狙击物种各有专属时长与冷却：骷髅虚弱 44t/冷却 220t、流浪者缓慢 60t（最久）/冷却 240t、沼骸中毒 30t/冷却 260t；效果 holder 仍按物种区分（弱点/缓慢/中毒）。

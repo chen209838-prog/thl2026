@@ -130,6 +130,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:zombie_villager")<NativeMutantCompat.reviveSurge("minecraft:zombie"),"the zombie villager rallies briefly");
         h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:husk")!=NativeMutantCompat.reviveSurge("minecraft:zombie_villager"),"the revive window is per minion species");
         h.assertTrue(NativeMutantCompat.reviveSurge("minecraft:skeleton")==100&&NativeMutantCompat.reviveSurge("minecraft:zombie")==100,"a minion without its own window keeps the baseline");
+        // The tyrant's revive talent used to scan its minions over a bare inline eight blocks (at both
+        // the downing guard and the revive surge) and flare its comeback with a bare inline twenty-four
+        // ENCHANT motes. It now reads its own authored signature. Pure mapping, no world.
+        h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()>0&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()>0,"the tyrant carries its own revive muster and flare");
+        h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()!=NativeBossActions.musterReach("mutant_horde")&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()!=NativeBossActions.musterReach("mutant_consume"),"the revive muster is its own reach, not a skill muster");
+        h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()!=NativeBossActions.muster("mutant_horde").motes()&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()!=NativeBossActions.muster("mutant_guard_call").motes(),"the comeback flare is its own burst, not a muster mark");
+        h.assertTrue(NativeMutantCompat.revive("minecraft:wither").reach()==0&&NativeMutantCompat.revive("minecraft:skeleton").motes()==0,"a species that fields no revive summons nothing");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossPhases");
     }
     @GameTest(template="smoke",timeoutTicks=100)

@@ -73,21 +73,38 @@ public final class NativeMutantCompat {
             default->100;   // the plain zombie and any unrecognised minion keep the baseline
         };
     }
+    // The tyrant's downing-and-revive talent mustered its minions over a bare inline eight blocks — used
+    // at both the downing guard and the revive surge — and flared its comeback with a bare inline
+    // twenty-four ENCHANT motes, the same summoner whose skill musters already read their own authored
+    // reaches (musterReach) and muzzle (muster). The revive now reads its own authored signature from
+    // one pure mapping, so the guard reach and the comeback flare are a species property rather than
+    // anonymous numbers; a species that fields no revive summons nothing. Pure mapping so a test can
+    // assert the revive differs from the skill musters; only the same native MOVEMENT_SPEED surge, the
+    // same order keys and the same ENCHANT motes are written and no attribute, damage or lives are
+    // ever touched.
+    record Revive(double reach,int motes){}
+    static Revive revive(String species){
+        return switch(species){
+            case NativeBosses.MUTANT_ZOMBIE->new Revive(8,24);   // the tyrant musters its guards and flares its comeback
+            default->new Revive(0,0);                            // a species with no revive summons nothing
+        };
+    }
     static void lifecycle(Mob boss){
         if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!(boss.level() instanceof ServerLevel level))return;
         // The upstream NBT contains Lives and VanishTime. Read-only; never write lives/death timers.
         CompoundTag nativeData=new CompoundTag();boss.addAdditionalSaveData(nativeData);
         if(!nativeData.contains("Lives"))return;
         var n=boss.getPersistentData();int lives=nativeData.getInt("Lives");
+        var revive=revive(NativeBosses.id(boss));
         if(!boss.isAlive()&&lives>0){
             n.putBoolean(DOWN,true);
             // Existing native summoner goal remains authoritative. Position nearby minions defensively.
-            for(var guard:minions(boss,8))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>9)guard.getNavigation().moveTo(boss,1);
+            for(var guard:minions(boss,revive.reach()))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>9)guard.getNavigation().moveTo(boss,1);
         }else if(boss.isAlive()&&n.getBoolean(DOWN)){
-            n.remove(DOWN);level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+1,boss.getZ(),24,.8,.8,.8,.03);
+            n.remove(DOWN);level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+1,boss.getZ(),revive.motes(),.8,.8,.8,.03);
             // Revive synergy: surviving minions surge and rejoin the fight, driven by the boss target.
             var t=boss.getTarget();
-            for(var minion:minions(boss,8)){
+            for(var minion:minions(boss,revive.reach())){
                 int surge=reviveSurge(NativeBosses.id(minion));
                 minion.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,surge,0,false,false,false));
                 if(t!=null&&NativeSkills.enemy(minion,t)){

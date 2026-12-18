@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -408,7 +408,16 @@ pure `ray(profile)` mapping gives the ray its own authored beam (four to twenty-
 block, 4/24/2) with any other skill drawing no beam (0/0/0), read by the ray's execution so the
 elder-only gate, the `DIG_SLOWDOWN` at its own `duration`, the chest-to-prey direction, the
 `ELECTRIC_SPARK` particle type and the per-step emission point stay unchanged, writing no projectile,
-terrain change or damage (`nativeElderRay`).
+terrain change or damage (`nativeElderRay`); and the tyrant's revive talent is independent — its
+downing guard and its revive surge scanned minions over a bare inline eight blocks and flared the
+comeback with a bare inline twenty-four ENCHANT motes while the summoner's own skill musters already
+read authored reaches and muzzle, so the revive's guard reach and comeback flare alone stayed
+anonymous, now a pure `revive(species)` mapping gives the tyrant its own revive muster and flare
+(eight blocks at both the guard and the surge, twenty-four motes, any species that fields no revive
+summoning nothing at 0/0), read by the talent so the `Lives`-read guard, the native summoner goal's
+authority, the native timed `MOVEMENT_SPEED` surge, the existing `ORDER_TARGET`/`ORDER_UNTIL` keys,
+the same ENCHANT type and the same 0.3-vs-0.8 spread stay unchanged, writing no attribute, damage or
+lives (`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
