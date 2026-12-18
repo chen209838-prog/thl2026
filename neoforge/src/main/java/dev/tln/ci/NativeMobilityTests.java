@@ -84,6 +84,13 @@ public final class NativeMobilityTests {
         h.assertTrue(NativeMobility.hold("minecraft:ghast")>NativeMobility.hold("minecraft:guardian")&&NativeMobility.hold("minecraft:guardian")>NativeMobility.hold("minecraft:drowned"),"the drifters hold their order longer than the melee swimmer");
         h.assertTrue(NativeMobility.hold("minecraft:vex")<NativeMobility.hold("minecraft:drowned"),"the harasser re-thinks soonest");
         h.assertTrue(NativeMobility.hold("minecraft:zombie")==20,"a species outside the families keeps the baseline hold");
+        // The swim/fly order used to consider itself arrived only within one shared half squared block
+        // of its destination for every species; it is now a per-species arrival. Pure mapping, so the
+        // assertions need no world.
+        h.assertTrue(NativeMobility.arrive("minecraft:ghast")>NativeMobility.arrive("minecraft:guardian")&&NativeMobility.arrive("minecraft:guardian")>NativeMobility.arrive("minecraft:drowned"),"the drifters settle from wider out than the melee swimmer");
+        h.assertTrue(NativeMobility.arrive("minecraft:vex")<NativeMobility.arrive("minecraft:drowned"),"the harasser presses right onto the point");
+        h.assertTrue(NativeMobility.arrive("minecraft:drowned")==.5&&NativeMobility.arrive("minecraft:blaze")==.5,"the melee swimmer and the blaze keep the baseline arrival");
+        h.assertTrue(NativeMobility.arrive("minecraft:zombie")==.5,"a species outside the families keeps the baseline arrival");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeMobilityFamilies");
     }
 }

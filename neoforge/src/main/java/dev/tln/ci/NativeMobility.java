@@ -56,6 +56,21 @@ public final class NativeMobility {
             default->20;
         };
     }
+    // The swim/fly order used to consider itself arrived only within one shared half squared block of
+    // its destination for every water and flight species, so a drowned and a ghast both pressed on to
+    // the exact same arrival. Each species now releases over its own squared arrival — the drifting
+    // artillery settles from wider out, the heavy sweep between, the quick harasser right onto the
+    // point — while the leash, hold, volume and every eligibility check are unchanged. Pure mapping so
+    // a test can assert the species differ; the value is the squared distance the goal compares against
+    // distanceToSqr(); no attribute is written.
+    static double arrive(String species){
+        return switch(species){
+            case "minecraft:ghast"->2.25;   // the drifting artillery settles from wider out
+            case "minecraft:guardian"->1.0; // the heavy sweep next
+            case "minecraft:vex"->.25;      // the harasser presses right onto the point
+            default->.5;                    // the melee swimmer and the blaze keep the baseline
+        };
+    }
     static boolean waterCell(ServerLevel level,BlockPos p){
         if(level.isOutsideBuildHeight(p)||!level.hasChunkAt(p)||!level.getWorldBorder().isWithinBounds(p))return false;
         var b=level.getBlockState(p);
@@ -147,7 +162,7 @@ public final class NativeMobility {
         }
         private boolean valid(){
             double reach=leash(id(mob));
-            return target!=null&&pos!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&mob.distanceToSqr(target)<=reach*reach&&mob.distanceToSqr(pos)>.5&&volume(mob,pos,water(id(mob)));
+            return target!=null&&pos!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&mob.distanceToSqr(target)<=reach*reach&&mob.distanceToSqr(pos)>arrive(id(mob))&&volume(mob,pos,water(id(mob)));
         }
         @Override public boolean canUse(){return valid();}
         @Override public void start(){

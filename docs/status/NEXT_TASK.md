@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and one slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -517,7 +517,15 @@ hoglin/zoglin and the creeper's charge from a block and a half (2.25), the skitt
 the point (0.25) — while any species without its own arrival keeps the baseline one block (1.0), read
 by the `Maneuver` goal's `valid` gate so the same eligibility, `range(profile)` engagement, same
 native collision/no-bypass and same MOVE Goal request stay unchanged, writing no damage or attribute
-(`nativeManeuver`).
+(`nativeManeuver`); and the water and flight families' swim/fly order still considered itself arrived
+only within the same bare half squared block of its destination for every species (a bare `>.5` on
+`distanceToSqr(pos)`) while the order's own engagement leash, offer window, speed and every volume
+check around it already read authored records, the arrival alone kept an anonymous number, now a pure
+`arrive(species)` mapping gives each species its own squared arrival — the drifting artillery settles
+from wider out (2.25), the heavy sweeper next (1.0) and the harasser presses right onto the point
+(0.25) — while the melee swimmer and the blaze keep the baseline half block (0.5), read by the
+`SwimFly` goal's `valid` gate so the same leash, offer window, native swim/fly control and every
+volume check stay unchanged, writing no damage or attribute (`nativeMobilityFamilies`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
