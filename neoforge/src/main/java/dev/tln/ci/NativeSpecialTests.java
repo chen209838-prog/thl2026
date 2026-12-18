@@ -83,13 +83,22 @@ public final class NativeSpecialTests {
         h.assertTrue(!NativeSpecialSkills.fangs(evoker,target,p->false),"region denied");
         // The evoker's earth role used to fire only a checked three-fang line; it now wards the whole
         // cell with a full ring, so more than the old line spawns and the count is bounded by the ring.
-        h.assertTrue(NativeSpecialSkills.fangRing().count()>3&&NativeSpecialSkills.fangRing().radius()>0,"evoker fangs form a full ring beyond the old line");
+        h.assertTrue(NativeSpecialSkills.fangRing("fang_zone").count()>3&&NativeSpecialSkills.fangRing("fang_zone").radius()>0,"evoker fangs form a full ring beyond the old line");
+        // The ring shape used to be a bare factory — one fixed eight-point ring on one inline eight-tick
+        // warmup — while the elder's own ring (its pressure cage) already read an authored record. The
+        // fang ring now reads its own authored signature, so it is its own shape and not the cage's, and
+        // a skill that wards nothing lays no ring. Pure mapping, so the assertions need no world.
+        var fangRing=NativeSpecialSkills.fangRing("fang_zone");
+        var cage=NativeBossActions.cage("elder_cage");
+        h.assertTrue(fangRing.warmup()>0,"the fang ring arms its points on its own authored beat");
+        h.assertTrue(fangRing.count()!=cage.points()&&fangRing.radius()!=cage.radius(),"the fang ring is its own shape, not the elder's cage");
+        h.assertTrue(NativeSpecialSkills.fangRing("web_zone").count()==0&&NativeSpecialSkills.fangRing("web_zone").radius()==0&&NativeSpecialSkills.fangRing("unknown").count()==0,"a skill that wards nothing lays no ring");
         h.assertTrue(NativeSpecialSkills.fangs(evoker,target,p->true),"native fangs spawned");
         var fangs=h.getLevel().getEntitiesOfClass(EvokerFangs.class,evoker.getBoundingBox().inflate(6));
         // The ring fills every sector that lands on safe ground; a corner cell of the small template
         // floor need not, so the claim is that it warded more than the old three-fang line, bounded
         // by the ring size.
-        h.assertTrue(fangs.size()>3&&fangs.size()<=NativeSpecialSkills.fangRing().count(),"the evoker wards a full ring, not a three-fang line: got "+fangs.size());
+        h.assertTrue(fangs.size()>3&&fangs.size()<=NativeSpecialSkills.fangRing("fang_zone").count(),"the evoker wards a full ring, not a three-fang line: got "+fangs.size());
         fangs.forEach(EvokerFangs::discard);
         var skeleton=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,1));
         skeleton.setTarget(target);

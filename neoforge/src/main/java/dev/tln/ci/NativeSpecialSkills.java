@@ -146,19 +146,31 @@ public final class NativeSpecialSkills {
     // The evoker's earth role used to fire only a short three-fang line straight across the prey — a
     // checked prototype, not a real zone. It now wards the whole cell with a full ring of native
     // fangs, one per sector, each still checked for region and safe ground before it is spawned.
-    record FangRing(int count,double radius){}
-    static FangRing fangRing(){return new FangRing(8,1.5);}
+    // The ring shape, though, was still a bare factory — `fangRing()` returned one fixed eight-point
+    // ring of radius 1.5 no matter the skill and its fangs all armed on one inline eight-tick warmup,
+    // the exact analogue of the elder's pressure cage whose own ring (points, radius, motes) was
+    // already authored per profile. The fang ring now reads its own authored signature, keyed on the
+    // skill that lays it, so a skill that wards nothing lays no ring. Pure mapping so a test can
+    // assert the fang ring is its own shape and not the elder's cage; only the same native EvokerFangs
+    // entities are spawned and no damage or attribute is ever written.
+    record FangRing(int count,double radius,int warmup){}
+    static FangRing fangRing(String profile){
+        return switch(profile){
+            case "fang_zone"->new FangRing(8,1.5,8);   // the earth caster wards the whole cell, points arming on its own beat
+            default->new FangRing(0,0,0);              // any other skill wards no ring at all
+        };
+    }
     static boolean fangs(Mob mob,LivingEntity target,Predicate<BlockPos> region){
         if(!eligible(mob,target,"fang_zone"))return false;
         var level=(ServerLevel)mob.level();
-        var ring=fangRing();
+        var ring=fangRing("fang_zone");
         int spawned=0;
         for(int i=0;i<ring.count();i++){
             double angle=i*(2*Math.PI/ring.count());
             var p=BlockPos.containing(target.getX()+Math.cos(angle)*ring.radius(),target.getY(),target.getZ()+Math.sin(angle)*ring.radius());
             if(!region.test(p)||!NativeSquads.safeGround(level,p))continue;
             // Each fang faces the centre of the cell so the ring closes in on the prey.
-            var fang=new EvokerFangs(level,p.getX()+.5,p.getY(),p.getZ()+.5,(float)(angle+Math.PI),8,mob);
+            var fang=new EvokerFangs(level,p.getX()+.5,p.getY(),p.getZ()+.5,(float)(angle+Math.PI),ring.warmup(),mob);
             if(level.addFreshEntity(fang))spawned++;
         }
         return spawned>0;

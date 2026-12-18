@@ -302,7 +302,7 @@ public final class NativeBossTests {
         // analogue of the evoker's authored fang ring — so it alone kept anonymous literals. The cage now
         // reads its own authored ring. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeBossActions.cage("elder_cage").points()==12&&NativeBossActions.cage("elder_cage").radius()==2.0&&NativeBossActions.cage("elder_cage").motes()==4,"the elder lays its authored cage ring");
-        h.assertTrue(NativeBossActions.cage("elder_cage").points()!=NativeSpecialSkills.fangRing().count()&&NativeBossActions.cage("elder_cage").radius()!=NativeSpecialSkills.fangRing().radius(),"the pressure cage and the evoker's fang ring are their own rings");
+        h.assertTrue(NativeBossActions.cage("elder_cage").points()!=NativeSpecialSkills.fangRing("fang_zone").count()&&NativeBossActions.cage("elder_cage").radius()!=NativeSpecialSkills.fangRing("fang_zone").radius(),"the pressure cage and the evoker's fang ring are their own rings");
         h.assertTrue(NativeBossActions.cage("elder_pressure").points()==0&&NativeBossActions.cage("elder_ray").motes()==0,"a skill that lays no cage carries none");
         // The elder's ray sized its particle beam with bare inline literals — a step count clamped
         // between four and twenty-four at two per block — while the cage beside it already read its own
