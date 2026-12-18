@@ -156,6 +156,16 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBanners.followEvery("minecraft:spider")<NativeBanners.followEvery("minecraft:zombie"),"the crawler re-poses its standard sooner than the baseline");
         h.assertTrue(NativeBanners.followEvery("minecraft:hoglin")!=NativeBanners.followEvery("minecraft:guardian")&&NativeBanners.followEvery("minecraft:guardian")!=NativeBanners.followEvery("minecraft:zombie"),"the follow beat is per species");
         h.assertTrue(NativeBanners.followEvery("minecraft:zombie")==5&&NativeBanners.followEvery("minecraft:unknown")==5,"a captain without its own beat keeps the baseline follow");
+        // Every captain used to foot its standard on the identical base — one shared minimum standoff
+        // and one shared share of its own width. Each species now plants its own anchor. Pure mapping,
+        // so the assertions need no world and no entities; only the display entity's pose offset moves.
+        var anchors=new HashSet<NativeBanners.Anchor>();
+        for(String s:captains)anchors.add(NativeBanners.anchor(s));
+        h.assertTrue(anchors.size()==captains.length,"every captain plants its own standard anchor");
+        h.assertTrue(NativeBanners.anchor("minecraft:hoglin").min()>NativeBanners.anchor("minecraft:zombie").min(),"the beast foots its standard off a wider base than the baseline");
+        h.assertTrue(NativeBanners.anchor("minecraft:spider").min()<NativeBanners.anchor("minecraft:zombie").min(),"the crawler tucks its standard in tighter than the baseline");
+        h.assertTrue(NativeBanners.anchor("minecraft:hoglin").scale()>NativeBanners.anchor("minecraft:spider").scale(),"the beast scales its standoff with its bulk more than the crawler");
+        h.assertTrue(NativeBanners.anchor("minecraft:unknown").equals(NativeBanners.anchor("minecraft:zombie")),"an unknown species keeps the baseline anchor");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCaptainRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)

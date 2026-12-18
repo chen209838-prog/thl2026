@@ -149,9 +149,44 @@ public final class NativeBanners {
             default->5;                                                          // any other captain keeps the baseline
         };
     }
+    // Every captain also footed its standard on the identical base: one shared minimum standoff
+    // (`.34`) and one shared share of its own width (`.48`), so a hoglin's pole and a spider's stood
+    // off the same footing regardless of bulk. Each species now plants its own anchor — the broad
+    // beasts hold their standard off a wider, taller base, the crawlers tuck theirs in tight and low —
+    // while any other captain keeps the baseline. Pure mapping so a test can assert the species
+    // differ; only the display entity's pose offset is moved and no equipment slot, drop or client mod
+    // is involved.
+    record Anchor(double min,double scale){}
+    static Anchor anchor(String species){
+        return switch(species){
+            case "minecraft:hoglin"->new Anchor(.44,.66);           // the broad beast plants the widest base
+            case "minecraft:zoglin"->new Anchor(.43,.64);
+            case "minecraft:guardian"->new Anchor(.42,.62);
+            case "minecraft:piglin_brute"->new Anchor(.41,.60);
+            case "minecraft:wither_skeleton"->new Anchor(.40,.58);
+            case "minecraft:shulker"->new Anchor(.39,.56);
+            case "minecraft:blaze"->new Anchor(.38,.54);
+            case "minecraft:zombified_piglin"->new Anchor(.37,.52);
+            case "minecraft:piglin"->new Anchor(.365,.50);
+            case "minecraft:witch"->new Anchor(.36,.49);
+            case "minecraft:pillager"->new Anchor(.355,.47);
+            case "minecraft:evoker"->new Anchor(.35,.46);
+            case "minecraft:zombie"->new Anchor(.34,.48);           // the baseline anchor
+            case "minecraft:drowned"->new Anchor(.335,.45);
+            case "minecraft:husk"->new Anchor(.33,.44);
+            case "minecraft:zombie_villager"->new Anchor(.325,.43);
+            case "minecraft:skeleton"->new Anchor(.32,.42);
+            case "minecraft:stray"->new Anchor(.315,.41);
+            case "minecraft:bogged"->new Anchor(.31,.40);
+            case "minecraft:breeze"->new Anchor(.30,.39);
+            case "minecraft:spider"->new Anchor(.28,.36);           // the crawler tucks its standard in tight
+            case "minecraft:cave_spider"->new Anchor(.27,.35);
+            default->new Anchor(.34,.48);                           // any other captain keeps the baseline
+        };
+    }
     private static void pose(Mob mob,Display.ItemDisplay display){
-        var st=stance(NativeBosses.id(mob));
-        double a=Math.toRadians(mob.getYRot()),back=Math.max(.34,mob.getBbWidth()*.48)*st.back();
+        var st=stance(NativeBosses.id(mob));var an=anchor(NativeBosses.id(mob));
+        double a=Math.toRadians(mob.getYRot()),back=Math.max(an.min(),mob.getBbWidth()*an.scale())*st.back();
         display.moveTo(mob.getX()+Math.sin(a)*back,mob.getY()+mob.getBbHeight()*st.height(),mob.getZ()-Math.cos(a)*back,mob.getYRot(),0);
     }
     void tick(int tick){
