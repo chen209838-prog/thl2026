@@ -68,15 +68,19 @@ public final class NativeDistinctActions {
     // The creeper's ambush, the pillager's scout and the spider's web-spinner all circled out onto the
     // exact same `2`-forward by `3`-lateral flank cell, so three different species' flanking move drove
     // to byte-identical destinations even though each already ran its own MOVE primitive. Each species
-    // now cuts its own wide flank. Pure geometry so a test can assert the three differ; it is still a
-    // MOVE Goal request and no attribute or damage is written.
+    // now cuts its own wide flank. The vindicator's executioner and the zombified piglin's revenge
+    // hunter later collapsed onto one identical `1`-forward by `4`-lateral cell for the same reason, so
+    // both melee flankers now read from this same authored table. Pure geometry so a test can assert the
+    // species differ; it is still a MOVE Goal request and no attribute or damage is written.
     record Flank(double forward,double lateral){}
     static Flank flankLine(String species){
         return switch(species){
-            case "minecraft:creeper"->new Flank(2,3);   // the ambush loops in closest
-            case "minecraft:pillager"->new Flank(3,5);  // the scout circles widest
-            case "minecraft:spider"->new Flank(2.5,2);  // the web-spinner cuts in flatter
-            default->new Flank(2,3);                    // the baseline and any unknown species
+            case "minecraft:creeper"->new Flank(2,3);          // the ambush loops in closest
+            case "minecraft:pillager"->new Flank(3,5);         // the scout circles widest
+            case "minecraft:spider"->new Flank(2.5,2);         // the web-spinner cuts in flatter
+            case "minecraft:vindicator"->new Flank(1,4);       // the executioner swings wide off a short lead
+            case "minecraft:zombified_piglin"->new Flank(2,5); // the revenge hunter cuts its own wide cell
+            default->new Flank(2,3);                           // the baseline and any unknown species
         };
     }
     /** Role-specific approach destination, or null when the roles cannot act. Package-private for tests. */
@@ -258,10 +262,11 @@ public final class NativeDistinctActions {
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
         double r=straightReach("minecraft:vindicator",profile);
+        var f=flankLine("minecraft:vindicator");
         return switch(profile){
             case "advance"->new Vec3(fx*r,0,fz*r);
             case "breach"->new Vec3(fx*r,0,fz*r);
-            case "flank"->new Vec3(fx*1-fz*4*side,0,fz*1+fx*4*side);
+            case "flank"->new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             default->null;
         };
     }
@@ -310,9 +315,10 @@ public final class NativeDistinctActions {
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
         double r=straightReach("minecraft:zombified_piglin",profile);
+        var f=flankLine("minecraft:zombified_piglin");
         return switch(profile){
             case "advance"->new Vec3(fx*r,0,fz*r);
-            case "flank"->new Vec3(fx*1-fz*4*side,0,fz*1+fx*4*side);
+            case "flank"->new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             // The soul-hunter used to reuse the revenge role's identical wide flank. It now drives
             // forward on a tighter lateral of its own. Pure geometry; native melee/fire immunity and
             // anger stay authoritative.

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -752,7 +752,13 @@ still sized their native scatter with bare inline literals (the cage ring bobbin
 skills, now a pure `scatter(profile)` record reads the cage's vertical-only bob, the sniff's uniform
 fan and the burrow's tight slow flare with any other skill emitting a single confined mote, while the
 same BUBBLE and SCULK_SOUL particles, the cage ring shape, `anchorRise`, `emitBand` and `soulBurst`
-stay unchanged, writing no damage, minion or attribute (`nativeWardenStates`).
+stay unchanged, writing no damage, minion or attribute (`nativeWardenStates`); and the two melee
+flankers are independent — the vindicator's executioner and the zombified piglin's revenge hunter
+used to collapse onto one identical 1-forward by 4-lateral flank cell, so two different melee species
+cut to the same place even though each already ran its own MOVE primitive, now both read their own
+authored flank line from the shared `flankLine(species)` table (the executioner 1/4, the revenge
+hunter 2/5) while the native melee/equipment/anger and every MOVE primitive stay unchanged, writing
+no damage or attribute (`nativeVindicatorRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

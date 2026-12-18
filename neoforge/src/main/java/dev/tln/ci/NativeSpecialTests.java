@@ -381,6 +381,14 @@ public final class NativeSpecialTests {
         h.assertTrue(berserker!=null&&executioner!=null&&engineer!=null,"role approaches");
         h.assertTrue(berserker.distanceToSqr(executioner)>1&&executioner.distanceToSqr(engineer)>1&&berserker.distanceToSqr(engineer)>1,"approach geometries differ");
         h.assertTrue(NativeDistinctActions.vindicatorApproach("advance",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The executioner's flank and the zombified piglin's revenge flank used to collapse onto one
+        // identical 1-forward by 4-lateral cell, so two different melee species cut to the same place
+        // even though each already ran its own MOVE primitive. Each now reads its own authored flank
+        // line from the shared table. Pure mapping, so the assertions need no world.
+        var executionerCell=NativeDistinctActions.flankLine("minecraft:vindicator");
+        var revengeCell=NativeDistinctActions.flankLine("minecraft:zombified_piglin");
+        h.assertTrue(executionerCell.forward()!=revengeCell.forward()&&executionerCell.lateral()!=revengeCell.lateral(),"the executioner and the revenge hunter cut in on their own flank cells");
+        h.assertTrue(executioner.distanceToSqr(NativeDistinctActions.zombifiedPiglinApproach("flank",delta,1))>1,"the two melee flankers no longer share one flank destination");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
         var berserkerMob=h.spawnWithNoFreeWill(EntityType.VINDICATOR,new BlockPos(1,1,5));
@@ -454,6 +462,11 @@ public final class NativeSpecialTests {
         h.assertTrue(blood!=null&&revenge!=null,"role approaches");
         h.assertTrue(blood.distanceToSqr(revenge)>1,"approach geometries differ");
         h.assertTrue(NativeDistinctActions.zombifiedPiglinApproach("advance",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The revenge hunter's flank now reads its own authored cell rather than the executioner's, and a
+        // species outside the melee-flanker family keeps the baseline. Pure mapping, so the assertions
+        // need no world.
+        h.assertTrue(NativeDistinctActions.flankLine("minecraft:zombified_piglin").forward()!=NativeDistinctActions.flankLine("minecraft:vindicator").forward(),"the revenge hunter owns its own flank cell");
+        h.assertTrue(NativeDistinctActions.flankLine("unknown").forward()==NativeDistinctActions.flankLine("minecraft:creeper").forward()&&NativeDistinctActions.flankLine("unknown").lateral()==NativeDistinctActions.flankLine("minecraft:creeper").lateral(),"an unknown species keeps the baseline flank cell");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
         var bloodMob=h.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN,new BlockPos(2,1,5));
