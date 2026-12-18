@@ -421,3 +421,7 @@ Node 测试依赖 mock，与 NeoForge 实机运行不等价。
 ## 许可证
 
 All Rights Reserved.
+
+## 联合实机验收
+
+[双模组测试记录、截图与复现步骤](docs/joint-client/README.md)
