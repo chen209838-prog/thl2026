@@ -82,11 +82,11 @@ public final class NativeSkills {
         return valid(source,target)&&!allied(source,target)&&source.canAttack(target)&&!(target instanceof Player p&&(p.isCreative()||p.isSpectator()))&&source.getSensing().hasLineOfSight(target);
     }
     private static boolean controlled(LivingEntity target){return BOSSES.contains(id(target))||target.level().getGameTime()<target.getPersistentData().getLong(CONTROL);}
-    private static void protectControl(LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+100);}
+    private static void protectControl(LivingEntity source,LivingEntity target){target.getPersistentData().putLong(CONTROL,target.level().getGameTime()+protect(id(source)));}
     static boolean effect(Mob source,LivingEntity target,Holder<MobEffect> effect,int ticks){
         if(!enemy(source,target)||controlled(target)||NativeIllusions.illusion(target))return false;
         boolean ok=target.addEffect(new MobEffectInstance(effect,ticks,0,false,true,true),source);
-        if(ok)protectControl(target);return ok;
+        if(ok)protectControl(source,target);return ok;
     }
     // Each lingering zone prototype now applies its own native effect instead of collapsing three
     // prototypes onto one slow: frost chills the movement, web snags the mining arms, void lifts the
@@ -338,6 +338,25 @@ public final class NativeSkills {
             default->20;                                                          // the baseline cast
         };
     }
+    // Every control effect used to hand its victim one identical 100-tick control-immunity window, so
+    // a skittering flanker's brief snare protected its prey exactly as long as a deep power's crushing
+    // grip. Each caster now sets its own grace before the same prey can be controlled again: the deep
+    // powers lock the mind longest, the heavy beasts hold it, the ranged family snags briefly and the
+    // skitterers release the prey soonest, while the basic undead keep the 100 baseline. Pure mapping
+    // so a test can assert the species differ; only the victim's immunity timestamp changes and no
+    // damage or attribute is written.
+    static int protect(String species){
+        return switch(species){
+            case NativeBosses.ELDER->150;                                          // the deep power's grip holds the mind longest
+            case NativeBosses.WARDEN->135;                                         // the watcher braces past it
+            case NativeBosses.MUTANT_ZOMBIE->130;
+            case NativeBosses.MUTANT_SKELETON->125;
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin"->118;   // the heavy beasts lock the mind
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->88;    // the ranged family snags briefly
+            case "minecraft:spider","minecraft:cave_spider","minecraft:vex"->72;   // the skitterers free the prey soonest
+            default->100;                                                          // the baseline grace
+        };
+    }
     // The three support roles shared one flat recipe: the medic's brew always healed exactly 2 and both
     // the witch's support flask and the guardian mage's ward ran for one identical 100 ticks at
     // amplifier 0. Each now carries its own signature — the medic heals, the support flask grants fire
@@ -477,7 +496,7 @@ public final class NativeSkills {
             for(var target:targets){
                 if(target.position().distanceToSqr(z.center())>reachSqr||!enemy(z.source(),target)||controlled(target)||NativeIllusions.illusion(target))continue;
                 if(pulse.effect()==null){
-                    if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(pulse.ticks());protectControl(target);}
+                    if(!target.fireImmune()&&!target.isOnFire()){target.setRemainingFireTicks(pulse.ticks());protectControl(z.source(),target);}
                 }else{
                     effect(z.source(),target,pulse.effect(),pulse.ticks());
                 }

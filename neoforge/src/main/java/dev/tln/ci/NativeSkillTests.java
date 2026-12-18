@@ -64,6 +64,12 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.windup("minecraft:ravager")>NativeSkills.windup("minecraft:skeleton")&&NativeSkills.windup("minecraft:skeleton")>NativeSkills.windup("minecraft:spider"),"the heavy beasts plant, the ranged family draws fast and the skitterers snap");
         h.assertTrue(NativeSkills.windup("minecraft:spider")<NativeSkills.windup("minecraft:zombie"),"the skittering flankers land ahead of the basic undead");
         h.assertTrue(NativeSkills.windup("minecraft:zombie")==20&&NativeSkills.windup("minecraft:unknown")==20,"the basic undead and an unknown species keep the baseline windup");
+        // Every control effect also handed its victim one identical 100-tick control-immunity window.
+        // Each caster now sets its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.protect(NativeBosses.ELDER)>NativeSkills.protect(NativeBosses.WARDEN)&&NativeSkills.protect(NativeBosses.WARDEN)>NativeSkills.protect("minecraft:zombie"),"the deep power's grip holds the mind longest and the watcher past the basic undead");
+        h.assertTrue(NativeSkills.protect("minecraft:ravager")>NativeSkills.protect("minecraft:skeleton")&&NativeSkills.protect("minecraft:skeleton")>NativeSkills.protect("minecraft:spider"),"the heavy beasts lock the mind, the ranged family snags briefly and the skitterers free the prey soonest");
+        h.assertTrue(NativeSkills.protect("minecraft:spider")<NativeSkills.protect("minecraft:zombie"),"the skittering flankers release the prey ahead of the basic undead");
+        h.assertTrue(NativeSkills.protect("minecraft:zombie")==100&&NativeSkills.protect("minecraft:unknown")==100,"the basic undead and an unknown species keep the baseline grace");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -435,7 +435,17 @@ they hit (26), the ranged family (skeleton/stray/bogged) draws quick (18) and th
 (spider/cave_spider/vex) snap soonest (14), the basic undead and an unknown species keeping the 20
 baseline, read by both queue points so the shared control cooldown, the per-species and per-boss
 re-arm windows, the `eligible`/faction/range recheck on release, the interrupt path and the same cast
-particle flourish stay unchanged, writing no damage or attribute (`nativeSkillCasting`).
+particle flourish stay unchanged, writing no damage or attribute (`nativeSkillCasting`); and every
+control effect's immunity window is independent — `protectControl` stamped a bare `getGameTime()+100`
+on every victim a control landed on, so a skittering flanker's brief snare shielded its prey as long
+as a deep power's crushing grip, now a pure `protect(species)` mapping gives each caster its own grace
+— the elder's grip shields the mind longest (150), the watcher (135), the mutant zombie (130) and
+mutant skeleton (125), the heavy beasts (ravager/hoglin/zoglin) lock the mind (118), the ranged
+family (skeleton/stray/bogged) snags briefly (88) and the skitterers (spider/cave_spider/vex) free the
+prey soonest (72), the basic undead and an unknown species keeping the 100 baseline, read by that
+stamp point so the `controlled` boss-or-timestamp gate, the `enemy`/illusion/line-of-sight checks, the
+same timed `MobEffectInstance`, the fire-zone residual-ticks path and the shared control cooldown stay
+unchanged, writing no damage or attribute (`nativeSkillCasting`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
