@@ -227,6 +227,12 @@ public final class NativeBossTests {
         h.assertTrue(NativeProjectileDefense.feedback(NativeBosses.MUTANT_SKELETON).motes()>NativeProjectileDefense.feedback(NativeBosses.MUTANT_ZOMBIE).motes(),"the bone shield shatters brighter than the corpse sacrifice");
         h.assertTrue(NativeProjectileDefense.feedback(NativeBosses.MUTANT_SKELETON).motes()!=NativeProjectileDefense.feedback(NativeBosses.MUTANT_ZOMBIE).motes(),"the boss shield feedback is per species");
         h.assertTrue(NativeProjectileDefense.feedback("minecraft:wither").motes()==12,"an unlisted protector keeps the baseline burst");
+        // The feedback burst also threw every protector's motes over one identical spread and one
+        // chest-high band, so the three protectors scattered alike even though their counts already
+        // differed. Each now scatters its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeProjectileDefense.feedbackSpread(NativeProjectileDefense.SNOW).x()!=NativeProjectileDefense.feedbackSpread(NativeBosses.MUTANT_SKELETON).x()&&NativeProjectileDefense.feedbackSpread(NativeBosses.MUTANT_SKELETON).x()!=NativeProjectileDefense.feedbackSpread(NativeBosses.MUTANT_ZOMBIE).x(),"each protector scatters its own burst");
+        h.assertTrue(NativeProjectileDefense.feedbackSpread(NativeProjectileDefense.SNOW).speed()>NativeProjectileDefense.feedbackSpread(NativeBosses.MUTANT_ZOMBIE).speed(),"the snow bodyguard flings its burst fastest");
+        h.assertTrue(NativeProjectileDefense.feedbackSpread("minecraft:wither").height()==.65,"an unlisted protector keeps the baseline burst");
         // The tyrant's corpse shield once scanned with bare inline literals — a four-block search, a
         // half-angle front cone and a 120-tick re-arm — while the snow bodyguard's interception and the
         // bonelord's bone shield already read authored records. The third projectile protector now reads

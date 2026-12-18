@@ -139,7 +139,25 @@ public final class NativeProjectileDefense {
             default->new Feedback(12);
         };
     }
+    // The projectile-defense burst also threw every protector's motes over one identical spread — a
+    // bare .5 x .35 x .5 at speed .02 from a chest-high .65 band — so the snow bodyguard's interception,
+    // the bone shield's shatter and the corpse sacrifice all scattered alike even though feedback had
+    // already given each its own mote count. Each protector now scatters its own. Pure mapping so a test
+    // can assert the protectors differ; only the same native particle is emitted and no damage or
+    // attribute is touched.
+    record FeedbackSpread(double x,double y,double z,double speed,double height){}
+    static FeedbackSpread feedbackSpread(String species){
+        return switch(species){
+            case SNOW,"minecraft:snow_golem"->new FeedbackSpread(.6,.42,.6,.024,.62);    // the snow bodyguard puffs widest
+            case NativeBosses.MUTANT_SKELETON->new FeedbackSpread(.48,.34,.48,.021,.68); // the bone shield shatters tighter
+            case NativeBosses.MUTANT_ZOMBIE->new FeedbackSpread(.38,.28,.38,.018,.6);    // the corpse sacrifice scatters smallest
+            default->new FeedbackSpread(.5,.35,.5,.02,.65);                              // any unrecognised protector keeps the baseline
+        };
+    }
     private static void tell(LivingEntity entity,boolean snow){
-        if(entity.level() instanceof ServerLevel level)level.sendParticles(snow?ParticleTypes.SNOWFLAKE:ParticleTypes.POOF,entity.getX(),entity.getY()+entity.getBbHeight()*.65,entity.getZ(),feedback(NativeBosses.id(entity)).motes(),.5,.35,.5,.02);
+        if(entity.level() instanceof ServerLevel level){
+            var b=feedbackSpread(NativeBosses.id(entity));
+            level.sendParticles(snow?ParticleTypes.SNOWFLAKE:ParticleTypes.POOF,entity.getX(),entity.getY()+entity.getBbHeight()*b.height(),entity.getZ(),feedback(NativeBosses.id(entity)).motes(),b.x(),b.y(),b.z(),b.speed());
+        }
     }
 }

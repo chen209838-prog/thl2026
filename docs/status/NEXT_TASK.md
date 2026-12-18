@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and nineteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -687,7 +687,15 @@ record mapping gives each its own `Flank(forward,lateral)` — the creeper loops
 pillager circles widest (3,5) and the spider cuts in flatter (2.5,2) — while an unlisted species
 keeps the 2,3 baseline, read by all three approach lines so the MOVE primitives, the native melee,
 the native fuse and every approach gate stay unchanged, writing no damage or attribute
-(`nativeCreeperRoles`).
+(`nativeCreeperRoles`); and the projectile-defense feedback burst scatters by protector — the snow
+bodyguard, the bone shield and the corpse sacrifice all threw their motes over the identical
+`.5 x .35 x .5` spread from the same chest-high `.65` band, now a pure `feedbackSpread(species)`
+record gives each its own `FeedbackSpread(x,y,z,speed,height)` — the snow bodyguard scatters widest
+and fastest (.6/.024), the bone shield a tighter shatter (.48/.021) and the corpse sacrifice
+smallest (.38/.018), while an unlisted protector keeps the `.5 x .35 x .5` at `.02` from the `.65`
+band, read by the tell burst so the particle type (SNOWFLAKE for the bodyguard, POOF otherwise), the
+mote count from `feedback` and every cancellation/cooldown path stay unchanged, writing no damage or
+attribute (`nativeProjectileDefense`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
