@@ -213,6 +213,13 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeIllusions.poofBurst(NativeBosses.ELDER)>NativeIllusions.poofBurst(NativeBosses.MUTANT_SKELETON)&&NativeIllusions.poofBurst(NativeBosses.MUTANT_SKELETON)>NativeIllusions.poofBurst("minecraft:evoker"),"the elder bursts brightest and the bone phantom next");
         h.assertTrue(NativeIllusions.poofBurst("minecraft:vex")<NativeIllusions.poofBurst("minecraft:enderman"),"the vex fades faintest");
         h.assertTrue(NativeIllusions.poofBurst("minecraft:zombie")==NativeIllusions.poofBurst("minecraft:enderman"),"an unlisted caster keeps the baseline burst");
+        // That dissipate burst also threw every species' motes over one identical .4 x .5 x .4 spread
+        // at speed .02 from the same chest-high band; each caster now scatters its own envelope. Pure
+        // mapping, so the assertions need no world.
+        h.assertTrue(NativeIllusions.poofSpread(NativeBosses.ELDER).x()>NativeIllusions.poofSpread(NativeBosses.MUTANT_SKELETON).x()&&NativeIllusions.poofSpread(NativeBosses.MUTANT_SKELETON).x()>NativeIllusions.poofSpread("minecraft:evoker").x()&&NativeIllusions.poofSpread("minecraft:evoker").x()>NativeIllusions.poofSpread("minecraft:enderman").x()&&NativeIllusions.poofSpread("minecraft:enderman").x()>NativeIllusions.poofSpread("minecraft:vex").x(),"each caster scatters its own dissipate envelope");
+        h.assertTrue(NativeIllusions.poofSpread(NativeBosses.ELDER).speed()>NativeIllusions.poofSpread("minecraft:vex").speed(),"the elder flings its dissipate motes fastest");
+        h.assertTrue(NativeIllusions.poofSpread(NativeBosses.ELDER).height()!=NativeIllusions.poofSpread(NativeBosses.MUTANT_SKELETON).height()&&NativeIllusions.poofSpread(NativeBosses.MUTANT_SKELETON).height()!=NativeIllusions.poofSpread("minecraft:vex").height(),"each caster pops its dissipate motes from its own band");
+        h.assertTrue(NativeIllusions.poofSpread("minecraft:zombie").x()==.4&&NativeIllusions.poofSpread("minecraft:zombie").y()==.5&&NativeIllusions.poofSpread("minecraft:zombie").z()==.4&&NativeIllusions.poofSpread("minecraft:zombie").speed()==.02&&NativeIllusions.poofSpread("minecraft:zombie").height()==.5&&NativeIllusions.poofSpread("minecraft:unknown").x()==.4&&NativeIllusions.poofSpread("minecraft:unknown").height()==.5,"an unlisted caster keeps the baseline dissipate envelope");
         // The enderman's two blink roles used to resolve to one identical prey-relative flank: the
         // 追猎 hunter's teleport_flank and the 幻影 phantom's decoy both blinked 3 blocks straight out.
         // Each now bolts along its own line. Pure mapping, so the assertion needs no world.

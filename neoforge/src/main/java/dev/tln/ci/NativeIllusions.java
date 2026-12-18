@@ -65,6 +65,23 @@ public final class NativeIllusions {
             default->16;
         };
     }
+    // The illusion's dissipate burst also threw every species' motes over one identical .4 x .5 x .4
+    // spread at speed .02 from the same chest-high .5 band, so a vanished enderman double and a
+    // vanished elder double popped over the exact same envelope even though poofBurst had already given
+    // each its own mote count. Each caster species now scatters its own. Pure mapping so a test can
+    // assert the species differ; only the same native POOF particle is sent and no damage, loot or
+    // attribute is ever touched.
+    record PoofSpread(double x,double y,double z,double speed,double height){}
+    static PoofSpread poofSpread(String species){
+        return switch(species){
+            case NativeBosses.ELDER->new PoofSpread(.55,.6,.55,.026,.56);            // the elder's water doubles burst widest
+            case NativeBosses.MUTANT_SKELETON->new PoofSpread(.46,.5,.46,.023,.6);   // the bone phantoms next
+            case "minecraft:evoker"->new PoofSpread(.42,.52,.42,.021,.52);           // the evoker throws a full fan
+            case "minecraft:enderman"->new PoofSpread(.34,.44,.34,.018,.48);         // the enderman baseline blink pop
+            case "minecraft:vex"->new PoofSpread(.26,.34,.26,.015,.42);              // the vex fades faintest
+            default->new PoofSpread(.4,.5,.4,.02,.5);                                // any unlisted caster keeps the baseline
+        };
+    }
     void join(Entity entity,boolean loaded){
         if(entity instanceof Mob m&&illusion(m)&&loaded)stale.add(m);
     }
@@ -115,7 +132,8 @@ public final class NativeIllusions {
     private void remove(Mob m){
         active.remove(m.getUUID());
         if(!m.isRemoved()){
-            if(m.level() instanceof ServerLevel l)l.sendParticles(ParticleTypes.POOF,m.getX(),m.getY()+m.getBbHeight()*.5,m.getZ(),poofBurst(m.getPersistentData().getString(SPECIES)),.4,.5,.4,.02);
+            String species=m.getPersistentData().getString(SPECIES);
+            if(m.level() instanceof ServerLevel l){var s=poofSpread(species);l.sendParticles(ParticleTypes.POOF,m.getX(),m.getY()+m.getBbHeight()*s.height(),m.getZ(),poofBurst(species),s.x(),s.y(),s.z(),s.speed());}
             m.discard();
         }
     }

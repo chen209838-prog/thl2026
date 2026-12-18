@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-one slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -695,7 +695,15 @@ and fastest (.6/.024), the bone shield a tighter shatter (.48/.021) and the corp
 smallest (.38/.018), while an unlisted protector keeps the `.5 x .35 x .5` at `.02` from the `.65`
 band, read by the tell burst so the particle type (SNOWFLAKE for the bodyguard, POOF otherwise), the
 mote count from `feedback` and every cancellation/cooldown path stay unchanged, writing no damage or
-attribute (`nativeProjectileDefense`).
+attribute (`nativeProjectileDefense`); and the illusion dissipate burst scatters by caster — the
+elder, the bone phantom, the evoker, the enderman and the vex all threw their dissipate motes over
+the identical `.4 x .5 x .4` spread at `.02` from the same chest-high band, now a pure
+`poofSpread(species)` record gives each its own `PoofSpread(x,y,z,speed,height)` — the elder's water
+doubles burst widest (.55) and fastest (.026) from .56, the bone phantoms next (.46/.023 from .6),
+the evoker a full fan (.42/.021 from .52), the enderman the baseline and the vex faintest (.26/.015
+from .42) — while an unlisted caster keeps the `.4/.5/.4` at `.02` from the `.5` band, read by the
+removal burst so the single POOF type, the mote count from `poofBurst` and the discard stay
+unchanged, writing no damage, loot or attribute (`nativeIllusionRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
