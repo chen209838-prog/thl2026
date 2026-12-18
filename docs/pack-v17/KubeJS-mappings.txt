@@ -1,0 +1,21 @@
+  public abstract net.minecraft.world.entity.Entity getDirectEntity();
+    descriptor: ()Lnet/minecraft/world/entity/Entity;
+    flags: (0x0401) ACC_PUBLIC, ACC_ABSTRACT
+    RuntimeVisibleAnnotations:
+      0: #23()
+        org.spongepowered.asm.mixin.Shadow
+      1: #24(#25=s#28)
+        dev.latvian.mods.rhino.util.RemapForJS(
+          value="getImmediate"
+        )
+--
+  public abstract long getGameTime();
+    descriptor: ()J
+    flags: (0x0401) ACC_PUBLIC, ACC_ABSTRACT
+    RuntimeVisibleAnnotations:
+      0: #68()
+        org.spongepowered.asm.mixin.Shadow
+      1: #69(#70=s#71)
+        dev.latvian.mods.rhino.util.RemapForJS(
+          value="getTime"
+        )

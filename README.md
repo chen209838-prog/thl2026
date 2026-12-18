@@ -425,3 +425,7 @@ All Rights Reserved.
 ## 联合实机验收
 
 [双模组测试记录、截图与复现步骤](docs/joint-client/README.md)
+
+## 整合包 v17 本地验收
+
+[漫漫长夜 0.5.3-rc38 单人验收记录（KubeJS 路线，含截图）](docs/pack-v17/README.md)。未应用 `compat.patch`，不改变[发布门槛](docs/status/RELEASE_GATE.md)状态。

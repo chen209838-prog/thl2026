@@ -1,0 +1,230 @@
+[22:06:30] [INIT] KubeJS 2101.7.2-build.381; MC 2101 NeoForge
+[22:06:30] [INIT] Loaded plugins:
+[22:06:30] [INIT] - dev.latvian.mods.kubejs.plugin.builtin.BuiltinKubeJSPlugin
+[22:06:30] [INIT] - dev.latvian.mods.kubejs.plugin.builtin.BuiltinKubeJSClientPlugin
+[22:06:30] [INIT] - dev.latvian.mods.kubejs.integration.architectury.ArchitecturyIntegration
+[22:06:30] [INIT] - com.mafuyu404.smartkeyprompts.SmartKeyPromptsJSPlugin
+[22:06:30] [INIT] - com.almostreliable.morejs.Plugin
+[22:06:30] [INIT] - com.atsuishio.superbwarfare.compat.kubejs.SbwKubeJSPlugin
+[22:06:30] [INIT] - com.almostreliable.lootjs.kube.LootJSPlugin
+[22:06:30] [INFO] Loaded script server_scripts:00_calendar.js in 0.013 s
+[22:06:30] [INFO] server_scripts:01_tln_region_rules.js#3: [TLN_REGION] rc36 common rules: function
+[22:06:30] [INFO] Loaded script server_scripts:01_tln_region_rules.js in 0.002 s
+[22:06:30] [INFO] server_scripts:02_difficulty.js#4: Loaded Java class 'net.minecraft.world.entity.ai.attributes.Attributes'
+[22:06:30] [INFO] server_scripts:02_difficulty.js#5: Loaded Java class 'net.minecraft.world.entity.monster.Monster'
+[22:06:30] [INFO] Loaded script server_scripts:02_difficulty.js in 0.096 s
+[22:06:30] [INFO] Loaded script server_scripts:03_welcome.js in 0.001 s
+[22:06:30] [INFO] Loaded script server_scripts:04_gun_crafting_guard.js in 0.011 s
+[22:06:30] [INFO] Loaded script server_scripts:05_ammo_recipes.js in 0.002 s
+[22:06:30] [INFO] Loaded script server_scripts:06_zombie_drops.js in 0.014 s
+[22:06:30] [INFO] Loaded script server_scripts:07_gun_recipes.js in 0.044 s
+[22:06:30] [INFO] Loaded script server_scripts:08_breacher.js in 0.002 s
+[22:06:30] [INFO] server_scripts:09_breaker.js#20: Loaded Java class 'net.minecraft.world.entity.Mob'
+[22:06:30] [INFO] server_scripts:09_breaker.js#21: Loaded Java class 'net.minecraft.world.entity.player.Player'
+[22:06:30] [INFO] server_scripts:09_breaker.js#22: Loaded Java class 'net.minecraft.core.BlockPos'
+[22:06:30] [INFO] server_scripts:09_breaker.js#23: Loaded Java class 'net.minecraft.core.registries.BuiltInRegistries'
+[22:06:30] [INFO] Loaded script server_scripts:09_breaker.js in 0.039 s
+[22:06:30] [INFO] Loaded script server_scripts:10_recipe_locks.js in 0.001 s
+[22:06:30] [INFO] Loaded script server_scripts:11_sbw_heavy_recipes.js in 0.011 s
+[22:06:30] [INFO] Loaded script server_scripts:12_recycling.js in 0.05 s
+[22:06:30] [INFO] Loaded script server_scripts:13_chest_loot.js in 0.0 s
+[22:06:31] [INFO] server_scripts:14_morning_report.js#23: [TLN044-教程轮播] 已载入100天200条晨/夜教程；第101天循环第1讲
+[22:06:31] [INFO] Loaded script server_scripts:14_morning_report.js in 0.243 s
+[22:06:31] [INFO] Loaded script server_scripts:14_tln_chest_loot_filter.js in 0.0 s
+[22:06:31] [INFO] Loaded script server_scripts:15_smithing_progression.js in 0.048 s
+[22:06:31] [INFO] Loaded script server_scripts:16_currency_recipes.js in 0.02 s
+[22:06:31] [INFO] Loaded script server_scripts:17_station_recipes.js in 0.0 s
+[22:06:31] [INFO] server_scripts:18_tln_daylight_hostiles.js#7: Loaded Java class 'net.minecraft.world.entity.MobCategory'
+[22:06:31] [INFO] server_scripts:18_tln_daylight_hostiles.js#16: Loaded Java class 'net.minecraft.resources.ResourceLocation'
+[22:06:31] [INFO] server_scripts:18_tln_daylight_hostiles.js#17: Loaded Java class 'net.minecraft.tags.TagKey'
+[22:06:31] [INFO] server_scripts:18_tln_daylight_hostiles.js#18: Loaded Java class 'net.minecraft.core.registries.Registries'
+[22:06:31] [INFO] server_scripts:18_tln_daylight_hostiles.js#135: Loaded Java class 'net.neoforged.neoforge.event.entity.EntityJoinLevelEvent'
+[22:06:31] [INFO] server_scripts:18_tln_daylight_hostiles.js#200: [TLN-黎明清理] rc37 已注册（首领/特殊实体/僵尸村民保护）；白天漏检补清，双次扫描，仅主世界
+[22:06:31] [INFO] Loaded script server_scripts:18_tln_daylight_hostiles.js in 0.034 s
+[22:06:31] [INFO] server_scripts:21_mutants_bloodmoon.js#17: Loaded Java class 'net.minecraft.world.item.ItemStack'
+[22:06:31] [INFO] server_scripts:21_mutants_bloodmoon.js#18: Loaded Java class 'net.minecraft.world.item.Items'
+[22:06:31] [INFO] server_scripts:21_mutants_bloodmoon.js#20: Loaded Java class 'net.minecraft.world.entity.EquipmentSlot'
+[22:06:31] [INFO] server_scripts:21_mutants_bloodmoon.js#22: Loaded Java class 'net.minecraft.world.level.levelgen.Heightmap$Types'
+[22:06:31] [INFO] server_scripts:21_mutants_bloodmoon.js#23: Loaded Java class 'net.minecraft.network.chat.Component'
+[22:06:31] [INFO] server_scripts:21_mutants_bloodmoon.js#41: [漫漫长夜173] Mob Settings 基础血量模组未安装；启用原KubeJS血量兜底
+[22:06:31] [INFO] Loaded script server_scripts:21_mutants_bloodmoon.js in 0.069 s
+[22:06:31] [INFO] server_scripts:23_villager_trades.js#11: Loaded Java class 'net.minecraft.world.item.trading.MerchantOffer'
+[22:06:31] [INFO] server_scripts:23_villager_trades.js#12: Loaded Java class 'net.minecraft.world.item.trading.ItemCost'
+[22:06:31] [INFO] Loaded script server_scripts:23_villager_trades.js in 0.085 s
+[22:06:31] [INFO] server_scripts:24_combat_balance.js#10: Loaded Java class 'net.minecraft.world.damagesource.DamageTypes'
+[22:06:31] [INFO] server_scripts:24_combat_balance.js#11: Loaded Java class 'net.minecraft.world.entity.projectile.AbstractArrow'
+[22:06:31] [INFO] server_scripts:24_combat_balance.js#12: Loaded Java class 'net.minecraft.world.item.BowItem'
+[22:06:31] [INFO] server_scripts:24_combat_balance.js#13: Loaded Java class 'net.minecraft.world.item.CrossbowItem'
+[22:06:31] [INFO] server_scripts:24_combat_balance.js#14: Loaded Java class 'net.neoforged.neoforge.event.entity.living.LivingDamageEvent$Pre'
+[22:06:31] [INFO] server_scripts:24_combat_balance.js#108: [凛冬战斗] LivingDamageEvent.Pre 已注册：近战/弓弩×2.5；枪械由SBW数据包负责，不重复乘算。
+[22:06:31] [INFO] Loaded script server_scripts:24_combat_balance.js in 0.035 s
+[22:06:31] [INFO] server_scripts:25_level_gate.js#40: Loaded Java class 'net.minecraft.server.level.ServerPlayer'
+[22:06:31] [INFO] Loaded script server_scripts:25_level_gate.js in 0.087 s
+[22:06:31] [INFO] Loaded script server_scripts:28_firstaid_suppression_off.js in 0.0 s
+[22:06:31] [INFO] Loaded script server_scripts:28b_firstaid_commandtips_off.js in 0.0 s
+[22:06:31] [INFO] server_scripts:29_reskillable_specializations.js#6: Loaded Java class 'net.minecraft.world.inventory.EnchantmentMenu'
+[22:06:31] [INFO] server_scripts:29_reskillable_specializations.js#7: Loaded Java class 'net.minecraft.world.effect.MobEffectInstance'
+[22:06:31] [INFO] server_scripts:29_reskillable_specializations.js#8: Loaded Java class 'net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent'
+[22:06:31] [INFO] server_scripts:29_reskillable_specializations.js#9: Loaded Java class 'net.neoforged.neoforge.event.entity.living.MobEffectEvent$Added'
+[22:06:31] [INFO] server_scripts:29_reskillable_specializations.js#50: [凛冬专精] 魔法附魔事件监听已挂载
+[22:06:31] [INFO] server_scripts:29_reskillable_specializations.js#73: [凛冬专精] 魔法状态事件监听已挂载
+[22:06:31] [INFO] Loaded script server_scripts:29_reskillable_specializations.js in 0.067 s
+[22:06:31] [INFO] server_scripts:30_reskillable_luck_drops.js#7: Loaded Java class 'net.neoforged.neoforge.event.level.BlockDropsEvent'
+[22:06:31] [INFO] server_scripts:30_reskillable_luck_drops.js#8: Loaded Java class 'net.neoforged.neoforge.event.entity.living.LivingDropsEvent'
+[22:06:31] [INFO] server_scripts:30_reskillable_luck_drops.js#77: [凛冬幸运] 矿物掉落奖励事件已挂载
+[22:06:31] [INFO] server_scripts:30_reskillable_luck_drops.js#96: [凛冬幸运] 生物掉落奖励事件已挂载
+[22:06:31] [INFO] Loaded script server_scripts:30_reskillable_luck_drops.js in 0.011 s
+[22:06:31] [INFO] server_scripts:31_mutant_loot.js#8: Loaded Java class 'net.minecraft.world.entity.item.ItemEntity'
+[22:06:31] [INFO] server_scripts:31_mutant_loot.js#74: [霜钟突变体162] 已挂载最终掉落奖励；每只突变体仅结算一次
+[22:06:31] [INFO] Loaded script server_scripts:31_mutant_loot.js in 0.023 s
+[22:06:31] [INFO] server_scripts:31_reskillable_every_level_xp_and_feedback.js#14: Loaded Java class 'net.bandit.reskillable.common.ReskillableApi'
+[22:06:31] [INFO] server_scripts:31_reskillable_every_level_xp_and_feedback.js#16: Loaded Java class 'net.neoforged.neoforge.event.entity.player.PlayerXpEvent$XpChange'
+[22:06:31] [INFO] server_scripts:31_reskillable_every_level_xp_and_feedback.js#42: [TLN逐级专精] 智力经验：每级+10%，20级+200%；已启用
+[22:06:31] [INFO] server_scripts:31_reskillable_every_level_xp_and_feedback.js#81: [TLN逐级专精] 每级属性反馈已启用
+[22:06:31] [INFO] Loaded script server_scripts:31_reskillable_every_level_xp_and_feedback.js in 0.012 s
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#5: Loaded Java class 'net.neoforged.neoforge.event.entity.ProjectileImpactEvent'
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#7: Loaded Java class 'net.minecraft.world.phys.EntityHitResult'
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#8: Loaded Java class 'net.minecraft.world.entity.projectile.Snowball'
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#9: Loaded Java class 'net.minecraft.world.entity.projectile.Arrow'
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#10: Loaded Java class 'net.minecraft.world.entity.monster.Skeleton'
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#11: Loaded Java class 'net.minecraft.world.effect.MobEffects'
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#13: Loaded Java class 'net.minecraft.world.entity.EntityType'
+[22:06:31] [INFO] server_scripts:32_frostbell_152_mobs.js#17: Loaded Java class 'net.minecraft.world.phys.Vec3'
+[22:06:31] [INFO] Loaded script server_scripts:32_frostbell_152_mobs.js in 0.067 s
+[22:06:31] [INFO] server_scripts:33_frostbell_152_crop_growth.js#3: Loaded Java class 'net.neoforged.neoforge.event.level.block.CropGrowEvent$Pre'
+[22:06:31] [INFO] server_scripts:33_frostbell_152_crop_growth.js#11: [霜钟] 作物自然生长尝试×0.5已注册（仅适用于经NeoForge生长事件的作物）
+[22:06:31] [INFO] Loaded script server_scripts:33_frostbell_152_crop_growth.js in 0.01 s
+[22:06:31] [INFO] server_scripts:33_frostbell_156_creeper_charge.js#4: Loaded Java class 'net.minecraft.world.entity.monster.Creeper'
+[22:06:31] [INFO] Loaded script server_scripts:33_frostbell_156_creeper_charge.js in 0.013 s
+[22:06:31] [INFO] server_scripts:34_frostbell_162_bosses.js#4: Loaded Java class 'net.minecraft.world.entity.boss.enderdragon.EnderDragon'
+[22:06:31] [INFO] server_scripts:34_frostbell_162_bosses.js#5: Loaded Java class 'net.minecraft.world.entity.boss.wither.WitherBoss'
+[22:06:31] [INFO] server_scripts:34_frostbell_162_bosses.js#6: Loaded Java class 'net.minecraft.world.entity.projectile.Projectile'
+[22:06:31] [INFO] server_scripts:34_frostbell_162_bosses.js#7: Loaded Java class 'net.minecraft.tags.DamageTypeTags'
+[22:06:31] [INFO] server_scripts:34_frostbell_162_bosses.js#10: Loaded Java class 'net.neoforged.neoforge.event.entity.living.LivingDeathEvent'
+[22:06:31] [INFO] server_scripts:34_frostbell_162_bosses.js#17: [长夜首领] Boss AI Tweaks loaded: true
+[22:06:31] [INFO] server_scripts:34_frostbell_162_bosses.js#63: [漫漫长夜178] More Dragon Eggs 未安装，启用KubeJS龙蛋奖励兜底
+[22:06:31] [INFO] Loaded script server_scripts:34_frostbell_162_bosses.js in 0.085 s
+[22:06:31] [INFO] Loaded script server_scripts:36_tln_structure_loot.js in 0.0 s
+[22:06:31] [INFO] Loaded script server_scripts:39_tln_structure_loot_bonus.js in 0.016 s
+[22:06:31] [INFO] server_scripts:40_tln_region_mob_scaling.js#3: Loaded Java class 'net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent'
+[22:06:31] [INFO] server_scripts:40_tln_region_mob_scaling.js#65: [TLN_REGION] rc37 finalize mark / post-join scaling registered
+[22:06:31] [INFO] Loaded script server_scripts:40_tln_region_mob_scaling.js in 0.008 s
+[22:06:31] [INFO] server_scripts:41_tln_skill_quest_levels.js#31: [TLN天赋任务] 已注册个人等级成就检查，周期100tick
+[22:06:31] [INFO] Loaded script server_scripts:41_tln_skill_quest_levels.js in 0.009 s
+[22:06:31] [INFO] Loaded script server_scripts:42_tln_death_inventory_rule.js in 0.001 s
+[22:06:31] [INFO] Loaded script server_scripts:43_tln_region_discovery.js in 0.0 s
+[22:06:31] [INFO] Loaded script server_scripts:44_tln_golem_ai.js in 0.0 s
+[22:06:31] [INFO] server_scripts:45_tln_firstaid_scale_audit.js#4: Loaded Java class 'ichttt.mods.firstaid.common.util.CommonUtils'
+[22:06:31] [INFO] Loaded script server_scripts:45_tln_firstaid_scale_audit.js in 0.044 s
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#9: Loaded Java class 'net.minecraft.world.entity.MobSpawnType'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#10: Loaded Java class 'net.neoforged.neoforge.event.EventHooks'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#13: Loaded Java class 'net.minecraft.tags.FluidTags'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#14: Loaded Java class 'net.minecraft.core.Direction'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#19: Loaded Java class 'net.minecraft.server.level.ServerBossEvent'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#20: Loaded Java class 'net.minecraft.world.BossEvent$BossBarColor'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#21: Loaded Java class 'net.minecraft.world.BossEvent$BossBarOverlay'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#25: Loaded Java class 'net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#26: Loaded Java class 'net.minecraft.nbt.CompoundTag'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#26: Loaded Java class 'net.minecraft.nbt.TagParser'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#72: Loaded Java class 'net.neoforged.neoforge.event.entity.living.LivingConversionEvent$Post'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#129: Loaded Java class 'net.minecraft.world.entity.LivingEntity'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#130: Loaded Java class 'net.minecraft.world.InteractionHand'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#131: Loaded Java class 'net.minecraft.core.particles.ParticleTypes'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#207: Loaded Java class 'net.neoforged.neoforge.event.entity.living.LivingDamageEvent$Post'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#261: Loaded Java class 'net.neoforged.neoforge.event.level.ExplosionEvent$Detonate'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#271: Loaded Java class 'dev.tln.ci.NativeBosses'
+[22:06:32] [INFO] server_scripts:46_tln_combat_intelligence.js#312: [TLN-CI alpha6] loaded bounded skills, water navigation and arrow protection; runtime validation required
+[22:06:32] [INFO] Loaded script server_scripts:46_tln_combat_intelligence.js in 0.304 s
+[22:06:32] [INFO] server_scripts:93_tln_cargo_observer.js#3: Loaded Java class 'net.minecraft.world.entity.vehicle.AbstractMinecart'
+[22:06:32] [INFO] server_scripts:93_tln_cargo_observer.js#4: Loaded Java class 'net.minecraft.world.entity.vehicle.Boat'
+[22:06:32] [INFO] server_scripts:93_tln_cargo_observer.js#41: [TLN_CARGO] registered vanilla cargo observer; player-carried cargo only
+[22:06:32] [INFO] Loaded script server_scripts:93_tln_cargo_observer.js in 0.022 s
+[22:06:32] [INFO] server_scripts:94_tln_practice_observer.js#14: [TLN_PRACTICE] rc36: private rescue observer disabled; cure-villager alternative retained
+[22:06:32] [INFO] server_scripts:94_tln_practice_observer.js#79: [TLN_PRACTICE] Treatment observer registered; rescue reflection unavailable
+[22:06:32] [INFO] Loaded script server_scripts:94_tln_practice_observer.js in 0.002 s
+[22:06:32] [INFO] Loaded script server_scripts:95_tln_stack_runtime_audit.js in 0.0 s
+[22:06:32] [INFO] Loaded script server_scripts:96_tln_ancient_cpu_reconstruction.js in 0.001 s
+[22:06:32] [INFO] Loaded script server_scripts:97_tln_upgrade_reward_only.js in 0.0 s
+[22:06:32] [INFO] Loaded script server_scripts:98_tln_chest_ordnance_filter.js in 0.0 s
+[22:06:32] [INFO] Loaded script server_scripts:99_tln_disable_ammo_boxes.js in 0.001 s
+[22:06:32] [INFO] Loaded script server_scripts:snk_colonies.js in 0.01 s
+[22:06:32] [INFO] Loaded script server_scripts:snk_exploration.js in 0.0 s
+[22:06:32] [INFO] Loaded script server_scripts:snk_food_consumption.js in 0.048 s
+[22:06:32] [INFO] Loaded script server_scripts:snk_overworld_exploration.js in 0.0 s
+[22:06:32] [INFO] Loaded 54/54 KubeJS server scripts in 1.786 s with 0 errors and 0 warnings
+[22:06:41] [INFO] [TLN-GLOBAL-LOOT rc29] 覆盖审计 CHEST=733 PATH=34 示例=nova_structures:spawner_projectile/keep/projectiles_keep, nova_structures:chests/pillager_outpost_treasure, dungeons_arise:chests/shiraz_palace/shiraz_palace_elite, minecraft:chests/village/village_mason, wabi_sabi_structures:chests/hide_tannery/hide_tannery, wabi_sabi_structures:chests/lighthouse/lighthouse, dungeonnowloading:chests/labyrinth/rewards/enchantment_books, nova_structures:spawners/end_lighthouse/spawner_lighthouse, nova_structures:chests/witch_villa/potion_brewing, nova_structures:chests/nether_keep/vault_keep_generic, dungeonnowloading:chests/temple_of_duality/fairkeeper_chest/normal_puzzle, dungeons_arise:chests/heavenly_challenger/heavenly_challenger_theater, wabi_sabi_structures:decorated_pots/generic/generic_dead_planter, dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens, kaisyn:outpost/common/food, minecraft:chests/village/village_fisher, dungeons_arise:chests/mining_complex/mining_complex_dripstone_normal, wabi_sabi_structures:chests/generic/generic_flame_dispenser, nova_structures:chests/witch_villa/general_storage, wabi_sabi_structures:chests/wandering_trader_cart/wandering_trader_cart_value
+[22:06:45] [INFO] Loaded Java class 'com.mojang.brigadier.arguments.IntegerArgumentType'
+[22:06:45] [INFO] [漫漫长夜书籍] 八大个人里程碑剧情书已注册；/frbooks 查看目录，/frbook 1..8 补领。
+[22:06:45] [INFO] [LD96个人里程碑] /ld96status 玩家可用；/ld96test 仅管理员可用
+[22:06:45] [INFO] [minecraft:item] Found 1287 tags, added 11 objects, removed 0 objects
+[22:06:48] [INFO] [minecraft:block] Found 665 tags, added 1 objects, removed 0 objects
+[22:06:53] [INFO] Processing recipes...
+[22:06:53] [INFO] Initializing recipe event...
+[22:06:53] [WARN] RecipeComponentValue.java#102: Failed to parse recipe 'alexscaves:metal_swarf[minecraft:crafting_shapeless]' @ [ingredients][2]! Falling back to vanilla: Invalid component ingredients: ingredient[] - Component 'ingredient' is not allowed to be empty!
+[22:06:54] [WARN] RecipeComponentValue.java#102: Failed to parse recipe 'alexscaves:sulfur_from_dust[minecraft:crafting_shaped]'! Falling back to vanilla: Invalid component key: pattern<optional_ingredient> - Component 'pattern<optional_ingredient>' is not allowed to be empty!
+[22:06:54] [INFO] Found 6,691 recipes (skipped 1,262) in 1.214 s
+[22:06:56] [INFO] server_scripts:96_tln_ancient_cpu_reconstruction.js#5: [TLN rc12] 古代处理器补充配方已注册：tln:ancient_cpu_reconstruction
+[22:06:57] [INFO] server_scripts:97_tln_upgrade_reward_only.js#16: [TLN rc8] 已关闭升级件及高级仓储配方输出 167 项
+[22:06:57] [INFO] Posted recipe events in 3.070 s
+[22:06:57] [INFO] KubeJS modifications to recipe manager finished in 90.50 ms
+[22:06:58] [INFO] Added 208 recipes, removed 372 recipes, modified 6 recipes, with 0 failed recipes taking 5.081 s in total
+[22:06:59] [INFO] server_scripts:39_tln_structure_loot_bonus.js#212: [TLN-GLOBAL-LOOT rc29] 已注册统一开箱处理；蓝图=46 手枪=4 冲锋枪=2 零件=8
+[22:07:01] [INFO] server_scripts:23_villager_trades.js#434: [凛冬] 村民货币交易注册: 325/325 项，失败 0 项；13 职业 × 5 等级 × 5 商品
+[22:07:01] [INFO] server_scripts:23_villager_trades.js#466: [凛冬] 流浪商人交易注入完成（9+3）
+[22:09:19] [INFO] Server resource reload complete!
+[22:10:21] [INFO] [LD96个人里程碑] v1.2.27 已加载；旧版全服同步逻辑已停用，8项个人解锁。
+[22:10:21] [INFO] [凛冬] 已请求 First Aid 官方命令关闭弹道压制（若已安装 1.2.7）
+[22:10:21] [INFO] [漫漫长夜] 已请求关闭 First Aid 管理员入服提示（持久化官方命令）
+[22:10:21] [INFO] [TLN死亡] 已关闭全物品保留规则，保留自制死亡耐久及墓碑。
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedbackpacks:stack_upgrade_starter_tier x1.5
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedbackpacks:stack_upgrade_tier_1 x2
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedbackpacks:stack_upgrade_tier_2 x3
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedbackpacks:stack_upgrade_tier_3 x4
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedbackpacks:stack_upgrade_tier_4 x5
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedbackpacks:stack_upgrade_omega_tier x6
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedstorage:stack_upgrade_tier_1 x1.25
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedstorage:stack_upgrade_tier_1_plus x1.5
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedstorage:stack_upgrade_tier_2 x2
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedstorage:stack_upgrade_tier_3 x3
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedstorage:stack_upgrade_tier_4 x4
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedstorage:stack_upgrade_tier_5 x5
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS sophisticatedstorage:stack_upgrade_omega_tier x6
+[22:10:21] [INFO] [TLN_STACK_AUDIT] PASS 13/13 registered multipliers
+[22:10:36] [INFO] [LD96个人里程碑] 玩家 Dev 已完成旧全服等级成就迁移
+[22:10:49] [INFO] [TLN-黎明清理] 第1日，扫描实体=16，敌怪=0，成功移除=0，失败=0
+[22:10:53] [WARN] [TLN_FA_SCALE] maxHealth=23 limbs=34 expected~39.10 CHECK
+[22:10:55] [INFO] Loaded Java class 'dev.corgitaco.enhancedcelestials.EnhancedCelestials'
+[22:10:55] [INFO] [凛冬战斗] 怪物常驻血量×2已执行：minecraft:zombie 20→40
+[22:10:55] [INFO] [TLN_REGION] tier=1 hp=1 attack=1
+[22:10:56] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:56] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:57] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:57] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:58] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:58] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:58] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:58] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:58] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:10:58] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:00] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:01] [ERROR] ! [TLN-CI alpha6] confirmed arrow: TypeError: Cannot find function getDirectEntity in object DamageSource (thrown).
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:02] [ERROR] ! [TLN-CI alpha6] tactics: TypeError: Cannot find function getGameTime in object ServerLevel[Trial1797631589595].
+[22:11:08] [INFO] [凛冬] 实体死亡记录(每类仅一次): minecraft:skeleton
+[22:11:18] [INFO] [凛冬] 实体死亡记录(每类仅一次): minecraft:zombie

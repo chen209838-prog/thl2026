@@ -38,3 +38,9 @@
 | [REMOTE_STATUS.md](status/REMOTE_STATUS.md) | 远程源码与云端构建状态 |
 | [REPOSITORY_SETUP.md](status/REPOSITORY_SETUP.md) | 仓库定位、范围与历史导入说明 |
 | [audit.json](status/audit.json) | 审计数据 |
+
+## pack-v17/ — 整合包 v17 本地验收
+
+| 文件 | 说明 |
+|---|---|
+| [README.md](pack-v17/README.md) | 漫漫长夜 0.5.3-rc38 单人验收（KubeJS 路线）。补丁未应用，不改变发布门槛 |

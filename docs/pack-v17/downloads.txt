@@ -1,0 +1,168 @@
+OK instance/mods/[世界环境·四季与天气变化]Serene Seasons__SereneSeasons-neoforge-1.21.1-10.1.0.9.jar
+OK instance/mods/[兼容·Fabric 模组兼容]Sinytra Connector__connector-2.0.0-beta.17+1.21.1-full.jar
+OK instance/mods/[兼容·模型功能兼容]EMF Compat Core__emf_compat_core_neoforge_1.21.1_2.4.0.jar
+OK instance/mods/[便利·铁砧交互优化]Easy Anvils__EasyAnvils-v21.1.0-1.21.1-NeoForge.jar
+OK instance/mods/[交易·村民不限交易次数]Infinite Trading__infinitetrading-1.21.1-6.0.jar
+OK instance/mods/[农业·右键收获作物]Right Click Harvest__rightclickharvest-neoforge-4.6.1+1.21.1.jar
+OK instance/mods/[仓储·远程整合储存]Tom's Simple Storage__toms_storage-1.21-2.4.2.jar
+OK instance/mods/[传送·传送石碑]Waystones__waystones-neoforge-1.21.1-21.1.46.jar
+OK instance/mods/handson_delight-neoforge-1.21.1-1.5.0.jar
+OK instance/mods/[光影·光影加载支持]Iris__iris-neoforge-1.8.14-beta.1+mc1.21.1.jar
+OK instance/mods/[前置]Architectury API__architectury-13.0.11-neoforge.jar
+OK instance/mods/[前置]Balm__balm-neoforge-1.21.1-21.0.67.jar
+OK instance/mods/[前置]Cloth Config API__cloth-config-15.0.140-neoforge.jar
+OK instance/mods/[前置]Atlas Lib__Atlas-Lib-1.21.0-1.1.14.jar
+OK instance/mods/[前置]Bookshelf__bookshelf-neoforge-1.21.1-21.1.81.jar
+OK instance/mods/[前置]Collective__collective-1.21.1-8.79.jar
+OK instance/mods/[农业·烹饪农耕扩展]Farmer's Delight__FarmersDelight-1.21.1-1.3.4.jar
+OK instance/mods/[前置]CorgiLib__Corgilib-NeoForge-1.21.1-5.0.0.10.jar
+OK instance/mods/[前置]Data Anchor__Data_Anchor-neoforge-1.21.1-2.0.0.18.jar
+OK instance/mods/[前置]Diegesis__diegesis-neoforge-1.21.1-1.0.0-beta.10.jar
+OK instance/mods/[前置]GlitchCore__GlitchCore-neoforge-1.21.1-2.1.0.2.jar
+OK instance/mods/[前置]Forgified Fabric API__forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+OK instance/mods/[前置]FDLib__fdlib-1.0.9-1.21.1.jar
+OK instance/mods/[前置]Cristel Lib__cristellib-neoforge-1.21.1-3.1.7.jar
+OK instance/mods/[前置]Formations__formations-1.0.4-neoforge-mc1.21.jar
+OK instance/mods/[前置]Fzzy Config__fzzy_config-0.7.7+fix1+1.21+neoforge.jar
+OK instance/mods/[前置]GeckoLib__geckolib-neoforge-1.21.1-4.9.3.jar
+OK instance/mods/[前置]InsaneLib__insanelib-2.5.1.0.jar
+OK instance/mods/[前置]Melody__melody_neoforge_1.0.10_MC_1.21.jar
+OK instance/mods/[前置]Konkrete__konkrete_neoforge_1.9.9_MC_1.21.jar
+OK instance/mods/[前置]MossyLib__MossyLib-1.6.0+1.21.1+neoforge.jar
+OK instance/mods/[前置]MRU__mru-1.0.41+1.21.1-neoforge.jar
+OK instance/mods/[前置]libIPN__libIPN-neoforge-1.21.1-6.6.3.jar
+OK instance/mods/[前置]JamLib__jamlib-neoforge-1.3.6+1.21.1.jar
+OK instance/mods/[前置]Prickle__prickle-neoforge-1.21.1-21.1.11.jar
+OK instance/mods/[前置]Kotlin for Forge__kotlinforforge-5.12.0-all.jar
+OK instance/mods/[前置]Player Animation Lib__player-animation-lib-forge-2.0.4+1.21.1.jar
+OK instance/mods/[前置]Puzzles Lib__puzzleslib-v21.1.66-mc1.21.1+neoforge.jar
+OK instance/mods/[前置]OctoLib__OctoLib-NEOFORGE-0.6.0.3+1.21.jar
+OK instance/mods/[前置]Searchables__Searchables-neoforge-1.21.1-1.0.2.jar
+OK instance/mods/[前置]Rhino__rhino-2101.2.8-build.91.jar
+OK instance/mods/[前置]YUNG's API__YungsApi-1.21.1-NeoForge-5.1.9.jar
+OK instance/mods/[前置]KotlinLangForge__KotlinLangForge-2.17.0-k2.4.21-3.0+neoforge.jar
+OK instance/mods/[地图·大地图导航]Xaero's World Map__xaeroworldmap-neoforge-1.21.1-1.47.0.jar
+OK instance/mods/[导航·生物群系指南针]Nature's Compass__NaturesCompass-1.21.1-3.4.0-neoforge.jar
+OK instance/mods/[前置]TenshiLib__tenshilib-1.21.1-2.3.1-neoforge.jar
+OK instance/mods/[建筑结构·主世界结构扩展]Formations Overworld__formationsoverworld-1.0.5c-mc1.21+.jar
+OK instance/mods/[动画·人物动画补全]Not Enough Animations__notenoughanimations-neoforge-1.12.7-mc1.21.1.jar
+OK instance/mods/[前置]Yet Another Config Lib__yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar
+OK instance/mods/[动画·第一人称手臂动画]Punchy__punchy-3.2b-neoforge-1.21.1.jar
+OK instance/mods/[建筑结构·地牢结构翻新]YUNG's Better Dungeons__YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar
+OK instance/mods/[建筑结构·地下掩体建筑]Underground Bunkers__UndergroundBunkers-1.0.4-1.21.x-neoforge.jar
+OK instance/mods/[建筑结构·机械遗迹建筑]Create- Structures Arise__Create-Structures-Arise-1.21.1-NeoForge-176.49.49.jar
+OK instance/mods/[建筑结构·废墟建筑扩展]Philip's Ruins__Philips-Ruins1.21.1-2.0-NeoForge.jar
+OK instance/mods/[建筑结构·探索遗迹建筑]Explorify__Explorify v1.6.5.mod.jar
+OK instance/mods/[建筑结构·村庄哨塔重做]Towns and Towers__t_and_t-fabric-neoforge-1.13.11.jar
+OK instance/mods/[建筑结构·小型装饰遗迹]Wabi-Sabi Structures__Wabi-Sabi Structures 3.0.1-1.21.jar
+OK instance/mods/[建筑结构·自然建筑遗迹]Structory__Structory_26.2_v1.3.7.jar
+OK instance/mods/[性能·内存占用优化]FerriteCore__ferritecore-7.0.3-neoforge.jar
+OK instance/mods/[性能·不可见实体剔除]Entity Culling__entityculling-neoforge-1.11.3-mc1.21.1.jar
+OK instance/mods/[性能·渲染性能优化]Sodium__sodium-neoforge-0.8.13+mc1.21.1.jar
+OK instance/mods/[性能·后台帧率节能]Dynamic FPS__dynamic-fps-3.11.4+minecraft-1.21.0-neoforge.jar
+OK instance/mods/[性能·渲染批处理优化]ImmediatelyFast__ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar
+OK instance/mods/[性能·经验球合并]Clumps__Clumps-neoforge-1.21.1-19.0.0.1.jar
+OK instance/mods/[性能·游戏加载内存优化]ModernFix__modernfix-neoforge-5.27.27+mc1.21.1.jar
+OK instance/mods/[死亡·死亡墓碑保存]Gravestone Mod__gravestone-neoforge-1.21.1-1.0.40.jar
+OK instance/mods/[性能·运行优化]BadOptimizations__BadOptimizations-2.4.1-1.21.1.jar
+OK instance/mods/[汉化·拼音搜索配方]JE Characters__jecharacters-1.21.1-neoforge-4.5.30.jar
+OK instance/mods/[性能·渲染设置扩展]Sodium Extra__sodium-extra-neoforge-0.9.5+mc1.21.1.jar
+OK instance/mods/[建筑结构·大型地牢遗迹]When Dungeons Arise__DungeonsArise-1.21.1-2.1.68-release.jar
+OK instance/mods/[玩法类型·属性上限修复]AttributeFix__attributefix-neoforge-1.21.1-21.1.3.jar
+OK instance/mods/[汉化·语言翻译更新]I18n Update Mod__I18nUpdateMod-3.7.0-all.jar
+OK instance/mods/[生存·区域阻止刷怪]Torchmaster__torchmaster-neoforge-1.21.1-21.1.13.jar
+OK instance/mods/[生存·僵尸尸潮感染]The Hordes__The-Hordes-1.21.1-1.6.3f.jar
+OK instance/mods/[生存·血月及特殊月相]Enhanced Celestials__Enhanced-Celestials-NeoForge-1.21.1-6.0.2.5.jar
+OK instance/mods/[生物·变异怪物]Mutant Monsters__MutantMonsters-v21.1.1-1.21.1-NeoForge.jar
+OK instance/mods/[生物·怪物强度进化]Improved Mobs__improvedmobs-1.21.1-1.16.0.b-neoforge.jar
+OK instance/mods/[画面·实体模型扩展]Entity Model Features__entity_model_features-3.3.12-1.21-neoforge.jar
+OK instance/mods/[生物·怪物智能强化]Enhanced AI__enhancedai-4.2.6.0.jar
+OK instance/mods/[画面·实体纹理扩展]Entity Texture Features__entity_texture_features-7.2-1.21-neoforge.jar
+OK instance/mods/[生物·灾厄村民扩展]Illager Invasion__IllagerInvasion-v21.1.6-1.21.1-NeoForge.jar
+OK instance/mods/[建筑结构·地牢酒馆村庄]Dungeons and Taverns__dungeons-and-taverns-v4.4.4.jar
+OK instance/mods/[画面·细节粒子特效]Subtle Effects__SubtleEffects-neoforge-1.21.1-1.15.2-hotfix.1.jar
+OK instance/mods/[画面·草地方块衔接]BetterGrassify__BetterGrassify-1.7.0+neoforge.1.21.1.jar
+OK instance/mods/[画面·连接纹理]Continuity__continuity-3.0.0+1.21.neoforge.jar
+OK instance/mods/[界面·动态准星]Dynamic Crosshair__dynamiccrosshair-9.11+1.21.1-neoforge.jar
+OK instance/mods/[机械·机械传动自动化]Create__create-1.21.1-6.0.10.jar
+OK instance/mods/[界面·地点标题提示]Traveler's Titles__TravelersTitles-1.21.1-NeoForge-5.1.3.jar
+OK instance/mods/[界面·弹窗通知美化]Fancy Toasts__fancytoasts-1.5.1-neoforge-1.21.1.jar
+OK instance/mods/[界面·按键冲突搜索]Controlling__Controlling-neoforge-1.21.1-19.0.5.jar
+OK instance/mods/[界面·季节信息显示]SeasonHUD__seasonhud-neoforge-1.21.1-2.0.11.jar
+OK instance/mods/[界面·击杀图标提示]GD Kill Icon__gd656killicon-1.1.0.020-1.21.1-neoforge.jar
+OK instance/mods/[界面·情境按键提示]Smart Key Prompts__smartkeyprompts-neoforge-1.21.1-1.1.3.jar
+OK instance/mods/[界面·合成配方浏览]JEI__jei-1.21.1-neoforge-19.70.0.469.jar
+OK instance/mods/[界面·方块实体信息]Jade__Jade-1.21.1-NeoForge-15.10.6.jar
+OK instance/mods/[界面·物品拾取提示]Pick Up Notifier__PickUpNotifier-v21.1.1-1.21.1-NeoForge.jar
+OK instance/mods/[界面·望远镜缩放]Just Zoom__justzoom_neoforge_3.1.0_MC_1.21.1.jar
+OK instance/mods/[界面·沉浸式交互界面]Immersive UI__ImmersiveUI-NEOFORGE-0.3.3+1.21.1.jar
+OK instance/mods/[界面·物品预览放大]Item Zoomer__itemzoomer-neoforge-2.3.0-1.21.1.jar
+OK instance/mods/[界面·物品配方查询]EMI__emi-1.1.24+1.21.1+neoforge.jar
+OK instance/mods/[界面·药水效果缩小显示]MiniEffects__MiniEffects-1.21.1-NeoForge-9.1.0.jar
+OK instance/mods/[界面·背包粒子特效]Inventory Particles__InventoryParticles-3.2.0+1.21.1+neoforge.jar
+OK instance/mods/[界面·装备属性提示]Armor Tip__armortip-forge-1.21.1.jar
+OK instance/mods/[界面·进度成就界面]Better Advancements__BetterAdvancements-NeoForge-1.21.1-0.4.3.21.jar
+OK instance/mods/[界面·调试信息重排]BetterF3__BetterF3-11.0.3-NeoForge-1.21.1.jar
+OK instance/mods/[界面·自由视角相机]Freecam__freecam-neoforge-1.3.0+mc1.21.jar
+OK instance/mods/[界面·高级物品提示]Better Advanced Tooltips__better-advanced-tooltips-2101.1.0-build.5.jar
+OK instance/mods/[界面·饥饿饱食显示]AppleSkin__appleskin-neoforge-mc1.21-3.0.9.jar
+OK instance/mods/[生物·新增怪物与首领]EEEAB's Mobs__eeeabsmobs-1.0.2-neoforge.jar
+OK instance/mods/[背包·物品堆叠调整]Stack Size Tweaks__stacksizetweaks-neoforge-0.3.4+1.21.jar
+OK instance/mods/[联机·聊天头像]Chat Heads__chat_heads-0.15.7-neoforge-1.21.jar
+OK instance/mods/[联机·独立战利品箱]Lootr__lootr-neoforge-1.21.1-1.11.38.127.jar
+OK instance/mods/[枪械·现代武器载具]Superb Warfare__superbwarfare-0.8.9.2-mc1.21.1-c22d98c2.jar
+OK instance/mods/[背包·鼠标整理物品]Mouse Tweaks__MouseTweaks-neoforge-mc1.21-2.26.1.jar
+OK instance/mods/[经济·货币与交易系统]Lightman's Currency__lightmanscurrency-1.21-2.3.0.6.jar
+OK instance/mods/[脚本·扩展 KubeJS 事件]MoreJS__morejs-neoforge-1.21.1-0.16.0.jar
+OK instance/mods/[背包·物品移动动画]Smooth Swapping__smoothswapping-0.9.3.2-1.21.1-neoforge.jar
+OK instance/mods/[脚本·战利品脚本]LootJS__lootjs-neoforge-1.21.1-3.7.0.jar
+OK instance/mods/[背包·背包整理与管理]Inventory Profiles Next__InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar
+OK instance/mods/[规则·生物生成掉落控制]In Control!__incontrol-1.21-10.3.1.jar
+OK instance/mods/[脚本·自定义配方和事件]KubeJS__kubejs-neoforge-2101.7.2-build.381.jar
+OK instance/mods/[音效·真实空间混响]Sound Physics Remastered__sound-physics-remastered-neoforge-1.21.1-1.5.2.jar
+OK instance/mods/[音效·环境音量屏蔽]Extreme Sound Muffler__ExtremeSoundMuffler-3.57_NeoForge-1.21.jar
+OK instance/resourcepacks/Fluid & Foolish 1.0.1.zip
+OK instance/mods/[前置]FTB Library__ftb-library-neoforge-2101.1.39.jar
+OK instance/resourcepacks/Modded Swords x Punchy! 1.20.1 - 1.21.1 v1.5.2.zip
+OK instance/mods/[动画·动作交互优化]Touch 'n Motion__touch_n_motion_neoforge_1.21.1_1.0.5.jar
+OK instance/mods/[导航·探险者指南针增强]Explorer's Compass Enhance__Explorer's Compass Enhance-1.21.1-neoforge-2.0.1.jar
+OK instance/mods/[前置]OE Lib__oelib-neoforge-1.21.1-0.3.2.jar
+OK instance/mods/[音效·丰富游戏音效]Sounds__sounds-2.4.22+lts+1.21.1-neoforge.jar
+OK instance/mods/[成长·属性等级限制]Reskillable__reskillable-4.1.2-1.21.1.jar
+OK instance/mods/[界面·启动加载界面]Slate Early Window__slate-earlywindow-neoforge-1.21.1-1.1.0.jar
+OK instance/mods/[背包·背包容量限制]Tight Pockets__tightpockets-1.0.0.jar
+OK instance/mods/[联机·玩家队伍系统]FTB Teams__ftb-teams-neoforge-2101.1.11.jar
+OK instance/mods/[规则·按群系控制矿物]Ore Distribution__oredistribution-1.3.0.jar
+OK instance/resourcepacks/Stay_True_1.21.zip
+OK instance/mods/blockui-1.0.212-1.21.1-snapshot.jar
+OK instance/mods/[规则·区域等级与边界]Bounded Not Free__boundednotfree-1.3.5.jar
+OK instance/mods/[首领·新增首领战斗]FDBosses__fdbosses-3.2-1.21.1.jar
+OK instance/mods/MineColonies_Compatibility-1.21.1-3.62.jar
+OK instance/mods/domum-ornamentum-1.0.237-snapshot-main.jar
+OK instance/mods/MineColonies_Tweaks-1.21.1-3.36.jar
+OK instance/mods/jadecolonies-1.21.1-1.6.1.jar
+OK instance/mods/structurize-1.0.840-1.21.1.jar
+OK instance/mods/multipiston-1.2.58-1.21.1.jar
+OK instance/mods/smallcolonies 1.21.1 v1.8.jar
+OK instance/mods/colonypathingedition-1.21.1-1.0.6-BETA-1.1.jar
+OK instance/mods/neoforge-lunara-colonies-1.21.1.18.jar
+OK instance/mods/Paxi-1.21.1-NeoForge-5.1.3.jar
+OK instance/mods/endermanoverhaul-neoforge-1.21.1-2.0.3.jar
+OK instance/mods/CreeperOverhaul-neoforge-1.21.1-4.0.6.jar
+OK instance/mods/crittersandcompanions-neoforge-1.21.1-2.7.1.jar
+OK instance/mods/resourcefullib-neoforge-1.21-3.0.12.jar
+OK instance/mods/resourcefulconfig-neoforge-1.21-3.0.11.jar
+OK instance/resourcepacks/Alacrity.zip
+OK instance/mods/stylecolonies-1.15.68-1.21.1.jar
+OK instance/mods/citadel-2.7.1-1.21.1.jar
+OK instance/mods/fragmentum-5.6.0+1.21.1-neoforge.jar
+OK instance/mods/letsdo-farm_and_charm-neoforge-1.1.27.jar
+OK instance/mods/aquamirae-neoforge-1.21.1-7.2.13.jar
+OK instance/mods/CrockPot-Continued-NeoForge-1.21.1.jar
+OK instance/mods/[建筑结构·迷宫神殿地牢]Dungeon Now Loading__dungeonnowloading-neoforge-1.21.1-2.11.6.jar
+OK instance/mods/letsdo-foundation-neoforge-1.1.0.jar
+OK instance/mods/letsdo-bakery-neoforge-2.1.10.jar
+OK instance/mods/minecolonies-1.1.1445-1.21.1-snapshot.jar
+OK instance/mods/towntalk-1.2.0.jar
+OK instance/mods/alexscaves-2.0.10.jar
+OK instance/mods/The_Undergarden-1.21.1-0.9.7.jar

@@ -1,0 +1,423 @@
+[
+ [
+  "minecraft:zombie",
+  [
+   -85.72543686740893,
+   86.24918707874468,
+   83.52280588172107
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:spider",
+  [
+   -79.3230422360314,
+   84.0,
+   95.47244923734816
+  ],
+  32.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:snow_golem",
+  [
+   -72.49474972009575,
+   180.0,
+   94.49409694685583
+  ],
+  10.69999885559082,
+  {}
+ ],
+ [
+  "minecraft:iron_golem",
+  [
+   -59.005028580023534,
+   180.0,
+   95.0131426198726
+  ],
+  135.17727661132812,
+  {}
+ ],
+ [
+  "minecraft:spider",
+  [
+   -92.5,
+   83.0,
+   97.5
+  ],
+  32.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "flank",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "hunter",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -81.75829528993208,
+   80.0,
+   110.76827700040265
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "charged",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -77.23032241311057,
+   83.0,
+   96.95179233484542
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "flank",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "ambush",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -79.69999998807907,
+   83.0,
+   98.43450344989174
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "suppress",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "suppress",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -60.77166092883129,
+   81.0,
+   102.81423454257035
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -59.49303425214019,
+   80.0,
+   102.18742287817398
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:zombie",
+  [
+   -57.790147202066386,
+   80.0,
+   104.83269620763333
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:spider",
+  [
+   -59.65186304377959,
+   80.0,
+   98.39585088233974
+  ],
+  32.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "guard",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "mount",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -60.18512882664978,
+   80.0,
+   103.52643733255549
+  ],
+  160.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -41.78806837549266,
+   78.02442408821369,
+   109.50620351074937
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "charge",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:spider",
+  [
+   -66.05158095598954,
+   75.0,
+   127.77705816781778
+  ],
+  32.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -62.5,
+   74.0,
+   127.5
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "suppress",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "suppress",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -42.33902266628776,
+   77.0,
+   113.68258975000823
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:zombie",
+  [
+   -44.48811118280756,
+   77.0,
+   117.06566479705448
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "guard",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "guard",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:spider",
+  [
+   -43.440552850470155,
+   78.02442408821369,
+   114.96678961105583
+  ],
+  32.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "ranged_control",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "venom",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -45.5,
+   78.0,
+   114.5
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "charge",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -31.921804860810724,
+   76.0,
+   116.92452399896901
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "charge",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -75.62222003822858,
+   76.0,
+   129.70493985305018
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -75.22324910186434,
+   76.0,
+   128.22234431452077
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "flank",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "skirmish",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:spider",
+  [
+   -62.35418801133466,
+   72.0,
+   132.65045562539336
+  ],
+  32.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "control",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "web",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:spider",
+  [
+   -58.00546403806494,
+   72.0,
+   133.35887874115792
+  ],
+  32.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "flank",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "hunter",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ]
+]

@@ -1,0 +1,261 @@
+[
+ [
+  "minecraft:spider",
+  [
+   -81.46381693891158,
+   180.0,
+   95.91162637862976
+  ],
+  5.871974945068359,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -68.2450411834602,
+   180.0,
+   88.2450411834602
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "charge",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -73.92583521815075,
+   180.0,
+   90.92583521815075
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -77.41265100941527,
+   180.0,
+   94.68532775469069
+  ],
+  39.02000045776367,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "ranged_control",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "tactical",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:zombie",
+  [
+   -61.28499537294014,
+   180.0,
+   92.2881610738624
+  ],
+  160.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "control",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "control",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -58.65101992186815,
+   205.0,
+   94.34072995503841
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -58.15592980101933,
+   205.0,
+   95.46748451690958
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "flank",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "ambush",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:zombie",
+  [
+   -81.28036051086195,
+   180.0,
+   100.02074763897154
+  ],
+  36.12000274658203,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "assault",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:enderman",
+  [
+   -70.5,
+   180.0,
+   102.5
+  ],
+  80.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:skeleton",
+  [
+   -77.50159190884307,
+   180.0,
+   99.00089689259673
+  ],
+  16.58535385131836,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_initialized": 1,
+   "tln_ci1_ordinary": 1
+  }
+ ],
+ [
+  "minecraft:creeper",
+  [
+   -71.19590271455583,
+   180.0,
+   97.19594110413775
+  ],
+  40.0,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "charge",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:zombie",
+  [
+   -78.43616843028842,
+   180.0,
+   97.32308322782141
+  ],
+  26.863998413085938,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "breach",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "breach",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ],
+ [
+  "minecraft:iron_golem",
+  [
+   -79.70618258151917,
+   180.0,
+   98.60859015474256
+  ],
+  116.69214630126953,
+  {}
+ ],
+ [
+  "minecraft:iron_golem",
+  [
+   -69.44639288783083,
+   205.0,
+   99.45586949867594
+  ],
+  21.67137908935547,
+  {}
+ ],
+ [
+  "minecraft:warden",
+  [
+   -70.6959998457373,
+   205.0,
+   98.89673499870906
+  ],
+  67.34400177001953,
+  {
+   "tln_ci1_phase": 4
+  }
+ ],
+ [
+  "minecraft:zombie",
+  [
+   -69.56016977514018,
+   205.0,
+   98.41128658215969
+  ],
+  19.282690048217773,
+  {
+   "tln_ci1_tier": 1,
+   "tln_ci1_stage": 0,
+   "tln_ci1_leader": "",
+   "tln_ci1_tactic": "assault",
+   "tln_ci1_initialized": 1,
+   "tln_ci1_role": "assault",
+   "tln_ci1_extra": 0,
+   "tln_ci1_eligible": 1
+  }
+ ]
+]

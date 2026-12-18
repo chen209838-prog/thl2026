@@ -1,0 +1,16 @@
+[TLN-CI alpha6] loaded bounded skills, water navigation and arrow protection; runtime validation required
+PASS: 7 mocked scheduler scenarios (windup, cooldown, shared control, damage interrupt, lost LOS, phase gating, ally/elder exclusions). No Minecraft runtime.
+PASS: alpha.3 policy tests: cap, faction, unload/death, rejoin, neutral target sharing, charge, zone expiry, banner position, shock terrain. Mock APIs only.
+PASS: alpha.4 unloaded slot reservation, explicit release and conservative legacy migration.
+PASS alpha.5 integrated navigation cooldown, faction-scoped mark, and boss rotation. Mock only.
+PASS alpha.5 support skips already protected allies and respects cooldown. Mock only.
+PASS alpha.6: release range, separate toggles, finite bone shield, snowball counter, friendly arrow protection and poison zone. Mock only.
+PASS alpha.6: water-only navigation, optional flight and native fire-zone effects. Mock only.
+[TLN-CI alpha6] loaded bounded skills, water navigation and arrow protection; runtime validation required
+PASS: 7 mocked scheduler scenarios (windup, cooldown, shared control, damage interrupt, lost LOS, phase gating, ally/elder exclusions). No Minecraft runtime.
+PASS: alpha.3 policy tests: cap, faction, unload/death, rejoin, neutral target sharing, charge, zone expiry, banner position, shock terrain. Mock APIs only.
+PASS: alpha.4 unloaded slot reservation, explicit release and conservative legacy migration.
+PASS alpha.5 integrated navigation cooldown, faction-scoped mark, and boss rotation. Mock only.
+PASS alpha.5 support skips already protected allies and respects cooldown. Mock only.
+PASS alpha.6: release range, separate toggles, finite bone shield, snowball counter, friendly arrow protection and poison zone. Mock only.
+PASS alpha.6: water-only navigation, optional flight and native fire-zone effects. Mock only.
