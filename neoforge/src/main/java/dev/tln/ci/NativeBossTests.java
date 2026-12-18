@@ -191,6 +191,12 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.range("elder_ray")>0&&NativeBossActions.range("elder_ray")!=NativeBossActions.range("elder_cage"),"elder ray carries its own reach");
         h.assertTrue(NativeBosses.options(NativeBosses.ELDER,2,25,true,false).contains("elder_ray"),"elder ray offered with utility on");
         h.assertTrue(!NativeBosses.options(NativeBosses.ELDER,2,25,false,false).contains("elder_ray"),"elder ray hidden by default");
+        // The elder's pressure cage once hard-coded its twelve-point bubble ring inline — the exact
+        // analogue of the evoker's authored fang ring — so it alone kept anonymous literals. The cage now
+        // reads its own authored ring. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.cage("elder_cage").points()==12&&NativeBossActions.cage("elder_cage").radius()==2.0&&NativeBossActions.cage("elder_cage").motes()==4,"the elder lays its authored cage ring");
+        h.assertTrue(NativeBossActions.cage("elder_cage").points()!=NativeSpecialSkills.fangRing().count()&&NativeBossActions.cage("elder_cage").radius()!=NativeSpecialSkills.fangRing().radius(),"the pressure cage and the evoker's fang ring are their own rings");
+        h.assertTrue(NativeBossActions.cage("elder_pressure").points()==0&&NativeBossActions.cage("elder_ray").motes()==0,"a skill that lays no cage carries none");
         // Clear the interior so the tall elder guardian's eye ray is not clipped by template geometry,
         // then wait a tick for the entity section index, exactly like the special-skill mount test.
         NativeTestSupport.dig(h,5,5,3);

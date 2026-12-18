@@ -177,6 +177,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - `elder_pressure`：缓慢 40t（range 196）。
 - `elder_ray`：挖掘疲劳 84t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数 = min(24, max(4, 距离×2))）（range 144，需 `tln.ci.elderUtility`）。
 - `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 49）。
+- **禁锢笼环（`cage(profile)`）**：`elder_cage` 原先内联硬编码十二点两格 BUBBLE 环（`for(i<12)`、半径 2、每点 4 粒子），与唤魔者已参数化的尖牙环 `NativeSpecialSkills.fangRing` 同型却唯独未参数化；现经单一纯映射按 profile 读取 `Cage(points,radius,motes)`——深海君主 12/2.0/4，其余技能 0/0/0 不铺环；仍仅发同一原生 BUBBLE 粒子、不放置方块、不传送玩家、不写伤害。
 
 ### 7. 技能系统
 

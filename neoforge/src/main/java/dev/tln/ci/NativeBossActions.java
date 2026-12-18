@@ -84,6 +84,19 @@ public final class NativeBossActions {
             default->new SoulBurst(12);               // any other state keeps the baseline
         };
     }
+    // The elder's pressure cage once hard-coded its shape inline — an identical twelve-point BUBBLE ring
+    // at a fixed two-block radius with four motes per point — the exact analogue of the evoker's authored
+    // fang ring, yet it alone kept anonymous literals. The cage now reads its own authored ring from one
+    // pure mapping, so the point count, radius and mote count are a skill property rather than bare
+    // numbers. Pure mapping so a test can assert the cage differs from the evoker's fang ring; only the
+    // same native BUBBLE particle is emitted and no damage, block placement or teleport is ever written.
+    record Cage(int points,double radius,int motes){}
+    static Cage cage(String profile){
+        return switch(profile){
+            case "elder_cage"->new Cage(12,2.0,4);   // the elder pins prey inside a twelve-point bubble ring
+            default->new Cage(0,0,0);                // any other skill lays no cage
+        };
+    }
     // Every boss skill used to engage over one identical reach: the watcher's four skills and the
     // elder's four were all offered (NativeBosses.options) and executed at the same 100 — a 10-block
     // envelope — so their engagement envelopes were interchangeable even though the skills themselves
@@ -137,7 +150,8 @@ public final class NativeBossActions {
             case "elder_cage"->{
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
                 // Particle pressure cage, no block placement or player teleport.
-                for(int i=0;i<12;i++){double angle=i*Math.PI/6;level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*2,target.getY()+.7,target.getZ()+Math.sin(angle)*2,4,0,.4,0,0);}
+                var cage=cage(profile);
+                for(int i=0;i<cage.points();i++){double angle=i*(2*Math.PI/cage.points());level.sendParticles(ParticleTypes.BUBBLE,target.getX()+Math.cos(angle)*cage.radius(),target.getY()+.7,target.getZ()+Math.sin(angle)*cage.radius(),cage.motes(),0,.4,0,0);}
                 return true;
             }
             case "elder_pressure"->{

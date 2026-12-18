@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -347,7 +347,13 @@ window but `issue` still capped every command with one identical inline eight-al
 rally, a focused mark and a tight chain signal all called the exact same head count, now a pure
 `commandMax(profile)` mapping (the rally sweeps in the most at 10, the focused mark the 8 baseline,
 the tight chain signal fewest at 6), the 8 baseline kept for any other command, writing only the
-native order keys (`nativeCommandRoles`).
+native order keys (`nativeCommandRoles`); and the elder's pressure cage ring is independent — the
+`elder_cage` used to hard-code its twelve-point two-block BUBBLE ring inline (`for(i<12)`, radius 2,
+four motes per point), the exact analogue of the evoker's already-authored `fangRing` yet the only
+one left unparameterised, now a pure `cage(profile)` mapping gives the cage its own authored
+`Cage(points,radius,motes)` (the elder 12/2.0/4, any other skill laying none at 0/0/0), read by the
+`elder_cage` case so the BUBBLE particle, emission point, height and offset stay unchanged, writing
+no block, no teleport and no damage (`nativeElderRay`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
