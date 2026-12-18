@@ -357,6 +357,24 @@ public final class NativeSkills {
             default->100;                                                          // the baseline grace
         };
     }
+    // Every profession considered its next cast on one identical twenty-tick poll (the shared
+    // `floorMod(tick+hash,20)` gate), so a lumbering beast, a ranged skirmisher and a skittering
+    // flanker all woke to scan for a skill on the exact same beat and none reacted to the battlefield
+    // faster than the rest. Each species now carries its own consideration cadence: the heavy beasts
+    // poll slowest, the ranged family draws quicker and the skitterers scan soonest, while the basic
+    // undead keep the 20-tick baseline. Pure mapping so a test can assert the species differ; the same
+    // NEXT re-arm gate, `eligible`/faction/range recheck and same cast are unchanged and no damage or
+    // attribute is written.
+    static int considerEvery(String species){
+        return switch(species){
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin"->26;                          // the heavy beasts poll slowest
+            case "minecraft:guardian"->24;
+            case "minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin"->22;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->16;                          // the ranged family draws quicker
+            case "minecraft:spider","minecraft:cave_spider","minecraft:vex"->12;                         // the skitterers scan soonest
+            default->20;                                                                                 // the basic undead keep the baseline
+        };
+    }
     // The three support roles shared one flat recipe: the medic's brew always healed exactly 2 and both
     // the witch's support flask and the guardian mage's ward ran for one identical 100 ticks at
     // amplifier 0. Each now carries its own signature — the medic heals, the support flask grants fire
@@ -420,7 +438,7 @@ public final class NativeSkills {
             .min(Comparator.comparingDouble(x->profile.equals("medic")?x.getHealth()/x.getMaxHealth():mob.distanceToSqr(x))).orElse(null);
     }
     public void consider(Mob mob,RoleRegistry registry,int tick){
-        if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),20)!=0)return;
+        if(!mob.isAlive()||!(mob.level() instanceof ServerLevel)||Math.floorMod(tick+mob.getUUID().hashCode(),considerEvery(id(mob)))!=0)return;
         if(startTick!=tick){startTick=tick;starts=0;}
         if(starts>=MAX_STARTS_PER_TICK||casts.size()>=MAX_CASTS)return;
         var n=mob.getPersistentData();

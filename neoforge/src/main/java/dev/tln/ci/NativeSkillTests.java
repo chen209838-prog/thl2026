@@ -70,6 +70,12 @@ public final class NativeSkillTests {
         h.assertTrue(NativeSkills.protect("minecraft:ravager")>NativeSkills.protect("minecraft:skeleton")&&NativeSkills.protect("minecraft:skeleton")>NativeSkills.protect("minecraft:spider"),"the heavy beasts lock the mind, the ranged family snags briefly and the skitterers free the prey soonest");
         h.assertTrue(NativeSkills.protect("minecraft:spider")<NativeSkills.protect("minecraft:zombie"),"the skittering flankers release the prey ahead of the basic undead");
         h.assertTrue(NativeSkills.protect("minecraft:zombie")==100&&NativeSkills.protect("minecraft:unknown")==100,"the basic undead and an unknown species keep the baseline grace");
+        // Every profession also scanned for its next cast on one identical 20-tick poll. Each species
+        // now considers on its own cadence. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSkills.considerEvery("minecraft:ravager")>NativeSkills.considerEvery("minecraft:skeleton")&&NativeSkills.considerEvery("minecraft:skeleton")>NativeSkills.considerEvery("minecraft:spider"),"the heavy beasts poll slowest, the ranged family draws quicker and the skitterers scan soonest");
+        h.assertTrue(NativeSkills.considerEvery("minecraft:spider")<NativeSkills.considerEvery("minecraft:zombie"),"the skittering flankers scan ahead of the basic undead");
+        h.assertTrue(NativeSkills.considerEvery("minecraft:piglin")!=NativeSkills.considerEvery("minecraft:guardian")&&NativeSkills.considerEvery("minecraft:guardian")!=NativeSkills.considerEvery("minecraft:zombie"),"the nether rank and the deep guardian poll their own way");
+        h.assertTrue(NativeSkills.considerEvery("minecraft:zombie")==20&&NativeSkills.considerEvery("minecraft:unknown")==20,"the basic undead and an unknown species keep the baseline cadence");
         engine.clear();h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSkillCasting");
     }
     @GameTest(template="smoke",timeoutTicks=100)

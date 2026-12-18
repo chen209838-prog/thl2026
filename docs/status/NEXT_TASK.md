@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and four slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and five slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -553,7 +553,17 @@ leashes tightest and shortest (24/24), the seeker hunts on a moderate one (28/28
 drifts widest so it flies longest (40/40) — while an unknown mode keeps the baseline (32/32), read by
 `tick` so the target/boss/enemy recheck, the speed clamp, the `arc(mode)` steer, the dead-straight
 commit, the chunk/world-border gate and the same delta-movement rewrite stay unchanged, writing no
-damage or arrow count (`nativeBossPhases`).
+damage or arrow count (`nativeBossPhases`); and every profession's cast consideration is independent —
+`NativeSkills.consider` woke every profession to scan for its next skill on one identical bare
+twenty-tick poll (the shared `floorMod(tick+hash,20)` gate), so a lumbering beast, a ranged skirmisher
+and a skittering flanker all woke on the exact same beat, now a pure `considerEvery(species)` mapping
+gives each species its own cadence — the heavy beasts (ravager/hoglin/zoglin) poll slowest (26), the
+guardian 24, the nether ranks (piglin/piglin_brute/wither_skeleton/zombified_piglin) 22, the ranged
+family (skeleton/stray/bogged) draws quicker (16) and the skitterers (spider/cave_spider/vex) scan
+soonest (12) — while the basic undead and any unknown species keep the 20-tick baseline, read by
+`consider` so the alive/level gate, the `starts`/`casts` budgets, the `DONE`/`PENDING`/`blocked` and
+`NEXT` re-arm gate, the species/role resolution, the `supports`/movement checks and the same `begin`
+cast stay unchanged, writing no damage or attribute (`nativeSkillCasting`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
