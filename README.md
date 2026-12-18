@@ -152,6 +152,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **物种护甲偏好（`plating(species)`）**：在护甲档修正之前对概率加偏移 —— 猪灵/猪灵蛮兵 +0.14、僵尸/尸壳/溺尸/僵尸村民 +0.08、卫道士/掠夺者 +0.05、骷髅/流浪者/沼骸 −0.10，其余物种 0（原本所有物种按 tier+护甲档得同一概率）。
 - **降级替换**：三叉戟在 stage0 → 铁剑；netherite_* 需 stage≥2（否则降钻石/铁）；diamond_*/golden_* 需 stage≥1（否则降铁）；骷髅的弩强制换弓（AI 未迁移）。
 - **掉落与拾取**：装备掉落概率全设 0；有装备生物 `setCanPickUpLoot(false)`；`tln_ci_native_equipment_done` 防重复装备。
+- **超额装备回检节拍（`auditEvery(species)`）**：周期性回检（`enforceCap`）按物种独立 —— 骷髅族 160t 最先回检、猪灵/猪灵蛮兵 170t、尸壳 240t 最慢，其余物种 200t（原本所有物种共用一个裸 200t 轮询）。
 
 ### 6. 世界 Boss（4 个）
 

@@ -40,6 +40,13 @@ public final class NativeExecutionTests {
         h.assertTrue(NativeEquipment.plating("minecraft:skeleton").bias()<NativeEquipment.plating("minecraft:unknown").bias(),"the skeleton wears lighter than the baseline");
         h.assertTrue(NativeEquipment.plating("minecraft:vindicator").bias()!=NativeEquipment.plating("minecraft:piglin").bias(),"plating is per species");
         h.assertTrue(NativeEquipment.plating("minecraft:unknown").bias()==0,"a species without its own plating keeps the baseline");
+        // The periodic over-cap equipment re-audit used to run on one identical two-hundred-tick poll
+        // for every species. Each now re-checks its loadout on its own cadence. Pure mapping, so the
+        // assertions need no world and no entities.
+        h.assertTrue(NativeEquipment.auditEvery("minecraft:skeleton")<NativeEquipment.auditEvery("minecraft:zombie"),"the ranged skeleton family watches its cap sooner than the baseline");
+        h.assertTrue(NativeEquipment.auditEvery("minecraft:husk")>NativeEquipment.auditEvery("minecraft:zombie"),"the plated husk re-checks its cap slower than the baseline");
+        h.assertTrue(NativeEquipment.auditEvery("minecraft:skeleton")!=NativeEquipment.auditEvery("minecraft:piglin")&&NativeEquipment.auditEvery("minecraft:piglin")!=NativeEquipment.auditEvery("minecraft:husk"),"the audit cadence is per species");
+        h.assertTrue(NativeEquipment.auditEvery("minecraft:zombie")==200&&NativeEquipment.auditEvery("minecraft:unknown")==200,"a species without its own audit beat keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeEquipment");
     }
     @GameTest(template="smoke",timeoutTicks=100)

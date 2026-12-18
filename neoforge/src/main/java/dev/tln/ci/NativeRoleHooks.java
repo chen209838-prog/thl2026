@@ -120,7 +120,7 @@ public final class NativeRoleHooks {
         var n=mob.getPersistentData();
         if(!n.contains(MobState.KEY)||NativeLegacyImport.blocked(n))return;
         int tick=level.getServer().getTickCount();
-        if(Math.floorMod(tick+mob.getUUID().hashCode(),200)!=0)return;
+        if(Math.floorMod(tick+mob.getUUID().hashCode(),NativeEquipment.auditEvery(NativeBosses.id(mob)))!=0)return;
         if(auditTick!=tick){auditTick=tick;audits=0;}
         if(n.getBoolean(NativeConversion.PENDING)){enqueue(mob);return;}
         if(!n.getBoolean(NativeEquipment.DONE)||audits>=24)return;

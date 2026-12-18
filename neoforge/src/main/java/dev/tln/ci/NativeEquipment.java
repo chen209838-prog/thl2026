@@ -90,4 +90,18 @@ public final class NativeEquipment {
             mob.setItemSlot(slot,next);mob.setDropChance(slot,0);
         }
     }
+    // The periodic re-audit that strips any over-cap loadout (the hook's bare `floorMod(tick+hash,200)`
+    // gate) ran on one identical two-hundred-tick poll for every species, so a zombie's over-cap plate
+    // and a piglin's were re-capped on the exact same beat. Each species now re-checks its loadout on
+    // its own cadence — the ranged skeleton family watches its cap soonest, the heavily plated husk
+    // re-checks slowest — while any other species keeps the baseline. Pure mapping so a test can assert
+    // the species differ; only the re-audit poll moves and the mapping writes no slot, drop or attribute.
+    static int auditEvery(String species){
+        return switch(species){
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->160; // the ranged family watches its cap soonest
+            case "minecraft:piglin","minecraft:piglin_brute"->170;               // the plunderers strip down soon after
+            case "minecraft:husk"->240;                                          // the plated husk re-checks slowest
+            default->200;                                                        // any other species keeps the baseline
+        };
+    }
 }

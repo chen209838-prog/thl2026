@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and ten slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -599,7 +599,16 @@ the heavy beasts (hoglin/zoglin) raise their standard slowest (28), the guardian
 baseline, read by `consider` so the `captain` ownership check, the alive/`NativeEquipment.DONE`
 gate, the 64-banner cap, the colour/stance/display signature, the every-5-tick stale check and the
 same display-entity creation stay unchanged, writing no equipment slot, drop or attribute
-(`nativeCaptainRoles`).
+(`nativeCaptainRoles`); and the over-cap equipment re-audit is independent — the hook re-ran every
+mob's `enforceCap` cap-recheck on one identical bare two-hundred-tick poll (the shared
+`floorMod(tick+hash,200)` gate), so a zombie's over-cap plate and a piglin's were re-capped on the
+exact same beat, now a pure `auditEvery(species)` mapping gives each species its own cadence — the
+ranged skeleton family watches its cap soonest (160), the plunderers (piglin/piglin_brute) strip down
+soon after (170) and the heavily plated husk re-checks slowest (240) — while the plain zombie and any
+other species keep the 200-tick baseline, read by the audit hook so the `MobState`-presence and
+legacy-block gates, the per-tick `audits` budget, the `PENDING` enqueue, the `DONE` gate and the same
+native `enforceCap` re-cap stay unchanged, writing no equipment slot, drop or attribute
+(`nativeEquipment`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
