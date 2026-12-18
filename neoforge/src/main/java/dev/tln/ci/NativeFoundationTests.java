@@ -38,6 +38,9 @@ public final class NativeFoundationTests {
         h.assertTrue(MobState.read(mob.getPersistentData()).orElseThrow().equals(state),"Native state roundtrip");
         var ledger=new CombatWorldData();ledger.advance(2);ledger.advance(0);
         h.assertTrue(ledger.stage()==2,"Stage cannot regress");
+        h.assertTrue(CombatWorldData.advanceEvery("minecraft:the_end")!=CombatWorldData.advanceEvery("minecraft:the_nether")
+            &&CombatWorldData.advanceEvery("minecraft:the_nether")!=CombatWorldData.advanceEvery("minecraft:overworld")
+            &&CombatWorldData.advanceEvery("minecraft:overworld")==20,"the End, the Nether and the overworld never share one stage beat");
         h.assertTrue(ledger.open(captain)&&ledger.claim(captain,"guard",member,Set.of("guard","assault")),"Claim failed");
         var restored=CombatWorldData.load(ledger.save(new CompoundTag(),h.getLevel().registryAccess()),h.getLevel().registryAccess());
         h.assertTrue(restored.stage()==2&&!restored.vacant(captain,"guard"),"Ledger roundtrip");

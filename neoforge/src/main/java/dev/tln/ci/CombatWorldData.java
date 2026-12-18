@@ -16,6 +16,19 @@ public final class CombatWorldData extends SavedData {
     public static CombatWorldData get(MinecraftServer server){return server.overworld().getDataStorage().computeIfAbsent(FACTORY,"tln_ci_native");}
     public int stage(){return stage;}
     public void advance(int next){int n=Math.max(stage,EquipmentPolicy.stage(next));if(n!=stage){stage=n;setDirty();}}
+    // The world-stage climb stepped every dimension on one bare `%20` gate, so the End (which climbs by
+    // two) and the Nether (by one) advanced the global stage on the exact same beat, and the overworld's
+    // players shared that beat while advancing nothing. Each dimension now keeps its own cadence — the
+    // End climbs quickest, the Nether slowest — while the overworld and any unknown dimension keep the
+    // twenty-tick baseline. Pure mapping so a test can assert the beats never collapse; the monotonic
+    // advance and its 0-2 cap stay authoritative and no item is mutated.
+    static int advanceEvery(String dimension){
+        return switch(dimension){
+            case "minecraft:the_end"->16;    // the End climbs quickest
+            case "minecraft:the_nether"->24; // the Nether climbs slowest
+            default->20;                     // the overworld and any unknown dimension keep the baseline beat
+        };
+    }
     public boolean hasSquad(UUID captain){return squads.contains(captain.toString())&&!retired.getBoolean(captain.toString());}
     public boolean owns(UUID captain,String role,UUID member){var s=squads.getCompound(captain.toString());return s.hasUUID(role)&&s.getUUID(role).equals(member);}
     // Keep surviving extra members charged against the global budget after captain death.

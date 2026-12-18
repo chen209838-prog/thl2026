@@ -137,6 +137,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 **小队账本（`CombatWorldData`，SavedData 名 `tln_ci_native`）**：
 - 字段：`stage`（全局阶段）、`squads`（队长 UUID → role→成员 UUID）、`retired`（退役标记）；上限 `MAX_SQUADS=2048`。
 - 生命周期：`open`（开启，满额失败）· `claim`（认领，防重复注册/防一人多座）· `transfer`（转移，队长退役后仍可转）· `release`（释放，空且退役则关闭）· `retire`（退役标记，存活成员继续占用预算）· `close`（彻底移除）· `vacant`（座位空缺）· `memberCount`（全局计数）· `advance`（阶段只进不退）。
+- **阶段推进节拍（`advanceEvery(dimension)`）**：全局阶段步进按维度独立——末地（+2）推进最快（16t）、下界（+1）最慢（24t）、主世界与未知维度不推进且保留 20t 基准（原先所有维度共用同一裸 `getTickCount()%20==0` 门闸、末地/下界同拍推高阶段、主世界玩家共用该节拍）。由 `NativeRoleHooks.tick` 读取，单调 `advance` 与其 0–2 上限、移除清扫与小队尝试不变，不写方块/物品/属性/伤害。
 
 ### 5. 区域与装备策略
 

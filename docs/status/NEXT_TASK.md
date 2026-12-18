@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and fifteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and sixteen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -653,7 +653,14 @@ from the furthest (144, twelve blocks), the snare opens at close quarters (64, e
 fang ring wards the whole cell (100, ten blocks) — an unknown profile reporting -1, read by the
 `supports`/`eligible`/execute gates so the native powered/fuse state, the native `randomTeleport` with
 every region/ground/volume check, the native `startRiding` and the native `EvokerFangs` stay
-unchanged, writing no damage or attribute (`nativeChargeAndMount`).
+unchanged, writing no damage or attribute (`nativeChargeAndMount`); and the world-stage climb is
+independent — every dimension used to step the global stage on one identical bare twenty-tick gate
+(`getTickCount()%20==0`), so the End (which climbs by two) and the Nether (by one) advanced the world
+on the exact same beat and the overworld's players shared that beat while advancing nothing, now a
+pure `advanceEvery(dimension)` mapping gives each dimension its own cadence — the End climbs quickest
+(16) and the Nether slowest (24) — with the twenty-tick baseline kept for the overworld and any
+unknown dimension, read by the stage tick so the monotonic `advance` and its 0–2 cap stay
+authoritative, placing no block and writing no item, attribute or damage (`nativePersistence`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

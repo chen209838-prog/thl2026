@@ -164,8 +164,10 @@ public final class NativeRoleHooks {
             if(r.captain())data.retire(r.member());
             else r.state().leader().ifPresent(id->data.release(id,r.slot(),r.member()));
         }
-        if(server.getTickCount()%20==0)for(var p:server.getPlayerList().getPlayers()){
-            var d=p.level().dimension();if(d.equals(Level.END))data.advance(2);else if(d.equals(Level.NETHER))data.advance(1);
+        for(var p:server.getPlayerList().getPlayers()){
+            var d=p.level().dimension();
+            if(server.getTickCount()%CombatWorldData.advanceEvery(d.location().toString())!=0)continue;
+            if(d.equals(Level.END))data.advance(2);else if(d.equals(Level.NETHER))data.advance(1);
         }
         // One squad attempt per tick; process only joined, alive mobs, no chunk loads.
         var it=pending.entrySet().iterator();if(!it.hasNext())return;
