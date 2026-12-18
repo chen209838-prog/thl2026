@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy-eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -335,7 +335,13 @@ tactic a skeleton's `suppress`&`ranged_control`, a spider's `hunter`&`web` and a
 `medic`/`support`/`command` each took seat 0 and collapsed onto one escort point, now each tactic
 keeps its own base (`flank` 3/1, `control` 3/-1, `suppress` 2/-3, `ranged_control` 3/-4, `support`
 0/-2, `medic` -2/-2, the 2/-2 baseline for `command` and any unknown tactic) while the species
-scale, seat index, fan-out stride and yaw stay unchanged, writing no attribute (`nativeEscortSeats`).
+scale, seat index, fan-out stride and yaw stay unchanged, writing no attribute (`nativeEscortSeats`);
+and the muster ring's vertical rise is independent — every species used to stack its seats over one
+identical -1..1 band (`rng.nextInt(3)-1`), so a hoglin's squad and a spider's squad rose exactly as
+tall, now a pure `rise(species)` mapping gives each its own `Rise(min,max)` (the bulky beasts stack
+the tallest muster -1..2, the piglin brute a shallow 0..2 and the crawlers spread dead flat 0..0), the
+-1..1 baseline kept for any species outside these families, while the 96 attempts, the 2-block
+spacing and every region/ground/volume check are unchanged (`nativeSquad`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

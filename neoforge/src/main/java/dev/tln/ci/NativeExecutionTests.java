@@ -85,6 +85,13 @@ public final class NativeExecutionTests {
         h.assertTrue(NativeSquads.musterGlow("minecraft:skeleton")>NativeSquads.musterGlow("minecraft:zombie"),"the ranged family reveals itself a touch longer");
         h.assertTrue(NativeSquads.musterGlow("minecraft:spider")<NativeSquads.musterGlow("minecraft:zombie"),"the crawlers reveal themselves for the shortest spell");
         h.assertTrue(NativeSquads.musterGlow("minecraft:unknown")==600&&NativeSquads.musterGlow("minecraft:witch")==600,"a species without its own reveal keeps the baseline");
+        // The muster ring also spread every species over one identical vertical band (a fixed -1..1
+        // step), so a hoglin's squad and a spider's squad stacked exactly as tall. Each species now
+        // reads its own rise band. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeSquads.rise("minecraft:hoglin").max()>NativeSquads.rise("minecraft:zombie").max(),"the bulky beasts stack a taller muster than the baseline");
+        h.assertTrue(NativeSquads.rise("minecraft:spider").max()<NativeSquads.rise("minecraft:zombie").max(),"the crawlers stack flatter than the baseline");
+        h.assertTrue(NativeSquads.rise("minecraft:spider").min()==NativeSquads.rise("minecraft:spider").max(),"the crawlers muster dead flat");
+        h.assertTrue(NativeSquads.rise("minecraft:unknown").min()==-1&&NativeSquads.rise("minecraft:unknown").max()==1,"a species without its own rise keeps the baseline band");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquad");
     }
 }

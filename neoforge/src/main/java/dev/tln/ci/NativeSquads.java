@@ -58,6 +58,21 @@ public final class NativeSquads {
             default->600;
         };
     }
+    // The muster ring also spread every species over one identical vertical band (a fixed -1..1 step),
+    // so a hoglin's squad and a spider's squad stacked exactly as tall. Each species now reads its own
+    // rise band — the bulky beasts stack a taller muster, the brute a shallow one, and the crawlers
+    // spread dead flat — while the 96 attempts, the 2-block spacing and every region/ground/volume
+    // check are unchanged. Pure mapping so a test can assert the species differ; the same
+    // all-or-nothing assembly runs and no attribute is written.
+    record Rise(int min,int max){}
+    static Rise rise(String species){
+        return switch(species){
+            case "minecraft:hoglin","minecraft:zoglin"->new Rise(-1,2);      // the bulky beasts stack the tallest muster
+            case "minecraft:piglin_brute"->new Rise(0,2);
+            case "minecraft:spider","minecraft:cave_spider"->new Rise(0,0);  // the crawlers spread dead flat
+            default->new Rise(-1,1);                                         // the baseline (also any unknown species)
+        };
+    }
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
     static String groundFailure(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
@@ -81,10 +96,11 @@ public final class NativeSquads {
     }
     private static List<BlockPos> spots(Mob captain,int count){
         var level=(ServerLevel)captain.level();var found=new ArrayList<BlockPos>();var rng=captain.getRandom();
-        var ring=ring(NativeMobility.id(captain));
+        var ring=ring(NativeMobility.id(captain));var rise=rise(NativeMobility.id(captain));
         for(int i=0;i<96&&found.size()<count;i++){
             double a=rng.nextDouble()*Math.PI*2,d=ring.min()+rng.nextDouble()*(ring.max()-ring.min());
-            var p=BlockPos.containing(captain.getX()+Math.cos(a)*d,captain.getY()+rng.nextInt(3)-1,captain.getZ()+Math.sin(a)*d);
+            int dy=rng.nextInt(rise.max()-rise.min()+1)+rise.min();
+            var p=BlockPos.containing(captain.getX()+Math.cos(a)*d,captain.getY()+dy,captain.getZ()+Math.sin(a)*d);
             if(withinRegion(level,p)&&placementFailure(captain,p).isEmpty()&&found.stream().noneMatch(q->Math.abs(q.getX()-p.getX())<2&&Math.abs(q.getZ()-p.getZ())<2))found.add(p);
         }
         return found;
