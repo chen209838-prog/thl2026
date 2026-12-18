@@ -138,6 +138,22 @@ public final class NativeBosses {
             default->300;                // the elder and any unrecognised boss keep the baseline
         };
     }
+    // Every boss flooded its health bar to players within one identical 48 blocks, so the tyrant's bar,
+    // the bonelord's, the watcher's and the elder's all reached exactly the same audience and no boss
+    // announced itself over a wider or narrower ring. Each now broadcasts over its own radius — the
+    // elder fills the widest hall, the watcher calls across a tighter ring, the tyrant closer and the
+    // boneshard skeleton closest — while the bar lifecycle, the 32-bar cap and the alive/non-spectator
+    // filters are unchanged. Pure mapping so a test can assert the bosses differ; only the same
+    // ServerBossEvent player set is updated and no damage or attribute is written.
+    static double barRange(String species){
+        return switch(species){
+            case ELDER->64;            // the elder fills the widest hall
+            case WARDEN->56;           // the watcher calls across a tighter ring
+            case MUTANT_ZOMBIE->52;    // the tyrant announces itself nearer
+            case MUTANT_SKELETON->44;  // the boneshard skeleton reaches the fewest
+            default->48;               // any unrecognised boss keeps the baseline
+        };
+    }
     static List<String> options(String id,int phase,double d,boolean elder,boolean shield){
         if(phase<2||!Double.isFinite(d)||d<0||d>256)return List.of();
         List<String> choices=new ArrayList<>();
@@ -222,7 +238,8 @@ public final class NativeBosses {
         style(bar,mob,phase);
         bar.setVisible(true);
         Set<ServerPlayer> nearby=new HashSet<>();
-        for(var player:level.players())if(player.isAlive()&&!player.isSpectator()&&player.distanceToSqr(mob)<=48*48)nearby.add(player);
+        double reach=barRange(id(mob));
+        for(var player:level.players())if(player.isAlive()&&!player.isSpectator()&&player.distanceToSqr(mob)<=reach*reach)nearby.add(player);
         for(var player:List.copyOf(bar.getPlayers()))if(!nearby.contains(player))bar.removePlayer(player);
         for(var player:nearby)if(!bar.getPlayers().contains(player))bar.addPlayer(player);
     }

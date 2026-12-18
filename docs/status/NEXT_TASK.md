@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-two slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-three slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -368,7 +368,13 @@ now a pure `territory(species)` mapping gives each species its own `Territory(re
 (the heavy beasts the widest, sparsest ground 64/1, the guardian 60/1, the ranged family 56/2, the
 nether ranks and blaze/drowned 52/2, the husk 50/2, the crawlers the densest 36/3, the 48/2 baseline
 for any unknown species), read by `attempt` so the region/ground/volume checks, day-time gate and
-all-or-nothing assembly stay unchanged, writing no attribute (`nativeSquad`).
+all-or-nothing assembly stay unchanged, writing no attribute (`nativeSquad`); and the boss health
+bar's broadcast ring is independent — every boss used to flood its bar to players within one
+identical 48 blocks, so the tyrant, the bonelord, the watcher and the elder all reached the same
+audience, now a pure `barRange(species)` radius gives each its own ring (the elder widest at 64, the
+watcher 56, the tyrant 52, the boneshard skeleton closest at 44, the 48 baseline for any
+unrecognised boss), read by `updateBar` so the bar lifecycle, the 32-bar cap and the
+alive/non-spectator filters stay unchanged, writing no damage or attribute (`nativeBossBar`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

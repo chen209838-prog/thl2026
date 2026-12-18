@@ -148,7 +148,8 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **阶段与血条**：
 - 4 阶段；`phase(species,ratio)`（**每个 Boss 专属阈值**，`threshold(species)` 给出阶段 2/3/4 的边界）：深渊守望者基准 ≤0.75→2、≤0.5→3、≤0.25→4；深海君主最早（≤0.85/≤0.6/≤0.35）；尸骸暴君居中（≤0.8/≤0.55/≤0.3）；白骨君王最迟（≤0.7/≤0.45/≤0.2）；取 NBT/血量比最大值，**只进不退**（治疗不回退）。
-- 血条：`BossEvent.BossBarColor.PINK`（末影龙式）+ `PROGRESS` 覆盖；标题 `中文名 · 阶段 X/4`；进度 = 血量比；最多 32 条；可见范围 48 格内非旁观玩家。
+- 血条：`BossEvent.BossBarColor.PINK`（末影龙式）+ `PROGRESS` 覆盖；标题 `中文名 · 阶段 X/4`；进度 = 血量比；最多 32 条；可见范围**按 Boss**（`barRange(species)`，见下）。
+- **Boss 血条广播半径（`barRange(species)`）**：原先所有 Boss 一律向 48 格内非旁观玩家广播血条、四位 Boss 触达同一受众，现每 Boss 持有自己的半径——深海君主最宽 64、深渊守望者 56、尸骸暴君 52、白骨君王最近 44，未知 Boss 保留 48 基准。血条生命周期、32 条上限与存活/非旁观过滤不变，仅更新同一 `ServerBossEvent` 玩家集、不写伤害/属性。
 - 深海君主优先复用 Boss AI Tweaks 注入的血条字段（反射），找不到则保留原血条不重复创建。
 
 **Boss 技能选择（`NativeBosses.options`，phase≥2 起）**：

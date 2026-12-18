@@ -136,6 +136,12 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.phaseTitle(NativeBosses.ELDER,boss.getDisplayName(),3).getString().equals("深海君主 · 阶段 3/4"),"elder label");
         h.assertTrue(NativeBosses.phaseTitle(NativeBosses.MUTANT_ZOMBIE,boss.getDisplayName(),1).getString().equals("尸骸暴君 · 阶段 1/4"),"mutant zombie label");
         h.assertTrue(NativeBosses.phaseTitle(NativeBosses.MUTANT_SKELETON,boss.getDisplayName(),4).getString().equals("白骨君王 · 阶段 4/4"),"mutant skeleton label");
+        // Every boss used to flood its health bar to players within one identical 48 blocks, so the
+        // tyrant, the bonelord, the watcher and the elder all reached the same audience. Each now
+        // announces itself over its own radius; the elder widest, the boneshard skeleton closest, and
+        // any unrecognised boss keeps the baseline. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.barRange(NativeBosses.ELDER)>NativeBosses.barRange(NativeBosses.WARDEN)&&NativeBosses.barRange(NativeBosses.WARDEN)>NativeBosses.barRange(NativeBosses.MUTANT_ZOMBIE)&&NativeBosses.barRange(NativeBosses.MUTANT_ZOMBIE)>NativeBosses.barRange(NativeBosses.MUTANT_SKELETON),"each boss broadcasts its bar over its own ring");
+        h.assertTrue(NativeBosses.barRange("minecraft:zombie")==48,"a species without its own bar range keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossBar");
     }
     @GameTest(template="smoke",timeoutTicks=100)
