@@ -45,7 +45,7 @@ public final class NativeBrainTactics {
             if(!NativeSquads.withinRegion(level,pos)||!NativeSquads.safeGround(level,pos))continue;
             var v=Vec3.atBottomCenterOf(pos);
             if(!level.noCollision(mob,mob.getBoundingBox().move(v.subtract(mob.position()))))continue;
-            brain.setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(pos,brainSpeed(species.id()),2),order("formation").expiry());
+            brain.setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(pos,brainSpeed(species.id()),order("formation").closeEnough()),order("formation").expiry());
             return;
         }
     }
@@ -126,12 +126,19 @@ public final class NativeBrainTactics {
     // releases sooner for the brain to re-evaluate. Pure mapping so a test can assert the two differ;
     // the WALK_TARGET memory, native melee and anger stay authoritative and no attribute or damage is
     // written.
-    record Order(int expiry){}
+    // The brain walk order already carried its own expiry, but its close-enough distance — the third
+    // walk-target argument that tells the brain when a walking mob has arrived — was still a bare
+    // inline literal: the steady formation fallback counted a member parked within two blocks while
+    // the taught maneuver released within one, so the two orders' arrival bands were anonymous
+    // numbers. Each order now reads its own close-enough band from the same pure mapping. Pure so a
+    // test can assert the two differ; the WALK_TARGET memory, native melee and anger stay
+    // authoritative and no attribute or damage is written.
+    record Order(int expiry,int closeEnough){}
     static Order order(String mode){
         return switch(mode){
-            case "formation"->new Order(40);   // the steady captain-follow holds its slot longer
-            case "maneuver"->new Order(20);    // a taught reposition is brief
-            default->new Order(20);            // any other walk order keeps the brief baseline
+            case "formation"->new Order(40,2);   // the steady captain-follow counts a wider arrival band
+            case "maneuver"->new Order(20,1);    // a taught reposition releases the instant it is reached
+            default->new Order(20,1);            // any other walk order keeps the brief baseline
         };
     }
     // The formation fallback used to consider a member parked on its captain's slot once it lay within
@@ -196,7 +203,7 @@ public final class NativeBrainTactics {
             if(!NativeSquads.withinRegion(level,p)||!NativeSquads.safeGround(level,p))continue;
             var pos=Vec3.atBottomCenterOf(p);
             if(!level.noCollision(mob,mob.getBoundingBox().move(pos.subtract(mob.position()))))continue;
-            mob.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(p,brainSpeed(NativeBosses.id(mob)),1),order("maneuver").expiry());
+            mob.getBrain().setMemoryWithExpiry(MemoryModuleType.WALK_TARGET,new WalkTarget(p,brainSpeed(NativeBosses.id(mob)),order("maneuver").closeEnough()),order("maneuver").expiry());
             return true;
         }
         return false;

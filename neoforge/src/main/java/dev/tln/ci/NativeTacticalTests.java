@@ -253,6 +253,13 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBrainTactics.order("formation").expiry()>NativeBrainTactics.order("maneuver").expiry(),"a steady formation holds its slot longer than a quick maneuver");
         h.assertTrue(NativeBrainTactics.order("formation").expiry()==40&&NativeBrainTactics.order("maneuver").expiry()==20,"each walk order keeps its authored window");
         h.assertTrue(NativeBrainTactics.order("unknown").expiry()==NativeBrainTactics.order("maneuver").expiry(),"an unknown walk order falls back to the brief baseline");
+        // The two walk orders also wrote their close-enough arrival band — the third walk-target
+        // argument — as a bare literal. Each now reads its own band. Pure, so the assertions need no
+        // world.
+        h.assertTrue(NativeBrainTactics.order("formation").closeEnough()!=NativeBrainTactics.order("maneuver").closeEnough(),"the two walk orders arrive on different bands");
+        h.assertTrue(NativeBrainTactics.order("formation").closeEnough()>NativeBrainTactics.order("maneuver").closeEnough(),"a steady formation counts a wider arrival band than a quick maneuver");
+        h.assertTrue(NativeBrainTactics.order("formation").closeEnough()==2&&NativeBrainTactics.order("maneuver").closeEnough()==1,"each walk order keeps its authored arrival band");
+        h.assertTrue(NativeBrainTactics.order("unknown").closeEnough()==NativeBrainTactics.order("maneuver").closeEnough(),"an unknown walk order falls back to the brief baseline band");
         // The formation fallback used to consider a member parked on its captain's slot within one
         // shared bare nine squared blocks for every species; it is now a per-species park band. Pure,
         // so the assertions need no world.
