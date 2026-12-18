@@ -37,7 +37,8 @@ public final class NativeBanners {
         if(entity instanceof Display.ItemDisplay&&entity.getPersistentData().hasUUID(OWNER)&&!creating.contains(entity.getUUID()))stale.add(entity);
     }
     void consider(Mob mob,RoleRegistry registry,int tick){
-        if(Math.floorMod(tick,20)!=Math.floorMod(mob.getUUID().hashCode(),20)||flags.size()>=64||flags.containsKey(mob.getUUID())||!mob.isAlive()||!captain(mob,registry)||!mob.getPersistentData().getBoolean(NativeEquipment.DONE)||!(mob.level() instanceof ServerLevel level))return;
+        int every=raiseEvery(NativeBosses.id(mob));
+        if(Math.floorMod(tick,every)!=Math.floorMod(mob.getUUID().hashCode(),every)||flags.size()>=64||flags.containsKey(mob.getUUID())||!mob.isAlive()||!captain(mob,registry)||!mob.getPersistentData().getBoolean(NativeEquipment.DONE)||!(mob.level() instanceof ServerLevel level))return;
         var display=EntityType.ITEM_DISPLAY.create(level);if(display==null)return;
         try{
             String species=NativeBosses.id(mob);var d=display(species);
@@ -115,6 +116,20 @@ public final class NativeBanners {
             case "minecraft:spider"->new DisplaySpec(2,.64);
             case "minecraft:cave_spider"->new DisplaySpec(2,.62);
             default->new DisplaySpec(5,.75);
+        };
+    }
+    // Every captain used to open its standard on one identical twenty-tick poll (a shared
+    // `floorMod(tick,20)` gate), so a hoglin's banner and a spider's were first raised on the exact
+    // same beat. Each species now opens its own on its own cadence — the heavy beasts raise their
+    // standard slowest, the crawlers snap theirs up soonest — while any other captain keeps the
+    // baseline. Pure mapping so a test can assert the species differ; only the display entity's
+    // creation poll moves and no equipment slot, drop or client mod is involved.
+    static int raiseEvery(String species){
+        return switch(species){
+            case "minecraft:hoglin","minecraft:zoglin"->28;   // the beasts raise their standard slowest
+            case "minecraft:guardian"->26;
+            case "minecraft:spider","minecraft:cave_spider"->14; // the crawlers snap theirs up soonest
+            default->20;                                        // any other captain keeps the baseline
         };
     }
     private static void pose(Mob mob,Display.ItemDisplay display){

@@ -141,6 +141,14 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBanners.display("minecraft:hoglin").view()>NativeBanners.display("minecraft:zombie").view(),"the beast keeps its standard in view further than the baseline");
         h.assertTrue(NativeBanners.display("minecraft:spider").view()<NativeBanners.display("minecraft:zombie").view(),"the crawler culls its standard sooner than the baseline");
         h.assertTrue(NativeBanners.display("minecraft:unknown").equals(NativeBanners.display("minecraft:zombie")),"an unknown species keeps the baseline display");
+        // Every captain used to open its standard on one identical twenty-tick poll (a shared
+        // `floorMod(tick,20)` gate), so a hoglin's banner and a spider's were first raised on the
+        // exact same beat. Each species now opens its own on its own cadence. Pure mapping, so the
+        // assertions need no world and no entities; only the display entity's creation poll moves.
+        h.assertTrue(NativeBanners.raiseEvery("minecraft:hoglin")>NativeBanners.raiseEvery("minecraft:zombie"),"the beast raises its standard slower than the baseline");
+        h.assertTrue(NativeBanners.raiseEvery("minecraft:spider")<NativeBanners.raiseEvery("minecraft:zombie"),"the crawler snaps its standard up sooner than the baseline");
+        h.assertTrue(NativeBanners.raiseEvery("minecraft:hoglin")!=NativeBanners.raiseEvery("minecraft:guardian")&&NativeBanners.raiseEvery("minecraft:guardian")!=NativeBanners.raiseEvery("minecraft:zombie"),"the raise beat is per species");
+        h.assertTrue(NativeBanners.raiseEvery("minecraft:zombie")==20&&NativeBanners.raiseEvery("minecraft:unknown")==20,"a captain without its own beat keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCaptainRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)
