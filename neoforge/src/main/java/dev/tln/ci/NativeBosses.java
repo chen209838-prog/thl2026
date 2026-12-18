@@ -138,6 +138,23 @@ public final class NativeBosses {
             default->300;                // the elder and any unrecognised boss keep the baseline
         };
     }
+    // Every boss also woke on one identical ten-tick poll (the shared `floorMod(tick+hash,10)` gate),
+    // so the tyrant, the bonelord, the watcher and the elder all re-read their phase and scanned for
+    // a skill on the exact same beat and none reacted to the battlefield faster than the rest. Each
+    // boss now carries its own consideration cadence: the watcher reads the field soonest, the
+    // bonelord a beat later, the tyrant slower and the elder lumbers slowest, while any unrecognised
+    // boss keeps the 10-tick baseline. Pure mapping so a test can assert the bosses differ; only the
+    // same per-tick `due` gate that feeds the existing phase/bar/skill logic is read and no damage or
+    // attribute is written.
+    static int considerEvery(String species){
+        return switch(species){
+            case WARDEN->8;            // the watcher reads the field soonest
+            case MUTANT_SKELETON->9;   // the boneshard skeleton a beat later
+            case MUTANT_ZOMBIE->11;    // the tyrant lumbers behind that
+            case ELDER->12;            // the elder lumbers slowest
+            default->10;               // any unrecognised boss keeps the baseline
+        };
+    }
     // Every boss flooded its health bar to players within one identical 48 blocks, so the tyrant's bar,
     // the bonelord's, the watcher's and the elder's all reached exactly the same audience and no boss
     // announced itself over a wider or narrower ring. Each now broadcasts over its own radius — the
@@ -202,7 +219,7 @@ public final class NativeBosses {
         String id=id(mob);if(!recognized(id))return;
         // Do not permanently unregister temporarily downed mutant zombies.
         if(!mob.isAlive()){leave(mob);return;}
-        boolean due=Math.floorMod(tick+mob.getUUID().hashCode(),10)==0;
+        boolean due=Math.floorMod(tick+mob.getUUID().hashCode(),considerEvery(id))==0;
         if(!due&&!id.equals(ELDER))return;
         int phase=updatePhase(mob);
         updateBar(mob,level,phase);

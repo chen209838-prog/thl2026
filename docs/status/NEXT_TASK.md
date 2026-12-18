@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and five slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and six slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -563,7 +563,17 @@ family (skeleton/stray/bogged) draws quicker (16) and the skitterers (spider/cav
 soonest (12) — while the basic undead and any unknown species keep the 20-tick baseline, read by
 `consider` so the alive/level gate, the `starts`/`casts` budgets, the `DONE`/`PENDING`/`blocked` and
 `NEXT` re-arm gate, the species/role resolution, the `supports`/movement checks and the same `begin`
-cast stay unchanged, writing no damage or attribute (`nativeSkillCasting`).
+cast stay unchanged, writing no damage or attribute (`nativeSkillCasting`); and every recognised
+boss's battlefield consideration is independent — `NativeBosses.consider` woke every boss to re-read
+its phase and scan for its next skill on one identical bare ten-tick poll (the shared
+`floorMod(tick+hash,10)` gate), so the tyrant, the bonelord, the watcher and the elder all woke on
+the exact same beat, now a pure `considerEvery(species)` mapping gives each boss its own cadence —
+the watcher reads the field soonest (8), the boneshard skeleton a beat later (9), the tyrant slower
+(11) and the elder lumbers slowest (12) — while any unrecognised boss keeps the 10-tick baseline,
+read by `consider` so the alive/removed and recognition gates, the elder's always-run bypass, the
+phase/bar update, the `starts` budget, the `NEXT` re-arm gate, the target/enemy check, the `options`
+offer and the same `beginBoss` cast stay unchanged, writing no damage or attribute
+(`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

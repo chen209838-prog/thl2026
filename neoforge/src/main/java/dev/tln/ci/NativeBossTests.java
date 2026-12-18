@@ -130,6 +130,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.bossCooldown(NativeBosses.MUTANT_SKELETON)<NativeBosses.bossCooldown(NativeBosses.ELDER),"the bonelord cycles its kit faster than the baseline");
         h.assertTrue(NativeBosses.bossCooldown(NativeBosses.MUTANT_ZOMBIE)!=NativeBosses.bossCooldown(NativeBosses.WARDEN),"the re-arm window is per boss");
         h.assertTrue(NativeBosses.bossCooldown("minecraft:zombie")==300&&NativeBosses.bossCooldown(NativeBosses.ELDER)==300,"a species without its own cooldown keeps the baseline");
+        // Every boss also polled the battlefield on one identical ten-tick beat (the shared
+        // `floorMod(tick+hash,10)` gate), so the tyrant, the bonelord, the watcher and the elder all
+        // re-read their phase and scanned for a skill on the same tick. Each boss now considers on its
+        // own cadence. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.considerEvery(NativeBosses.WARDEN)<NativeBosses.considerEvery(NativeBosses.MUTANT_SKELETON)&&NativeBosses.considerEvery(NativeBosses.MUTANT_SKELETON)<NativeBosses.considerEvery(NativeBosses.MUTANT_ZOMBIE),"the watcher reads the field fastest, the bonelord a beat later and the tyrant slower");
+        h.assertTrue(NativeBosses.considerEvery(NativeBosses.MUTANT_ZOMBIE)<NativeBosses.considerEvery(NativeBosses.ELDER),"the elder lumbers slowest of all");
+        h.assertTrue(NativeBosses.considerEvery(NativeBosses.WARDEN)!=NativeBosses.considerEvery(NativeBosses.ELDER)&&NativeBosses.considerEvery(NativeBosses.MUTANT_SKELETON)!=NativeBosses.considerEvery(NativeBosses.MUTANT_ZOMBIE),"the consideration beat is per boss");
+        h.assertTrue(NativeBosses.considerEvery("minecraft:zombie")==10&&NativeBosses.considerEvery(NativeBosses.ELDER)!=10,"a species without its own cadence keeps the baseline");
         // The tyrant's revive synergy used to surge every surviving minion for one identical 100-tick
         // speed window, so the husk, the plain zombie and the zombie villager rejoined the fight
         // exactly the same way. Each minion species now surges on its own window. Pure mapping, so the
