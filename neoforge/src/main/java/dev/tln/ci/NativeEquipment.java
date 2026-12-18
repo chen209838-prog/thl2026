@@ -42,6 +42,22 @@ public final class NativeEquipment {
             default->new Plating(0);
         };
     }
+    // The one-time spawn loadout nudged the armour roll by the role's armour class with one shared
+    // inline pair — a bare `chance+.18` ceiling for the heavy plate and a bare `chance*=.75` with a
+    // quality cap for the light kit — so every heavy role rolled the exact same plate bonus and every
+    // light role the exact same scale no matter which guard it was. Each armour class now carries its
+    // own authored bias and quality ceiling: the heavy guard straps on the most plate, the light
+    // skirmisher scales its chance down and caps the rolled quality, and any other class keeps the
+    // baseline. Pure mapping so a test can assert the classes differ; the bias only nudges the same
+    // random roll and writes no slot, attribute or damage.
+    record ArmorClass(double bias,double scale,int qualityCap){}
+    static ArmorClass armorClass(String armor){
+        return switch(armor){
+            case "heavy"->new ArmorClass(.18,1,2); // the heavy guard straps on the most plate
+            case "light"->new ArmorClass(0,.75,1); // the light skirmisher scales down and caps its quality
+            default->new ArmorClass(0,1,2);        // any other armour class keeps the baseline
+        };
+    }
     private static String weapon(String name,int stage,int tier,RandomSource random){
         if(TOOLS.contains(name))return WEAPON[stage][EquipmentPolicy.quality(tier,random.nextInt(100))]+"_"+name;
         if(name.equals("trident")&&stage==0)return WEAPON[stage][EquipmentPolicy.quality(tier,random.nextInt(100))]+"_sword";
@@ -58,9 +74,9 @@ public final class NativeEquipment {
         p.put(EquipmentSlot.MAINHAND,item(weapon(main,s,t,random)));
         p.put(EquipmentSlot.OFFHAND,item(weapon(role.off(),s,t,random)));
         for(int i=0;i<ARMOR.length;i++){
-            double chance=PROB[t-1][i]+plating(NativeBosses.id(mob)).bias();int q=EquipmentPolicy.quality(t,random.nextInt(100));
-            if(role.armor().equals("heavy"))chance=Math.min(1,chance+.18);
-            if(role.armor().equals("light")){chance*=.75;q=Math.min(q,1);}
+            ArmorClass ac=armorClass(role.armor());
+            double chance=Math.min(1,(PROB[t-1][i]+plating(NativeBosses.id(mob)).bias()+ac.bias())*ac.scale());
+            int q=Math.min(EquipmentPolicy.quality(t,random.nextInt(100)),ac.qualityCap());
             p.put(ARMOR[i],random.nextDouble()<chance?item(ARMOR_MAT[s][q]+"_"+SUFFIX[i]):ItemStack.EMPTY);
         }
         return p;

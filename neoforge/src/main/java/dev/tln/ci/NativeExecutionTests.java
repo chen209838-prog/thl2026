@@ -47,6 +47,13 @@ public final class NativeExecutionTests {
         h.assertTrue(NativeEquipment.auditEvery("minecraft:husk")>NativeEquipment.auditEvery("minecraft:zombie"),"the plated husk re-checks its cap slower than the baseline");
         h.assertTrue(NativeEquipment.auditEvery("minecraft:skeleton")!=NativeEquipment.auditEvery("minecraft:piglin")&&NativeEquipment.auditEvery("minecraft:piglin")!=NativeEquipment.auditEvery("minecraft:husk"),"the audit cadence is per species");
         h.assertTrue(NativeEquipment.auditEvery("minecraft:zombie")==200&&NativeEquipment.auditEvery("minecraft:unknown")==200,"a species without its own audit beat keeps the baseline");
+        // The armour roll used to be nudged by the role's armour class with one shared inline pair, so
+        // every heavy role rolled the same plate bonus and every light role the same scale. Each class
+        // now carries its own bias and quality ceiling. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeEquipment.armorClass("heavy").bias()>0&&NativeEquipment.armorClass("heavy").scale()==1,"the heavy guard straps on plate");
+        h.assertTrue(NativeEquipment.armorClass("light").scale()<1&&NativeEquipment.armorClass("light").qualityCap()<NativeEquipment.armorClass("heavy").qualityCap(),"the light skirmisher scales down and caps its quality");
+        h.assertTrue(NativeEquipment.armorClass("heavy").bias()!=NativeEquipment.armorClass("light").bias()&&NativeEquipment.armorClass("medium").bias()!=NativeEquipment.armorClass("heavy").bias(),"the armour bias is per class");
+        h.assertTrue(NativeEquipment.armorClass("medium").bias()==0&&NativeEquipment.armorClass("medium").scale()==1&&NativeEquipment.armorClass("unknown").bias()==0&&NativeEquipment.armorClass("unknown").scale()==1,"a class without its own bias keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeEquipment");
     }
     @GameTest(template="smoke",timeoutTicks=100)
