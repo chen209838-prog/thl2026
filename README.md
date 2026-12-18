@@ -75,8 +75,9 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 
 **移动/指挥 maneuver（`NativeTactics`）**：
 - 移动类：`advance`(前3) · `dust_advance` · `breach` · `retreat`(后3) · `flank`(前2侧3) · `ambush_flank`(前1侧4) · `hunter_flank`(前3侧2) · `cover`(侧2) · `decoy`(后2侧2)（以上为 profile 基础几何；`line(species,profile)` 再按物种缩放前向/侧向——劫掠兽前向×1.4/侧向×0.6 最直最窄、苦力怕前向×1.25/侧向×0.85、蜘蛛家族侧向×1.5/前向×0.95 最宽、骷髅家族前向×0.85/侧向×1.3、尸壳×1.1、唤魔者×0.9、卫道士侧向×1.15、其余 ×1.0）
-- 指挥类：`rally`(半径16/80t) · `mark`(半径12/100t) · `chain_signal`(半径12/100t)
-- 参数：优先级 3、offer 过期 `hold(species)`（基准 30t）、速度 1.0、cover 需 `partnerReach(species)` 格内 assault 友军（基准 12）、最大指挥数 8。
+- 指挥类：`rally`(半径16/80t) · `mark`(半径12/100t) · `chain_signal`(半径8/120t)
+- **指挥征兵上限 `commandMax(profile)`**：`issue` 原先对所有指挥档一律同一内联上限 8 人，rally/mark/chain_signal 召集人头数完全相同（半径却已各自不同）；现按指档案读取各自上限——`rally` 10 人最多、聚焦 `mark` 8 人基准、紧凑 `chain_signal` 6 人最少，其余档保留 8 基准。仅写原生订单键，不写伤害。
+- 参数：优先级 3、offer 过期 `hold(species)`（基准 30t）、速度 1.0、cover 需 `partnerReach(species)` 格内 assault 友军（基准 12）。
 - **掌握窗口 `hold(species)`**：`Maneuver.offer` 原先对所有移动物种固定 30t 过期；现按物种读取各自 offer 窗口——劫掠兽 44 最久、苦力怕 38、尸壳/僵尸村民与骷髅家族 34、卫道士 32、僵尸猪灵 28、蜘蛛家族 22 最短，其余物种保留 30 基准。仅持有同一原生 MOVE 请求，不写伤害/属性；碰撞与区域检查仍由 MOVE Goal 权威裁决。
 - **掩护伙伴搜索半径（`partnerReach(species)`）**：`hasAssaultPartner`（`cover` 职业掩护伙伴搜索）原先对所有物种固定 12 格网（`inflate(12)`/距离²≤144），劫掠兽与蜘蛛扫描同样远。现按物种读取各自搜索半径——劫掠兽 16 最远、疣猪兽/僵尸疣猪兽 15、掠夺者/卫道士 13、尸壳 10、蜘蛛家族 9 最近，其余物种保留 12 基准。仅改伙伴搜索网大小、assault 战术过滤器与 `ordered` 快捷路径不变、仍为原生移动请求。
 

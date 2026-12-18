@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Seventy-eight slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Seventy-nine slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -341,7 +341,13 @@ identical -1..1 band (`rng.nextInt(3)-1`), so a hoglin's squad and a spider's sq
 tall, now a pure `rise(species)` mapping gives each its own `Rise(min,max)` (the bulky beasts stack
 the tallest muster -1..2, the piglin brute a shallow 0..2 and the crawlers spread dead flat 0..0), the
 -1..1 baseline kept for any species outside these families, while the 96 attempts, the 2-block
-spacing and every region/ground/volume check are unchanged (`nativeSquad`).
+spacing and every region/ground/volume check are unchanged (`nativeSquad`); and the command profiles'
+muster cap is independent — `rally`/`mark`/`chain_signal` already gathered over their own radius and
+window but `issue` still capped every command with one identical inline eight-ally muster, so a wide
+rally, a focused mark and a tight chain signal all called the exact same head count, now a pure
+`commandMax(profile)` mapping (the rally sweeps in the most at 10, the focused mark the 8 baseline,
+the tight chain signal fewest at 6), the 8 baseline kept for any other command, writing only the
+native order keys (`nativeCommandRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

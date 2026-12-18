@@ -32,6 +32,19 @@ public final class NativeTactics {
             default->null;
         };
     }
+    // The three command profiles also ordered one identical eight-ally muster cap no matter how wide
+    // their gathering reached, so a rally, a focused mark and a chain signal all called the exact same
+    // number of squadmates even though their radii already differ. Each now caps its own muster: the
+    // rally sweeps in the most, the focused mark holds the baseline, and the tight chain signal syncs
+    // the fewest. Pure mapping so a test can assert the three differ; issue writes only the same order
+    // keys and no damage.
+    static int commandMax(String profile){
+        return switch(profile){
+            case "rally"->10;         // the rally sweeps in the most squadmates
+            case "chain_signal"->6;   // the tight synchronisation calls the fewest
+            default->8;               // the focused mark and any other command keep the baseline
+        };
+    }
     // A captain's rally is its own: each captain species gathers its squad over its own radius and
     // window instead of all sharing the base `rally` shape, and the three `mark` bearers likewise pin
     // their own focus. Profiles without a per-species split keep their base order. Pure mapping so a
@@ -100,7 +113,7 @@ public final class NativeTactics {
         for(var ally:level.getEntitiesOfClass(Mob.class,source.getBoundingBox().inflate(radius),m->
             m!=source&&m.isAlive()&&m.distanceToSqr(source)<=radius*radius&&NativeBrainTactics.target(m)==target&&NativeSkills.allied(source,m)&&
             m.getPersistentData().getBoolean(NativeEquipment.DONE)&&MobState.read(m.getPersistentData()).filter(s->!s.role().isEmpty()).isPresent())){
-            if(count>=8)break;
+            if(count>=commandMax(profile))break;
             if(!NativeSkills.enemy(ally,target))continue;
             var n=ally.getPersistentData();n.putUUID(ORDER_TARGET,target.getUUID());
             n.putLong(ORDER_UNTIL,level.getGameTime()+order.ticks());count++;

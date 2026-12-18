@@ -92,6 +92,11 @@ public final class NativeTacticalTests {
         h.assertTrue(rally.radius()>mark.radius()&&mark.radius()>chain.radius(),"rally gathers widest, chain_signal tightest");
         h.assertTrue(chain.ticks()>mark.ticks()&&mark.ticks()>rally.ticks(),"chain_signal holds longest, rally shortest");
         h.assertTrue(NativeTactics.commandOrder("flank")==null,"a movement profile is not a command");
+        // The three command profiles also ordered one identical eight-ally muster cap. Each now caps
+        // its own. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeTactics.commandMax("rally")>NativeTactics.commandMax("mark"),"rally musters more squadmates than the focused mark");
+        h.assertTrue(NativeTactics.commandMax("chain_signal")<NativeTactics.commandMax("mark"),"the tight chain signal calls fewer than the focused mark");
+        h.assertTrue(NativeTactics.commandMax("mark")==8&&NativeTactics.commandMax("advance")==8,"the focused mark and any unknown command keep the baseline muster cap");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCommandRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)
