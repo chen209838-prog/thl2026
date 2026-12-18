@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-nine slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -508,7 +508,16 @@ settles broad (2.5), the hoglin/zoglin and the deep guardian between (3.5/2), th
 tightest (2.5/1) — while any species without its own band keeps the baseline (3/1.5), read by the
 `Follow` goal's `canUse`/`canContinueToUse` so the same leader/seat/region checks, the same MOVE Goal
 request and the same `NativeSquads` tick stay unchanged, writing no damage or attribute
-(`nativeSquadGoals`).
+(`nativeSquadGoals`); and the land maneuver still considered itself arrived only within the same bare
+one squared block of its destination for every species (a bare `>1` on `distanceToSqr(destination)`)
+while the maneuver's own species line, hold window and cover-partner search around it already read
+authored records, the arrival alone kept an anonymous number, now a pure `arrive(species)` mapping
+gives each species its own squared arrival — the broad ram settles from two blocks out (4.0), the
+hoglin/zoglin and the creeper's charge from a block and a half (2.25), the skitterers press right onto
+the point (0.25) — while any species without its own arrival keeps the baseline one block (1.0), read
+by the `Maneuver` goal's `valid` gate so the same eligibility, `range(profile)` engagement, same
+native collision/no-bypass and same MOVE Goal request stay unchanged, writing no damage or attribute
+(`nativeManeuver`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

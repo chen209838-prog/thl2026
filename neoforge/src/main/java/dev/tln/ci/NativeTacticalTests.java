@@ -70,6 +70,13 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeTactics.hold("minecraft:creeper")>NativeTactics.hold("minecraft:vindicator"),"the creeper holds its run longer than the swordsman");
         h.assertTrue(NativeTactics.hold("minecraft:spider")<NativeTactics.hold("minecraft:zombie"),"the crawler's maneuver flickers in briefer than the baseline");
         h.assertTrue(NativeTactics.hold("minecraft:zombie")==30&&NativeTactics.hold("minecraft:unknown")==30,"the basic undead and an unknown species keep the baseline window");
+        // The land maneuver used to consider itself arrived only within one shared squared block of its
+        // destination for every species. Each now releases over its own arrival. Pure mapping, so the
+        // assertions need no world and no entities.
+        h.assertTrue(NativeTactics.arrive("minecraft:ravager")>NativeTactics.arrive("minecraft:zombie"),"the broad beast settles from wider out than the baseline");
+        h.assertTrue(NativeTactics.arrive("minecraft:spider")<NativeTactics.arrive("minecraft:zombie"),"the skitterer presses right onto the point, ahead of the baseline");
+        h.assertTrue(NativeTactics.arrive("minecraft:ravager")>NativeTactics.arrive("minecraft:creeper"),"the broad beast releases its ram wider out than the creeper's charge");
+        h.assertTrue(NativeTactics.arrive("minecraft:zombie")==1.0&&NativeTactics.arrive("minecraft:unknown")==1.0,"a species without its own arrival keeps the baseline");
         mob.setTarget(target);
         h.assertTrue(!NativeTactics.requestChecked(mob,target,"advance",p->false),"region denial");
         h.assertTrue(NativeTactics.requestChecked(mob,target,"advance",p->true),"safe move request");

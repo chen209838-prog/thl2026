@@ -195,6 +195,21 @@ public final class NativeTactics {
             default->30;
         };
     }
+    // The land maneuver used to consider itself arrived only within one shared squared block of its
+    // destination for every species, so a ravager and a spider both pressed on to the exact same
+    // one-block arrival. Each species now releases its maneuver over its own squared arrival — the
+    // broad bodies settle from wider out, the skitterers press right onto the point — while the MOVE
+    // Goal's own eligibility, range and collision contracts are unchanged. Pure mapping so a test can
+    // assert the species differ; the value is the squared distance the goal compares against
+    // distanceToSqr(); no attribute is written.
+    static double arrive(String species){
+        return switch(species){
+            case "minecraft:ravager"->4.0;                                  // the broad beast settles from two blocks out
+            case "minecraft:hoglin","minecraft:zoglin","minecraft:creeper"->2.25;
+            case "minecraft:spider","minecraft:cave_spider"->0.25;          // the skitterers press right onto the point
+            default->1.0;                                                   // the baseline one-block arrival
+        };
+    }
     static Vec3 vector(String profile,Vec3 delta,int side){return vector("",profile,delta,side);}
     static Vec3 vector(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
@@ -246,7 +261,7 @@ public final class NativeTactics {
         }
         private boolean valid(){
             return target!=null&&destination!=null&&mob.level().getGameTime()<expires&&eligible(mob,target,profile)&&
-                mob.distanceToSqr(target)<=NativeSkills.range(profile)&&mob.distanceToSqr(destination)>1;
+                mob.distanceToSqr(target)<=NativeSkills.range(profile)&&mob.distanceToSqr(destination)>arrive(NativeBosses.id(mob));
         }
         @Override public boolean canUse(){return valid();}
         @Override public void start(){moving=valid()&&mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1);}
