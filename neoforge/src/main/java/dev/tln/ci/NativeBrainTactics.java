@@ -114,6 +114,24 @@ public final class NativeBrainTactics {
             default->9.0;                         // the piglin and any other species keep the baseline
         };
     }
+    // The formation fallback used to be re-checked for every brain-driven species on one shared bare
+    // forty-tick beat (the hook's `floorMod(tick+hash,40)` gate), so the quick breeze, the baseline
+    // piglin, the brute, the hoglin beast and the undead zoglin all re-formed their escort on the exact
+    // same tick and none reacted to its captain's move faster than the rest. Each species now carries
+    // its own formation cadence — the breeze snaps its escort back soonest, the baseline piglin keeps
+    // the forty-tick beat, the brute a touch slower, the hoglin next and the zoglin slowest — while any
+    // other species keeps the baseline. Pure mapping so a test can assert the species differ; the
+    // WALK_TARGET memory, native melee and anger stay authoritative and no attribute or damage is
+    // written.
+    static int formationEvery(String species){
+        return switch(species){
+            case "minecraft:breeze"->28;          // the quick gust snaps its escort back soonest
+            case "minecraft:piglin_brute"->44;    // the brute a touch slower than the baseline
+            case "minecraft:hoglin"->48;          // the beast next
+            case "minecraft:zoglin"->52;          // the undead beast the slowest
+            default->40;                          // the piglin and any other species keep the baseline
+        };
+    }
     static boolean request(Mob mob,LivingEntity target,String profile){
         if(!eligible(mob,target,profile))return false;
         var level=(ServerLevel)mob.level();

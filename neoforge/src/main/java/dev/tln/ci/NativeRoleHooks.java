@@ -147,7 +147,8 @@ public final class NativeRoleHooks {
         if(Math.floorMod(tick+mob.getUUID().hashCode(),20)==0){NativeMutantCompat.identify(mob);NativeMutantCompat.lifecycle(mob);}
         if(mob.getPersistentData().contains(MobState.KEY)){
             skills.consider(mob,registry,tick);banners.consider(mob,registry,tick);
-            if(Math.floorMod(tick+mob.getUUID().hashCode(),40)==0&&NativeBrainTactics.supports(NativeBosses.id(mob)))
+            String bid=NativeBosses.id(mob);
+            if(NativeBrainTactics.supports(bid)&&Math.floorMod(tick+mob.getUUID().hashCode(),NativeBrainTactics.formationEvery(bid))==0)
                 MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
         }
         if(NativeBosses.recognized(mob))bosses.consider(mob,skills,tick);

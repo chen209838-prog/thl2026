@@ -201,6 +201,12 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBrainTactics.park("minecraft:breeze")<NativeBrainTactics.park("minecraft:piglin"),"the breeze tucks in tightest");
         h.assertTrue(NativeBrainTactics.park("minecraft:piglin")==9.0,"the baseline species keeps the baseline park band");
         h.assertTrue(NativeBrainTactics.park("minecraft:zombie")==9.0,"a species outside the families keeps the baseline park band");
+        // The formation fallback used to be re-checked for every brain-driven species on one shared
+        // bare forty-tick beat; it is now a per-species cadence. Pure, so the assertions need no world.
+        h.assertTrue(NativeBrainTactics.formationEvery("minecraft:zoglin")>NativeBrainTactics.formationEvery("minecraft:hoglin")&&NativeBrainTactics.formationEvery("minecraft:hoglin")>NativeBrainTactics.formationEvery("minecraft:piglin"),"the bulkier beasts re-form their escort slower than the baseline");
+        h.assertTrue(NativeBrainTactics.formationEvery("minecraft:breeze")<NativeBrainTactics.formationEvery("minecraft:piglin"),"the breeze snaps its escort back soonest");
+        h.assertTrue(NativeBrainTactics.formationEvery("minecraft:piglin_brute")!=NativeBrainTactics.formationEvery("minecraft:hoglin")&&NativeBrainTactics.formationEvery("minecraft:hoglin")!=NativeBrainTactics.formationEvery("minecraft:zoglin"),"the formation beat is per species");
+        h.assertTrue(NativeBrainTactics.formationEvery("minecraft:piglin")==40&&NativeBrainTactics.formationEvery("minecraft:zombie")==40,"the baseline species and one outside the families keep the baseline beat");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBrainFamilies");
     }
     @GameTest(template="smoke",timeoutTicks=100)

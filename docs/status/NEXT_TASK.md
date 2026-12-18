@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -573,7 +573,16 @@ the watcher reads the field soonest (8), the boneshard skeleton a beat later (9)
 read by `consider` so the alive/removed and recognition gates, the elder's always-run bypass, the
 phase/bar update, the `starts` budget, the `NEXT` re-arm gate, the target/enemy check, the `options`
 offer and the same `beginBoss` cast stay unchanged, writing no damage or attribute
-(`nativeBossPhases`).
+(`nativeBossPhases`); and the brain formation fallback's re-check beat is independent — the hook
+re-ran every brain-driven species' `formation` on one shared bare forty-tick poll (the
+`floorMod(tick+hash,40)` gate), so the quick breeze, the baseline piglin, the brute, the hoglin beast
+and the undead zoglin all re-formed their escort on the exact same tick, now a pure
+`formationEvery(species)` mapping gives each species its own cadence — the breeze snaps its escort
+back soonest (28), the baseline piglin keeps the forty-tick beat (40), the brute a touch slower (44),
+the hoglin next (48) and the zoglin slowest (52) — while any other species keeps the 40 baseline,
+read by the hook so the `supports` gate, the `MobState.KEY` presence check, the `extra`/species
+resolution, the `WALK_TARGET`-absent/`AVOID_TARGET`-absent gates and the `formation` walk order stay
+unchanged, writing no damage or attribute (`nativeBrainFamilies`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
