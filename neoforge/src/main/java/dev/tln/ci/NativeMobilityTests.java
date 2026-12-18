@@ -99,6 +99,14 @@ public final class NativeMobilityTests {
             &&NativeMobility.column("minecraft:drowned").down()<NativeMobility.column("minecraft:vex").down(),"the blaze dives deepest and the harasser shallowest");
         h.assertTrue(NativeMobility.column("minecraft:ghast").down()==-1.35&&NativeMobility.column("minecraft:guardian").down()==-1.15,"the drifters keep their authored columns");
         h.assertTrue(NativeMobility.column("minecraft:zombie").down()==-1&&NativeMobility.column("minecraft:zombie").up()==1,"a species outside the families keeps the baseline column");
+        // The native navigation used to run over one shared bare speed factor for every species; it is
+        // now a per-species pace. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMobility.speed("minecraft:vex")>NativeMobility.speed("minecraft:guardian")
+            &&NativeMobility.speed("minecraft:guardian")>NativeMobility.speed("minecraft:blaze")
+            &&NativeMobility.speed("minecraft:blaze")>NativeMobility.speed("minecraft:ghast"),"the harasser flits fastest and the drifting artillery glides slowest of the flyers");
+        h.assertTrue(NativeMobility.speed("minecraft:ghast")>NativeMobility.speed("minecraft:drowned"),"every flyer travels quicker than the melee swimmer");
+        h.assertTrue(NativeMobility.speed("minecraft:drowned")==1.0,"the melee swimmer keeps the baseline pace");
+        h.assertTrue(NativeMobility.speed("minecraft:zombie")==1.0,"a species outside the families keeps the baseline pace");
         // The vertical component actually rides that column: on a steep tack the ghast climbs higher than
         // the vex.
         var steep=new Vec3(0,6,1);

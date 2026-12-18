@@ -117,6 +117,24 @@ public final class NativeMobility {
             default->new Column(-1,1);                         // any other species keeps the baseline band
         };
     }
+    // The swim/fly order already gave each species its own leash, hold, arrival and column, but every
+    // one of them still drove its native navigation over the identical bare speed factor `1`, so the
+    // drifting artillery, the melee swimmer and the small harasser all travelled at exactly the same
+    // pace. Each species now travels at its own authored pace — the small harasser flits fastest, the
+    // heavy sweeper next, the blaze briskly, the drifting artillery a measured glide and the melee
+    // swimmer the baseline — while the leash, hold, arrival, column, volume and every eligibility
+    // check stay unchanged. Pure mapping so a test can assert the species differ; only the same native
+    // swim/fly request is issued and no damage or attribute is written.
+    static double speed(String species){
+        return switch(species){
+            case "minecraft:vex"->1.25;      // the small harasser flits fastest
+            case "minecraft:guardian"->1.2;  // the heavy sweeper next
+            case "minecraft:blaze"->1.15;    // the blaze peels back briskly
+            case "minecraft:ghast"->1.05;    // the drifting artillery glides a measured pace
+            case "minecraft:drowned"->1.0;   // the melee swimmer keeps the baseline
+            default->1.0;                    // any other species keeps the baseline pace
+        };
+    }
     static Vec3 vector(String profile,Vec3 delta,int side){return vector("","",profile,delta,side);}
     static Vec3 vector(String species,String profile,Vec3 delta,int side){return vector(species,"",profile,delta,side);}
     // Water and flight families no longer share one generic vector: each species swims or flies its own
@@ -187,8 +205,9 @@ public final class NativeMobility {
         @Override public boolean canUse(){return valid();}
         @Override public void start(){
             if(!valid())return;
-            if(water(id(mob)))moving=mob.getNavigation().moveTo(pos.x,pos.y,pos.z,1);
-            else{mob.getMoveControl().setWantedPosition(pos.x,pos.y,pos.z,1);moving=true;}
+            double pace=speed(id(mob));
+            if(water(id(mob)))moving=mob.getNavigation().moveTo(pos.x,pos.y,pos.z,pace);
+            else{mob.getMoveControl().setWantedPosition(pos.x,pos.y,pos.z,pace);moving=true;}
         }
         @Override public boolean canContinueToUse(){return moving&&valid()&&(!water(id(mob))||!mob.getNavigation().isDone());}
         @Override public void stop(){
