@@ -4,7 +4,7 @@ plugins {
 }
 group = 'dev.tln'
 version = '0.1.0-native-alpha.14'
-base { archivesName = 'tln-combat-ci-bootstrap' }
+base { archivesName = 'tln-combat-ci' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = '21.1.265'

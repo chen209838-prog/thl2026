@@ -21,10 +21,13 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.server.MinecraftServer;
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 import java.util.*;
 
 /** Opt-in lab only, disabled when KubeJS is present. All writes run on server thread. */
 public final class NativeRoleHooks {
+    private static final Logger LOGGER=LogUtils.getLogger();
     private static final Set<String> SPAWNS=Set.of("NATURAL","CHUNK_GENERATION","PATROL","STRUCTURE","SPAWNER","TRIAL_SPAWNER","EVENT");
     private static final Set<String> SQUAD_SPAWNS=Set.of("NATURAL","CHUNK_GENERATION","PATROL","STRUCTURE");
     private final RoleRegistry registry;
@@ -38,7 +41,11 @@ public final class NativeRoleHooks {
     private final NativeMutantArrows mutantArrows=new NativeMutantArrows();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
-        if(!Boolean.getBoolean("tln.ci.nativeLab")||ModList.get().isLoaded("kubejs"))return false;
+        if(ModList.get().isLoaded("kubejs")){
+            LOGGER.warn("TLN Combat CI: KubeJS is installed, so the native combat hooks stay disabled to keep a single takeover. Remove KubeJS from this instance to enable the native module.");
+            return false;
+        }
+        if(!Boolean.getBoolean("tln.ci.nativeLab"))return false;
         var hooks=new NativeRoleHooks(registry);
         NeoForge.EVENT_BUS.addListener(hooks::join);
         NeoForge.EVENT_BUS.addListener(hooks::leave);

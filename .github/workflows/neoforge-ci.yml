@@ -58,18 +58,18 @@ jobs:
           gradle-version: '9.2.1'
       - name: Download dependencies and compile
         run: gradle -p neoforge --no-daemon --stacktrace clean build
-      - name: Validate bootstrap JAR
+      - name: Validate release JAR
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
-          jars=(neoforge/build/libs/tln-combat-ci-bootstrap-*.jar)
+          jars=(neoforge/build/libs/tln-combat-ci-*.jar)
           if [ "${#jars[@]}" -ne 1 ]; then
-            echo "expected exactly one bootstrap JAR, found ${#jars[@]}: ${jars[*]}"
+            echo "expected exactly one release JAR, found ${#jars[@]}: ${jars[*]}"
             exit 1
           fi
           jarfile="${jars[0]}"
-          echo "bootstrap jar: $jarfile"
+          echo "release jar: $jarfile"
           test -s "$jarfile"
           jar tf "$jarfile" > jar-contents.txt
           grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
@@ -86,9 +86,9 @@ jobs:
       - name: Upload compiled build probe
         uses: actions/upload-artifact@v4
         with:
-          name: tln-neoforge-bootstrap-${{ github.sha }}
+          name: tln-neoforge-${{ github.sha }}
           path: |
-            neoforge/build/libs/tln-combat-ci-bootstrap-*.jar
+            neoforge/build/libs/tln-combat-ci-*.jar
             SHA256SUMS.txt
             jar-contents.txt
           if-no-files-found: error
