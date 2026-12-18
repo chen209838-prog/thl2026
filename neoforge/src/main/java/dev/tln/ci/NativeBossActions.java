@@ -182,6 +182,21 @@ public final class NativeBossActions {
             default->new Scatter(0,0,0,0);                  // any other skill emits a single confined mote
         };
     }
+    // The watcher's burrow and the elder's pressure cage both scattered their native souls and bubbles
+    // through the authored Scatter record, but the burrow alone also jittered every emission point
+    // laterally with a bare inline nextDouble() spread — a one-and-a-half-block burrow mouth — while
+    // the cage, the sniff and every other emitter seeded each mote exactly on its authored ring or
+    // point. The burrow now reads its own lateral jitter from one pure mapping, so the scatter width is
+    // a skill property rather than a magic number. Pure so a test can assert it differs from the
+    // confined emitters; only the same native SCULK_SOUL particle is sent and no damage or attribute is
+    // ever written.
+    record Jitter(double lateral){}
+    static Jitter jitter(String profile){
+        return switch(profile){
+            case "warden_dig"->new Jitter(1.5);   // the burrow flings its souls across a wide burrow mouth
+            default->new Jitter(0);               // any other emission seeds exactly on its authored point
+        };
+    }
     // The elder's ray draws a visible particle beam from its chest to the prey, but it sized that beam
     // with bare inline literals — a step count clamped between four and twenty-four at two steps per
     // block — the same elder kit whose pressure cage already reads its own authored Cage record (and
@@ -306,8 +321,8 @@ public final class NativeBossActions {
                 // Self-buffs only; no base attribute change and no terrain edit.
                 source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,duration(profile),0,false,false,false));
                 source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,duration(profile),0,false,false,false));
-                var sc=scatter(profile);
-                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*1.5,source.getY()+anchorRise(profile),source.getZ()+(source.getRandom().nextDouble()-.5)*1.5,1,sc.x(),sc.y(),sc.z(),sc.speed());
+                var sc=scatter(profile);var jit=jitter(profile);
+                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*jit.lateral(),source.getY()+anchorRise(profile),source.getZ()+(source.getRandom().nextDouble()-.5)*jit.lateral(),1,sc.x(),sc.y(),sc.z(),sc.speed());
                 return true;
             }
             case "mutant_horde"->{
