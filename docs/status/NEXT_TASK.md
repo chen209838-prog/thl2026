@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-one slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-two slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -361,7 +361,14 @@ anonymous numbers, now a pure `corpseShield(species)` mapping gives it its own a
 `CorpseShield(radius,front,cooldown)` (the tyrant 4.0/.5/120, any species with no corpse shield at
 0/1/0), read by the executor so the identity/target/enemy gates, the nearest-front-minion selection,
 the discard and the same cooldown stamp stay unchanged, writing no damage, attribute or lives
-(`nativeProjectileDefense`).
+(`nativeProjectileDefense`); and the captain's muster territory is independent — every captain
+species used to gate its muster on one identical crowding rule (a bare `inflate(48)` nearby scan
+and a `nearby>=2` cap) while its siblings `ring`/`musterGlow`/`rise` already read authored records,
+now a pure `territory(species)` mapping gives each species its own `Territory(reach,maxCaptains)`
+(the heavy beasts the widest, sparsest ground 64/1, the guardian 60/1, the ranged family 56/2, the
+nether ranks and blaze/drowned 52/2, the husk 50/2, the crawlers the densest 36/3, the 48/2 baseline
+for any unknown species), read by `attempt` so the region/ground/volume checks, day-time gate and
+all-or-nothing assembly stay unchanged, writing no attribute (`nativeSquad`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

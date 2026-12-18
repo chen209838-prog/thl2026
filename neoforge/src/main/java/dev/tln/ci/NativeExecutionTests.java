@@ -92,6 +92,13 @@ public final class NativeExecutionTests {
         h.assertTrue(NativeSquads.rise("minecraft:spider").max()<NativeSquads.rise("minecraft:zombie").max(),"the crawlers stack flatter than the baseline");
         h.assertTrue(NativeSquads.rise("minecraft:spider").min()==NativeSquads.rise("minecraft:spider").max(),"the crawlers muster dead flat");
         h.assertTrue(NativeSquads.rise("minecraft:unknown").min()==-1&&NativeSquads.rise("minecraft:unknown").max()==1,"a species without its own rise keeps the baseline band");
+        // A captain's muster also gated on one identical territory — two live captains within 48 blocks
+        // blocked a third — so a hoglin's muster and a spider's muster were crowded out alike and no
+        // captain species owned the ground it claimed. Each species now claims its own. Pure mapping,
+        // so the assertions need no world.
+        h.assertTrue(NativeSquads.territory("minecraft:hoglin").reach()>NativeSquads.territory("minecraft:zombie").reach()&&NativeSquads.territory("minecraft:hoglin").maxCaptains()<NativeSquads.territory("minecraft:zombie").maxCaptains(),"the heavy beasts hold a wider, sparser territory than the baseline");
+        h.assertTrue(NativeSquads.territory("minecraft:spider").reach()<NativeSquads.territory("minecraft:zombie").reach()&&NativeSquads.territory("minecraft:spider").maxCaptains()>NativeSquads.territory("minecraft:zombie").maxCaptains(),"the crawlers pack a tighter, denser territory than the baseline");
+        h.assertTrue(NativeSquads.territory("minecraft:unknown").reach()==48&&NativeSquads.territory("minecraft:unknown").maxCaptains()==2,"a species without its own territory keeps the baseline");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquad");
     }
 }

@@ -73,6 +73,25 @@ public final class NativeSquads {
             default->new Rise(-1,1);                                         // the baseline (also any unknown species)
         };
     }
+    // A captain's muster once gated on one identical territory — two live captains within 48 blocks
+    // blocked a third — so a hoglin's muster and a spider's muster were crowded out at exactly the same
+    // distance and count, and no captain species owned the ground it claimed. Each species now holds its
+    // own territory — the heavy beasts claim the widest, sparsest ground, the ranged and nether ranks a
+    // moderate one, and the crawlers pack the densest — while the region/ground/volume checks and the
+    // all-or-nothing assembly are unchanged. Pure mapping so a test can assert the species differ; no
+    // attribute is written.
+    record Territory(double reach,int maxCaptains){}
+    static Territory territory(String species){
+        return switch(species){
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin"->new Territory(64,1);   // the heavy beasts hold the widest, sparsest ground
+            case "minecraft:guardian"->new Territory(60,1);
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->new Territory(56,2);   // the ranged family keep a wider watch
+            case "minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin","minecraft:blaze","minecraft:drowned"->new Territory(52,2);
+            case "minecraft:husk"->new Territory(50,2);
+            case "minecraft:spider","minecraft:cave_spider"->new Territory(36,3);                  // the crawlers pack the densest
+            default->new Territory(48,2);                                                          // the baseline (also any unknown species)
+        };
+    }
     static boolean withinRegion(ServerLevel level,BlockPos pos){return !level.dimension().equals(Level.OVERWORLD)||RegionPolicy.region(pos.getX()+.5,pos.getZ()+.5)>=0;}
     static String groundFailure(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos.below())||level.isOutsideBuildHeight(pos.above()))return "height";
@@ -113,8 +132,9 @@ public final class NativeSquads {
         if(!n.getBoolean(ELIGIBLE)||!supports(state.species()))return false;
         var level=(ServerLevel)captain.level();
         if(level.dimension().equals(Level.OVERWORLD)&&Math.floorMod(level.getDayTime(),24000)<12000)return false;
-        int nearby=level.getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(48),m->m!=captain&&m.getPersistentData().getBoolean(LIVE)).size();
-        if(nearby>=2)return false; // two existing captains block a third
+        var territory=territory(state.species());
+        int nearby=level.getEntitiesOfClass(Mob.class,captain.getBoundingBox().inflate(territory.reach()),m->m!=captain&&m.getPersistentData().getBoolean(LIVE)).size();
+        if(nearby>=territory.maxCaptains())return false; // a species' own territory caps how many captains may crowd in
         return assembleAt(captain,state,species,data,spots(captain,species.slots().size()));
     }
     static boolean assembleAt(Mob captain,MobState state,RoleRegistry.Species species,CombatWorldData data,List<BlockPos> positions){
