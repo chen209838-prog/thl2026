@@ -105,6 +105,14 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantArrows.arc(0).drift()>0&&NativeMutantArrows.arc(1).drift()==0&&NativeMutantArrows.arc(2).drift()==0,"only the default weave drifts sideways");
         h.assertTrue(NativeMutantArrows.arc(1).to()<NativeMutantArrows.arc(2).from(),"the homing bolt commits before the seeker's window opens");
         h.assertTrue(NativeMutantArrows.arc(2).from()!=NativeMutantArrows.arc(0).from()&&NativeMutantArrows.arc(2).to()!=NativeMutantArrows.arc(0).to(),"the seeker and the weave fly their own windows");
+        // The three arrow modes wove their own arcs but still expired on one shared inline 32-tick
+        // lifetime and leashed to the boss over one identical 32-block squared reach, so all three died
+        // and broke tether at the exact same moment and distance. Each mode now flies its own budget.
+        // Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMutantArrows.leash(1).age()<NativeMutantArrows.leash(0).age()&&NativeMutantArrows.leash(1).reach()<NativeMutantArrows.leash(0).reach(),"the homing bolt leashes shortest and tightest");
+        h.assertTrue(NativeMutantArrows.leash(2).age()!=NativeMutantArrows.leash(1).age()&&NativeMutantArrows.leash(2).reach()!=NativeMutantArrows.leash(1).reach(),"the seeker hunts on its own leash");
+        h.assertTrue(NativeMutantArrows.leash(0).age()>NativeMutantArrows.leash(2).age(),"the widest weave flies longest");
+        h.assertTrue(NativeMutantArrows.leash(9).age()==32&&NativeMutantArrows.leash(9).reach()==32,"an unknown mode keeps the baseline leash");
         // The boss offer gate used raw inline literals for four skills — repel (64), mark (144),
         // frost_zone (100) and boss_illusion (144) — while every other skill already offered over its
         // authored reach, so the two illusionists both offered boss_illusion over one identical 144 and

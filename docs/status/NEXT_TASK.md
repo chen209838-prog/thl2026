@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -544,7 +544,16 @@ its own squared vigil band — the husk keeps the widest watch (12.25), the zomb
 tightest (4.0) — while the plain zombie and any unrecognised minion keep the baseline nine squared
 blocks (9.0), read by `lifecycle` so the `Lives`-read guard, the native summoner goal's authority and
 the same native MOVE goal request stay unchanged, writing no attribute, damage or lives
-(`nativeBossPhases`).
+(`nativeBossPhases`); and the mutant skeleton's arrow leash is independent — the three arrow modes
+already wove their own arcs but still expired on one shared inline thirty-two-tick lifetime and
+leashed to the boss over one identical thirty-two-block squared reach, so the homing bolt, the seeker
+and the weave all died and broke tether at the exact same moment and distance, now a pure `leash(mode)`
+mapping gives each mode its own flight budget `Leash(age,reach)` — the homing bolt commits fast so it
+leashes tightest and shortest (24/24), the seeker hunts on a moderate one (28/28) and the default weave
+drifts widest so it flies longest (40/40) — while an unknown mode keeps the baseline (32/32), read by
+`tick` so the target/boss/enemy recheck, the speed clamp, the `arc(mode)` steer, the dead-straight
+commit, the chunk/world-border gate and the same delta-movement rewrite stay unchanged, writing no
+damage or arrow count (`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

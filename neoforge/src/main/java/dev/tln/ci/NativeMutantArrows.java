@@ -26,6 +26,22 @@ public final class NativeMutantArrows {
             default->new Arc(.85,.15,.12,0,0,32);// drift widest around the prey, the whole flight
         };
     }
+    // The three arrow modes already wove their own arcs, but they still all expired on one shared
+    // inline thirty-two-tick lifetime and leashed to the boss over one identical thirty-two-block
+    // squared reach, so the homing bolt, the seeker and the weave died and broke tether at the exact
+    // same moment and distance. Each mode now carries its own flight budget: the homing bolt commits
+    // fast so it leashes tightest and shortest, the seeker hunts on a moderate one, and the default
+    // weave drifts widest so it flies the longest. Pure mapping so a test can assert the modes differ;
+    // tick still only rewrites the arrow's own delta movement and never damage or arrow count.
+    record Leash(int age,double reach){}
+    static Leash leash(int mode){
+        return switch(mode){
+            case 1->new Leash(24,24);   // the homing bolt commits fast, so it leashes tightest and shortest
+            case 2->new Leash(28,28);   // the seeker hunts on a moderate leash
+            case 0->new Leash(40,40);   // the default weave drifts widest, so it keeps the longest leash
+            default->new Leash(32,32);  // an unknown mode keeps the baseline leash
+        };
+    }
     private static Vec3 steer(Arc a,Projectile p,Vec3 v,Vec3 desired,Vec3 initial,double speed){
         double side=(p.getUUID().hashCode()&1)==0?1:-1;
         Vec3 perpendicular=new Vec3(-desired.z,0,desired.x);
@@ -50,7 +66,8 @@ public final class NativeMutantArrows {
                 shots.remove(p.getUUID());continue;
             }
             long age=level.getGameTime()-s.born();
-            if(age>32||p.distanceToSqr(boss)>32*32||p.getDeltaMovement().lengthSqr()<.002){shots.remove(p.getUUID());continue;}
+            var leash=leash(s.mode());
+            if(age>leash.age()||p.distanceToSqr(boss)>leash.reach()*leash.reach()||p.getDeltaMovement().lengthSqr()<.002){shots.remove(p.getUUID());continue;}
             Vec3 v=p.getDeltaMovement();double speed=Math.min(2.8,Math.max(.2,v.length()));
             Vec3 desired=target.getEyePosition().subtract(p.position()).normalize();
             Vec3 next;
