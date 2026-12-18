@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and eighteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and nineteen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -679,7 +679,15 @@ count (`decoyBurst`), now a pure `decoySpread(species)` record mapping gives eac
 the vex tightest (.45/.016) — while an unlisted species keeps the .6 x .5 x .6 at .02, read by the exit
 burst so the particle type (always POOF), the mote count from `decoyBurst`, the escape move each
 species takes and every decoy path stay unchanged, writing no entity, loot or damage
-(`nativeIllusionRoles`).
+(`nativeIllusionRoles`); and the creeper's ambush flank, the pillager's scout circle and the spider's
+web-spinner each cut their own wide line — `creeperDestination`, `pillagerApproach` and
+`spiderApproach` all drove to the identical 2-forward by 3-lateral cell, so three species flanked to
+the same place even though each already ran its own MOVE primitive, now a pure `flankLine(species)`
+record mapping gives each its own `Flank(forward,lateral)` — the creeper loops in closest (2,3), the
+pillager circles widest (3,5) and the spider cuts in flatter (2.5,2) — while an unlisted species
+keeps the 2,3 baseline, read by all three approach lines so the MOVE primitives, the native melee,
+the native fuse and every approach gate stay unchanged, writing no damage or attribute
+(`nativeCreeperRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

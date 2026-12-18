@@ -65,6 +65,20 @@ public final class NativeDistinctActions {
             default->9.0;
         };
     }
+    // The creeper's ambush, the pillager's scout and the spider's web-spinner all circled out onto the
+    // exact same `2`-forward by `3`-lateral flank cell, so three different species' flanking move drove
+    // to byte-identical destinations even though each already ran its own MOVE primitive. Each species
+    // now cuts its own wide flank. Pure geometry so a test can assert the three differ; it is still a
+    // MOVE Goal request and no attribute or damage is written.
+    record Flank(double forward,double lateral){}
+    static Flank flankLine(String species){
+        return switch(species){
+            case "minecraft:creeper"->new Flank(2,3);   // the ambush loops in closest
+            case "minecraft:pillager"->new Flank(3,5);  // the scout circles widest
+            case "minecraft:spider"->new Flank(2.5,2);  // the web-spinner cuts in flatter
+            default->new Flank(2,3);                    // the baseline and any unknown species
+        };
+    }
     /** Role-specific approach destination, or null when the roles cannot act. Package-private for tests. */
     static Vec3 creeperDestination(Creeper creeper,LivingEntity target,String profile){
         var delta=target.position().subtract(creeper.position());
@@ -72,10 +86,11 @@ public final class NativeDistinctActions {
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
         int side=(creeper.getUUID().hashCode()&1)==0?1:-1;
+        var f=flankLine("minecraft:creeper");
         return switch(creeperMove(profile)){
             case "advance"->creeper.position().add(fx*3,0,fz*3);
             case "breach"->creeper.position().add(fx*5,0,fz*5);
-            case "flank"->creeper.position().add(fx*2-fz*3*side,0,fz*2+fx*3*side);
+            case "flank"->creeper.position().add(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             default->null;
         };
     }
@@ -203,10 +218,11 @@ public final class NativeDistinctActions {
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
+        var f=flankLine("minecraft:pillager");
         return switch(profile){
             case "retreat"->new Vec3(-fx*4,0,-fz*4);
             case "cover"->new Vec3(-fz*3*side,0,fx*3*side);
-            case "flank"->new Vec3(fx*2-fz*3*side,0,fz*2+fx*3*side);
+            case "flank"->new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             default->null;
         };
     }
@@ -328,8 +344,9 @@ public final class NativeDistinctActions {
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len;
+        var f=flankLine("minecraft:spider");
         return switch(species){
-            case "minecraft:spider"->new Vec3(fx*2-fz*3*side,0,fz*2+fx*3*side);
+            case "minecraft:spider"->new Vec3(fx*f.forward()-fz*f.lateral()*side,0,fz*f.forward()+fx*f.lateral()*side);
             case "minecraft:cave_spider"->new Vec3(fx*3-fz*1*side,0,fz*3+fx*1*side);
             default->null;
         };

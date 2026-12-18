@@ -134,6 +134,21 @@ public final class NativeSpecialTests {
         h.assertTrue(chargeAt!=null&&siegeAt!=null&&ambushAt!=null,"role destinations");
         h.assertTrue(chargeAt.distanceToSqr(siegeAt)>1&&siegeAt.distanceToSqr(ambushAt)>1&&chargeAt.distanceToSqr(ambushAt)>1,"approach geometries differ");
         scout.discard();mark.discard();
+        // The creeper's ambush flank, the pillager's scout circle and the spider's web-spinner all used
+        // to cut in on the identical 2-forward by 3-lateral cell, so three species flanked to the same
+        // place. Each now cuts its own wide line. Pure geometry, so no world is needed; it stays a MOVE
+        // request and writes no damage or attribute.
+        var creeperFlank=NativeDistinctActions.flankLine("minecraft:creeper");
+        var pillagerFlank=NativeDistinctActions.flankLine("minecraft:pillager");
+        var spiderFlank=NativeDistinctActions.flankLine("minecraft:spider");
+        h.assertTrue(creeperFlank.forward()!=pillagerFlank.forward()&&pillagerFlank.forward()!=spiderFlank.forward()&&creeperFlank.forward()!=spiderFlank.forward(),"each flanking species cuts in on its own forward line");
+        h.assertTrue(creeperFlank.lateral()!=pillagerFlank.lateral()&&pillagerFlank.lateral()!=spiderFlank.lateral()&&creeperFlank.lateral()!=spiderFlank.lateral(),"each flanking species cuts in on its own lateral line");
+        h.assertTrue(NativeDistinctActions.flankLine("unknown").forward()==creeperFlank.forward()&&NativeDistinctActions.flankLine("unknown").lateral()==creeperFlank.lateral(),"an unknown species keeps the baseline flank");
+        var flankDelta=new Vec3(0,0,6);
+        var scoutLine=NativeDistinctActions.pillagerApproach("flank",flankDelta,1);
+        var spinnerLine=NativeDistinctActions.spiderApproach("minecraft:spider","flank",flankDelta,1);
+        h.assertTrue(scoutLine!=null&&spinnerLine!=null,"flanking species lines");
+        h.assertTrue(scoutLine.distanceToSqr(spinnerLine)>1&&scoutLine.x!=spinnerLine.x&&scoutLine.z!=spinnerLine.z,"the scout and the web-spinner no longer share one flank cell");
         // Behaviour: charge leaves the native fuse untouched; siege and ambush actively hold it. Each
         // fuse starts from an explicit 0 so the policy is verified, not inherited from spawn state.
         var chargeMob=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(1,1,1));
