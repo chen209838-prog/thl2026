@@ -139,6 +139,20 @@ public final class NativeBossActions {
             default->new SoulBurst(12);               // any other state keeps the baseline
         };
     }
+    // The warden's burrow scattered its souls through one more anonymous number too: the sniff and the
+    // burrow both already read their authored SoulBurst counts, but the burrow alone emitted exactly one
+    // soul mote at each of its emission points as a bare inline literal, so its per-point density stayed
+    // a magic number while the elder's ray and the bonelord's orbit already read their own per-step and
+    // per-layer densities. The burrow now reads its own authored per-point density from one pure
+    // mapping. Pure so a test can assert it is its own density; only the same native SCULK_SOUL particle
+    // is sent and no damage, minion or attribute is written.
+    record SoulMote(int motes){}
+    static SoulMote soulMote(String profile){
+        return switch(profile){
+            case "warden_dig"->new SoulMote(1);   // the burrow scatters one soul at each emission point
+            default->new SoulMote(0);             // any other emission confines to a single authored burst
+        };
+    }
     // The elder's pressure cage once hard-coded its shape inline — an identical twelve-point BUBBLE ring
     // at a fixed two-block radius with four motes per point — the exact analogue of the evoker's authored
     // fang ring, yet it alone kept anonymous literals. The cage now reads its own authored ring from one
@@ -329,7 +343,7 @@ public final class NativeBossActions {
                 source.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,duration(profile),0,false,false,false));
                 source.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,duration(profile),0,false,false,false));
                 var sc=scatter(profile);var jit=jitter(profile);
-                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*jit.lateral(),source.getY()+anchorRise(profile),source.getZ()+(source.getRandom().nextDouble()-.5)*jit.lateral(),1,sc.x(),sc.y(),sc.z(),sc.speed());
+                for(int i=0;i<soulBurst(profile).motes();i++)level.sendParticles(ParticleTypes.SCULK_SOUL,source.getX()+(source.getRandom().nextDouble()-.5)*jit.lateral(),source.getY()+anchorRise(profile),source.getZ()+(source.getRandom().nextDouble()-.5)*jit.lateral(),soulMote(profile).motes(),sc.x(),sc.y(),sc.z(),sc.speed());
                 return true;
             }
             case "mutant_horde"->{

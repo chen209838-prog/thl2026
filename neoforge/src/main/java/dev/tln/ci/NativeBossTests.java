@@ -350,6 +350,12 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.soulBurst("warden_sniff").motes()>NativeBossActions.soulBurst("warden_dig").motes(),"the sniff fans its reveal pulse wider than the burrow scatter");
         h.assertTrue(NativeBossActions.soulBurst("warden_sniff").motes()>NativeBossActions.soulBurst("warden_roar").motes()&&NativeBossActions.soulBurst("warden_dig").motes()<NativeBossActions.soulBurst("warden_roar").motes(),"the warden soul bursts sit on either side of the baseline");
         h.assertTrue(NativeBossActions.soulBurst("x").motes()==12,"an unlisted state keeps the baseline soul burst");
+        // The warden's burrow also emitted exactly one soul mote at each of its emission points as a
+        // bare inline literal, while the elder's ray and the bonelord's orbit already read their own
+        // per-step and per-layer densities. The burrow now reads its own authored per-point density.
+        // Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.soulMote("warden_dig").motes()==1,"the burrow scatters one authored soul at each emission point");
+        h.assertTrue(NativeBossActions.soulMote("warden_sniff").motes()==0&&NativeBossActions.soulMote("x").motes()==0,"a skill that scatters no per-point souls emits none");
         // The warden's roar burst still wrote its SONIC_BOOM scatter as a bare inline literal — one
         // mote flung from .7 of the body height — the last anonymous particle emission among the boss
         // skills, while the soul bursts beside it already read authored records. The roar now reads its
