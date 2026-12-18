@@ -168,6 +168,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()>0&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()>0,"the tyrant carries its own revive muster and flare");
         h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()!=NativeBossActions.musterReach("mutant_horde")&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).reach()!=NativeBossActions.musterReach("mutant_consume"),"the revive muster is its own reach, not a skill muster");
         h.assertTrue(NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()!=NativeBossActions.muster("mutant_horde").motes()&&NativeMutantCompat.revive(NativeBosses.MUTANT_ZOMBIE).motes()!=NativeBossActions.muster("mutant_guard_call").motes(),"the comeback flare is its own burst, not a muster mark");
+        // The tyrant's comeback flare already read its reach and mote count from revive(species), but its
+        // body offset, scatter and speed were still bare inline literals — the last anonymous comeback
+        // burst beside every muster mark's authored envelope (musterMark). The flare now reads its own.
+        // Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMutantCompat.reviveFlare(NativeBosses.MUTANT_ZOMBIE).height()>0&&NativeMutantCompat.reviveFlare(NativeBosses.MUTANT_ZOMBIE).spread()>0&&NativeMutantCompat.reviveFlare(NativeBosses.MUTANT_ZOMBIE).speed()>0,"the tyrant flares its comeback from its own envelope");
+        h.assertTrue(NativeMutantCompat.reviveFlare(NativeBosses.MUTANT_ZOMBIE).spread()!=NativeBossActions.musterMark("mutant_horde").spread()&&NativeMutantCompat.reviveFlare(NativeBosses.MUTANT_ZOMBIE).speed()!=NativeBossActions.musterMark("mutant_guard_call").speed(),"the comeback flare is its own envelope, not a muster mark");
+        h.assertTrue(NativeMutantCompat.reviveFlare("minecraft:wither").spread()==0&&NativeMutantCompat.reviveFlare("minecraft:skeleton").height()==0,"a species that fields no revive flares nothing");
         h.assertTrue(NativeMutantCompat.revive("minecraft:wither").reach()==0&&NativeMutantCompat.revive("minecraft:skeleton").motes()==0,"a species that fields no revive summons nothing");
         // The summoner-identify scan and the tyrant lifecycle vigil used to run for every mob on one
         // shared bare twenty-tick poll, so the husk, the plain zombie, the zombie villager host and the

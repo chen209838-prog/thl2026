@@ -119,6 +119,20 @@ public final class NativeMutantCompat {
             default->new Revive(0,0);                            // a species with no revive summons nothing
         };
     }
+    // The tyrant's comeback flare already read its guard reach and its mote count from revive(species),
+    // but the burst itself was still thrown from a bare inline `+1` body offset over a bare inline
+    // `.8`-wide scatter at `.03` — the last anonymous comeback burst in the summoner's kit, while its
+    // every muster mark already reads an authored envelope (musterMark). The flare now reads its own
+    // authored envelope from one pure mapping. Pure so a test can assert it differs from the skill
+    // muster marks; only the same native ENCHANT motes are sent and no attribute, damage or lives are
+    // ever written.
+    record ReviveFlare(double height,double spread,double speed){}
+    static ReviveFlare reviveFlare(String species){
+        return switch(species){
+            case NativeBosses.MUTANT_ZOMBIE->new ReviveFlare(1.0,.8,.03);   // the tyrant flares its comeback wide and fast
+            default->new ReviveFlare(0,0,0);                                // a species with no revive flares nothing
+        };
+    }
     static void lifecycle(Mob boss){
         if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||!(boss.level() instanceof ServerLevel level))return;
         // The upstream NBT contains Lives and VanishTime. Read-only; never write lives/death timers.
@@ -131,7 +145,7 @@ public final class NativeMutantCompat {
             // Existing native summoner goal remains authoritative. Position nearby minions defensively.
             for(var guard:minions(boss,revive.reach()))if(guard.getTarget()==null&&guard.distanceToSqr(boss)>guardClose(NativeBosses.id(guard)))guard.getNavigation().moveTo(boss,1);
         }else if(boss.isAlive()&&n.getBoolean(DOWN)){
-            n.remove(DOWN);level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+1,boss.getZ(),revive.motes(),.8,.8,.8,.03);
+            n.remove(DOWN);var flare=reviveFlare(NativeBosses.id(boss));level.sendParticles(ParticleTypes.ENCHANT,boss.getX(),boss.getY()+flare.height(),boss.getZ(),revive.motes(),flare.spread(),flare.spread(),flare.spread(),flare.speed());
             // Revive synergy: surviving minions surge and rejoin the fight, driven by the boss target.
             var t=boss.getTarget();
             for(var minion:minions(boss,revive.reach())){

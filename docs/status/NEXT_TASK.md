@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-six slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-seven slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -738,7 +738,13 @@ every other boss emission already read an authored record, now a pure `anchorRis
 reads the cage hoisting its bubble ring to chest height (.7) and the burrow scattering its souls low
 (.2) with any other skill anchored at the feet, while the BUBBLE and SCULK_SOUL particles, the cage
 ring shape and every self-buff stay unchanged, writing no damage, minion or attribute
-(`nativeWardenStates`).
+(`nativeWardenStates`); and the tyrant's comeback flare is independent — its revive already read the
+guard reach and the flare's mote count from `revive(species)`, but the burst itself still popped from
+a bare inline `+1` body offset over a bare `.8`-wide scatter at `.03` beside every muster mark's
+authored envelope (`musterMark`), now a pure `reviveFlare(species)` record reads the wide, fast
+comeback flare (1.0/.8/.03) with any other species flaring nothing, while the same native ENCHANT
+mote type, the mote count from `revive`, the timed `MOVEMENT_SPEED` surge and every order key stay
+unchanged, writing no lives, attribute or damage (`nativeBossPhases`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
