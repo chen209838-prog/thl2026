@@ -163,6 +163,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeProjectileDefense.feedback(NativeBosses.MUTANT_SKELETON).motes()>NativeProjectileDefense.feedback(NativeBosses.MUTANT_ZOMBIE).motes(),"the bone shield shatters brighter than the corpse sacrifice");
         h.assertTrue(NativeProjectileDefense.feedback(NativeBosses.MUTANT_SKELETON).motes()!=NativeProjectileDefense.feedback(NativeBosses.MUTANT_ZOMBIE).motes(),"the boss shield feedback is per species");
         h.assertTrue(NativeProjectileDefense.feedback("minecraft:wither").motes()==12,"an unlisted protector keeps the baseline burst");
+        // The tyrant's corpse shield once scanned with bare inline literals — a four-block search, a
+        // half-angle front cone and a 120-tick re-arm — while the snow bodyguard's interception and the
+        // bonelord's bone shield already read authored records. The third projectile protector now reads
+        // its own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMutantCompat.corpseShield(NativeBosses.MUTANT_ZOMBIE).radius()==4.0&&NativeMutantCompat.corpseShield(NativeBosses.MUTANT_ZOMBIE).front()==.5&&NativeMutantCompat.corpseShield(NativeBosses.MUTANT_ZOMBIE).cooldown()==120,"the tyrant steps its authored corpse shield in");
+        h.assertTrue(NativeMutantCompat.corpseShield(NativeBosses.MUTANT_ZOMBIE).radius()!=NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).radius()&&NativeMutantCompat.corpseShield(NativeBosses.MUTANT_ZOMBIE).cooldown()!=NativeProjectileDefense.intercept(NativeProjectileDefense.SNOW).cooldown(),"the corpse shield and the snow bodyguard's net are their own shapes");
+        h.assertTrue(NativeMutantCompat.corpseShield("minecraft:wither").radius()==0&&NativeMutantCompat.corpseShield("minecraft:skeleton").cooldown()==0,"a species that fields no corpse shield carries none");
         var hostile=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,1));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,1));
         var protector=h.spawnWithNoFreeWill(EntityType.SNOW_GOLEM,new BlockPos(3,1,3));

@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-one slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -353,7 +353,15 @@ four motes per point), the exact analogue of the evoker's already-authored `fang
 one left unparameterised, now a pure `cage(profile)` mapping gives the cage its own authored
 `Cage(points,radius,motes)` (the elder 12/2.0/4, any other skill laying none at 0/0/0), read by the
 `elder_cage` case so the BUBBLE particle, emission point, height and offset stay unchanged, writing
-no block, no teleport and no damage (`nativeElderRay`).
+no block, no teleport and no damage (`nativeElderRay`); and the tyrant's corpse shield is
+independent — the `corpseShield` used to scan with bare inline literals (a four-block search, a
+half-angle front cone and a 120-tick re-arm) while the snow bodyguard's interception and the
+bonelord's bone shield already read authored records, so the third projectile protector alone kept
+anonymous numbers, now a pure `corpseShield(species)` mapping gives it its own authored
+`CorpseShield(radius,front,cooldown)` (the tyrant 4.0/.5/120, any species with no corpse shield at
+0/1/0), read by the executor so the identity/target/enemy gates, the nearest-front-minion selection,
+the discard and the same cooldown stamp stay unchanged, writing no damage, attribute or lives
+(`nativeProjectileDefense`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

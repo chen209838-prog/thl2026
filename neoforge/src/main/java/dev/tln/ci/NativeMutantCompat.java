@@ -104,13 +104,29 @@ public final class NativeMutantCompat {
         m.discard();boss.heal(2); // same amount as upstream periodic regeneration, never adds lives
         return true;
     }
+    // The tyrant's corpse shield once scanned with bare inline literals — a four-block search, a
+    // half-angle front cone and a 120-tick re-arm — the very shape the snow bodyguard's interception
+    // and the bonelord's bone shield already read from their authored records, yet the third
+    // projectile protector kept anonymous numbers. The corpse shield now reads its own authored
+    // signature. Pure mapping so a test can assert the three protectors differ; only the same native
+    // projectile cancellation and cooldown stamp are written, the nearest front minion is still
+    // discarded and no damage is ever written.
+    record CorpseShield(double radius,double front,int cooldown){}
+    static CorpseShield corpseShield(String species){
+        return switch(species){
+            case NativeBosses.MUTANT_ZOMBIE->new CorpseShield(4.0,.5,120);   // the tyrant steps a front bodyguard in
+            default->new CorpseShield(0,1,0);                                // a species with no corpse shield carries none
+        };
+    }
     static boolean corpseShield(Mob boss,Projectile p,LivingEntity owner){
         if(!NativeBosses.MUTANT_ZOMBIE.equals(NativeBosses.id(boss))||boss.getTarget()!=owner||!NativeSkills.enemy(boss,owner))return false;
+        var profile=corpseShield(NativeBosses.id(boss));
+        if(profile.radius()<=0)return false;
         var n=boss.getPersistentData();long now=boss.level().getGameTime();
         if(now<n.getLong("tln_ci_native_corpse_shield_next"))return false;
         var incoming=owner.position().subtract(boss.position()).normalize();
-        var shield=minions(boss,4).stream().filter(m->m.position().subtract(boss.position()).normalize().dot(incoming)>.5).min(Comparator.comparingDouble(m->m.distanceToSqr(boss))).orElse(null);
+        var shield=minions(boss,profile.radius()).stream().filter(m->m.position().subtract(boss.position()).normalize().dot(incoming)>profile.front()).min(Comparator.comparingDouble(m->m.distanceToSqr(boss))).orElse(null);
         if(shield==null)return false;
-        shield.discard();n.putLong("tln_ci_native_corpse_shield_next",now+120);return true;
+        shield.discard();n.putLong("tln_ci_native_corpse_shield_next",now+profile.cooldown());return true;
     }
 }

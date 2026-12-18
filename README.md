@@ -216,6 +216,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **防御反馈爆散（`feedback(species)`）**：`tell` 原先对任何保护者一律 12 个粒子——骨盾格挡、尸骸盾献祭与雪傀儡拦截反馈计数完全相同，两个 Boss 的盾读起来一样；现经单一纯映射按保护者物种读取专属粒子数——雪傀儡拦截最亮 14、骨盾碎裂 10、尸骸献祭最淡 8，未知保护者回退 12 基准；`tell` 读取该签名，粒子类型（SNOWFLAKE/POOF）与散布不变，仅发送同一原生粒子、不写伤害/属性。
 - **友好单位集合**：player / villager / iron_golem / snow_golem / 突变雪傀儡；三叉戟、非目标、友军不消耗骨盾。
 - **尸盾（尸骸暴君）**：冷却 120t，在 4 格内、来袭方向（点积 >0.5）找最近仆从 discarding 挡箭。
+- **尸骸盾形态（`corpseShield(species)`）**：原先 4 格搜索、半角前锥（`.dot(incoming)>.5`）与 120t 重新武装均为内联字面量，与雪傀儡拦截 `intercept(species)`、白骨君王骨盾 `boneShield(species)` 同型却唯独未参数化；现经单一纯映射按物种读取 `CorpseShield(radius,front,cooldown)`——尸骸暴君 (4.0,.5,120)，其余物种 (0,1,0) 无盾；`corpseShield` 执行点读取该签名，身份/`boss.getTarget()==owner`/`NativeSkills.enemy` 关闸、最近前向仆从选取、丢弃与同一冷却戳不变，仅取消同一原生弹射物、不写伤害/属性/Lives。
 
 ### 9. 突变体兼容（`NativeMutantCompat`）
 
