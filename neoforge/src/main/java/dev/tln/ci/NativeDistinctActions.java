@@ -335,13 +335,16 @@ public final class NativeDistinctActions {
     // into cover, the skirmisher circles wide onto the flank. Species bias keeps the frost kiter
     // furthest out and the bogged closest in. The bias itself is one pure per-species signature so the
     // cover (suppress) line is species-flavoured too, not just the retreat; native bow draw, arrow and
-    // damage stay authoritative and no attribute is written.
-    record Ranging(double back,double wide,double cover){}
+    // damage stay authoritative and no attribute is written. The skirmisher's flank lead was the last
+    // cell still a bare inline `fx*2` while its back/wide/cover already read the per-species signature,
+    // so the lead is now authored into the same record and the frost kiter leads furthest out, the
+    // bogged closest in.
+    record Ranging(double back,double wide,double cover,double forward){}
     static Ranging ranging(String species){
         return switch(species){
-            case "minecraft:stray"->new Ranging(6,4,5);
-            case "minecraft:bogged"->new Ranging(2,2,1);
-            default->new Ranging(4,3,3);
+            case "minecraft:stray"->new Ranging(6,4,5,2.5);   // the frost kiter leads furthest out
+            case "minecraft:bogged"->new Ranging(2,2,1,1.5);  // the bogged skirmisher leads closest in
+            default->new Ranging(4,3,3,2);                    // the baseline and any unknown species
         };
     }
     static Vec3 rangedApproach(String species,String profile,Vec3 delta,int side){
@@ -352,7 +355,7 @@ public final class NativeDistinctActions {
         return switch(profile){
             case "retreat"->new Vec3(-fx*r.back(),0,-fz*r.back());
             case "cover"->new Vec3(-fz*r.cover()*side,0,fx*r.cover()*side);
-            case "flank"->new Vec3(fx*2-fz*r.wide()*side,0,fz*2+fx*r.wide()*side);
+            case "flank"->new Vec3(fx*r.forward()-fz*r.wide()*side,0,fz*r.forward()+fx*r.wide()*side);
             default->null;
         };
     }

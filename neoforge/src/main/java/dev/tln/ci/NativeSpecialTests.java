@@ -462,6 +462,14 @@ public final class NativeSpecialTests {
         h.assertTrue(suppressor.distanceToSqr(frostCover)>1&&frostCover.distanceToSqr(boggedCover)>1&&suppressor.distanceToSqr(boggedCover)>1,"species cover lines differ");
         h.assertTrue(NativeDistinctActions.ranging("minecraft:stray").cover()!=NativeDistinctActions.ranging("minecraft:bogged").cover(),"cover bias is per species");
         h.assertTrue(NativeDistinctActions.rangedApproach("minecraft:skeleton","retreat",Vec3.ZERO,1)==null,"no approach when coincident");
+        // The skirmisher's flank lead used to be one identical `fx*2` for all three species while its
+        // back/wide/cover already read the per-species signature; it now reads its own authored lead.
+        var lead=NativeDistinctActions.ranging("minecraft:stray");
+        h.assertTrue(lead.forward()!=NativeDistinctActions.ranging("minecraft:bogged").forward(),"the flank lead is per species");
+        h.assertTrue(lead.forward()==2.5&&NativeDistinctActions.ranging("minecraft:bogged").forward()==1.5,"the frost kiter leads further than the bogged");
+        var unit=new Vec3(0,0,1);
+        h.assertTrue(NativeDistinctActions.rangedApproach("minecraft:stray","flank",unit,1).distanceToSqr(new Vec3(-lead.wide(),0,lead.forward()))<1E-9,"the skirmisher flank reads its authored lead");
+        h.assertTrue(NativeDistinctActions.ranging("unknown").forward()==2,"an unlisted species keeps the baseline flank lead");
         NativeTestSupport.dig(h,15,15,6);NativeTestSupport.floor(h,15,15);
         // Every spawn stays inside the proven x<=7 footprint so no entity lands in a neighbouring slot.
         var sniperMob=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(1,1,5));
