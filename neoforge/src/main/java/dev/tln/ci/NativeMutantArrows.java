@@ -42,6 +42,21 @@ public final class NativeMutantArrows {
             default->new Leash(32,32);  // an unknown mode keeps the baseline leash
         };
     }
+    // The three arrow modes wove their own arcs and flew their own leashes, but they still steered
+    // inside one shared inline speed clamp — a bare `Math.min(2.8,Math.max(.2,...))` on both the live
+    // delta length and the homing bolt's launch commit — so the homing bolt, the seeker and the weave
+    // were all bounded identically. Each mode now steers within its own authored clamp. Pure mapping
+    // so a test can assert the modes differ; tick still only rewrites the arrow's own delta movement
+    // and never damage or arrow count.
+    record Speed(double cap,double floor){}
+    static Speed speed(int mode){
+        return switch(mode){
+            case 1->new Speed(3.0,.25);   // the homing bolt commits fastest, so it steers over the widest clamp
+            case 2->new Speed(2.6,.16);   // the seeker hunts over a moderate clamp
+            case 0->new Speed(2.2,.1);    // the slow weave drifts over the gentlest clamp
+            default->new Speed(2.8,.2);   // an unknown mode keeps the baseline clamp
+        };
+    }
     private static Vec3 steer(Arc a,Projectile p,Vec3 v,Vec3 desired,Vec3 initial,double speed){
         double side=(p.getUUID().hashCode()&1)==0?1:-1;
         Vec3 perpendicular=new Vec3(-desired.z,0,desired.x);
@@ -68,13 +83,14 @@ public final class NativeMutantArrows {
             long age=level.getGameTime()-s.born();
             var leash=leash(s.mode());
             if(age>leash.age()||p.distanceToSqr(boss)>leash.reach()*leash.reach()||p.getDeltaMovement().lengthSqr()<.002){shots.remove(p.getUUID());continue;}
-            Vec3 v=p.getDeltaMovement();double speed=Math.min(2.8,Math.max(.2,v.length()));
+            var sp=speed(s.mode());
+            Vec3 v=p.getDeltaMovement();double speed=Math.min(sp.cap(),Math.max(sp.floor(),v.length()));
             Vec3 desired=target.getEyePosition().subtract(p.position()).normalize();
             Vec3 next;
             var a=arc(s.mode());
             if(age>=a.from()&&age<=a.to())next=steer(a,p,v,desired,s.initial(),speed);
             // Commit dead straight toward the originally selected target, not a different entity or the shooter.
-            else if(s.mode()==1&&age==a.to()+1)next=desired.scale(Math.min(2.8,Math.max(.2,s.initial().length())));
+            else if(s.mode()==1&&age==a.to()+1)next=desired.scale(Math.min(sp.cap(),Math.max(sp.floor(),s.initial().length())));
             else next=steer(arc(0),p,v,desired,s.initial(),speed);
             var dest=BlockPos.containing(p.position().add(next));
             if(!level.hasChunkAt(dest)||!level.getWorldBorder().isWithinBounds(dest)){shots.remove(p.getUUID());continue;}

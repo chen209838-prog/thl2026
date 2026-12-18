@@ -121,6 +121,12 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantArrows.leash(2).age()!=NativeMutantArrows.leash(1).age()&&NativeMutantArrows.leash(2).reach()!=NativeMutantArrows.leash(1).reach(),"the seeker hunts on its own leash");
         h.assertTrue(NativeMutantArrows.leash(0).age()>NativeMutantArrows.leash(2).age(),"the widest weave flies longest");
         h.assertTrue(NativeMutantArrows.leash(9).age()==32&&NativeMutantArrows.leash(9).reach()==32,"an unknown mode keeps the baseline leash");
+        // The three arrow modes wove their own arcs and leashes but still steered inside one shared
+        // inline speed clamp — a bare `Math.min(2.8,Math.max(.2,...))` on both the live delta and the
+        // homing bolt's launch commit. Each mode now steers within its own clamp. Pure mapping.
+        h.assertTrue(NativeMutantArrows.speed(1).cap()>NativeMutantArrows.speed(2).cap()&&NativeMutantArrows.speed(2).cap()>NativeMutantArrows.speed(0).cap(),"the homing bolt steers fastest and the weave gentlest");
+        h.assertTrue(NativeMutantArrows.speed(1).floor()>NativeMutantArrows.speed(0).floor(),"the homing bolt holds a higher floor than the weave");
+        h.assertTrue(NativeMutantArrows.speed(9).cap()==2.8&&NativeMutantArrows.speed(9).floor()==.2,"an unknown mode keeps the baseline speed clamp");
         // The boss offer gate used raw inline literals for four skills — repel (64), mark (144),
         // frost_zone (100) and boss_illusion (144) — while every other skill already offered over its
         // authored reach, so the two illusionists both offered boss_illusion over one identical 144 and
