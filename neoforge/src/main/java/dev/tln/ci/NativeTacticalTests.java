@@ -227,9 +227,16 @@ public final class NativeTacticalTests {
         // assertions need no world.
         h.assertTrue(NativeBrainTactics.lead("ambush_flank").forward()!=NativeBrainTactics.lead("hunter_flank").forward(),"the flank leads differ by profile");
         h.assertTrue(NativeBrainTactics.lead("flank").forward()==2&&NativeBrainTactics.lead("hunter_flank").forward()==3,"each flank keeps its authored lead");
-        h.assertTrue(NativeBrainTactics.brainApproach("minecraft:piglin","ambush_flank",delta,1).distanceToSqr(new Vec3(-(NativeBrainTactics.brainReach("minecraft:piglin")+2),0,NativeBrainTactics.lead("ambush_flank").forward()))<1E-9,"the ambush peels off on its own lead");
-        h.assertTrue(NativeBrainTactics.brainApproach("minecraft:zoglin","hunter_flank",delta,1).distanceToSqr(new Vec3(-Math.max(1,NativeBrainTactics.brainReach("minecraft:zoglin")-1),0,NativeBrainTactics.lead("hunter_flank").forward()))<1E-9,"the hunter drives forward on its own lead");
+        h.assertTrue(NativeBrainTactics.brainApproach("minecraft:piglin","ambush_flank",delta,1).distanceToSqr(new Vec3(-(NativeBrainTactics.brainReach("minecraft:piglin")+NativeBrainTactics.margin("ambush_flank").push()),0,NativeBrainTactics.lead("ambush_flank").forward()))<1E-9,"the ambush peels off on its own lead");
+        h.assertTrue(NativeBrainTactics.brainApproach("minecraft:zoglin","hunter_flank",delta,1).distanceToSqr(new Vec3(-Math.max(1,NativeBrainTactics.brainReach("minecraft:zoglin")-NativeBrainTactics.margin("hunter_flank").pull()),0,NativeBrainTactics.lead("hunter_flank").forward()))<1E-9,"the hunter drives forward on its own lead");
         h.assertTrue(NativeBrainTactics.lead("unknown").forward()==2,"an unlisted profile keeps the baseline lead");
+        // The decoy and the hunter both pulled their line in by one anonymous step, and the ambush and
+        // the breach both widened by another. Each now reads its own authored margin. Pure, so the
+        // assertions need no world.
+        h.assertTrue(NativeBrainTactics.margin("decoy").pull()>NativeBrainTactics.margin("hunter_flank").pull(),"the decoy withdraws farther than the hunter");
+        h.assertTrue(NativeBrainTactics.margin("ambush_flank").push()>NativeBrainTactics.margin("breach").push(),"the ambush circles wider than the breach drives");
+        h.assertTrue(NativeBrainTactics.margin("decoy").pull()!=NativeBrainTactics.margin("hunter_flank").pull()&&NativeBrainTactics.margin("ambush_flank").push()!=NativeBrainTactics.margin("breach").push(),"the peeling margins are per profile");
+        h.assertTrue(NativeBrainTactics.margin("unknown").pull()==1.0&&NativeBrainTactics.margin("unknown").push()==0,"an unlisted profile keeps the baseline pull-in");
         // The brain adapter issues a native WALK_TARGET two ways — a formation fallback that parks a
         // squad member on the captain's slot, and a taught maneuver that repositions it toward the prey
         // — and both wrote the order's expiry window as a bare literal. Each now reads its own window

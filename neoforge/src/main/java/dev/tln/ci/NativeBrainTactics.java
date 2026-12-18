@@ -80,22 +80,41 @@ public final class NativeBrainTactics {
             default->new Lead(2);              // any other profile keeps the baseline lead
         };
     }
+    // The four peeling profiles folded one anonymous step: the decoy and the hunter both pulled their
+    // line in by the identical bare `reach-1`, and the ambush and the breach both added the identical
+    // bare `reach+2`, so a withdrawing decoy, a tightening hunter, a circling ambush and a driving
+    // breach all widened or shrank by the same unnamed amount. Each now reads its own authored margin
+    // from one pure mapping: the decoy withdraws the farthest inside its reach, the hunter tightens one
+    // step, the ambush circles widest beyond the reach and the breach drives two past it. Pure geometry;
+    // the WALK_TARGET memory, native melee and anger stay authoritative and no attribute or damage is
+    // written.
+    record Margin(double pull,double push){}
+    static Margin margin(String profile){
+        return switch(profile){
+            case "decoy"->new Margin(2.0,0);          // the decoy withdraws the farthest inside its reach
+            case "hunter_flank"->new Margin(1.0,0);   // the hunter tightens its lateral one step inside
+            case "ambush_flank"->new Margin(0,3.0);   // the ambush circles widest beyond the reach
+            case "breach"->new Margin(0,2.0);         // the breach drives two past the reach
+            default->new Margin(1.0,0);               // any other profile keeps the one-step pull-in baseline
+        };
+    }
     static Vec3 brainApproach(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
         double fx=delta.x/len,fz=delta.z/len,reach=brainReach(species);
+        var m=margin(profile);
         return switch(profile){
             case "retreat"->new Vec3(-fx*reach,0,-fz*reach);
-            case "decoy"->new Vec3(-fx*Math.max(1,reach-1),0,-fz*Math.max(1,reach-1));
+            case "decoy"->new Vec3(-fx*Math.max(1,reach-m.pull()),0,-fz*Math.max(1,reach-m.pull()));
             case "cover"->new Vec3(-fz*reach*side,0,fx*reach*side);
             case "flank"->new Vec3(fx*lead("flank").forward()-fz*reach*side,0,fz*lead("flank").forward()+fx*reach*side);
             // The hoglin's ambush and the zoglin's hunter used to reuse the same `flank` line as their
             // rage/rage counterpart. Each now peels off on its own: the ambush circles wide and shallow
             // behind the prey, the hunter drives forward on a tighter lateral. Pure geometry; the
             // WALK_TARGET memory and native melee/anger stay authoritative.
-            case "ambush_flank"->new Vec3(fx*lead("ambush_flank").forward()-fz*(reach+2)*side,0,fz*lead("ambush_flank").forward()+fx*(reach+2)*side);
-            case "hunter_flank"->new Vec3(fx*lead("hunter_flank").forward()-fz*Math.max(1,reach-1)*side,0,fz*lead("hunter_flank").forward()+fx*Math.max(1,reach-1)*side);
-            case "breach"->new Vec3(fx*(reach+2),0,fz*(reach+2));
+            case "ambush_flank"->new Vec3(fx*lead("ambush_flank").forward()-fz*(reach+m.push())*side,0,fz*lead("ambush_flank").forward()+fx*(reach+m.push())*side);
+            case "hunter_flank"->new Vec3(fx*lead("hunter_flank").forward()-fz*Math.max(1,reach-m.pull())*side,0,fz*lead("hunter_flank").forward()+fx*Math.max(1,reach-m.pull())*side);
+            case "breach"->new Vec3(fx*(reach+m.push()),0,fz*(reach+m.push()));
             default->new Vec3(fx*reach,0,fz*reach);
         };
     }
