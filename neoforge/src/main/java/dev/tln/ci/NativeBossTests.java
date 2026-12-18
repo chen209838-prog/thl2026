@@ -270,6 +270,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.soulBurst("warden_sniff").motes()>NativeBossActions.soulBurst("warden_dig").motes(),"the sniff fans its reveal pulse wider than the burrow scatter");
         h.assertTrue(NativeBossActions.soulBurst("warden_sniff").motes()>NativeBossActions.soulBurst("warden_roar").motes()&&NativeBossActions.soulBurst("warden_dig").motes()<NativeBossActions.soulBurst("warden_roar").motes(),"the warden soul bursts sit on either side of the baseline");
         h.assertTrue(NativeBossActions.soulBurst("x").motes()==12,"an unlisted state keeps the baseline soul burst");
+        // The warden's roar burst still wrote its SONIC_BOOM scatter as a bare inline literal — one
+        // mote flung from .7 of the body height — the last anonymous particle emission among the boss
+        // skills, while the soul bursts beside it already read authored records. The roar now reads its
+        // own. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.roarBurst("warden_roar").motes()==1&&NativeBossActions.roarBurst("warden_roar").height()==.7,"the roar scatters its own authored burst");
+        h.assertTrue(NativeBossActions.roarBurst("warden_roar").motes()!=NativeBossActions.soulBurst("warden_dig").motes()&&NativeBossActions.roarBurst("warden_sniff").motes()==0,"the roar burst is its own scatter");
+        h.assertTrue(NativeBossActions.roarBurst("warden_darkness").height()==0&&NativeBossActions.roarBurst("x").motes()==0,"a state that does not roar bursts nothing");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"sniff offered from phase 2");
         h.assertTrue(!NativeBosses.options(NativeBosses.WARDEN,1,25,false,false).contains("warden_sniff"),"sniff hidden at phase 1");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"dig offered from phase 3");

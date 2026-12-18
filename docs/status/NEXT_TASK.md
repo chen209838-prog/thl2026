@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Ninety-seven slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Ninety-eight slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -490,7 +490,15 @@ indicator alone kept anonymous numbers, now a pure `boneOrbit(species)` mapping 
 shield-bearing boss its own `Orbit(rise,radius,spin)` — the bonelord orbits its shards at .6/.7/.2 —
 while any species that raises no shield lays none (0/0/0), read by `visual` so the same CRIT particle,
 the `charges` layer count, the per-layer `2π/3` phase and the `NativeBosses` tick hook stay
-unchanged, writing no damage or attribute (`nativeProjectileDefense`).
+unchanged, writing no damage or attribute (`nativeProjectileDefense`); and the warden's roar scatter
+still flung its native SONIC_BOOM from the same bare inline literals (one mote from a bare `*.7` of
+the body height) while the cage, the ray, the soul bursts and the muster marks around it already read
+authored records, and the roar's own knockback already read `roar(profile)` — the roar alone kept an
+anonymous particle emission, now a pure `roarBurst(profile)` mapping gives it its own
+`RoarBurst(motes,height)` — one mote flung from chest height (.7) — while any skill that does not roar
+bursts nothing (0/0), read by the `warden_roar` execute branch so the same SONIC_BOOM particle, the
+`roar(profile)` push, the slowdown `duration(profile)`, the `eligible` gate and the `range(profile)`
+engagement stay unchanged, writing no damage, minion or attribute (`nativeWardenStates`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

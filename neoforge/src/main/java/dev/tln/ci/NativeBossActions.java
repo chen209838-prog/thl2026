@@ -35,6 +35,19 @@ public final class NativeBossActions {
             default->new Roar(0);               // any other skill does not stagger
         };
     }
+    // The roar's knockback already read roar(profile), but its SONIC_BOOM scatter still wrote bare
+    // inline literals — one mote flung from .7 of the body height — the last anonymous particle
+    // emission among the boss skills, while the cage, the ray, the soul bursts and the muster marks all
+    // read authored records. The roar now reads its own authored burst from one pure mapping. Pure, so
+    // a test can assert it differs from the other bursts; only the same native SONIC_BOOM particle is
+    // sent and no damage, minion or attribute is written.
+    record RoarBurst(int motes,double height){}
+    static RoarBurst roarBurst(String profile){
+        return switch(profile){
+            case "warden_roar"->new RoarBurst(1,.7);   // one mote flung from chest height
+            default->new RoarBurst(0,0);               // any other skill does not roar
+        };
+    }
     // Every boss skill used to write its native effect for one inline magic window — the warden's
     // darkness and burrow both ran 60t, its roar shared 40t with the two grips, and the sniff happened
     // to coincide with the cage at 100t — so the skills' windows were interchangeable even though the
@@ -186,7 +199,8 @@ public final class NativeBossActions {
                 if(!NativeSkills.effect(source,target,MobEffects.MOVEMENT_SLOWDOWN,duration(profile)))return false;
                 double push=roar(profile).push();
                 if(!target.isPassenger()&&push!=0)target.knockback(push,source.getX()-target.getX(),source.getZ()-target.getZ());
-                level.sendParticles(ParticleTypes.SONIC_BOOM,source.getX(),source.getY()+source.getBbHeight()*.7,source.getZ(),1,0,0,0,0);
+                var burst=roarBurst(profile);
+                level.sendParticles(ParticleTypes.SONIC_BOOM,source.getX(),source.getY()+source.getBbHeight()*burst.height(),source.getZ(),burst.motes(),0,0,0,0);
                 return true;
             }
             case "mutant_consume"->{return NativeMutantCompat.sacrifice(source);}
