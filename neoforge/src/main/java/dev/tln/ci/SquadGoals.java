@@ -12,13 +12,29 @@ import java.util.EnumSet;
 /** Only idle movement and visible target sharing, scoped to a verified same-species squad. */
 public final class SquadGoals {
     private SquadGoals(){}
+    // A squad member used to hold its captain's link over one fixed 48-block leash for every species,
+    // so a skeleton member and a ravager member stayed tied to the captain at exactly the same range.
+    // Each species now keeps its own muster leash — the heavy beasts hold the widest ground, the
+    // ranged family and the nether rank a touch wider than the baseline, the crawlers tuck in
+    // closest — while the same-species, live-captain and paid-seat checks are unchanged. Pure mapping
+    // so a test can assert the species differ; only a read-only membership query, no attribute is written.
+    static double leaderLeash(String species){
+        return switch(species){
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin","minecraft:guardian"->64;
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->56;
+            case "minecraft:piglin","minecraft:piglin_brute","minecraft:witch","minecraft:pillager","minecraft:evoker","minecraft:wither_skeleton"->52;
+            case "minecraft:spider","minecraft:cave_spider"->40;
+            default->48;   // the plain zombie/husk and any unrecognised species keep the baseline
+        };
+    }
     static Mob leader(Mob member,CombatWorldData data,RoleRegistry.Species species){
         if(!NativeSquads.supports(species.id())||!(member.level() instanceof ServerLevel level))return null;
         var state=MobState.read(member.getPersistentData()).orElse(null);
         if(state==null||!state.extra()||!state.species().equals(species.id())||state.leader().isEmpty())return null;
         var id=state.leader().get();
         if(!data.hasSquad(id)||!data.owns(id,state.role(),member.getUUID()))return null;
-        if(!(level.getEntity(id) instanceof Mob captain)||captain==member||!captain.isAlive()||member.getType()!=captain.getType()||member.distanceToSqr(captain)>48*48)return null;
+        double leash=leaderLeash(species.id());
+        if(!(level.getEntity(id) instanceof Mob captain)||captain==member||!captain.isAlive()||member.getType()!=captain.getType()||member.distanceToSqr(captain)>leash*leash)return null;
         var cs=MobState.read(captain.getPersistentData()).orElse(null);
         return cs!=null&&!cs.extra()&&cs.species().equals(species.id())&&cs.role().equals(species.leader())&&captain.getPersistentData().getBoolean(NativeSquads.LIVE)?captain:null;
     }

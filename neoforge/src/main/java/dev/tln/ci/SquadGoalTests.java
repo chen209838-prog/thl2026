@@ -54,6 +54,12 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.focus("minecraft:skeleton")>SquadGoals.focus("minecraft:husk"),"the ranged family watches wider than the light undead");
         h.assertTrue(SquadGoals.focus("minecraft:spider")<SquadGoals.focus("minecraft:zombie"),"the crawlers engage closest of the base ranks");
         h.assertTrue(SquadGoals.focus("minecraft:zombie")==16.0&&SquadGoals.focus("minecraft:zombified_piglin")==16.0,"a species without its own leash keeps the baseline");
+        // The squad's captain link used to be held over one fixed 48-block leash for every species;
+        // each species now musters over its own reach. Pure mapping, so the assertions need no world.
+        h.assertTrue(SquadGoals.leaderLeash("minecraft:ravager")>SquadGoals.leaderLeash("minecraft:zombie"),"the heavy ram holds its captain link furthest");
+        h.assertTrue(SquadGoals.leaderLeash("minecraft:skeleton")>SquadGoals.leaderLeash("minecraft:husk"),"the ranged family musters wider than the light undead");
+        h.assertTrue(SquadGoals.leaderLeash("minecraft:spider")<SquadGoals.leaderLeash("minecraft:zombie"),"the crawlers muster closest of the base ranks");
+        h.assertTrue(SquadGoals.leaderLeash("minecraft:zombie")==48&&SquadGoals.leaderLeash("minecraft:unknown")==48,"a species without its own leash keeps the baseline");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");

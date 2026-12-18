@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. Eighty-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. Eighty-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -374,7 +374,14 @@ identical 48 blocks, so the tyrant, the bonelord, the watcher and the elder all 
 audience, now a pure `barRange(species)` radius gives each its own ring (the elder widest at 64, the
 watcher 56, the tyrant 52, the boneshard skeleton closest at 44, the 48 baseline for any
 unrecognised boss), read by `updateBar` so the bar lifecycle, the 32-bar cap and the
-alive/non-spectator filters stay unchanged, writing no damage or attribute (`nativeBossBar`).
+alive/non-spectator filters stay unchanged, writing no damage or attribute (`nativeBossBar`); and the
+squad captain link is independent — a member used to hold its captain over one fixed 48-block leash
+for every species (`member.distanceToSqr(captain)>48*48`), so a skeleton member and a ravager member
+stayed tied at exactly the same range, now a pure `leaderLeash(species)` mapping gives each species
+its own muster leash (the heavy beasts widest at 64, the ranged family 56, the nether/mid ranks 52,
+the crawlers closest at 40, the 48 baseline for the plain zombie/husk and any unknown species), read
+by `leader` so the same-species, live-captain and paid-seat gates stay unchanged, writing no attribute
+(`nativeSquadGoals`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.
