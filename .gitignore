@@ -2,6 +2,8 @@
 *.jar
 *.zip
 *.log
+# Shipped build artifacts are tracked on purpose (see dist/README.md)
+!dist/*.jar
 .gradle/
 build/
 run/
