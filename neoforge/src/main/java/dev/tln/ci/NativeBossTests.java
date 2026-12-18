@@ -113,6 +113,10 @@ public final class NativeBossTests {
         h.assertTrue(NativeMutantArrows.arc(0).drift()>0&&NativeMutantArrows.arc(1).drift()==0&&NativeMutantArrows.arc(2).drift()==0,"only the default weave drifts sideways");
         h.assertTrue(NativeMutantArrows.arc(1).to()<NativeMutantArrows.arc(2).from(),"the homing bolt commits before the seeker's window opens");
         h.assertTrue(NativeMutantArrows.arc(2).from()!=NativeMutantArrows.arc(0).from()&&NativeMutantArrows.arc(2).to()!=NativeMutantArrows.arc(0).to(),"the seeker and the weave fly their own windows");
+        // The homing bolt's launch commit still floored at one bare inline `.2`; the arc now carries
+        // its own launch-commit floor. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeMutantArrows.arc(1).launchFloor()>NativeMutantArrows.arc(0).launchFloor()&&NativeMutantArrows.arc(1).launchFloor()>NativeMutantArrows.arc(2).launchFloor(),"only the homing bolt floors its launch commit");
+        h.assertTrue(NativeMutantArrows.arc(1).launchFloor()==.2&&NativeMutantArrows.arc(2).launchFloor()==0,"the homing bolt commits at a fifth of its launch speed and the flat modes need no floor");
         // The three arrow modes wove their own arcs but still expired on one shared inline 32-tick
         // lifetime and leashed to the boss over one identical 32-block squared reach, so all three died
         // and broke tether at the exact same moment and distance. Each mode now flies its own budget.

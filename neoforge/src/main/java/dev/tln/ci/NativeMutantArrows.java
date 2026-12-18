@@ -18,12 +18,19 @@ public final class NativeMutantArrows {
     // seeker blends a firm guide across its own window, and the default weave drifts widest the whole
     // flight. Pure mapping so a test can assert the modes differ; tick still only rewrites the arrow's
     // own delta movement and never damage or arrow count.
-    record Arc(double hold,double guide,double drift,double launch,int from,int to){}
+    // The homing bolt's launch commit still floored at one bare inline `.2` — the minimum fraction of
+    // its own launch speed it would fly at once it committed — while every other steering value already
+    // reads its own authored arc (hold/guide/drift/launch). The arc now also carries its own
+    // launch-commit floor, so the homing bolt's minimum commit speed is its own authored property and
+    // the modes that never float on a launch speed carry no floor. Pure so a test can assert it is its
+    // own floor; tick still only rewrites the arrow's own delta movement and never damage or arrow
+    // count.
+    record Arc(double hold,double guide,double drift,double launch,double launchFloor,int from,int to){}
     static Arc arc(int mode){
         return switch(mode){
-            case 1->new Arc(1,0,0,.25,0,5);      // float low, then commit at the release tick
-            case 2->new Arc(.55,.45,0,0,8,16);   // blend a firm guide across the seek window
-            default->new Arc(.85,.15,.12,0,0,32);// drift widest around the prey, the whole flight
+            case 1->new Arc(1,0,0,.25,.2,0,5);      // float low, then commit at the release tick
+            case 2->new Arc(.55,.45,0,0,0,8,16);    // blend a firm guide across the seek window
+            default->new Arc(.85,.15,.12,0,0,0,32); // drift widest around the prey, the whole flight
         };
     }
     // The three arrow modes already wove their own arcs, but they still all expired on one shared
@@ -61,7 +68,7 @@ public final class NativeMutantArrows {
         double side=(p.getUUID().hashCode()&1)==0?1:-1;
         Vec3 perpendicular=new Vec3(-desired.z,0,desired.x);
         Vec3 blend=v.normalize().scale(a.hold()).add(desired.scale(a.guide())).add(perpendicular.scale(a.drift()*side)).normalize();
-        return blend.scale(a.launch()>0?Math.max(.2,a.launch()*initial.length()):speed);
+        return blend.scale(a.launch()>0?Math.max(a.launchFloor(),a.launch()*initial.length()):speed);
     }
     private final Map<UUID,Shot> shots=new LinkedHashMap<>();
     void join(Entity e){
