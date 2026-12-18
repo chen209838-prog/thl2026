@@ -64,6 +64,22 @@ public final class NativeBrainTactics {
             default->3.5;
         };
     }
+    // The three flanking brain profiles used to lead onto their cell by bare inline literals — `fx*2`
+    // for the rage line, `fx*1` for the ambush and `fx*3` for the hunter — so every brain-driven
+    // species, the light breeze and the heavy zoglin alike, drove forward by the identical anonymous
+    // amount even though each already carried its own `brainReach` for the lateral. Each flanking
+    // profile now reads its own authored lead from one pure mapping; the straight/retreat/cover lines
+    // keep reading `brainReach`. Pure geometry; the WALK_TARGET memory, native melee and anger stay
+    // authoritative and no attribute or damage is written.
+    record Lead(double forward){}
+    static Lead lead(String profile){
+        return switch(profile){
+            case "flank"->new Lead(2);         // the rage line keeps the baseline lead
+            case "ambush_flank"->new Lead(1);  // the ambush peels off shorter and wider
+            case "hunter_flank"->new Lead(3);  // the hunter drives furthest forward
+            default->new Lead(2);              // any other profile keeps the baseline lead
+        };
+    }
     static Vec3 brainApproach(String species,String profile,Vec3 delta,int side){
         double len=Math.sqrt(delta.x*delta.x+delta.z*delta.z);
         if(len<.1)return null;
@@ -72,13 +88,13 @@ public final class NativeBrainTactics {
             case "retreat"->new Vec3(-fx*reach,0,-fz*reach);
             case "decoy"->new Vec3(-fx*Math.max(1,reach-1),0,-fz*Math.max(1,reach-1));
             case "cover"->new Vec3(-fz*reach*side,0,fx*reach*side);
-            case "flank"->new Vec3(fx*2-fz*reach*side,0,fz*2+fx*reach*side);
+            case "flank"->new Vec3(fx*lead("flank").forward()-fz*reach*side,0,fz*lead("flank").forward()+fx*reach*side);
             // The hoglin's ambush and the zoglin's hunter used to reuse the same `flank` line as their
             // rage/rage counterpart. Each now peels off on its own: the ambush circles wide and shallow
             // behind the prey, the hunter drives forward on a tighter lateral. Pure geometry; the
             // WALK_TARGET memory and native melee/anger stay authoritative.
-            case "ambush_flank"->new Vec3(fx*1-fz*(reach+2)*side,0,fz*1+fx*(reach+2)*side);
-            case "hunter_flank"->new Vec3(fx*3-fz*Math.max(1,reach-1)*side,0,fz*3+fx*Math.max(1,reach-1)*side);
+            case "ambush_flank"->new Vec3(fx*lead("ambush_flank").forward()-fz*(reach+2)*side,0,fz*lead("ambush_flank").forward()+fx*(reach+2)*side);
+            case "hunter_flank"->new Vec3(fx*lead("hunter_flank").forward()-fz*Math.max(1,reach-1)*side,0,fz*lead("hunter_flank").forward()+fx*Math.max(1,reach-1)*side);
             case "breach"->new Vec3(fx*(reach+2),0,fz*(reach+2));
             default->new Vec3(fx*reach,0,fz*reach);
         };
