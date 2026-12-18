@@ -74,6 +74,13 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.dock("minecraft:spider").engage()<SquadGoals.dock("minecraft:zombie").engage()&&SquadGoals.dock("minecraft:spider").settle()<SquadGoals.dock("minecraft:zombie").settle(),"the skitterer tucks in tightest of the base ranks");
         h.assertTrue(SquadGoals.dock("minecraft:zombie").engage()==9.0&&SquadGoals.dock("minecraft:unknown").engage()==9.0,"a species without its own band keeps the baseline engage");
         h.assertTrue(SquadGoals.dock("minecraft:zombie").settle()==2.25&&SquadGoals.dock("minecraft:unknown").settle()==2.25,"a species without its own band keeps the baseline settle");
+        // The blaze and the water escorts used to stack their vertical seats on one identical inline
+        // band (`(slot%3-1)*1.5`). Each vertical escort now reads its own authored band. Pure mapping,
+        // so the assertions need no world and no entities.
+        h.assertTrue(SquadGoals.seatBand("minecraft:blaze").span()!=SquadGoals.seatBand("minecraft:drowned").span(),"the draught kiter sprawls a wider seat band than the drowned");
+        h.assertTrue(SquadGoals.seatBand("minecraft:drowned").step()>SquadGoals.seatBand("minecraft:guardian").step(),"the drowned stacks its seats taller than the guardian");
+        h.assertTrue(SquadGoals.seatBand("minecraft:blaze").step()!=SquadGoals.seatBand("minecraft:guardian").step(),"the seat band stride is per species");
+        h.assertTrue(SquadGoals.seatBand("minecraft:unknown").equals(SquadGoals.seatBand("minecraft:zombie")),"an unlisted species keeps the baseline seat band");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");

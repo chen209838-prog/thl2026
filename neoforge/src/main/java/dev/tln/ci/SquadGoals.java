@@ -58,6 +58,22 @@ public final class SquadGoals {
             default->new Dock(9.0,2.25);                                          // the baseline band (3 blocks in, 1.5 out)
         };
     }
+    // The blaze and the water escorts used to stack their vertical escort seats on one identical
+    // inline shape — every third slot dropped one-and-a-half blocks (`(slot%3-1)*1.5`) — so the draught
+    // kiter and the drowned/guardian escorts all fanned their seats the same way while every
+    // neighbouring escort geometry (dock, react, focus, formation, seatFan) already reads an authored
+    // record. Each vertical escort now reads its own authored band. Pure mapping so a test can assert
+    // the species differ; only the escort destination's vertical offset moves and no attribute, damage
+    // or navigation is written.
+    record Band(int span,double step){}
+    static Band seatBand(String species){
+        return switch(species){
+            case "minecraft:blaze"->new Band(5,1.2);      // the draught kiter sprawls its seats over the widest band
+            case "minecraft:drowned"->new Band(3,1.35);   // the drowned stacks a gentle band
+            case "minecraft:guardian"->new Band(3,1.1);   // the guardian keeps a tight column
+            default->new Band(3,1.5);                     // any other vertical escort keeps the baseline
+        };
+    }
     static Mob leader(Mob member,CombatWorldData data,RoleRegistry.Species species){
         if(!NativeSquads.supports(species.id())||!(member.level() instanceof ServerLevel level))return null;
         var state=MobState.read(member.getPersistentData()).orElse(null);
@@ -225,14 +241,11 @@ public final class SquadGoals {
             var role=species.role(state.role()).orElse(null);if(role==null)return null;
             var at=captain.position().add(offset(species.id(),role.tactic(),captain.getYRot(),seat(state.role(),species)));
             var level=(ServerLevel)mob.level();
-            if(species.id().equals("minecraft:blaze")){
-                var v=at.add(0,(species.slots().indexOf(state.role())%3-1)*1.5,0);
-                return NativeSquads.withinRegion(level,BlockPos.containing(v))&&NativeMobility.volume(mob,v,false)?v:null;
-            }
-            if(water){
+            if(species.id().equals("minecraft:blaze")||water){
+                var band=seatBand(species.id());
                 int slot=species.slots().indexOf(state.role());
-                var v=at.add(0,(slot%3-1)*1.5,0);
-                return NativeSquads.withinRegion(level,BlockPos.containing(v))&&NativeMobility.volume(mob,v,true)?v:null;
+                var v=at.add(0,(slot%band.span()-band.span()/2)*band.step(),0);
+                return NativeSquads.withinRegion(level,BlockPos.containing(v))&&NativeMobility.volume(mob,v,water)?v:null;
             }
             for(int dy:new int[]{0,-1,1}){
                 var p=BlockPos.containing(at.x,at.y+dy,at.z);
