@@ -24,7 +24,10 @@ public final class NativeSpecialTests {
         // charge: it powers itself AND, once the empowered blast can land, arms its own native fuse
         // (the swell direction vanilla SwellGoal drives) — the opposite of the siege/ambush hold. The
         // pure shape is checked first, then the commit; no damage or attribute is written.
-        h.assertTrue(NativeSpecialSkills.charge().powered()&&NativeSpecialSkills.charge().armRange()>3.0,"charged role arms wider than the native swell gate");
+        h.assertTrue(NativeSpecialSkills.charge("charge_power").powered()&&NativeSpecialSkills.charge("charge_power").armRange()>3.0,"charged role arms wider than the native swell gate");
+        // The charged role's own signature is now authored per skill: the 充能 commit primes a live charge
+        // while a skill that primes nothing reads an idle, un-powered signature. Pure mapping.
+        h.assertTrue(!NativeSpecialSkills.charge("teleport_flank").powered()&&NativeSpecialSkills.charge("teleport_flank").armRange()==0&&!NativeSpecialSkills.charge("nonexistent").powered(),"a skill that primes no charge reads an idle signature");
         // The charged creeper's 充能 commit and the enderman's 传送 flank used to open over the identical
         // 144 (twelve-block) provision envelope, so neither read as its own action. Each now carries its
         // own. Pure mapping, so these assertions need no world.
@@ -33,8 +36,8 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeSpecialSkills.range("nonexistent")<0,"an unknown profile is not a special action at all");
         var unit=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(1,1,1));
         var spare=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,3));
-        h.assertTrue(!unit.isPowered()&&NativeSpecialSkills.power(unit)&&unit.isPowered(),"native charge");
-        h.assertTrue(!NativeSpecialSkills.power(unit),"no duplicate charge");
+        h.assertTrue(!unit.isPowered()&&NativeSpecialSkills.power(unit,"charge_power")&&unit.isPowered(),"native charge");
+        h.assertTrue(!NativeSpecialSkills.power(unit,"charge_power"),"no duplicate charge");
         unit.discard();spare.discard();
         // The commit primitive: out of reach it holds the native fuse untouched, in reach it powers and
         // arms its own native fuse. Pure distance math, so no sensing is involved.
@@ -42,10 +45,10 @@ public final class NativeSpecialTests {
         var mark=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(3,1,3));
         charge.setSwellDir(0);
         mark.setPos(mark.getX()+6,mark.getY(),mark.getZ());
-        h.assertTrue(!NativeSpecialSkills.commit(charge,mark),"charged role holds until the empowered blast can land");
+        h.assertTrue(!NativeSpecialSkills.commit(charge,mark,"charge_power"),"charged role holds until the empowered blast can land");
         h.assertTrue(charge.getSwellDir()==0,"an out-of-reach charge leaves the native fuse untouched");
         mark.setPos(charge.getX()+3,charge.getY(),charge.getZ());
-        h.assertTrue(NativeSpecialSkills.commit(charge,mark)&&charge.isPowered()&&charge.getSwellDir()>0,"charged role commits once in reach");
+        h.assertTrue(NativeSpecialSkills.commit(charge,mark,"charge_power")&&charge.isPowered()&&charge.getSwellDir()>0,"charged role commits once in reach");
         charge.discard();mark.discard();
         // Dispatcher: a charged creeper with its prey in reach powers and arms its own native fuse.
         var routed=h.spawnWithNoFreeWill(EntityType.CREEPER,new BlockPos(1,1,1));

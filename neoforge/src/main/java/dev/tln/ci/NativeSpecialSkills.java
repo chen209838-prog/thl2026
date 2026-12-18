@@ -74,13 +74,22 @@ public final class NativeSpecialSkills {
     // primes a genuine charge: the creeper is powered AND, being an assault, arms its own native fuse
     // (the field vanilla SwellGoal itself drives) once the empowered blast can land. The arming reach
     // is deliberately wider than the swell gate and the opposite of the siege/ambush hold, so the
-    // charged role reads as a distinct "commit" fuse policy. Pure mapping so a test can read the shape;
-    // only the native powered state and the native swell direction are driven and no damage or
-    // attribute is written.
+    // charged role reads as a distinct "commit" fuse policy. That signature, though, was still a bare
+    // `charge()` factory returning one fixed pair (`powered` true and a 5-block arming reach) no matter
+    // the skill that primed it — the exact analogue of the evoker's fang ring whose own shape had already
+    // been authored per profile. The charge now reads its own authored signature keyed on the skill that
+    // primes it, so a skill that primes no charge reads an idle signature. Pure mapping so a test can
+    // read the shape; only the native powered state and the native swell direction are driven and no
+    // damage or attribute is written.
     record Charge(boolean powered,double armRange){}
-    static Charge charge(){return new Charge(true,5.0);}
-    static boolean power(Creeper c){
-        if(!charge().powered()||c.isPowered()||c.isIgnited()||c.getSwellDir()>0)return false;
+    static Charge charge(String profile){
+        return switch(profile){
+            case "charge_power"->new Charge(true,5.0); // the charged commit powers up and arms its own fuse close in
+            default->new Charge(false,0);              // any other skill primes no charge at all
+        };
+    }
+    static boolean power(Creeper c,String profile){
+        if(!charge(profile).powered()||c.isPowered()||c.isIgnited()||c.getSwellDir()>0)return false;
         CompoundTag n=new CompoundTag();c.addAdditionalSaveData(n);
         n.putBoolean("powered",true);c.readAdditionalSaveData(n);
         return c.isPowered();
@@ -90,9 +99,9 @@ public final class NativeSpecialSkills {
     // by driving the same swell direction vanilla SwellGoal reads. That is the opposite of the
     // siege/ambush hold. Only the native powered state and the native swell direction are driven;
     // explosion and mobGriefing stay authoritative.
-    static boolean commit(Creeper c,LivingEntity target){
-        if(c.distanceToSqr(target)>charge().armRange()*charge().armRange())return false;
-        if(!c.isPowered()&&!power(c))return false;
+    static boolean commit(Creeper c,LivingEntity target,String profile){
+        if(c.distanceToSqr(target)>charge(profile).armRange()*charge(profile).armRange())return false;
+        if(!c.isPowered()&&!power(c,profile))return false;
         c.setSwellDir(1);
         return c.getSwellDir()>0;
     }
@@ -179,7 +188,7 @@ public final class NativeSpecialSkills {
         if(!eligible(mob,target,profile))return false;
         var level=(ServerLevel)mob.level();
         return switch(profile){
-            case "charge_power"->commit((Creeper)mob,target);
+            case "charge_power"->commit((Creeper)mob,target,profile);
             case "mount"->mount(mob,target);
             case "teleport_flank"->teleport(mob,target,NativeSkills.roleOf(mob),p->NativeSquads.withinRegion(level,p));
             case "fang_zone"->fangs(mob,target,p->NativeSquads.withinRegion(level,p));
