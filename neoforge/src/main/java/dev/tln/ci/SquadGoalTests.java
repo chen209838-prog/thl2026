@@ -81,6 +81,11 @@ public final class SquadGoalTests {
         h.assertTrue(SquadGoals.seatBand("minecraft:drowned").step()>SquadGoals.seatBand("minecraft:guardian").step(),"the drowned stacks its seats taller than the guardian");
         h.assertTrue(SquadGoals.seatBand("minecraft:blaze").step()!=SquadGoals.seatBand("minecraft:guardian").step(),"the seat band stride is per species");
         h.assertTrue(SquadGoals.seatBand("minecraft:unknown").equals(SquadGoals.seatBand("minecraft:zombie")),"an unlisted species keeps the baseline seat band");
+        // Both follow moves used one shared bare speed for every species; each now marches at its own
+        // authored pace. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(SquadGoals.followSpeed("minecraft:spider")>SquadGoals.followSpeed("minecraft:hoglin")&&SquadGoals.followSpeed("minecraft:hoglin")>SquadGoals.followSpeed("minecraft:skeleton"),"the skitterers flit fastest and the heavy beasts pound harder than the ranged family");
+        h.assertTrue(SquadGoals.followSpeed("minecraft:blaze")>SquadGoals.followSpeed("minecraft:skeleton")&&SquadGoals.followSpeed("minecraft:skeleton")>SquadGoals.followSpeed("minecraft:zombie"),"the draught kiter and the ranged family track ahead of the undead baseline");
+        h.assertTrue(SquadGoals.followSpeed("minecraft:zombie")==1.0&&SquadGoals.followSpeed("minecraft:unknown")==1.0,"the undead baseline and an unlisted species keep the baseline pace");
         data.retire(id);member.setTarget(null);
         h.assertTrue(SquadGoals.leader(member,data,species)==null&&!new SquadGoals.ShareTarget(member,data,species).canUse(),"retired captain cannot command");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeSquadGoals");

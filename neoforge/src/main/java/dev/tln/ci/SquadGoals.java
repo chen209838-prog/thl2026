@@ -74,6 +74,25 @@ public final class SquadGoals {
             default->new Band(3,1.5);                     // any other vertical escort keeps the baseline
         };
     }
+    // The escort run already gave each species its own rack-up band (`dock`), re-check beat (`react`),
+    // muster leash (`leaderLeash`) and vertical seat band (`seatBand`), but both follow moves — the
+    // blaze's flight control and every walker's navigation — still issued at the identical bare `1` /
+    // `1.0` speed, so the skittering flankers, the heavy beasts, the ranged family and the plain
+    // undead all closed on their captain's seat at the exact same fraction of their own base speed.
+    // Each species now marches at its own pace — the skitterers flit fastest, the heavy beasts pound
+    // their escort forward hardest, the draught kiter glides briskly, the ranged family tracks steady
+    // — while the undead baseline and any unlisted species keep the baseline. Pure mapping so a test
+    // can assert the species differ; only the goal's own MOVE request speed changes and no attribute
+    // or damage is written.
+    static double followSpeed(String species){
+        return switch(species){
+            case "minecraft:spider","minecraft:cave_spider","minecraft:vex"->1.3;             // the skitterers flit fastest
+            case "minecraft:ravager","minecraft:hoglin","minecraft:zoglin","minecraft:guardian"->1.2; // the heavy beasts pound their escort forward hardest
+            case "minecraft:blaze"->1.1;                                                      // the draught kiter glides briskly
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->1.05;             // the ranged family tracks steady
+            default->1.0;                                                                     // the baseline undead and any other species keep the baseline
+        };
+    }
     static Mob leader(Mob member,CombatWorldData data,RoleRegistry.Species species){
         if(!NativeSquads.supports(species.id())||!(member.level() instanceof ServerLevel level))return null;
         var state=MobState.read(member.getPersistentData()).orElse(null);
@@ -262,8 +281,9 @@ public final class SquadGoals {
             nextPath=mob.tickCount+react(species.id())*2;
             if(destination==null){if(moving)mob.getNavigation().stop();moving=false;return;}
             boolean wasMoving=moving;
-            if(species.id().equals("minecraft:blaze")){mob.getMoveControl().setWantedPosition(destination.x,destination.y,destination.z,1);moving=true;}
-            else moving=mob.getNavigation().moveTo(destination.x,destination.y,destination.z,1.0);
+            double pace=followSpeed(species.id());
+            if(species.id().equals("minecraft:blaze")){mob.getMoveControl().setWantedPosition(destination.x,destination.y,destination.z,pace);moving=true;}
+            else moving=mob.getNavigation().moveTo(destination.x,destination.y,destination.z,pace);
             if(!moving&&wasMoving)mob.getNavigation().stop();
         }
         @Override public boolean canContinueToUse(){
