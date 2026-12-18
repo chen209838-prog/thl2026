@@ -400,15 +400,29 @@ public final class NativeDistinctActions {
             DECOYS.contains(species)&&profile.equals("decoy")||
             species.equals("minecraft:shulker")&&profile.equals("native_anchor");
     }
+    // The four distinct actions — the creeper's charge/siege/ambush and the shulker's anchor — all
+    // offered over one identical squared ten-block envelope (100), so a breaching siege, a flanking
+    // ambush, a rushing charge and the shulker's rigid relocation all engaged the exact same distance
+    // out even though each role already carried its own approach line. Each now engages over its own
+    // authored envelope: the siege commits from the furthest reach, the shulker relocates over its own
+    // near-out ring, the ambush circles from the middle and the charge rushes straight in from the
+    // closest. Pure mapping so a test can assert the four differ; only the offer gate moves and no
+    // damage or attribute is written.
     static double range(String profile){
-        return switch(profile){case "native_charge","native_siege","native_ambush","native_anchor"->100;default->-1;};
+        return switch(profile){
+            case "native_siege"->144;    // the breaching siege commits from the furthest reach
+            case "native_anchor"->121;   // the shulker relocates over its own near-out ring
+            case "native_ambush"->100;   // the flanking ambush circles from the middle
+            case "native_charge"->64;    // the charge rushes straight in from the closest
+            default->-1;
+        };
     }
     static boolean eligible(Mob mob,LivingEntity target,String profile){
         if(!handles(NativeBosses.id(mob),profile)||NativeBrainTactics.target(mob)!=target||!NativeSkills.enemy(mob,target)||mob.isPassenger()||mob.isVehicle())return false;
         double distance=mob.distanceToSqr(target);
         if(mob instanceof Creeper c)return !c.isIgnited()&&c.getSwellDir()<=0&&distance>=9;
         if(mob instanceof MagmaCube)return mob.onGround()&&!mob.isInWater();
-        if(mob instanceof Shulker)return distance<=100;
+        if(mob instanceof Shulker)return distance<=range("native_anchor");
         if(mob instanceof Ravager r)return !profile.equals("repel")||r.getStunnedTick()==0&&r.getRoarTick()==0;
         if(RANGED_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();
         if(INFANTRY_SPECIES.contains(NativeBosses.id(mob)))return !mob.isInWater();

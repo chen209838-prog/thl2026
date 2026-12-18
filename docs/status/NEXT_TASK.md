@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and thirteen slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and fourteen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -635,7 +635,16 @@ and blaze 6, the guardian 7 and the heavy beasts (hoglin/zoglin) drag their stan
 (8) — while the plain zombie and any other captain keep the 5-tick baseline, read by the flag loop
 so the `captain` ownership check, the alive/cross-dimension/chunk gate, the 64-banner cap, the
 colour/stance/display signature, the `raiseEvery` raise beat and the same display-entity creation
-stay unchanged, writing no equipment slot, drop or attribute (`nativeCaptainRoles`).
+stay unchanged, writing no equipment slot, drop or attribute (`nativeCaptainRoles`); and the four
+distinct actions no longer share one engagement envelope — `NativeDistinctActions.range` offered the
+creeper's charge/siege/ambush and the shulker's anchor over one identical squared ten-block envelope
+(100) and `eligible` re-inlined the same 100 for the shulker, now a per-profile pure mapping gives
+each its own reach — the siege commits from the furthest (144, twelve blocks), the shulker relocates
+over its own near-out ring (121, eleven blocks), the ambush circles from the middle (100, ten blocks)
+and the charge rushes straight in from the closest (64, eight blocks) — read by the offer gate and the
+shulker eligibility so the `handles` routing, the move/fuse/standoff policies, the anchor candidate
+grid and the native explode/teleport authority stay unchanged, writing no damage or attribute
+(`nativeCreeperRoles`, `nativeAnchorRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

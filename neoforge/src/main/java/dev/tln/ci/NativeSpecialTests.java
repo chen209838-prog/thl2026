@@ -109,7 +109,8 @@ public final class NativeSpecialTests {
         h.assertTrue(NativeDistinctActions.handles("minecraft:creeper","native_charge"),"charge routed");
         h.assertTrue(NativeDistinctActions.handles("minecraft:creeper","native_siege"),"siege routed");
         h.assertTrue(NativeDistinctActions.handles("minecraft:creeper","native_ambush"),"ambush routed");
-        h.assertTrue(NativeDistinctActions.range("native_charge")==100&&NativeDistinctActions.range("native_siege")==100&&NativeDistinctActions.range("native_ambush")==100,"creeper skill range");
+        double chargeRange=NativeDistinctActions.range("native_charge"),siegeRange=NativeDistinctActions.range("native_siege"),ambushRange=NativeDistinctActions.range("native_ambush");
+        h.assertTrue(siegeRange>ambushRange&&ambushRange>chargeRange,"each creeper role engages over its own envelope");
         String charge=NativeDistinctActions.creeperMove("native_charge"),siege=NativeDistinctActions.creeperMove("native_siege"),ambush=NativeDistinctActions.creeperMove("native_ambush");
         h.assertTrue(!charge.equals(siege)&&!siege.equals(ambush)&&!charge.equals(ambush),"distinct primitives: "+charge+"/"+siege+"/"+ambush);
         h.assertTrue(!NativeDistinctActions.creeperHoldsFuse("native_charge")&&NativeDistinctActions.creeperHoldsFuse("native_siege")&&NativeDistinctActions.creeperHoldsFuse("native_ambush"),"fuse policy");
@@ -207,7 +208,7 @@ public final class NativeSpecialTests {
     @GameTest(template="smoke",timeoutTicks=100)
     public static void nativeAnchorRoles(GameTestHelper h){
         h.assertTrue(NativeDistinctActions.handles("minecraft:shulker","native_anchor"),"shulker anchor routed");
-        h.assertTrue(NativeDistinctActions.range("native_anchor")==100,"anchor skill range");
+        h.assertTrue(NativeDistinctActions.range("native_anchor")!=NativeDistinctActions.range("native_siege")&&NativeDistinctActions.range("native_anchor")!=NativeDistinctActions.range("native_charge"),"the anchor engages over its own envelope, not a shared one");
         NativeTestSupport.floor(h,9,9);
         var shulker=h.spawnWithNoFreeWill(EntityType.SHULKER,new BlockPos(4,1,2));
         var victim=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(4,1,6));
