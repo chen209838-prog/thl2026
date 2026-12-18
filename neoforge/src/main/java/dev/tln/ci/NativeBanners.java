@@ -132,6 +132,23 @@ public final class NativeBanners {
             default->20;                                        // any other captain keeps the baseline
         };
     }
+    // Every captain also re-posed its raised standard on one identical five-tick poll (a shared
+    // `tick%5` gate), so a hoglin's banner and a spider's were dragged back onto their bearer's back
+    // on the exact same beat and none followed its captain faster than the rest. Each species now
+    // re-poses its own on its own cadence — the crawlers snap their standard to their back soonest,
+    // the ranged family next, the beasts drag their heavy standard along slowest — while any other
+    // captain keeps the five-tick baseline. Pure mapping so a test can assert the species differ; only
+    // the display entity's follow poll moves and no equipment slot, drop or client mod is involved.
+    static int followEvery(String species){
+        return switch(species){
+            case "minecraft:spider","minecraft:cave_spider"->3;                   // the crawlers follow their standard soonest
+            case "minecraft:skeleton","minecraft:stray","minecraft:bogged"->4;    // the ranged family next
+            case "minecraft:piglin","minecraft:piglin_brute","minecraft:wither_skeleton","minecraft:zombified_piglin","minecraft:blaze"->6;
+            case "minecraft:guardian"->7;
+            case "minecraft:hoglin","minecraft:zoglin"->8;                        // the beasts drag their heavy standard along slowest
+            default->5;                                                          // any other captain keeps the baseline
+        };
+    }
     private static void pose(Mob mob,Display.ItemDisplay display){
         var st=stance(NativeBosses.id(mob));
         double a=Math.toRadians(mob.getYRot()),back=Math.max(.34,mob.getBbWidth()*.48)*st.back();
@@ -139,10 +156,10 @@ public final class NativeBanners {
     }
     void tick(int tick){
         for(int i=0;i<64&&!stale.isEmpty();i++){var e=stale.removeLast();if(!e.isRemoved())e.discard();}
-        if(tick%5!=0)return;
         var it=flags.values().iterator();
         while(it.hasNext()){
             var f=it.next();var m=f.captain();var d=f.display();
+            if(Math.floorMod(tick,followEvery(NativeBosses.id(m)))!=0)continue;
             if(!m.isAlive()||m.isRemoved()||!captain(m,CombatBootstrap.ROLES)||d.isRemoved()||m.level()!=d.level()||!(m.level() instanceof ServerLevel level)||!level.hasChunkAt(m.blockPosition())){
                 it.remove();if(!d.isRemoved())d.discard();continue;
             }

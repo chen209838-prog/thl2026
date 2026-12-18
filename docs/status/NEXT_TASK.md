@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twelve slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and thirteen slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -626,7 +626,16 @@ zoglin) 14, the guardian and brute 12, the nether ranks/evoker/shulker 11, the r
 quick (8) and the skitterers drop a lost cast soonest (6), while the plain zombie and any unknown
 species keep the 10-tick baseline, read by the cast sweep so the eligibility/retarget recheck, the
 due-tick resolution and the same `execute` stay unchanged, writing no damage or attribute
-(`nativeSkillCasting`).
+(`nativeSkillCasting`); and the raised standard's follow cadence is independent —
+`NativeBanners.tick` re-posed every captain's raised banner on one identical bare `tick%5` gate, so a
+hoglin's banner and a spider's were dragged back onto their bearer's back on the exact same beat, now
+a pure `followEvery(species)` mapping gives each species its own cadence — the crawlers
+(spider/cave_spider) follow their standard soonest (3), the ranged family next (4), the nether ranks
+and blaze 6, the guardian 7 and the heavy beasts (hoglin/zoglin) drag their standard along slowest
+(8) — while the plain zombie and any other captain keep the 5-tick baseline, read by the flag loop
+so the `captain` ownership check, the alive/cross-dimension/chunk gate, the 64-banner cap, the
+colour/stance/display signature, the `raiseEvery` raise beat and the same display-entity creation
+stay unchanged, writing no equipment slot, drop or attribute (`nativeCaptainRoles`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

@@ -149,6 +149,13 @@ public final class NativeTacticalTests {
         h.assertTrue(NativeBanners.raiseEvery("minecraft:spider")<NativeBanners.raiseEvery("minecraft:zombie"),"the crawler snaps its standard up sooner than the baseline");
         h.assertTrue(NativeBanners.raiseEvery("minecraft:hoglin")!=NativeBanners.raiseEvery("minecraft:guardian")&&NativeBanners.raiseEvery("minecraft:guardian")!=NativeBanners.raiseEvery("minecraft:zombie"),"the raise beat is per species");
         h.assertTrue(NativeBanners.raiseEvery("minecraft:zombie")==20&&NativeBanners.raiseEvery("minecraft:unknown")==20,"a captain without its own beat keeps the baseline");
+        // Every captain also re-posed its raised standard on one identical five-tick poll (a shared
+        // `tick%5` gate). Each species now follows its own beat. Pure mapping, so the assertions need
+        // no world and no entities; only the display entity's pose poll moves.
+        h.assertTrue(NativeBanners.followEvery("minecraft:hoglin")>NativeBanners.followEvery("minecraft:zombie"),"the beast re-poses its standard slower than the baseline");
+        h.assertTrue(NativeBanners.followEvery("minecraft:spider")<NativeBanners.followEvery("minecraft:zombie"),"the crawler re-poses its standard sooner than the baseline");
+        h.assertTrue(NativeBanners.followEvery("minecraft:hoglin")!=NativeBanners.followEvery("minecraft:guardian")&&NativeBanners.followEvery("minecraft:guardian")!=NativeBanners.followEvery("minecraft:zombie"),"the follow beat is per species");
+        h.assertTrue(NativeBanners.followEvery("minecraft:zombie")==5&&NativeBanners.followEvery("minecraft:unknown")==5,"a captain without its own beat keeps the baseline follow");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCaptainRoles");
     }
     @GameTest(template="smoke",timeoutTicks=100)
