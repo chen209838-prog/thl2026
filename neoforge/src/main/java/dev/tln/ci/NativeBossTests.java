@@ -281,6 +281,13 @@ public final class NativeBossTests {
         h.assertTrue(NativeBossActions.ray("elder_ray").floor()>0&&NativeBossActions.ray("elder_ray").cap()>NativeBossActions.ray("elder_ray").floor(),"the elder ray carries its own authored beam");
         h.assertTrue(NativeBossActions.ray("elder_ray").cap()!=NativeBossActions.cage("elder_cage").points(),"the ray beam and the pressure cage are their own shapes");
         h.assertTrue(NativeBossActions.ray("elder_cage").cap()==0&&NativeBossActions.ray("elder_pressure").floor()==0,"a skill that fires no ray draws no beam");
+        // The elder's ray and the watcher's sniff both anchored their native particle work at the
+        // identical .6-of-body band, so two different boss skills read the same emit height even though
+        // each already carries its own beam and soul-burst shape. Each now anchors from its own band.
+        // Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBossActions.emitBand("elder_ray")!=NativeBossActions.emitBand("warden_sniff"),"the elder ray and the watcher sniff anchor from their own bands");
+        h.assertTrue(NativeBossActions.emitBand("elder_ray")>NativeBossActions.emitBand("warden_sniff"),"the elder draws its beam higher on the frame than the watcher pulses its reveal");
+        h.assertTrue(NativeBossActions.emitBand("elder_cage")==.6&&NativeBossActions.emitBand("warden_darkness")==.6,"a skill without its own band keeps the baseline emit band");
         // Clear the interior so the tall elder guardian's eye ray is not clipped by template geometry,
         // then wait a tick for the entity section index, exactly like the special-skill mount test.
         NativeTestSupport.dig(h,5,5,3);

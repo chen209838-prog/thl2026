@@ -152,6 +152,19 @@ public final class NativeBossActions {
             default->new Ray(0,0,0);             // any other skill draws no beam
         };
     }
+    // The elder's ray and the watcher's sniff both anchored their native particle work at the identical
+    // .6-of-body band — the ray throwing its beam from the caster's chest to the prey's, the sniff pulsing
+    // its soul reveal from the prey's frame — so two different boss skills read the same emit height even
+    // though each already carries its own beam resolution and soul-burst shape. Each now anchors from its
+    // own band. Pure mapping so a test can assert the two differ; only the same native ELECTRIC_SPARK beam
+    // and SCULK_SOUL reveal are emitted and no damage or attribute is written.
+    static double emitBand(String profile){
+        return switch(profile){
+            case "elder_ray"->.64;     // the elder draws its beam a touch higher on the frame
+            case "warden_sniff"->.56;  // the watcher pulses its reveal a touch lower
+            default->.6;               // any other skill keeps the baseline band
+        };
+    }
     // Every boss skill used to engage over one identical reach: the watcher's four skills and the
     // elder's four were all offered (NativeBosses.options) and executed at the same 100 — a 10-block
     // envelope — so their engagement envelopes were interchangeable even though the skills themselves
@@ -218,8 +231,8 @@ public final class NativeBossActions {
                 // Elder-only mining-fatigue ray: a visible particle beam, no projectile entity or
                 // terrain change, so native attacks and the Boss AI Tweaks bar stay authoritative.
                 if(!NativeSkills.effect(source,target,MobEffects.DIG_SLOWDOWN,duration(profile)))return false;
-                var from=source.position().add(0,source.getBbHeight()*.6,0);
-                var dir=target.position().add(0,target.getBbHeight()*.6,0).subtract(from);
+                var from=source.position().add(0,source.getBbHeight()*emitBand(profile),0);
+                var dir=target.position().add(0,target.getBbHeight()*emitBand(profile),0).subtract(from);
                 var beam=ray(profile);
                 int steps=(int)Math.min(beam.cap(),Math.max(beam.floor(),dir.length()*beam.perBlock()));
                 for(int i=1;i<=steps;i++){
@@ -240,7 +253,7 @@ public final class NativeBossActions {
             case "warden_sniff"->{
                 // Sniffing state: the warden locates its prey, revealing the target with a soul pulse.
                 if(!NativeSkills.effect(source,target,MobEffects.GLOWING,duration(profile)))return false;
-                level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),soulBurst(profile).motes(),.4,.4,.4,.02);
+                level.sendParticles(ParticleTypes.SCULK_SOUL,target.getX(),target.getY()+target.getBbHeight()*emitBand(profile),target.getZ(),soulBurst(profile).motes(),.4,.4,.4,.02);
                 return true;
             }
             case "warden_dig"->{

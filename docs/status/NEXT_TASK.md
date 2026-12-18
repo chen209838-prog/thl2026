@@ -12,7 +12,7 @@ and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TP
 needs a live dedicated-server run.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
-independent skills. One hundred and twenty-three slices are done: creeper charge/siege/ambush use distinct approach
+independent skills. One hundred and twenty-four slices are done: creeper charge/siege/ambush use distinct approach
 geometries and fuse policies (`nativeCreeperRoles`); the illusion set plus the shulker anchor are
 now distinct — enderman/evoker/vex `decoy` carry their own silhouette, lifetime and escape
 primitive, and `native_anchor` selects a checked prey-relative flank surface instead of a blind hop
@@ -716,7 +716,15 @@ a pure `decoyEmit(species)` mapping reads the tall blink high on its frame (.62)
 mid-chest (.46) and the small slip near its crown (.68), while an unlisted species keeps the `.5`
 band, read by the decoy emit point so the single POOF type, the count from `decoyBurst`, the envelope
 from `decoySpread` and the per-species escape stay unchanged, writing no entity, loot or damage
-(`nativeIllusionRoles`).
+(`nativeIllusionRoles`); and the boss emit band anchors by skill — the elder's ray and the watcher's
+sniff both threw their native particle work from the identical `.6`-of-body band (the ray from the
+caster's chest to the prey's, the sniff pulsing its reveal from the prey's frame), so two different
+boss skills read the same emit height, now a pure `emitBand(profile)` mapping reads the elder's beam a
+touch higher (.64) and the watcher's reveal a touch lower (.56), while any other skill keeps the
+baseline `.6` band, read by the ray's from/aim anchors and the sniff's soul pulse so the same native
+ELECTRIC_SPARK beam and SCULK_SOUL reveal are emitted, the beam resolution from `ray`, the mote count
+from `soulBurst` and every timed effect stay unchanged, writing no damage or attribute
+(`nativeElderRay`).
 Remaining
 slices: the rest of the 146
 role-by-role. Re-run CI and verify on a real client/server before any version bump.

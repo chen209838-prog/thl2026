@@ -187,6 +187,7 @@ TLN Combat Intelligence 在**保留母包既有 AI、任务、经济与生成规
 - **咆哮散开粒子（`roarBurst(profile)`）**：`warden_roar` 的 SONIC_BOOM 散开原先仍以裸内联字面量发射（`getY()+getBbHeight()*.7`、1 粒子），其击退早已读取 `roar(profile)`、周遭的禁锢笼 `cage`/射线 `ray`/灵魂爆散 `soulBurst`/召唤显形 `muster` 均已读取各自授权记录，咆哮遂成为 Boss 技能中最后一处匿名粒子发射；现经单一纯映射按技能读取 `RoarBurst(motes,height)`——守望者自胸口高度掷出 1 粒子（.7）、其余技能 0/0 不咆哮散开；由咆哮执行点读取，同一原生 `SONIC_BOOM` 粒子、`roar(profile)` 推离、按其自身 `duration` 的缓慢、`eligible` 身份关闸与 `range(profile)` 交战均不变，仅改同一粒子计数与发射高度、不写伤害/仆从/属性。
 - `warden_dig`：隐身 54t + 加速 54t（潜地）+ SCULK_SOUL 粒子（range 81）。
 - **灵魂爆散（`soulBurst(profile)`）**：守望者两条显形技能（嗅探揭示与潜地挖掘）原先都汇入同一次 SCULK_SOUL 粒子调用、仅靠匿名内联字面量区分，两个状态读起来一样；现经单一纯映射按技能读取专属粒子数——嗅探揭示铺得最宽 14、潜地散布更紧 10，未知状态回退 12 基准；粒子类型（SCULK_SOUL）、高度与散布不变，仅发送同一原生粒子、不写伤害/属性。
+- **发射带（`emitBand(profile)`）**：深海君主射线与深渊守望者嗅探原先都把原生粒子工作锚在同一 `.6` 身高分带（射线从施法者胸口连到猎物、嗅探从猎物身形脉冲显形），两个不同 Boss 技能读起来同一发射高度；现经单一纯映射按技能读取专属锚带——深海君主射线在其身形上略高（.64）、深渊守望者显形略低（.56），其余技能保留 `.6` 基准；由射线的 from/瞄准锚点与嗅探的灵魂脉冲共读，同一原生 ELECTRIC_SPARK 束与 SCULK_SOUL 显形、`ray` 束分辨率、`soulBurst` 粒子数与全部定时效果均不变，不写伤害/属性。
 - `mutant_consume`：献祭 5 格内最近仆从回血 2（range 64，需未着火/未满血/有仆从）。
 - `mutant_grab`：缓慢 36t + 向施法者拉拽击退(0.45)（range 16）。
 - `elder_reverse`：缓慢 44t + 远离施法者推离击退(0.35)（range 100）。
