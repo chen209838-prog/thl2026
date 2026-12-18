@@ -46,11 +46,16 @@ public final class NativeProjectileDefense {
     // cage and ray) already reads an authored record. The orbit now reads its own per-layer mote count
     // from the same pure mapping. Pure so a test can assert it is its own density; only the same native
     // CRIT particle is emitted and no damage or attribute is touched.
-    record Orbit(double rise,double radius,double spin,int motes){}
+    // The shard's ring stride was still one more bare inline literal — the shards were split around the
+    // full turn by a hard-coded `Math.PI*2/3`, so the shard's phase was the last anonymous shape in the
+    // same record whose band, ring, spin and density had all been authored. The orbit now reads its own
+    // ring stride from the same pure mapping. Pure so a test can assert it is its own stride; only the
+    // same native CRIT particle is emitted and no damage or attribute is touched.
+    record Orbit(double rise,double radius,double spin,int motes,double stride){}
     static Orbit boneOrbit(String species){
         return switch(species){
-            case NativeBosses.MUTANT_SKELETON->new Orbit(.6,.7,.2,1);   // the only boss that raises a bone shield
-            default->new Orbit(0,0,0,0);
+            case NativeBosses.MUTANT_SKELETON->new Orbit(.6,.7,.2,1,Math.PI*2/3);   // the shards ring on a third of a turn
+            default->new Orbit(0,0,0,0,0);
         };
     }
     static boolean raise(Mob mob){
@@ -71,7 +76,7 @@ public final class NativeProjectileDefense {
         double y=mob.getY()+mob.getBbHeight()*orbit.rise();
         long t=level.getGameTime();
         for(int i=0;i<layers;i++){
-            double a=t*orbit.spin()+i*Math.PI*2/3;
+            double a=t*orbit.spin()+i*orbit.stride();
             level.sendParticles(ParticleTypes.CRIT,mob.getX()+Math.cos(a)*orbit.radius(),y,mob.getZ()+Math.sin(a)*orbit.radius(),orbit.motes(),0,0,0,0);
         }
         return true;

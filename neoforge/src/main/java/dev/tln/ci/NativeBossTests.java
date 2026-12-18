@@ -230,6 +230,11 @@ public final class NativeBossTests {
         // already reads an authored record. The orbit now reads its own density. Pure mapping, no world.
         h.assertTrue(NativeProjectileDefense.boneOrbit(NativeBosses.MUTANT_SKELETON).motes()==1,"the bonelord orbits its authored per-layer density");
         h.assertTrue(NativeProjectileDefense.boneOrbit(NativeBosses.MUTANT_SKELETON).motes()>NativeProjectileDefense.boneOrbit(NativeBosses.WARDEN).motes()&&NativeProjectileDefense.boneOrbit("minecraft:skeleton").motes()==0,"a species that raises no shield orbit emits no mote");
+        // The shard's ring stride was still one more bare inline `Math.PI*2/3` while the same orbit's
+        // band, ring, spin and density already read the authored record. The orbit now reads its own
+        // stride. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeProjectileDefense.boneOrbit(NativeBosses.MUTANT_SKELETON).stride()==Math.PI*2/3,"the bonelord rings its shards on its authored stride");
+        h.assertTrue(NativeProjectileDefense.boneOrbit(NativeBosses.MUTANT_SKELETON).stride()>NativeProjectileDefense.boneOrbit(NativeBosses.WARDEN).stride()&&NativeProjectileDefense.boneOrbit("minecraft:skeleton").stride()==0,"a species that raises no shield rings no shard");
         h.assertTrue(!NativeProjectileDefense.arrow("minecraft:trident")&&!NativeProjectileDefense.arrow("mod:bullet"),"excluded projectiles");
         h.assertTrue(NativeProjectileDefense.protectable("mutantmonsters:mutant_arrow")&&NativeProjectileDefense.protectable("minecraft:arrow"),"bodyguards intercept vanilla and mutant arrows");
         h.assertTrue(!NativeProjectileDefense.protectable("minecraft:snowball")&&!NativeProjectileDefense.protectable("minecraft:trident"),"snowballs and tridents never intercepted");
