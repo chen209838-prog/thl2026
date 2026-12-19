@@ -1,0 +1,45 @@
+name: Build Guardian Combat AI
+on:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+      - 'src/**'
+      - 'tests/**'
+      - 'build.gradle'
+      - 'gradle.properties'
+      - 'settings.gradle'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Run balance checks
+        run: |
+          mkdir -p /tmp/guardian-tests
+          javac -d /tmp/guardian-tests tests/ParseGuardian.java src/main/java/dev/tln/guardian/{IronBalance,SnowBalance,RangeRules,VisualBudget,DisplayBudget}.java tests/{IronBalanceTest,SnowBalanceTest,RangeRulesTest,VisualBudgetTest,DisplayBudgetTest}.java
+          java -cp /tmp/guardian-tests ParseGuardian $(find src -name '*.java')
+          java -cp /tmp/guardian-tests dev.tln.guardian.IronBalanceTest
+          java -cp /tmp/guardian-tests dev.tln.guardian.SnowBalanceTest
+          java -cp /tmp/guardian-tests dev.tln.guardian.RangeRulesTest
+          java -cp /tmp/guardian-tests dev.tln.guardian.VisualBudgetTest
+          java -cp /tmp/guardian-tests dev.tln.guardian.DisplayBudgetTest
+      - name: Compile mod
+        run: gradle --no-daemon build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardian-combat-ai-alpha14
+          path: build/libs/*.jar
+          if-no-files-found: error
