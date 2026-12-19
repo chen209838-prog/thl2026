@@ -57,6 +57,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+      - name: Guardian golem balance self-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/guardian-tests
+          javac -d /tmp/guardian-tests \
+            neoforge/guardian-tests/ParseGuardian.java \
+            neoforge/src/main/java/dev/tln/guardian/{IronBalance,SnowBalance,RangeRules,VisualBudget,DisplayBudget}.java \
+            neoforge/guardian-tests/{IronBalanceTest,SnowBalanceTest,RangeRulesTest,VisualBudgetTest,DisplayBudgetTest}.java
+          java -cp /tmp/guardian-tests ParseGuardian $(find neoforge/src/main/java/dev/tln/guardian -name '*.java')
+          for t in IronBalance SnowBalance RangeRules VisualBudget DisplayBudget; do
+            java -cp /tmp/guardian-tests dev.tln.guardian.${t}Test
+          done
       - name: Download dependencies and compile
         run: gradle -p neoforge --no-daemon --stacktrace clean build
       - name: Validate release JAR
@@ -75,6 +88,8 @@ jobs:
           jar tf "$jarfile" > jar-contents.txt
           grep -Fx 'META-INF/neoforge.mods.toml' jar-contents.txt
           grep -Fx 'dev/tln/ci/CombatBootstrap.class' jar-contents.txt
+          grep -Fx 'dev/tln/guardian/GuardianCombatAI.class' jar-contents.txt
+          grep -Fx 'data/guardian_combat_ai/tags/entity_type/friendly.json' jar-contents.txt
           grep -Fx 'tln_combat_ci/roles.json' jar-contents.txt
           sha256sum "$jarfile" > SHA256SUMS.txt
           cat SHA256SUMS.txt

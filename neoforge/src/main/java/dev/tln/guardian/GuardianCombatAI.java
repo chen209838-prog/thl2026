@@ -2,22 +2,28 @@ package dev.tln.guardian;
 
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Mod entry point.
+ * Golem combat module, merged into {@code tln_combat_ci}.
  *
- * <p>Registers the SERVER config spec and wires every gameplay listener onto the NeoForge event
- * bus. The event priorities are load-bearing: damage and target handlers run at HIGHEST/LOWEST so
- * the shared friendly-fire veto and the target cleanup see the final state.
+ * <p>Formerly the standalone {@code guardian_combat_ai} mod entry point. It no longer declares its
+ * own {@code @Mod}: {@link dev.tln.ci.CombatBootstrap} calls {@link #install(ModContainer)} so the
+ * iron/snow golem listeners live on the same mod container as the hostile-mob foundation. The
+ * {@link #ID} constant is kept only as the resource namespace for persistent-data keys and data-pack
+ * tags (e.g. {@code guardian_combat_ai.home4.*}), so existing worlds keep their saved golem state.
+ *
+ * <p>The event priorities are load-bearing: damage and target handlers run at HIGHEST/LOWEST so the
+ * shared friendly-fire veto and the target cleanup see the final state.
  */
-@Mod(GuardianCombatAI.ID)
 public final class GuardianCombatAI {
   public static final String ID = "guardian_combat_ai";
 
-  public GuardianCombatAI(ModContainer container) {
+  private GuardianCombatAI() {}
+
+  /** Registers the SERVER config and wires every golem gameplay listener onto the NeoForge bus. */
+  public static void install(ModContainer container) {
     container.registerConfig(ModConfig.Type.SERVER, Settings.SPEC);
 
     // Per-tick and lifecycle dispatch.

@@ -3,9 +3,9 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="tln_combat_ci"
-version="0.1.0-native-alpha.16"
+version="0.1.0-native-alpha.17"
 displayName="TLN Combat CI - Native Foundation"
-description='''Experimental native role, equipment and limited land squad execution. Does not replace the alpha.6 combat scripts.'''
+description='''THE LONG NIGHT combat intelligence, all in one mod. Vanilla hostile mobs get job roles, squads, equipment, skills and a time-scaled difficulty curve; iron and snow golems get their own staged combat skills, cooperative behavior, snowball healing and friendly-fire protection. Built for Minecraft 1.21.1 / NeoForge 21.1.265 / Java 21. The hostile-mob half stays inert unless enabled with -Dtln.ci.nativeLab=true.'''
 [[dependencies.tln_combat_ci]]
 modId="neoforge"
 type="required"

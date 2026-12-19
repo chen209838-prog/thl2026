@@ -1,29 +1,30 @@
-# THE LONG NIGHT · Combat Intelligence / 长夜 · 战斗智能
+# 长夜 · 战斗智能 / THE LONG NIGHT · Combat Intelligence
 
-原版敌怪大多只会直冲、平砍、贴脸爆炸。这个模组给它们补上一套能打的战斗智能：让它们按**职业分工**站位、成队**协同作战**、举旗补位，按**世界阶段**约束装备，再给**世界 Boss**分阶段放技能，并补齐区域控制、支援、弹射物防御、充能与骑乘等技能原型。
+一个模组，干两件事：**让原版敌怪会打架**，**让铁傀儡和雪傀儡会打架**。
 
-- 适配 Minecraft 1.21.1，需要 NeoForge 21.1.265（21.1.x）和 Java 21。
-- 当前形态 `0.1.0-native-alpha.16`：**29 类生物 × 146 条职业配置**，区分队长 / 突击 / 护卫 / 狙击 / 支援；队长生成完整小队、背部军旗、跟随补位与同目标共享；世界阶段限制装备品质上限，五级区域决定数量与品质权重；世界 Boss（突变僵尸、突变骷髅、监守者、深海君主）阶段化行动与血条。alpha.15 加入长夜入侵（The Hordes），alpha.16 再加入随时间难度曲线、按难度附魔装具、破障破墙与爬梯游泳移动、恶魂三连火球，并把职业名写在职业怪名字上。
-- 数据集中在 `roles.json`，由 `RoleRegistry` 加载；不改动权重与 profile 路由。
-- 模组 ID 是 `tln_combat_ci`（displayName：`TLN Combat CI - Native Foundation`）；默认惰性，需 JVM 属性 `-Dtln.ci.nativeLab=true` 才启用原生实验室，若已安装 KubeJS 则原生 hooks 被屏蔽。
-- 两条并行实现路线——KubeJS 脚本（`kubejs/`，alpha.1–alpha.6 历史版）与原生 NeoForge 模组（`neoforge/`，迁移目标）——在同一世界中**原生战斗接管不共存**。
+- **给敌怪**：按职业分工（队长 / 突击 / 护卫 / 狙击 / 支援）组队、举旗补位；按世界阶段换装备；随时间越打越强；Boss 分阶段放技能。它们还会拆玻璃、门、栅栏门和墙，会爬梯爬藤，下水游得更快，恶魂会三连发火球；出现职业怪时，名字上直接写着它的职业。
+- **给傀儡**：铁傀儡 8 个主动技能、雪傀儡 8 个主动技能，会协同、会嘲讽，用雪球给铁傀儡回血，而且不会误伤友军。
+- 傀儡这部分原本是单独的 Guardian Combat AI，现在**已经并进这个模组**——只装一个 JAR 就行，不用再装两个。
+- 适配 Minecraft 1.21.1，需要 NeoForge 21.1.265（21.1.x）和 Java 21。当前版本 `0.1.0-native-alpha.17`。
+- **敌怪那半边默认是关的**，要开得加 JVM 参数 `-Dtln.ci.nativeLab=true`；傀儡那半边装上就生效，可在配置里关。
+- 模组 ID 是 `tln_combat_ci`（displayName：`TLN Combat CI - Native Foundation`）。安装 KubeJS 时，原生敌怪接管会被屏蔽（历史 KubeJS 脚本 `kubejs/` 与原生模组不要同时在同一个世界里开）。
 - **不新增基础属性 / 伤害倍率**，不改动母包原有任务、生成与友方 AI。
 - 这个仓库是源码工程，需要自己构建，不是现成的 JAR。
 
 ## 项目状态
 
-仓库包含两条并行实现路线，**同一世界中二者不能同时启用原生战斗接管**；此外原独立仓库 `guardian-combat-ai` 已并入 `guardian/`：
+仓库里有一条原生 NeoForge 模组主线（`neoforge/`，**已合并为一个模组**），以及一条历史 KubeJS 脚本线（`kubejs/`）；**同一世界中二者不能同时启用原生战斗接管**。原独立仓库 `guardian-combat-ai` 的源码也已并入这个模组（见 [`guardian/`](guardian/)，保留其提交历史与详细文档）。
 
-| 路线 | 位置 | 形态 | 版本 |
+| 模块 | 位置 | 形态 | 版本 |
 |---|---|---|---|
-| KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，既有实现） | alpha.1 – alpha.6 |
-| 原生 NeoForge | [`neoforge/`](neoforge/) | 独立 Java 模组工程（迁移目标） | native alpha.1 – alpha.16 |
-| Guardian Combat AI | [`guardian/`](guardian/) | 已并入本仓（原 `guardian-combat-ai`，`git subtree` 保留历史） | 1.0.0-alpha.14 |
+| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.17 |
+| KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，历史实现） | alpha.1 – alpha.6 |
+| Guardian Combat AI (已并入) | [`guardian/`](guardian/) | 源码并入 `neoforge/`，此处保留历史与文档 | 1.0.0-alpha.14 |
 
-- **原生版本**：`0.1.0-native-alpha.16`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **原生版本**：`0.1.0-native-alpha.17`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
 - **KubeJS 版本**：alpha.6（历史实现，可独立运行）。
-- **Guardian Combat AI**：原独立仓库 `guardian-combat-ai`（铁傀儡/雪傀儡技能）已于本版用 `git subtree` 并入 `guardian/`，保留其完整提交历史，作为子模块单元继续独立构建。
-- **CI**：GitHub Actions 已覆盖静态/模拟 Node 测试，以及无头 NeoForge 构建与 GameTests。
+- **Guardian Combat AI**：原独立仓库 `guardian-combat-ai`（铁傀儡/雪傀儡技能）的源码已并入 `neoforge/src/main/java/dev/tln/guardian/`，与敌怪智能同属 `tln_combat_ci` 一个模组；其数据标签命名空间仍保留 `guardian_combat_ai` 以兼容旧存档。
+- **CI**：GitHub Actions 已覆盖静态/模拟 Node 测试、傀儡数值自检，以及无头 NeoForge 构建与 GameTests。
 
 > 本项目大量能力仍处于**原型或默认关闭**状态。仓库文档严格区分「静态检查 / 模拟测试 / 实机验收」，
 > **CI 通过不等于实机可用**。发布前须对照[正式成品发布门槛](docs/status/RELEASE_GATE.md)。
@@ -339,10 +340,12 @@
 ├── kubejs/                    # KubeJS 实现（alpha.6 实验版）
 │   ├── startup_scripts/       #   职业数据、策略、战术与安全配置
 │   └── server_scripts/        #   战斗智能执行逻辑
-├── neoforge/                  # 原生 NeoForge Java 模组工程
-│   └── src/main/java/dev/tln/ci/
-│       ├── (生产类)            #   入口引导、职业/装备/战术/Boss/Skills 等
-│       └── *Tests.java        #   同包无头 GameTests（构建/行为回归）
+├── neoforge/                  # 原生 NeoForge Java 模组工程（单一模组 tln_combat_ci）
+│   ├── src/main/java/dev/tln/ci/       #   敌怪智能：入口、职业/装备/战术/Boss/Skills 等
+│   ├── src/main/java/dev/tln/guardian/ #   傀儡智能：铁傀儡/雪傀儡技能（原 Guardian Combat AI）
+│   ├── guardian-tests/                 #   傀儡数值纯函数自检（CI 运行）
+│   └── src/main/java/dev/tln/ci/*Tests.java  #   同包无头 GameTests（构建/行为回归）
+├── guardian/                  # 原 guardian-combat-ai 的历史与文档（源码已并入 neoforge/）
 ├── tests/                     # Node 静态与模拟回归测试
 ├── docs/                      # 项目文档（历史 / 原生 / 状态）
 ├── patches/                   # 旧版 KubeJS 迁移补丁（历史）
@@ -411,9 +414,9 @@ Node 测试依赖 mock，与 NeoForge 实机运行不等价。
 | 分类 | 内容 |
 |---|---|
 | [docs/kubejs/](docs/kubejs/) | KubeJS 实现 alpha.1 – alpha.6 的变更、状态与审计记录 |
-| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.16）与技能覆盖清单 |
+| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.17）与技能覆盖清单 |
 | [docs/status/](docs/status/) | 发布门槛、职业覆盖、远程/仓库与开发状态 |
-| [guardian/](guardian/) | 已并入的 Guardian Combat AI（原 `guardian-combat-ai`），保留其独立 README 与 dist |
+| [guardian/](guardian/) | 已并入的 Guardian Combat AI（源码进入 `neoforge/`），保留其独立 README 与提交历史 |
 
 ## 边界与排除项
 

@@ -5,6 +5,9 @@ Commit 138492f3466491646015afc1b3c154a1c12caecd imports all 27 files from the lo
 
 The original alpha.1–alpha.6 commit history and tags remain in the Git bundle; the snapshot import does not reconstruct those historical commits or tags. No force push is required.
 
+## Module merge (alpha.17)
+The two modules are now one mod. The standalone `guardian_combat_ai` mod no longer declares its own `@Mod` or container: its sources (`dev/tln/guardian/**`), its data tags (`data/guardian_combat_ai/**`), its access transformers and its balance self-tests moved into the `neoforge/` project (`neoforge/guardian-tests/`), and `CombatBootstrap` calls `GuardianCombatAI.install(container)` to register the golem listeners and `Settings.SPEC` on the one `tln_combat_ci` container. There is now a single `neoforge.mods.toml`, a single `accesstransformer.cfg` and a single release JAR `tln-combat-ci-0.1.0-native-alpha.17.jar`. The persistent-data keys and the data-pack tag namespace deliberately stay `guardian_combat_ai` so existing worlds keep their golem state. Local `clean build`, 60/60 headless GameTests and 457 golem pure-function assertions pass.
+
 ## Repository merge (alpha.16)
 The standalone `guardian-combat-ai` repository was folded into this repository with `git subtree add --prefix=guardian`, preserving its full commit history as the second parent of merge commit `1b92f79` (guardian tip `260cc39`). Everything from that project now lives under `guardian/**` (LICENSE, README, `build.gradle`, `src/`, `tests/`, `tools/`, `dist/`, its own `.github/`), so the two projects are one repository while the NeoForge path filters (`neoforge/**`, `kubejs/**`, `tests/**`) are unaffected. Pushed to main as `d44ad78..476d82e`.
 

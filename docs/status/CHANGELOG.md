@@ -6,8 +6,9 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 185 条）
+## 条目（新 → 旧，共 186 条）
 
+- 傀儡模组并入（`GuardianCombatAI.install`）：原独立 mod `guardian_combat_ai` 不再单独声明 `@Mod`，其铁傀儡/雪傀儡技能、雪球治疗与友伤保护经 `CombatBootstrap` 在同一 `tln_combat_ci` 容器上注册，访问转换器、`neoforge.mods.toml` 与版本串合一（`0.1.0-native-alpha.17`）；持久数据键与数据包标签命名空间保留 `guardian_combat_ai` 以兼容旧存档，傀儡侧随模组加载即生效（受其 `general.enabled`/`iron.enabled`/`snow.enabled` 配置约束）、敌怪侧维持 `-Dtln.ci.nativeLab=true` 惰性；数值纯函数自检（457 项）迁至 `neoforge/guardian-tests/` 并接入 CI，本地 60/60 GameTest 回归通过
 - 随时间难度曲线（`NativeDifficulty`）：生物强度原为定值，现经纯 `level(stage,tier,day)` 把世界阶段 0/2/4、区域层级 0..4 与封顶的游戏日 0..4 折算为单一 0..12 难度级（`health`/`damage`/`speed`/`resistance` 随之攀升：生命 ×1.00→×1.80、伤害 ×1.00→×1.20、速度 ×1.00→×1.24、击退抗性 0→0.40），驱动仅写以模组 id 命名的瞬时 `AttributeModifier`、经单一 `tln_ci_native_difficulty_done` 烙印幂等、一次性把生物抬到新生命上限，绝不覆盖基础属性，含 GameTest
 - 按难度装备附魔（`enchantPower(stage,tier)`）：已掷出的装备原未附魔，现经同一阶段/层级阶梯（0..4）按槽位池附魔——靴 `feather_falling`/`protection`、头盔 `respiration`/`protection`、胸腿 `protection` 族、弓 `power`/`punch`、其余 `sharpness`/`fire_aspect`/`knockback`，并以各附魔自身最高等级封顶，浅层新怪不附魔、深层附魔更多，只作用于已发放的原生装备栈、只加原生 `Enchantments`，含 GameTest
 - 破障与破墙挖掘（`NativeTerrain.breakable/mineable/breacher`）：纯映射标出玻璃/门/活板门/栅栏门（`IMPERMEABLE`/`DOORS`/`TRAPDOORS`/`FENCE_GATES`）为易碎、镐/铲可挖地面为可掘、`breach` 职业为攻坚；驱动砸碎正前方易碎障碍、并仅对攻坚职业额外掘穿镐/铲地面，始终在 `mobGriefing` 之内、复用原生 `destroyBlock(pos,false,mob)` 写入、绝不临时伪造真实方块，含 GameTest
