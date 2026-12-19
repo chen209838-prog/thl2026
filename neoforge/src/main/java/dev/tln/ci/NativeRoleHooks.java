@@ -16,9 +16,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.server.MinecraftServer;
 import com.mojang.logging.LogUtils;
@@ -39,6 +41,7 @@ public final class NativeRoleHooks {
     private final NativeBosses bosses=new NativeBosses();
     private final NativeBanners banners=new NativeBanners();
     private final NativeMutantArrows mutantArrows=new NativeMutantArrows();
+    private final NativeHordes hordes=new NativeHordes();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(ModList.get().isLoaded("kubejs")){
@@ -60,6 +63,8 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::incoming);
         NeoForge.EVENT_BUS.addListener(hooks::drops);
         NeoForge.EVENT_BUS.addListener(hooks::experience);
+        NeoForge.EVENT_BUS.addListener(hooks::sleep);
+        NeoForge.EVENT_BUS.addListener(hooks::death);
         return true;
     }
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
@@ -140,6 +145,8 @@ public final class NativeRoleHooks {
     }
     private void drops(LivingDropsEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.getDrops().clear();}
     private void experience(LivingExperienceDropEvent event){if(NativeMutantCompat.noReward(event.getEntity()))event.setDroppedExperience(0);}
+    private void sleep(CanPlayerSleepEvent event){hordes.sleep(event);}
+    private void death(LivingDeathEvent event){hordes.death(event);}
     private void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
         skills.interrupt(event.getEntity());
@@ -161,11 +168,11 @@ public final class NativeRoleHooks {
         if(NativeBosses.recognized(mob))bosses.consider(mob,skills,tick);
     }
     private void stopped(ServerStoppedEvent event){
-        skills.clear();bosses.clear();banners.clear();mutantArrows.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
+        skills.clear();bosses.clear();banners.clear();mutantArrows.clear();hordes.clear();pending.clear();removals.clear();auditTick=-1;audits=0;
     }
     private void tick(ServerTickEvent.Post event){
         var server=event.getServer();var data=CombatWorldData.get(server);
-        skills.tick(server.getTickCount());banners.tick(server.getTickCount());mutantArrows.tick();
+        skills.tick(server.getTickCount());banners.tick(server.getTickCount());mutantArrows.tick();hordes.tick(server);
         var removed=removals.values().iterator();while(removed.hasNext()){
             var r=removed.next();if(r.server()!=server)continue;removed.remove();
             if(r.captain())data.retire(r.member());

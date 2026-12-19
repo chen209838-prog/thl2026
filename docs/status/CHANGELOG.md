@@ -6,8 +6,9 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 177 条）
+## 条目（新 → 旧，共 178 条）
 
+- 尸潮波次（`NativeHordes`）：The Hordes 替代品首期——每逢第 10 游戏日起、每 `period()`（默认 10、经 `tln.ci.hordePeriod` 可调）游戏日的午夜窗口（`windowOpen` 18000..23000）在每位主世界玩家周围环形生成一波敌意生物（`spawn`），波次规模（`waveSize` 6→24）与环形半径（`ringRadius` 14→24）随序号增长至上限、阵容（`composition`）由早/中/晚三段扩充（僵尸→尸壳·骷髅→蜘蛛·苦力怕），全部经原生 `EntityType.spawn(EVENT)` 生成并打上 `tln_ci_horde` 烙印、绝不改写基础属性/AI、只在已加载地表落点且绝不强制加载区块；入侵期间（`invading`/`lockBeds`）以原生 `NOT_SAFE` 锁床（`sleep`），被烙印的尸潮亡灵击杀村民时以其职业数据复活为僵尸村民（`death`）；实验室关闭或 KubeJS 在场时整体惰性、可经 `tln.ci.disableHordes` 单独停用，含 GameTest
 - 区域施法射程（`zoneReach(profile)`）：七个领域职业（毒/雾/沙/火/蛛网/霜/虚空）此前共用一个恒定的 100 射程开放领域，烈焰的火焰、女巫的雾与蜘蛛的毒液都必须从完全相同的距离捕捉到猎物——尽管各领域早已各自授权了原生效果（`zoneEffect`）、足迹与寿命（`zoneField`）、溢出（`zoneGather`）、脉动窗口（`zonePulse`）与脉动节拍（`zoneEvery`）；现经单一纯映射按 profile 读取各自施法射程——fire_zone 144 最远、void_zone 121、sand_zone 110、web_zone 90、poison_zone 81、mist_zone 72 最近，frost 与未列名领域保留 100 基准，`range` 读取该表以取代裸 100，同一领域效果/足迹/溢出/脉动与全部资格关闸不变、不写伤害/属性，含 GameTest
 - 充能签名（`charge(profile)`）：苦力怕充能的角色签名此前以裸工厂 `charge()` 恒定返回同一对（`powered` 真、5 格 `armRange`），与紧邻已按 profile 授权的尖牙环同型却唯独未参数化，现经单一纯映射按 profile 读取专属签名——`charge_power` 自充能并以 5 格 arming 距离自武装原生引信、其余技能读取空转签名（false/0 不引信），`power`/`commit` 与 `execute` 读取该签名，仅驱动原生 powered 状态与原生引信方向（`setSwellDir`）、爆炸与 mobGriefing 仍为权威、不写属性/伤害，含 GameTest
 - 纯技能射程表（`profileReach(profile)`）：技能引擎对普通技能的施法者射程此前折在 `range` 内以裸 `switch(profile)` 字面量给出（pull/shield/weakness/repel/protect/shock/advance/dust_advance/breach/retreat/flank/decoy/ambush_flank/hunter_flank/cover/rally/mark/chain_signal），每一普通技能的射程皆为魔数，现抽为单一纯映射按 profile 读取各自射程——pull 最近 16、shield 与推进技能次之 100、weakness/repel/protect 控制族中距 64、shock 贴身 36、flank 族最远 144、cover/rally/mark/chain_signal 支援信号最广 256、未知 profile 回退 -1，`range` 读取该表而其余 boss/distinct/special/mobility 委托、区域/支援宽近分支、`supports`/`begin`/`tick` 施法管线与全部资格关闸不变、不写属性/伤害，含 GameTest）
