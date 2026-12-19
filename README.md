@@ -3,7 +3,7 @@
 原版敌怪大多只会直冲、平砍、贴脸爆炸。这个模组给它们补上一套能打的战斗智能：让它们按**职业分工**站位、成队**协同作战**、举旗补位，按**世界阶段**约束装备，再给**世界 Boss**分阶段放技能，并补齐区域控制、支援、弹射物防御、充能与骑乘等技能原型。
 
 - 适配 Minecraft 1.21.1，需要 NeoForge 21.1.265（21.1.x）和 Java 21。
-- 当前形态 `0.1.0-native-alpha.14`：**29 类生物 × 146 条职业配置**，区分队长 / 突击 / 护卫 / 狙击 / 支援；队长生成完整小队、背部军旗、跟随补位与同目标共享；世界阶段限制装备品质上限，五级区域决定数量与品质权重；世界 Boss（突变僵尸、突变骷髅、监守者、深海君主）阶段化行动与血条。
+- 当前形态 `0.1.0-native-alpha.16`：**29 类生物 × 146 条职业配置**，区分队长 / 突击 / 护卫 / 狙击 / 支援；队长生成完整小队、背部军旗、跟随补位与同目标共享；世界阶段限制装备品质上限，五级区域决定数量与品质权重；世界 Boss（突变僵尸、突变骷髅、监守者、深海君主）阶段化行动与血条。alpha.15 加入长夜入侵（The Hordes），alpha.16 再加入随时间难度曲线、按难度附魔装具、破障破墙与爬梯游泳移动、恶魂三连火球，并把职业名写在职业怪名字上。
 - 数据集中在 `roles.json`，由 `RoleRegistry` 加载；不改动权重与 profile 路由。
 - 模组 ID 是 `tln_combat_ci`（displayName：`TLN Combat CI - Native Foundation`）；默认惰性，需 JVM 属性 `-Dtln.ci.nativeLab=true` 才启用原生实验室，若已安装 KubeJS 则原生 hooks 被屏蔽。
 - 两条并行实现路线——KubeJS 脚本（`kubejs/`，alpha.1–alpha.6 历史版）与原生 NeoForge 模组（`neoforge/`，迁移目标）——在同一世界中**原生战斗接管不共存**。
@@ -12,15 +12,17 @@
 
 ## 项目状态
 
-仓库包含两条并行实现路线，**同一世界中二者不能同时启用原生战斗接管**：
+仓库包含两条并行实现路线，**同一世界中二者不能同时启用原生战斗接管**；此外原独立仓库 `guardian-combat-ai` 已并入 `guardian/`：
 
 | 路线 | 位置 | 形态 | 版本 |
 |---|---|---|---|
 | KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，既有实现） | alpha.1 – alpha.6 |
-| 原生 NeoForge | [`neoforge/`](neoforge/) | 独立 Java 模组工程（迁移目标） | native alpha.1 – alpha.14 |
+| 原生 NeoForge | [`neoforge/`](neoforge/) | 独立 Java 模组工程（迁移目标） | native alpha.1 – alpha.16 |
+| Guardian Combat AI | [`guardian/`](guardian/) | 已并入本仓（原 `guardian-combat-ai`，`git subtree` 保留历史） | 1.0.0-alpha.14 |
 
-- **原生版本**：`0.1.0-native-alpha.14`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **原生版本**：`0.1.0-native-alpha.16`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
 - **KubeJS 版本**：alpha.6（历史实现，可独立运行）。
+- **Guardian Combat AI**：原独立仓库 `guardian-combat-ai`（铁傀儡/雪傀儡技能）已于本版用 `git subtree` 并入 `guardian/`，保留其完整提交历史，作为子模块单元继续独立构建。
 - **CI**：GitHub Actions 已覆盖静态/模拟 Node 测试，以及无头 NeoForge 构建与 GameTests。
 
 > 本项目大量能力仍处于**原型或默认关闭**状态。仓库文档严格区分「静态检查 / 模拟测试 / 实机验收」，
@@ -35,7 +37,7 @@
 - **技术形态**：独立 NeoForge Java 模组工程（`neoforge/`）；另一条并行路线为 KubeJS 脚本实现（`kubejs/`，alpha.6 历史版）。同一世界中两条路线的「原生战斗接管」不共存。
 - **分层类结构**（`dev.tln.ci` 平铺包）：入口引导 `CombatBootstrap`、职业注册 `RoleRegistry`、状态 `MobState`、区域策略 `RegionPolicy`、装备策略 `EquipmentPolicy` / `NativeEquipment`、小队目标 `SquadGoals`、小队账本 `CombatWorldData`、军旗 `NativeBanners`、技能 `NativeSkills` / `NativeSpecialSkills`、战术 `NativeTactics` / `NativeBrainTactics`、移动 `NativeMobility`、Boss `NativeBosses` / `NativeBossActions`、弹射物防御 `NativeProjectileDefense`、突变体兼容 `NativeMutantCompat` / `NativeMutantArrows`、幻象 `NativeIllusions`、事件挂钩 `NativeRoleHooks`、兼容迁移 `NativeLegacyImport` / `NativeConversion`。
 - **默认惰性**：需 JVM 属性 `-Dtln.ci.nativeLab=true` 才安装 hooks 启用实验实验室；若已安装 KubeJS 则原生 hooks 被屏蔽。
-- **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 54 个 GameTest）；本地 `runGameTestServer` **54/54 通过**。
+- **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 60 个 GameTest）；本地 `runGameTestServer` **60/60 通过**。
 
 ### 2. 数据驱动职业体系（29 物种 × 146 职业）
 
@@ -328,7 +330,7 @@
 - **实机验收（对照发布门槛）**：完整启动、模组兼容（Enhanced AI / Improved Mobs）、职业装备逐阶段逐区域、小队生命周期、游戏经济、骨盾/箭矢、雪傀儡、旧存档升级、排除项核对。
 - **性能验收**：持续 100+ 敌怪、多人跨区块/维度下的基线 MSPT / TPS、内存与日志增长观测。
 
-> 当前进度为**静态检查 + 无头模拟测试通过（54/54 GameTest）**；**实机客户端 / 专用服务器验收仍待完成**。项目文档严格区分「静态检查 / 模拟测试 / 实机验收」，**不以 CI 通过等同实机可用**。
+> 当前进度为**静态检查 + 无头模拟测试通过（60/60 GameTest）**；**实机客户端 / 专用服务器验收仍待完成**。项目文档严格区分「静态检查 / 模拟测试 / 实机验收」，**不以 CI 通过等同实机可用**。
 
 ## 仓库结构
 
@@ -409,8 +411,9 @@ Node 测试依赖 mock，与 NeoForge 实机运行不等价。
 | 分类 | 内容 |
 |---|---|
 | [docs/kubejs/](docs/kubejs/) | KubeJS 实现 alpha.1 – alpha.6 的变更、状态与审计记录 |
-| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.14）与技能覆盖清单 |
+| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.16）与技能覆盖清单 |
 | [docs/status/](docs/status/) | 发布门槛、职业覆盖、远程/仓库与开发状态 |
+| [guardian/](guardian/) | 已并入的 Guardian Combat AI（原 `guardian-combat-ai`），保留其独立 README 与 dist |
 
 ## 边界与排除项
 

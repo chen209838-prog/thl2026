@@ -19,12 +19,12 @@
 | [ALPHA6_STATUS.md](kubejs/ALPHA6_STATUS.md) | alpha.6 状态 |
 | [ALPHA6_AUDIT.json](kubejs/ALPHA6_AUDIT.json) | alpha.6 审计记录 |
 
-## native/ — 原生 NeoForge 迁移（alpha.1 – alpha.14）
+## native/ — 原生 NeoForge 迁移（alpha.1 – alpha.16）
 
 | 文件 | 说明 |
 |---|---|
 | [NATIVE_MIGRATION.md](native/NATIVE_MIGRATION.md) | 原生 Java 基础（alpha.1 迁移说明） |
-| [NATIVE_ALPHA2.md](native/NATIVE_ALPHA2.md) – [NATIVE_ALPHA14.md](native/NATIVE_ALPHA14.md) | 各原生 alpha 版本的实现记录 |
+| [NATIVE_ALPHA2.md](native/NATIVE_ALPHA2.md) – [NATIVE_ALPHA16.md](native/NATIVE_ALPHA16.md) | 各原生 alpha 版本的实现记录（含 alpha.15 长夜入侵、alpha.16 难度曲线/附魔/破障移动/三连火球/职业名） |
 | [NATIVE_SKILL_COVERAGE.md](native/NATIVE_SKILL_COVERAGE.md) | 146 条职业的原生路由覆盖清单 |
 
 ## status/ — 当前状态与门槛

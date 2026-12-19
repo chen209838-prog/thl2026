@@ -4,7 +4,7 @@
 
 | 文件 | 说明 | 大小 (B) | SHA-256 |
 | --- | --- | --- | --- |
-| `tln-combat-ci-0.1.0-native-alpha.14.jar` | 原生 NeoForge 构建探针（默认惰性，需 JVM 属性 `-Dtln.ci.nativeLab=true` 启用；同时安装 KubeJS 时原生接管被屏蔽） | 328995 | `95f8e5b8c758797ddf3426627b13072304dc3a3c649274c8bf448af75aa904cd` |
+| `tln-combat-ci-0.1.0-native-alpha.16.jar` | 原生 NeoForge 构建探针（默认惰性，需 JVM 属性 `-Dtln.ci.nativeLab=true` 启用；同时安装 KubeJS 时原生接管被屏蔽。含 alpha.15 长夜入侵、alpha.16 难度曲线/按难度附魔/破障破墙/爬梯游泳/恶魂三连火球/职业名） | 354169 | `36c8a76e16a0f5644210c659d16de3eec182b9d1406ac5f5dcc8548e3a9f530c` |
 
 重新构建：
 
