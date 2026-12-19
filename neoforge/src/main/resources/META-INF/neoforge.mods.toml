@@ -18,6 +18,12 @@ type="required"
 versionRange="[1.21.1,1.21.2)"
 ordering="NONE"
 side="BOTH"
+[[dependencies.tln_combat_ci]]
+modId="geckolib"
+type="required"
+versionRange="[4.9.2,)"
+ordering="NONE"
+side="BOTH"
 
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"

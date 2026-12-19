@@ -26,6 +26,18 @@ neoForge {
         }
     }
 }
+// GeckoLib supplies the skeletal animation engine for the native undead takeover. Declared as a
+// build-time dependency (not jarJar'd) so the release JAR stays a single mod that simply requires
+// GeckoLib at runtime; the Cloudsmith repo is the vendor's own maven.
+repositories {
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+    }
+}
+dependencies {
+    implementation 'software.bernie.geckolib:geckolib-neoforge-1.21.1:4.9.2'
+}
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
