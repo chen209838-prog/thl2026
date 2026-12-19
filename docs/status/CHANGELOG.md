@@ -6,8 +6,10 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 191 条）
+## 条目（新 → 旧，共 193 条）
 
+- 原版亡灵骨骼动画接管（GeckoLib 替换实体，亡灵双物种打样）：僵尸/骷髅的渲染改由 GeckoLib `GeoReplacedEntity` **接管原版实体**——不新造 body，仅"骑"在原版生物上补一套骨骼与极小状态机，故原生 AI/碰撞箱/掉落/属性全部不变；`movement` 控制器按 `AnimationState.isMoving()` 在 `walk`/`idle` 间切换，`attack` 控制器读 `DataTickets.ENTITY` 的 `LivingEntity.swinging`，复用原生挥动标志以**保持原生攻击时序**；两套骨骼经 `withAltTexture` 复用**字节级原版贴图**（`textures/entity/zombie/zombie.png`、`textures/entity/skeleton/skeleton.png`），资源随 `assets/tln_combat_ci/geo/entity/{zombie,skeleton}.geo.json` 与 `animations/entity/{zombie,skeleton}.animation.json` 交付；接管类为客户端专属（`Dist.CLIENT`），专用服务器与无头 GameTest 服务器从不加载，无头用例数维持 68
+- 施法与命中音效反馈（`NativeCombatFx`）：职业怪此前放技能无声、落点火花共用同一种，现加入**纯映射**的音效/命中层——`castCue`/`castVoice` 为每个施法者挑其自身原版前摇声（亡灵低吼、远程族拉弓、深海 Boss 声呐冲击；而 `medic`/`support`/`ward` 友方角色改为柔和紫水晶音而非战斗声），`releaseCue` 让每个技能落点各带其元素原版音（各领域以其元素声冲刷、控制族闷击、辅助族清鸣），`impact` 在受击身体上散出各元素落点粒子，`arrowFlash` 在确认命中的远程受击者身上闪现其元素；发射器 `cast`/`release`/`impactOn`/`arrowHit` 仅读这些表与实体坐标、并以 `level.players().isEmpty()` 门控（无头服务器不发声），不改伤害/属性/AI/原生权威。同一切片把 **GeckoLib 4.9.2 声明为必需依赖**（Cloudsmith 仓库 + `modId="geckolib" type="required"`），为替换渲染接管铺路，含 GameTest
 - 人形攻城跳跃与堆叠登高（`NativeSiege`）：职业敌对**人形**生物（13 种）追击时正前方地面断裂，会按物种自身授权跳过 1~2 格缺口（轻装散兵越两格、重装只清一格，跳跃节拍/推力/抬升各按物种分档）；当目标高于自身两格以上且正前方有阻挡时，会踩着附近**同阵营**同伴的肩膀向上抬升翻墙，叠得越多抬得越高、按物种封顶，仅以 deltaMovement 轻推、复用原生导航/近战/`mobGriefing` 权威、不写属性/伤害，含 GameTest
 - 受击闪避与找掩体（`NativeEvasion`）：职业敌对地面生物（15 种）受到**非近战伤害**（箭矢、枪械弹丸、投掷物、爆炸）时会沿线横向闪步躲避；连续挨打达到物种阈值后改为寻找能切断攻击者视线的掩体转移。一切写入仅为 deltaMovement 轻推或自身**最低优先级** MOVE Goal（低于职业机动 Goal），故**优先级小于职业特性**——施法/举盾期间完全让位，不写属性/伤害，含 GameTest
 - 攻击路径避免高抛射（`NativeFireControl`）：有纪律的远程职业（骷髅/流浪者/沼骸/掠夺者/猪灵/溺尸/女巫）在即将放出会走弧线的弹射物（箭/投掷瓶）时，若枪口到预定目标之间横着同阵营同伴，则**取消该原版弹射物的生成**（不另造弹射物、不动爆炸/伤害），避免误伤队友；走廊宽度/垂直容差/检查射程按物种分档，含 GameTest

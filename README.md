@@ -19,11 +19,12 @@
 
 | 模块 | 位置 | 形态 | 版本 |
 |---|---|---|---|
-| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.18 |
+| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.20 |
 | KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，历史实现） | alpha.1 – alpha.6 |
 | Guardian Combat AI (已并入) | [`guardian/`](guardian/) | 源码并入 `neoforge/`，此处保留历史与文档 | 1.0.0-alpha.14 |
 
-- **原生版本**：`0.1.0-native-alpha.18`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **原生版本**：`0.1.0-native-alpha.20`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **前置依赖**：自 alpha.19 起声明 **GeckoLib**（`software.bernie.geckolib:geckolib-neoforge-1.21.1`，≥4.9.2）为**必需依赖**；alpha.20 起由原版僵尸/骷髅的 GeckoLib 替换实体渲染接管其骨骼动画。安装本模组时须同时安装 GeckoLib。
 - **KubeJS 版本**：alpha.6（历史实现，可独立运行）。
 - **Guardian Combat AI**：原独立仓库 `guardian-combat-ai`（铁傀儡/雪傀儡技能）的源码已并入 `neoforge/src/main/java/dev/tln/guardian/`，与敌怪智能同属 `tln_combat_ci` 一个模组；其数据标签命名空间仍保留 `guardian_combat_ai` 以兼容旧存档。
 - **CI**：GitHub Actions 已覆盖静态/模拟 Node 测试、傀儡数值自检，以及无头 NeoForge 构建与 GameTests。
@@ -416,7 +417,7 @@ Node 测试依赖 mock，与 NeoForge 实机运行不等价。
 | 分类 | 内容 |
 |---|---|
 | [docs/kubejs/](docs/kubejs/) | KubeJS 实现 alpha.1 – alpha.6 的变更、状态与审计记录 |
-| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.18）与技能覆盖清单 |
+| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.20）与技能覆盖清单 |
 | [docs/status/](docs/status/) | 发布门槛、职业覆盖、远程/仓库与开发状态 |
 | [guardian/](guardian/) | 已并入的 Guardian Combat AI（源码进入 `neoforge/`），保留其独立 README 与提交历史 |
 
