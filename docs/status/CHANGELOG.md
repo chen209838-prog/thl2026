@@ -6,7 +6,9 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 194 条）
+## 条目（新 → 旧，共 195 条）
+
+- 全部开关默认开（`tln.ci.nativeLab`/`tln.ci.elderUtility`）：此前敌怪那半是 opt-in（需 `-Dtln.ci.nativeLab=true`），刚装上的 JAR 默认惰性、逼整合包作者自己找并传 JVM 参数，现总闸改为按 `Boolean.parseBoolean(System.getProperty("tln.ci.nativeLab","true"))` 读取——除显式 `=false` 外一律安装 hooks；KubeJS 让出逻辑不变（装 KubeJS 的包仍赢得单一接管并照常打警告）。深海君主技能包（`NativeBossActions.eligible` 的 `elder_pressure`/`elder_reverse`/`elder_cage`/`elder_ray` 与 `NativeSkills.eligible` 的 `boss_illusion`）改经同一 `parseBoolean(System.getProperty(...,"true"))` 读取 `tln.ci.elderUtility`（`NativeBosses`/`NativeBossActions`/`NativeSkills` 三处），故原版安装即拥有完整 Boss 技能，想保留旧克制可传 `-Dtln.ci.elderUtility=false`。其余九个 `disableXxx` 门闸本就默认开、不动；`tln.ci.importLegacy` **刻意保持 false**——它是迁移而非能力，开启时反而抑制小队组建（`NativeRoleHooks` 第 220 行），与「全部生效」冲突，故以「全部生效」为准。因 live hooks 现默认安装，无头 GameTest 在 `build.gradle` 显式钉 `tln.ci.nativeLab=false` 以保证纯映射断言确定、不加载 live 事件路径，用例数维持 68。`neoforge.mods.toml` 升 `0.1.0-native-alpha.22`、description 改「active by default」；README 安装说明/开关表/页脚同步。角色 ID 与 `roles.json` 不变（parity 守恒），CI 待跑
 
 - 亡灵渲染接管软化为可选（`UndeadRigEvents`）：GeckoLib 替换渲染此前既声明**必需依赖**又无条件注册——缺 GeckoLib 时客户端会在事件订阅类加载阶段 `NoClassDefFoundError`，且冲突整合包无从关闭；现于 `neoforge.mods.toml` 声明 `type="optional"` 软依赖，并把订阅类 `UndeadRigEvents` 做到**不含任何 GeckoLib 引用**——先 `ModList.isLoaded("geckolib")` 判断、再调用 `UndeadRenderers.register`，故未装 GeckoLib 时永不解引用其类型，模组照常加载且僵尸/骷髅保留原版模型；另加 `-Dtln.ci.undeadRig=false`（默认开）供冲突整合包单独关闭接管。整条路径为客户端专属，服务端与无头用例数（68）不受影响
 

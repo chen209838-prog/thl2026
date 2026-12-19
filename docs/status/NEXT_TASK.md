@@ -27,6 +27,13 @@ GeckoLib into a **soft/optional** dependency with a guarded, opt-out registratio
 All three slices are client-only and leave the 146-role count untouched. Next on this track: accept
 the rig on a real client and extend it past the undead pair.
 
+Release readiness (alpha.22, direction E) is done for the switches: every native gate now defaults
+on (`tln.ci.nativeLab` and `tln.ci.elderUtility` read `parseBoolean(System.getProperty(...,"true"))`),
+so the mod is fully active on install and a pack opts out with `=false`; `tln.ci.importLegacy`
+stays `false` on purpose (it suppresses squad assembly while on, so it cannot coexist with "all
+effects on"); the headless GameTest run pins `tln.ci.nativeLab=false` for determinism. Accepting the
+JAR on a real client/server is still the gate that matters.
+
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
 professions (毒/雾/沙/火/蛛网/霜/虚空) their own profile-authored cast reach instead of one shared

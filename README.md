@@ -9,7 +9,7 @@
 安装上要注意几点：
 
 - 适配 Minecraft 1.21.1，需要 NeoForge 21.1.x 和 Java 21。
-- 怪物那部分默认是关着的。想让它们接管战斗，在启动器里加上 `-Dtln.ci.nativeLab=true`；铁傀儡和雪傀儡那部分装好就生效，不喜欢可以在配置里关掉。
+- **装上即全部生效**：怪物那部分默认开启（想让它们不接管战斗，加 `-Dtln.ci.nativeLab=false`）；铁傀儡和雪傀儡那部分同样装好就生效，不喜欢可以在配置里关掉。
 - 它只改怪物怎么打架，不会给整合包引入新的基础属性，也不会动原有的生成、任务和友方 AI，一般不会和别的模组起冲突。
 - 仓库里放的是源码；想直接玩的话，把构建好的成品 JAR 放进 `mods/` 文件夹就行。
 
@@ -19,17 +19,17 @@
 
 | 模块 | 位置 | 形态 | 版本 |
 |---|---|---|---|
-| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.21 |
+| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.22 |
 | KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，历史实现） | alpha.1 – alpha.6 |
 | Guardian Combat AI (已并入) | [`guardian/`](guardian/) | 源码并入 `neoforge/`，此处保留历史与文档 | 1.0.0-alpha.14 |
 
-- **原生版本**：`0.1.0-native-alpha.21`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **原生版本**：`0.1.0-native-alpha.22`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
 - **可选依赖**：**GeckoLib**（`software.bernie.geckolib:geckolib-neoforge-1.21.1`，≥4.9.2）为**软依赖/可选**。装上时用于原版僵尸/骷髅的骨骼动画替换渲染（alpha.20 起）；**不装也能正常加载**，此时原版亡灵保留原版模型。若某整合包与该接管冲突，可用 `-Dtln.ci.undeadRig=false` 单独关闭。
 - **KubeJS 版本**：alpha.6（历史实现，可独立运行）。
 - **Guardian Combat AI**：原独立仓库 `guardian-combat-ai`（铁傀儡/雪傀儡技能）的源码已并入 `neoforge/src/main/java/dev/tln/guardian/`，与敌怪智能同属 `tln_combat_ci` 一个模组；其数据标签命名空间仍保留 `guardian_combat_ai` 以兼容旧存档。
 - **CI**：GitHub Actions 已覆盖静态/模拟 Node 测试、傀儡数值自检，以及无头 NeoForge 构建与 GameTests。
 
-> 本项目大量能力仍处于**原型或默认关闭**状态。仓库文档严格区分「静态检查 / 模拟测试 / 实机验收」，
+> 本项目大量能力仍处于**原型**状态。仓库文档严格区分「静态检查 / 模拟测试 / 实机验收」，
 > **CI 通过不等于实机可用**。发布前须对照[正式成品发布门槛](docs/status/RELEASE_GATE.md)。
 
 ## 完整设定清单
@@ -40,7 +40,7 @@
 
 - **技术形态**：独立 NeoForge Java 模组工程（`neoforge/`）；另一条并行路线为 KubeJS 脚本实现（`kubejs/`，alpha.6 历史版）。同一世界中两条路线的「原生战斗接管」不共存。
 - **分层类结构**（`dev.tln.ci` 平铺包）：入口引导 `CombatBootstrap`、职业注册 `RoleRegistry`、状态 `MobState`、区域策略 `RegionPolicy`、装备策略 `EquipmentPolicy` / `NativeEquipment`、小队目标 `SquadGoals`、小队账本 `CombatWorldData`、军旗 `NativeBanners`、技能 `NativeSkills` / `NativeSpecialSkills`、战术 `NativeTactics` / `NativeBrainTactics`、移动 `NativeMobility`、Boss `NativeBosses` / `NativeBossActions`、弹射物防御 `NativeProjectileDefense`、突变体兼容 `NativeMutantCompat` / `NativeMutantArrows`、幻象 `NativeIllusions`、事件挂钩 `NativeRoleHooks`、兼容迁移 `NativeLegacyImport` / `NativeConversion`。
-- **默认惰性**：需 JVM 属性 `-Dtln.ci.nativeLab=true` 才安装 hooks 启用实验实验室；若已安装 KubeJS 则原生 hooks 被屏蔽。
+- **默认启用**：装上即安装原生 hooks，全部能力默认开启；可用 `-Dtln.ci.nativeLab=false` 关闭。若已安装 KubeJS 则原生 hooks 自动让出（保持单一接管）。
 - **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 64 个 GameTest）；本地 `runGameTestServer` **64/64 通过**。
 
 ### 2. 数据驱动职业体系（29 物种 × 146 职业）
@@ -183,7 +183,7 @@
 - 尸骸暴君：phase≥2 且 d≤16 → `mutant_grab`；phase≥3 且 d≤100 → `mutant_guard_call`；phase≥3 且 d≤144 → `mutant_horde`；phase≥4 且 d≤64 → `mutant_consume`；phase≥4 且 d≤49 → `repel`；恒有 `rally`。
 - 白骨君王：phase≥3 且 d≤144 → `mark`；phase≥4 且 d≤100 → `frost_zone`；phase≥3 且无骨盾 → `bone_shield`；phase≥4 且 d≤100 → `boss_illusion`；恒有 `rally`。
 - 深渊守望者：phase≥2 且 d≤169 → `warden_darkness`；phase≥2 且 d≤225 → `warden_sniff`（最远嗅探）；phase≥3 且 d≤64 → `warden_roar`（近身咆哮）；phase≥3 且 d≤81 → `warden_dig`；phase≥4 且 d≤100 → `repel`；恒无 `rally`。
-- 深海君主（需 `tln.ci.elderUtility`）：phase≥2 且 d≤196 → `elder_pressure`（最宽压力场）；phase≥2 且 d≤144 → `elder_ray`；phase≥3 且 d≤100 → `elder_reverse`；phase≥4 且 d≤196 → `boss_illusion`；phase≥4 且 d≤49 → `elder_cage`（近身禁锢）；恒有 `rally`。
+- 深海君主（默认启用，`tln.ci.elderUtility=false` 可关）：phase≥2 且 d≤196 → `elder_pressure`（最宽压力场）；phase≥2 且 d≤144 → `elder_ray`；phase≥3 且 d≤100 → `elder_reverse`；phase≥4 且 d≤196 → `boss_illusion`；phase≥4 且 d≤49 → `elder_cage`（近身禁锢）；恒有 `rally`。
 - 轮换：按列表顺序取下一个；每 tick 最多开始 2 个；Boss 技能冷却**按 Boss**（`bossCooldown(species)`）、施法延迟 30t。
 - **Boss 技能冷却（`bossCooldown(species)`）**：原先四个 Boss 共用同一 300t 冷却、技能循环完全同步，现每 Boss 持有自己的再充能窗口——白骨君王最快 260t、尸骸暴君 280t、深渊守望者最久 320t，深海君主与未知 Boss 保留 300t 基准。
 - **Boss 考量节拍（`considerEvery(species)`）**：`consider` 原先让每个已识别 Boss 在同一裸 10t 轮询（共享 `floorMod(tick+hash,10)` 门闸）上醒来重读阶段并扫描下一个技能，四位 Boss 都在同一节拍醒来、无一反应更快，现经单一纯映射按 Boss 读取专属节拍——深渊守望者最先读场 8、白骨君王次之 9、尸骸暴君更慢 11、深海君主最慢 12，未知 Boss 保留 10t 基准；存活/移除与识别门闸、深海君主恒跑旁路、阶段/血条更新、`starts` 预算、`NEXT` 再武装门闸、目标/敌人检查、`options` 提供与同一 `beginBoss` 施法均不变，仅改门闸自身轮询周期、不写伤害/属性。
@@ -211,7 +211,7 @@
 - **召唤标记包络（`musterMark(profile)`）**：尸骸暴君的两条召唤技能虽已各持专属粒子数，却都以同一 `+1` 身高偏移、同一 `.3` 宽散开、同一 `.02` 速度标记每个被重新下令的仆从，护卫呼唤与尸群召唤在仆从处仍读得一样；现经单一纯映射按技能读取 `MusterMark(height,spread,speed)`——尸群召唤（广域）散得更宽更快（1.0/.34/.024）、护卫呼唤（贴身）点得更淡（.85/.24/.016），未知技能回退基准（1.0/.3/.02）；`NativeBossActions` 循环与 `NativeMutantCompat.horde` 均读取该包络，仅发送同一原生 ENCHANT 粒子类型、不写伤害/召唤/属性。
 - **仆从扫描半径（`musterReach(profile)`）**：`mutant_horde`/`mutant_consume` 原先在 `NativeBossActions.eligible` 中以裸内联半径扫描自身仆从（尸群 12、献祭 5），且尸群的 12 又重复了自身 `call` 半径、献祭的 5 又重复了 `NativeMutantCompat.sacrifice` 的 `minions(boss,5)`；现经单一纯映射按技能读取专属扫描半径——尸群 12、献祭 5、非仆从技能 0 不扫描；`call("mutant_horde")` 与 `NativeMutantCompat.sacrifice` 亦从同一映射取值，使该技能半径在门槛与动作间只授权一次，仅只读成员判定、不写属性/伤害/Lives。
 - `elder_pressure`：缓慢 40t（range 196）。
-- `elder_ray`：挖掘疲劳 84t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数经 `ray(profile)` 读取）（range 144，需 `tln.ci.elderUtility`）。
+- `elder_ray`：挖掘疲劳 84t + 从胸到胸的 ELECTRIC_SPARK 粒子束（步数经 `ray(profile)` 读取）（range 144，默认启用，`tln.ci.elderUtility=false` 可关）。
 - **射线粒子束（`ray(profile)`）**：`elder_ray` 原先以裸内联字面量计算粒子束步数（`min(24, max(4, 距离×2))`），而同属深海君主技能包、紧邻的禁锢笼（`cage(profile)`）与唤魔者尖牙环（`fangRing`）均已参数化，唯射线束分辨率匿名；现经单一纯映射按 profile 读取 `Ray(floor,cap,perBlock)`——深海君主 4/24/2（至少四步、至多二十四步、每格两步），其余技能 0/0/0 不绘束；由射线执行点读取，仅发送同一原生 ELECTRIC_SPARK 粒子、不写伤害/属性。
 - `elder_cage`：缓慢 100t（笼式禁锢，久于 `elder_pressure`）+ 目标周围半径 2 的 12 点 BUBBLE 粒子笼（range 49）。
 - **禁锢笼环（`cage(profile)`）**：`elder_cage` 原先内联硬编码十二点两格 BUBBLE 环（`for(i<12)`、半径 2、每点 4 粒子），与唤魔者已参数化的尖牙环 `NativeSpecialSkills.fangRing` 同型却唯独未参数化；现经单一纯映射按 profile 读取 `Cage(points,radius,motes)`——深海君主 12/2.0/4，其余技能 0/0/0 不铺环；仍仅发同一原生 BUBBLE 粒子、不放置方块、不传送玩家、不写伤害。
@@ -314,10 +314,10 @@
 
 | 属性 | 默认 | 作用 |
 |---|---|---|
-| `tln.ci.nativeLab` | false | 启用原生实验室（安装全部 hooks）；已装 KubeJS 时屏蔽 |
+| `tln.ci.nativeLab` | true | 安装原生 hooks、开启全部能力（默认开）；已装 KubeJS 时自动让出 |
 | `tln.ci.importLegacy` | false | 启用 `tln_ci1_` 旧状态导入；关闭时才尝试组建小队 |
 | `tln.ci.disableBossSkills` | false | 禁用 Boss 技能 |
-| `tln.ci.elderUtility` | false | 启用远古守卫者额外技能（boss_illusion / elder_pressure / elder_reverse / elder_cage / **elder_ray**） |
+| `tln.ci.elderUtility` | true | 启用远古守卫者额外技能（boss_illusion / elder_pressure / elder_reverse / elder_cage / **elder_ray**）（默认开） |
 
 ### 12. 测试与 CI
 
@@ -387,7 +387,7 @@ gradle -p neoforge build
 gradle -p neoforge runGameTestServer
 ```
 
-原生运行时默认惰性，需 JVM 属性 `-Dtln.ci.nativeLab=true` 才启用实验实验室；
+原生运行时默认启用（全部能力默认开，`-Dtln.ci.nativeLab=false` 可关）；
 若同时安装 KubeJS，则原生接管会被屏蔽。详见 [原生迁移文档](docs/native/NATIVE_MIGRATION.md)。
 
 ## 测试

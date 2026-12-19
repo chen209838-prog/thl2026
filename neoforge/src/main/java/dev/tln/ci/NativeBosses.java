@@ -228,7 +228,7 @@ public final class NativeBosses {
         if(startTick!=tick){startTick=tick;starts=0;}
         if(starts>=2||level.getGameTime()<mob.getPersistentData().getLong(NEXT))return;
         var target=mob.getTarget();if(target==null||!NativeSkills.enemy(mob,target))return;
-        boolean elder=Boolean.getBoolean("tln.ci.elderUtility");
+        boolean elder=Boolean.parseBoolean(System.getProperty("tln.ci.elderUtility","true"));
         var choices=options(id,phase,mob.distanceToSqr(target),elder,NativeProjectileDefense.charges(mob)>0);
         String skill=mob.getPersistentData().getString(LAST);
         for(int i=0;i<choices.size();i++){

@@ -28,7 +28,7 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 import java.util.*;
 
-/** Opt-in lab only, disabled when KubeJS is present. All writes run on server thread. */
+/** On by default; stands down only when KubeJS is present (single takeover) or when {@code -Dtln.ci.nativeLab=false} opts out. All writes run on server thread. */
 public final class NativeRoleHooks {
     private static final Logger LOGGER=LogUtils.getLogger();
     private static final Set<String> SPAWNS=Set.of("NATURAL","CHUNK_GENERATION","PATROL","STRUCTURE","SPAWNER","TRIAL_SPAWNER","EVENT");
@@ -54,7 +54,7 @@ public final class NativeRoleHooks {
             LOGGER.warn("TLN Combat CI: KubeJS is installed, so the native combat hooks stay disabled to keep a single takeover. Remove KubeJS from this instance to enable the native module.");
             return false;
         }
-        if(!Boolean.getBoolean("tln.ci.nativeLab"))return false;
+        if(!Boolean.parseBoolean(System.getProperty("tln.ci.nativeLab","true")))return false;
         var hooks=new NativeRoleHooks(registry);
         NeoForge.EVENT_BUS.addListener(hooks::join);
         NeoForge.EVENT_BUS.addListener(hooks::leave);
