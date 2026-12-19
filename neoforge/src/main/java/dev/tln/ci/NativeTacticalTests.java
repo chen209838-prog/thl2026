@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
@@ -300,5 +301,24 @@ public final class NativeTacticalTests {
         h.assertTrue(revenge!=null&&hunter!=null&&revenge.distanceToSqr(hunter)>1,"zombified piglin revenge and hunter split");
         h.assertTrue(NativeTactics.movement("ambush_flank")&&NativeTactics.movement("hunter_flank"),"both stay movement profiles");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeDuplicateFlankRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeFactionTargets(GameTestHelper h){
+        var zombie=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(0,1,0));
+        var skeleton=h.spawnWithNoFreeWill(EntityType.SKELETON,new BlockPos(0,1,2));
+        var villager=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(2,1,0));
+        new MobState("minecraft:zombie","gunner",0,2,Optional.empty(),false).write(zombie.getPersistentData());
+        // A same-faction body is never taken as quarry, so a skeleton's stray arrow into a zombie
+        // never draws the zombie's hate; a true enemy and an unmanaged mob both pass untouched.
+        var friendly=new LivingChangeTargetEvent(zombie,skeleton,LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
+        NativeRoleHooks.changeTarget(friendly);
+        h.assertTrue(friendly.isCanceled(),"a same-faction body never becomes the quarry");
+        var enemy=new LivingChangeTargetEvent(zombie,villager,LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
+        NativeRoleHooks.changeTarget(enemy);
+        h.assertTrue(!enemy.isCanceled(),"a true enemy passes untouched");
+        var unmanaged=new LivingChangeTargetEvent(skeleton,zombie,LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
+        NativeRoleHooks.changeTarget(unmanaged);
+        h.assertTrue(!unmanaged.isCanceled(),"a mob with no native state is left to the vanilla AI");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeFactionTargets");
     }
 }

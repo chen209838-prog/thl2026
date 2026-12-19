@@ -45,8 +45,18 @@ public final class NativeSkillTests {
         mob.getPersistentData().remove(NativeSkills.NEXT);
         h.assertTrue(!engine.begin(mob,target,"repel",81),"shared control cooldown");
         mob.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
-        h.assertTrue(engine.begin(mob,target,"shield",90),"shield not blocked by target control immunity");engine.tick(110);
-        h.assertTrue(mob.isUsingItem(),"shield raised");engine.leave(mob);h.assertTrue(!mob.isUsingItem(),"shield cleanup");
+        h.assertTrue(engine.begin(mob,target,"shield",90),"shield not blocked by target control immunity");
+        h.assertTrue(engine.casting(mob),"a winding skill reports casting");
+        engine.tick(110);
+        h.assertTrue(!engine.casting(mob),"an executed skill stops casting");
+        h.assertTrue(mob.isUsingItem(),"shield raised");
+        h.assertTrue(engine.guarding(mob),"the brace is tracked so evasion yields to it");
+        // The brace must keep the shield up every tick, even if the native AI lets the off-hand use lapse.
+        mob.stopUsingItem();engine.tick(111);
+        h.assertTrue(mob.isUsingItem(),"the brace re-raises the shield each tick");
+        engine.leave(mob);
+        h.assertTrue(!mob.isUsingItem(),"shield cleanup");
+        h.assertTrue(!engine.guarding(mob),"the brace is dropped on leave");
         // Every profession re-armed its skill on one identical 200-tick cooldown. Each species now
         // carries its own re-arm window. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeSkills.cooldown("minecraft:ravager")>NativeSkills.cooldown("minecraft:spider"),"the heavy ram re-arms slower than the skitter");

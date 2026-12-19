@@ -30,9 +30,11 @@ public final class NativeSkills {
     private static final Set<String> SUPPORT=Set.of("medic","support","ward");
     private record Cast(Mob source,LivingEntity target,String profile,int due,boolean boss){}
     private record Zone(Mob source,LivingEntity target,String profile,String role,Vec3 center,int expires,double radius){}
+    /** A braced shield: the wielder and the quarry it must keep facing while the brace holds. */
+    private record Brace(Mob mob,LivingEntity target){}
     private final Map<UUID,Cast> casts=new LinkedHashMap<>();
     private final List<Zone> zones=new ArrayList<>();
-    private final Map<UUID,Mob> guards=new LinkedHashMap<>();
+    private final Map<UUID,Brace> guards=new LinkedHashMap<>();
     final NativeIllusions illusions=new NativeIllusions();
     private int startTick=Integer.MIN_VALUE, starts;
     private static String id(LivingEntity e){return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();}
@@ -566,12 +568,16 @@ public final class NativeSkills {
     public void interrupt(LivingEntity e){casts.remove(e.getUUID());}
     public void leave(LivingEntity e){
         interrupt(e);zones.removeIf(z->z.source()==e||z.target()==e);
-        Mob guard=guards.remove(e.getUUID());if(guard!=null)releaseGuard(guard);
+        Brace guard=guards.remove(e.getUUID());if(guard!=null)releaseGuard(guard.mob());
     }
     public void clear(){
-        guards.values().forEach(NativeSkills::releaseGuard);
+        guards.values().forEach(b->releaseGuard(b.mob()));
         guards.clear();casts.clear();zones.clear();illusions.clear();starts=0;startTick=Integer.MIN_VALUE;
     }
+    /** True while the mob has a queued skill winding up; evasion yields to it so job traits outrank a dodge. */
+    public boolean casting(LivingEntity e){return casts.containsKey(e.getUUID());}
+    /** True while the mob is bracing a shield; the brace owns the frame, so evasion stays clear. */
+    public boolean guarding(LivingEntity e){return guards.containsKey(e.getUUID());}
     private static void releaseGuard(Mob mob){
         if(mob.getPersistentData().getLong(GUARD)>0&&mob.isUsingItem()&&mob.getUsedItemHand()==InteractionHand.OFF_HAND&&mob.getOffhandItem().is(Items.SHIELD))mob.stopUsingItem();
         mob.getPersistentData().remove(GUARD);
@@ -589,10 +595,16 @@ public final class NativeSkills {
         }
         var g=guards.values().iterator();
         while(g.hasNext()){
-            var m=g.next();
-            if(!m.isAlive()||m.isRemoved()||m.level().getGameTime()>=m.getPersistentData().getLong(GUARD)||!m.getOffhandItem().is(Items.SHIELD)){
-                releaseGuard(m);g.remove();
+            var b=g.next();var m=b.mob();
+            if(!m.isAlive()||m.isRemoved()||m.level().getGameTime()>=m.getPersistentData().getLong(GUARD)||!m.getOffhandItem().is(Items.SHIELD)||
+                b.target()==null||!b.target().isAlive()||b.target().level()!=m.level()){
+                releaseGuard(m);g.remove();continue;
             }
+            // Keep the brace facing the quarry every tick so the native block arc stays over it, and
+            // re-assert the off-hand use in case the native AI dropped it. Only the same native off-hand
+            // use is driven — the shield's own block is the vanilla one.
+            m.getLookControl().setLookAt(b.target());
+            if(!m.isUsingItem())m.startUsingItem(InteractionHand.OFF_HAND);
         }
         var zi=zones.iterator();
         while(zi.hasNext()){
@@ -665,7 +677,7 @@ public final class NativeSkills {
                 m.getLookControl().setLookAt(t);
                 m.startUsingItem(InteractionHand.OFF_HAND);
                 m.getPersistentData().putLong(GUARD,m.level().getGameTime()+guard.hold());
-                guards.put(m.getUUID(),m);
+                guards.put(m.getUUID(),new Brace(m,t));
             }
             default->{}
         }

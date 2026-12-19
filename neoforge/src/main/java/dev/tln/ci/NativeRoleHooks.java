@@ -15,6 +15,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -44,6 +45,9 @@ public final class NativeRoleHooks {
     private final NativeHordes hordes=new NativeHordes();
     private final NativeTerrain terrain=new NativeTerrain();
     private final NativeGhastVolley volley=new NativeGhastVolley();
+    private final NativeSiege siege=new NativeSiege();
+    private final NativeEvasion evasion=new NativeEvasion();
+    private final NativeFireControl fireControl=new NativeFireControl();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(ModList.get().isLoaded("kubejs")){
@@ -59,6 +63,7 @@ public final class NativeRoleHooks {
         NeoForge.EVENT_BUS.addListener(hooks::audit);
         NeoForge.EVENT_BUS.addListener(hooks::stopped);
         NeoForge.EVENT_BUS.addListener(hooks::damage);
+        NeoForge.EVENT_BUS.addListener(NativeRoleHooks::changeTarget);
         NeoForge.EVENT_BUS.addListener(hooks::skillCandidate);
         NeoForge.EVENT_BUS.addListener(hooks::projectile);
         NeoForge.EVENT_BUS.addListener(hooks::explosion);
@@ -72,6 +77,8 @@ public final class NativeRoleHooks {
     private void enqueue(Mob mob){if(pending.size()<512)pending.putIfAbsent(mob.getUUID(),mob);}
     private void join(EntityJoinLevelEvent event){
         if(event.isCanceled()||!(event.getLevel() instanceof ServerLevel level))return;
+        // Hold an arced shot that would cross a same-faction ally before it ever joins the world.
+        if(fireControl.suppress(event.getEntity())){event.setCanceled(true);return;}
         banners.join(event.getEntity());
         skills.illusions.join(event.getEntity(),event.loadedFromDisk());
         mutantArrows.join(event.getEntity());
@@ -154,7 +161,17 @@ public final class NativeRoleHooks {
     private void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity().level() instanceof ServerLevel))return;
         skills.interrupt(event.getEntity());
+        // Any non-melee blow (arrow, firearm round, blast) sends a native humanoid dodging.
+        if(event.getEntity() instanceof Mob mob)evasion.hit(mob,event.getSource());
         if(event.getSource().getDirectEntity() instanceof Projectile arrow)NativeArrowEffects.hit(arrow,event.getEntity(),registry);
+    }
+    // A native mob never takes a same-faction body as its quarry, so a skeleton's stray arrow into a
+    // zombie never draws the zombie's hate; other targets (players, true enemies) pass untouched.
+    static void changeTarget(LivingChangeTargetEvent event){
+        if(event.isCanceled()||!(event.getEntity().level() instanceof ServerLevel))return;
+        var target=event.getNewAboutToBeSetTarget();
+        if(target==null||!event.getEntity().getPersistentData().contains(MobState.KEY))return;
+        if(NativeSkills.allied(event.getEntity(),target))event.setCanceled(true);
     }
     private void explosion(ExplosionEvent.Detonate event){NativeSpecialSkills.explosion(event);}
     private void projectile(ProjectileImpactEvent event){NativeProjectileDefense.impact(event);}
@@ -168,7 +185,11 @@ public final class NativeRoleHooks {
             String bid=NativeBosses.id(mob);
             if(NativeBrainTactics.supports(bid)&&Math.floorMod(tick+mob.getUUID().hashCode(),NativeBrainTactics.formationEvery(bid))==0)
                 MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
-            MobState.read(mob.getPersistentData()).ifPresent(s->terrain.tick(level,mob,s,tick));
+            MobState.read(mob.getPersistentData()).ifPresent(s->{
+                terrain.tick(level,mob,s,tick);
+                siege.tick(level,mob,s,tick);
+                evasion.tick(level,mob,s,tick,skills);
+            });
         }
         if(NativeBosses.recognized(mob))bosses.consider(mob,skills,tick);
     }

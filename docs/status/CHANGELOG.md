@@ -6,8 +6,13 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 186 条）
+## 条目（新 → 旧，共 191 条）
 
+- 人形攻城跳跃与堆叠登高（`NativeSiege`）：职业敌对**人形**生物（13 种）追击时正前方地面断裂，会按物种自身授权跳过 1~2 格缺口（轻装散兵越两格、重装只清一格，跳跃节拍/推力/抬升各按物种分档）；当目标高于自身两格以上且正前方有阻挡时，会踩着附近**同阵营**同伴的肩膀向上抬升翻墙，叠得越多抬得越高、按物种封顶，仅以 deltaMovement 轻推、复用原生导航/近战/`mobGriefing` 权威、不写属性/伤害，含 GameTest
+- 受击闪避与找掩体（`NativeEvasion`）：职业敌对地面生物（15 种）受到**非近战伤害**（箭矢、枪械弹丸、投掷物、爆炸）时会沿线横向闪步躲避；连续挨打达到物种阈值后改为寻找能切断攻击者视线的掩体转移。一切写入仅为 deltaMovement 轻推或自身**最低优先级** MOVE Goal（低于职业机动 Goal），故**优先级小于职业特性**——施法/举盾期间完全让位，不写属性/伤害，含 GameTest
+- 攻击路径避免高抛射（`NativeFireControl`）：有纪律的远程职业（骷髅/流浪者/沼骸/掠夺者/猪灵/溺尸/女巫）在即将放出会走弧线的弹射物（箭/投掷瓶）时，若枪口到预定目标之间横着同阵营同伴，则**取消该原版弹射物的生成**（不另造弹射物、不动爆炸/伤害），避免误伤队友；走廊宽度/垂直容差/检查射程按物种分档，含 GameTest
+- 持盾持续举盾（`NativeSkills` 盾牌技能）：持盾职业施放盾技后改为**每 tick 持续朝目标方向举盾**（逐 tick 面向目标并补举副手盾，即使原生 AI 放下也重新举起），直到举盾窗口到期/盾牌脱手/目标失效才收盾，格挡沿用原生盾牌判定，含 GameTest
+- 同阵营互不仇恨（`NativeRoleHooks.changeTarget`）：经原生 `LivingChangeTargetEvent` 拦截，原生受管生物**永不把同阵营生物当作攻击目标**，例如骷髅误射僵尸不会吸引僵尸的仇恨；真正的敌人（玩家等）与未受管生物不受影响，含 GameTest
 - 傀儡模组并入（`GuardianCombatAI.install`）：原独立 mod `guardian_combat_ai` 不再单独声明 `@Mod`，其铁傀儡/雪傀儡技能、雪球治疗与友伤保护经 `CombatBootstrap` 在同一 `tln_combat_ci` 容器上注册，访问转换器、`neoforge.mods.toml` 与版本串合一（`0.1.0-native-alpha.17`）；持久数据键与数据包标签命名空间保留 `guardian_combat_ai` 以兼容旧存档，傀儡侧随模组加载即生效（受其 `general.enabled`/`iron.enabled`/`snow.enabled` 配置约束）、敌怪侧维持 `-Dtln.ci.nativeLab=true` 惰性；数值纯函数自检（457 项）迁至 `neoforge/guardian-tests/` 并接入 CI，本地 60/60 GameTest 回归通过
 - 随时间难度曲线（`NativeDifficulty`）：生物强度原为定值，现经纯 `level(stage,tier,day)` 把世界阶段 0/2/4、区域层级 0..4 与封顶的游戏日 0..4 折算为单一 0..12 难度级（`health`/`damage`/`speed`/`resistance` 随之攀升：生命 ×1.00→×1.80、伤害 ×1.00→×1.20、速度 ×1.00→×1.24、击退抗性 0→0.40），驱动仅写以模组 id 命名的瞬时 `AttributeModifier`、经单一 `tln_ci_native_difficulty_done` 烙印幂等、一次性把生物抬到新生命上限，绝不覆盖基础属性，含 GameTest
 - 按难度装备附魔（`enchantPower(stage,tier)`）：已掷出的装备原未附魔，现经同一阶段/层级阶梯（0..4）按槽位池附魔——靴 `feather_falling`/`protection`、头盔 `respiration`/`protection`、胸腿 `protection` 族、弓 `power`/`punch`、其余 `sharpness`/`fire_aspect`/`knockback`，并以各附魔自身最高等级封顶，浅层新怪不附魔、深层附魔更多，只作用于已发放的原生装备栈、只加原生 `Enchantments`，含 GameTest
