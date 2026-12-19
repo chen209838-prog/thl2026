@@ -31,6 +31,7 @@
 
 | 文件 | 说明 |
 |---|---|
+| [ROADMAP.md](status/ROADMAP.md) | 方向总纲（A–E 各方向目标、状态与推荐顺序） |
 | [RELEASE_GATE.md](status/RELEASE_GATE.md) | 正式成品发布门槛（权威验收清单） |
 | [ROLE_COVERAGE.md](status/ROLE_COVERAGE.md) | 职业行为覆盖清单（原型/未实现状态） |
 | [DEVELOPMENT_STATE.md](status/DEVELOPMENT_STATE.md) | 最近开发状态 |

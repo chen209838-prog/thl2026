@@ -418,7 +418,7 @@ Node 测试依赖 mock，与 NeoForge 实机运行不等价。
 |---|---|
 | [docs/kubejs/](docs/kubejs/) | KubeJS 实现 alpha.1 – alpha.6 的变更、状态与审计记录 |
 | [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.21）与技能覆盖清单 |
-| [docs/status/](docs/status/) | 发布门槛、职业覆盖、远程/仓库与开发状态 |
+| [docs/status/](docs/status/) | 方向总纲、发布门槛、职业覆盖、远程/仓库与开发状态 |
 | [guardian/](guardian/) | 已并入的 Guardian Combat AI（源码进入 `neoforge/`），保留其独立 README 与提交历史 |
 
 ## 边界与排除项
