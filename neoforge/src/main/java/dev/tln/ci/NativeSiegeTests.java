@@ -53,7 +53,10 @@ public final class NativeSiegeTests {
         var climber=h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(1,1,5));
         var shoulder=h.spawnWithNoFreeWill(EntityType.HUSK,new BlockPos(1,1,6));
         var perch=h.spawnWithNoFreeWill(EntityType.VILLAGER,new BlockPos(5,1,5));
-        perch.setPos(5.5,3.0,5.5);
+        // The perch must be lifted in structure-relative space, not raw absolute coordinates: the test
+        // structure sits far out in the world, so only h.absolutePos keeps it over the ladder.
+        var perchAt=h.absolutePos(new BlockPos(5,1,5));
+        perch.setPos(perchAt.getX()+0.5,perchAt.getY()+3.0,perchAt.getZ()+0.5);
         climber.setTarget(perch);climber.setOnGround(true);shoulder.setOnGround(true);
         level.setBlockAndUpdate(h.absolutePos(new BlockPos(2,1,5)),Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(h.absolutePos(new BlockPos(2,2,5)),Blocks.STONE.defaultBlockState());

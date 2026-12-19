@@ -41,7 +41,9 @@ public final class NativeFireControlTests {
         h.assertTrue(shot!=null,"shot create");
         shot.setOwner(shooter);
         h.assertTrue(engine.suppress(shot),"an arced shot across a same-faction ally is held");
-        ally.setPos(3.5,1,3.0);
+        // Step the ally two cells off the lane in structure-relative space so the corridor is clear.
+        var offLane=h.absolutePos(new BlockPos(3,1,3));
+        ally.setPos(offLane.getX()+0.5,offLane.getY(),offLane.getZ()+0.5);
         h.assertTrue(!engine.suppress(shot),"an arced shot with a clear lane looses");
         shot.setOwner(h.spawnWithNoFreeWill(EntityType.ZOMBIE,new BlockPos(0,1,3)));
         h.assertTrue(!engine.suppress(shot),"a melee species authors no arced discipline");

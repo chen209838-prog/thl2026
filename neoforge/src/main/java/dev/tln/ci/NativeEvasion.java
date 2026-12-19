@@ -2,6 +2,7 @@ package dev.tln.ci;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -41,11 +42,15 @@ public final class NativeEvasion {
     static boolean dodger(String species){return DODGERS.contains(species);}
     // A direct melee blow lands from a body the attacker is holding against the victim, so its direct
     // entity is the attacker itself; an arrow, a firearm round, a thrown potion or a blast all arrive
-    // through something that is not a living hand. Environmental damage (fall, fire, drowning) carries
-    // no attacker at all and is left alone. Pure predicate so a test can assert the split without a world.
+    // through something that is not a living hand. Projectiles and explosions are keyed off their own
+    // damage-type tags — a blast's direct entity is still the living exploder, so the tag is the only
+    // reliable tell. Environmental damage (fall, fire, drowning) carries no attacker at all and is left
+    // alone. Pure predicate so a test can assert the split without a world.
     static boolean nonMelee(DamageSource source){
-        if(source==null||source.getEntity()==null)return false;      // environmental damage: nothing to dodge
-        return !(source.getDirectEntity() instanceof LivingEntity);  // a direct body blow is a melee hit
+        if(source==null)return false;
+        if(source.is(DamageTypeTags.IS_PROJECTILE)||source.is(DamageTypeTags.IS_EXPLOSION))return true; // an arrow, bullet or blast
+        if(source.getEntity()==null)return false;                                                     // environmental damage: nothing to dodge
+        return !(source.getDirectEntity() instanceof LivingEntity);                                    // a direct body blow is melee
     }
     // The sidestep used one identical window for every dodger, so a lumbering brute and a skittering
     // skeleton both jinked for the same spell. Each species now reads its own — the quick ranged ranks
