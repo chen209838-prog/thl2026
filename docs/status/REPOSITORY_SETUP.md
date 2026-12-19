@@ -1,6 +1,6 @@
 # THE LONG NIGHT — Combat Intelligence
 
-本私有仓库用于 TLN 敌怪职业、战术小队及世界 Boss 开发。傀儡强化项目继续独立维护。
+本仓库用于 TLN 敌怪职业、战术小队及世界 Boss 开发。原独立维护的傀儡强化项目 `guardian-combat-ai` **已并入本仓库**，位于 `guardian/`（`git subtree` 保留其完整历史，见 [REMOTE_STATUS.md](REMOTE_STATUS.md)）。
 
 ## 导入状态
 初始化的仓库与开发范围说明。alpha.1–alpha.6 完整源码、测试与变更记录**已导入远程 main 分支**（详见 [REMOTE_STATUS.md](REMOTE_STATUS.md)）；本地 Git Bundle 的历史提交与 tag 未重建。本仓库不得视为发布或游戏验收通过。
