@@ -39,6 +39,7 @@ public final class NativeArrowEffects {
         if(role==null||!role.tactic().equals("ranged_control"))return false;
         var hit=arrowHit(state.species());
         if(hit==null||!NativeSkills.effect(mob,victim,hit.effect(),hit.ticks()))return false;
+        NativeCombatFx.arrowHit(victim,state.species());
         mob.getPersistentData().putLong(NEXT,level.getGameTime()+hit.cooldown());return true;
     }
 }

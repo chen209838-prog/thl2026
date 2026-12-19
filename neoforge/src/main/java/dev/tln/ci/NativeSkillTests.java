@@ -3,8 +3,10 @@ package dev.tln.ci;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -340,5 +342,57 @@ public final class NativeSkillTests {
         h.assertTrue(pulls.size()==species.length,"every species pulls for its own window");
         h.assertTrue(NativeSkills.pull("minecraft:breeze").equals(NativeSkills.shove("pull")),"an unknown species keeps the baseline pull");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativePullRoles");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCombatCastCues(GameTestHelper h){
+        // The wind-up before a queued skill landed used to be silent, so the approaching blow was
+        // invisible until it hit. Each caster now telegraphs its own vanilla voice, the friendly
+        // support roles ring a soft chime instead, and an unknown species keeps the baseline. Pure
+        // mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeCombatFx.castCue("minecraft:warden","combat").sound()!=NativeCombatFx.castCue("minecraft:zombie","combat").sound(),"the watcher braces with its own voice apart from the basic undead");
+        h.assertTrue(NativeCombatFx.castCue("minecraft:elder_guardian","combat").sound()!=NativeCombatFx.castCue("minecraft:warden","combat").sound(),"the elder and the watcher each read apart");
+        h.assertTrue(NativeCombatFx.castCue("minecraft:skeleton","combat").sound()!=NativeCombatFx.castCue("minecraft:zombie","combat").sound(),"the ranged family draws apart from the melee undead");
+        var medic=NativeCombatFx.castCue("minecraft:zombie","medic");
+        h.assertTrue(medic.equals(NativeCombatFx.castCue("minecraft:zombie","support"))&&medic.equals(NativeCombatFx.castCue("minecraft:zombie","ward")),"the friendly support roles ring the same soft chime");
+        h.assertTrue(medic.sound()!=NativeCombatFx.castCue("minecraft:zombie","combat").sound(),"the friendly chime reads apart from the combat voice");
+        h.assertTrue(NativeCombatFx.castCue("minecraft:unknown","combat").sound()==NativeCombatFx.castCue("minecraft:zombie","combat").sound(),"an unknown species keeps the baseline wind-up voice");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCombatCastCues");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCombatReleaseCues(GameTestHelper h){
+        // The queued skill also resolved in silence. Each profile now lands with its own vanilla clip,
+        // the zones wash with their own element's sound, and an unlisted profile keeps the generic
+        // strike. Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeCombatFx.releaseCue("fire_zone").sound()!=NativeCombatFx.releaseCue("frost_zone").sound(),"the fire and the frost wash land apart");
+        h.assertTrue(NativeCombatFx.releaseCue("void_zone").sound()!=NativeCombatFx.releaseCue("fire_zone").sound(),"the void and the fire wash land apart");
+        h.assertTrue(NativeCombatFx.releaseCue("medic").sound()!=NativeCombatFx.releaseCue("shield").sound(),"the support heal rings apart from the brace");
+        h.assertTrue(NativeCombatFx.releaseCue("unknown_profile").sound()==SoundEvents.PLAYER_ATTACK_STRONG,"an unlisted profile keeps the generic strike");
+        h.assertTrue(NativeCombatFx.releaseCue("fire_zone").volume()>0&&NativeCombatFx.releaseCue("frost_zone").pitch()>0,"every release clip carries a real volume and pitch");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCombatReleaseCues");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCombatImpact(GameTestHelper h){
+        // A landed skill scattered nothing over the struck body. Each profile now lands its own mote
+        // burst, the zones read apart by element and an unlisted profile keeps the baseline poof.
+        // Pure mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeCombatFx.impact("fire_zone").mote()!=NativeCombatFx.impact("frost_zone").mote(),"the fire and the frost impact scatter different motes");
+        h.assertTrue(NativeCombatFx.impact("poison_zone").mote()!=NativeCombatFx.impact("fire_zone").mote(),"the poison and the fire impact scatter different motes");
+        h.assertTrue(NativeCombatFx.impact("support").mote()!=NativeCombatFx.impact("shield").mote(),"the support and the brace impact scatter different motes");
+        h.assertTrue(NativeCombatFx.impact("unknown_profile").mote()==ParticleTypes.POOF,"an unlisted profile keeps the baseline poof");
+        h.assertTrue(NativeCombatFx.impact("fire_zone").motes()>0&&NativeCombatFx.impact("fire_zone").motes()>NativeCombatFx.impact("shield").motes(),"the zone burst is denser than the tight brace spark");
+        h.assertTrue(NativeCombatFx.impact("mist_zone").spread()>=NativeCombatFx.impact("web_zone").spread(),"the mist wash spreads at least as wide as the web tick");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCombatImpact");
+    }
+    @GameTest(template="smoke",timeoutTicks=100)
+    public static void nativeCombatArrowFlash(GameTestHelper h){
+        // The skill-tactical arrow applied its timed effect on a confirmed hit but flashed nothing, so
+        // the archer's hex, the frost kiter's slow and the bogged's venom all landed invisibly. Each now
+        // flashes its own element on the victim and an unlisted species keeps the plain arrow hit. Pure
+        // mapping, so the assertions need no world and no entities.
+        h.assertTrue(NativeCombatFx.arrowFlash("minecraft:skeleton").mote()!=NativeCombatFx.arrowFlash("minecraft:stray").mote(),"the archer's hex and the frost kiter's slow flash apart");
+        h.assertTrue(NativeCombatFx.arrowFlash("minecraft:bogged").mote()!=NativeCombatFx.arrowFlash("minecraft:stray").mote(),"the bogged's venom flashes apart from the frost");
+        h.assertTrue(NativeCombatFx.arrowFlash("minecraft:unknown").sound()==SoundEvents.ARROW_HIT,"an unlisted species keeps the plain arrow hit");
+        h.assertTrue(NativeCombatFx.arrowFlash("minecraft:skeleton").sound()!=SoundEvents.ARROW_HIT,"the archer's hex accents apart from the plain arrow hit");
+        h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeCombatArrowFlash");
     }
 }

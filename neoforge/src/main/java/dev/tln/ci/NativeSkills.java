@@ -556,6 +556,7 @@ public final class NativeSkills {
         source.getPersistentData().putLong(NEXT,source.level().getGameTime()+cooldown(id(source)));
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+windup(id(source)),false));
         particles(source,source.position().add(0,source.getBbHeight()*castHeight(id(source)),0),true);
+        NativeCombatFx.cast(source,profile);
         return true;
     }
     boolean beginBoss(Mob source,LivingEntity target,String profile,int tick){
@@ -563,7 +564,8 @@ public final class NativeSkills {
             source.level().getGameTime()<source.getPersistentData().getLong(NativeBosses.NEXT)||!eligible(source,target,profile))return false;
         source.getPersistentData().putLong(NativeBosses.NEXT,source.level().getGameTime()+NativeBosses.bossCooldown(id(source)));
         casts.put(source.getUUID(),new Cast(source,target,profile,tick+windup(id(source)),true));
-        particles(source,source.position().add(0,source.getBbHeight()*castHeight(id(source)),0),true);return true;
+        particles(source,source.position().add(0,source.getBbHeight()*castHeight(id(source)),0),true);
+        NativeCombatFx.cast(source,profile);return true;
     }
     public void interrupt(LivingEntity e){casts.remove(e.getUUID());}
     public void leave(LivingEntity e){
@@ -636,6 +638,8 @@ public final class NativeSkills {
     private void execute(Cast c,int tick){
         var m=c.source();var t=c.target();String profile=c.profile();
         particles(m,m.position().add(0,m.getBbHeight()*castHeight(id(m)),0),false);
+        NativeCombatFx.release(m,profile);
+        NativeCombatFx.impactOn(t,profile);
         if(ZONES.contains(profile)){
             var field=zoneField(profile);
             if(zones.size()<MAX_ZONES)zones.add(new Zone(m,t,profile,roleOf(m),t.position(),tick+field.lifetime(),field.radius()));
