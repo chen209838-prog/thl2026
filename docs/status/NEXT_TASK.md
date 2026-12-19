@@ -12,6 +12,12 @@ Performance (direction D) is done for the code side: the every-mob tick hook no 
 and `nativeHostileLoad` records a repeatable 120-entity baseline. A real MSPT/TPS number still
 needs a live dedicated-server run.
 
+Cross-cutting behaviour (alpha.18) is done: humanoid siege (leap a 1–2 block gap and stack a
+same-faction shoulder to climb a wall), non-melee evasion (strafe and cover, keyed off the vanilla
+projectile/explosion damage tags so firearms and blasts count, below the profession goal), same-
+faction retarget refusal, continuous shield guard, and fire control over an ally-occupied corridor.
+This is not part of the 146-role-by-role count below.
+
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
 professions (毒/雾/沙/火/蛛网/霜/虚空) their own profile-authored cast reach instead of one shared

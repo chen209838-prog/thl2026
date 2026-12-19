@@ -19,11 +19,11 @@
 
 | 模块 | 位置 | 形态 | 版本 |
 |---|---|---|---|
-| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.17 |
+| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.18 |
 | KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，历史实现） | alpha.1 – alpha.6 |
 | Guardian Combat AI (已并入) | [`guardian/`](guardian/) | 源码并入 `neoforge/`，此处保留历史与文档 | 1.0.0-alpha.14 |
 
-- **原生版本**：`0.1.0-native-alpha.17`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **原生版本**：`0.1.0-native-alpha.18`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
 - **KubeJS 版本**：alpha.6（历史实现，可独立运行）。
 - **Guardian Combat AI**：原独立仓库 `guardian-combat-ai`（铁傀儡/雪傀儡技能）的源码已并入 `neoforge/src/main/java/dev/tln/guardian/`，与敌怪智能同属 `tln_combat_ci` 一个模组；其数据标签命名空间仍保留 `guardian_combat_ai` 以兼容旧存档。
 - **CI**：GitHub Actions 已覆盖静态/模拟 Node 测试、傀儡数值自检，以及无头 NeoForge 构建与 GameTests。
@@ -40,7 +40,7 @@
 - **技术形态**：独立 NeoForge Java 模组工程（`neoforge/`）；另一条并行路线为 KubeJS 脚本实现（`kubejs/`，alpha.6 历史版）。同一世界中两条路线的「原生战斗接管」不共存。
 - **分层类结构**（`dev.tln.ci` 平铺包）：入口引导 `CombatBootstrap`、职业注册 `RoleRegistry`、状态 `MobState`、区域策略 `RegionPolicy`、装备策略 `EquipmentPolicy` / `NativeEquipment`、小队目标 `SquadGoals`、小队账本 `CombatWorldData`、军旗 `NativeBanners`、技能 `NativeSkills` / `NativeSpecialSkills`、战术 `NativeTactics` / `NativeBrainTactics`、移动 `NativeMobility`、Boss `NativeBosses` / `NativeBossActions`、弹射物防御 `NativeProjectileDefense`、突变体兼容 `NativeMutantCompat` / `NativeMutantArrows`、幻象 `NativeIllusions`、事件挂钩 `NativeRoleHooks`、兼容迁移 `NativeLegacyImport` / `NativeConversion`。
 - **默认惰性**：需 JVM 属性 `-Dtln.ci.nativeLab=true` 才安装 hooks 启用实验实验室；若已安装 KubeJS 则原生 hooks 被屏蔽。
-- **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 60 个 GameTest）；本地 `runGameTestServer` **60/60 通过**。
+- **无头 GameTest 回归体系** + **GitHub Actions CI**（静态 Node 检查 + NeoForge 构建 + 64 个 GameTest）；本地 `runGameTestServer` **64/64 通过**。
 
 ### 2. 数据驱动职业体系（29 物种 × 146 职业）
 
@@ -333,7 +333,7 @@
 - **实机验收（对照发布门槛）**：完整启动、模组兼容（Enhanced AI / Improved Mobs）、职业装备逐阶段逐区域、小队生命周期、游戏经济、骨盾/箭矢、雪傀儡、旧存档升级、排除项核对。
 - **性能验收**：持续 100+ 敌怪、多人跨区块/维度下的基线 MSPT / TPS、内存与日志增长观测。
 
-> 当前进度为**静态检查 + 无头模拟测试通过（60/60 GameTest）**；**实机客户端 / 专用服务器验收仍待完成**。项目文档严格区分「静态检查 / 模拟测试 / 实机验收」，**不以 CI 通过等同实机可用**。
+> 当前进度为**静态检查 + 无头模拟测试通过（64/64 GameTest）**；**实机客户端 / 专用服务器验收仍待完成**。项目文档严格区分「静态检查 / 模拟测试 / 实机验收」，**不以 CI 通过等同实机可用**。
 
 ## 仓库结构
 
@@ -416,7 +416,7 @@ Node 测试依赖 mock，与 NeoForge 实机运行不等价。
 | 分类 | 内容 |
 |---|---|
 | [docs/kubejs/](docs/kubejs/) | KubeJS 实现 alpha.1 – alpha.6 的变更、状态与审计记录 |
-| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.17）与技能覆盖清单 |
+| [docs/native/](docs/native/) | 原生 NeoForge 迁移记录（alpha.1 – alpha.18）与技能覆盖清单 |
 | [docs/status/](docs/status/) | 发布门槛、职业覆盖、远程/仓库与开发状态 |
 | [guardian/](guardian/) | 已并入的 Guardian Combat AI（源码进入 `neoforge/`），保留其独立 README 与提交历史 |
 
