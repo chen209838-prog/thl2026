@@ -124,6 +124,16 @@ public final class NativeBosses {
             default->new Offer(NativeBossActions.range(profile));
         };
     }
+    // The offer gate lists a boss skill within its authored per-species reach, but the execute gate
+    // (NativeSkills.eligible) measured every profile against the generic range(profile). For the two
+    // skills that do not live in the NativeBossActions table — repel (the watcher offers 100 over the
+    // generic 64) and boss_illusion (the elder offers 196 over the generic 144) — the offer therefore
+    // listed a band the boss could never actually fire in. This pure read returns the reach a
+    // recognised boss engages a skill over: its authored offer, never below the generic reach, so the
+    // offer gate and the execute gate agree. Pure mapping; no damage or attribute is written.
+    static double reach(String species,String profile){
+        return Math.max(NativeSkills.range(profile),offer(species,profile).reach());
+    }
     // Every boss used to re-arm its next skill on one identical 300-tick cooldown, so the tyrant, the
     // bonelord, the watcher and the elder all cycled their kits in lockstep and no boss' casting rhythm
     // differed. Each now re-arms on its own window: the boneshard skeleton cycles fastest, the tyrant

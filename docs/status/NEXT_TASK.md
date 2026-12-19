@@ -34,6 +34,14 @@ stays `false` on purpose (it suppresses squad assembly while on, so it cannot co
 effects on"); the headless GameTest run pins `tln.ci.nativeLab=false` for determinism. Accepting the
 JAR on a real client/server is still the gate that matters.
 
+Boss skill-action audit (alpha.23) is done: the four bosses' offer gate, eligibility gate and
+executors were reconciled, and the two skills that live outside the `NativeBossActions` table
+(`repel`, `boss_illusion`) now read the same authored reach at both gates through the pure
+`NativeBosses.reach`, so the warden shoves within 100 and the elder floods within 196 instead of
+listing a band they could never fire in. The `boss_illusion` boss path also gained the pure-mapping
+assertions it was missing (previously only the evoker path was covered). No role or `roles.json`
+change; the headless count stays 68.
+
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
 professions (毒/雾/沙/火/蛛网/霜/虚空) their own profile-authored cast reach instead of one shared

@@ -141,6 +141,21 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.offer(NativeBosses.MUTANT_SKELETON,"mark").reach()!=NativeBosses.offer(NativeBosses.MUTANT_SKELETON,"frost_zone").reach(),"the bonelord's mark and frost offer over their own reaches");
         h.assertTrue(NativeBosses.offer(NativeBosses.MUTANT_ZOMBIE,"mutant_grab").reach()==NativeBossActions.range("mutant_grab"),"an unlisted skill keeps its authored reach");
         h.assertTrue(NativeBosses.offer("minecraft:zombie","repel").reach()==64,"a species without its own offer keeps the baseline repel reach");
+        // The offer gate and the execute gate must agree. The two skills that live outside the
+        // NativeBossActions table — repel and boss_illusion — used to offer over a wider authored reach
+        // than the generic range they executed within, so the boss listed a band it could never fire
+        // in. NativeBosses.reach now reads the authored offer at both gates. Pure mapping, no world.
+        h.assertTrue(NativeBosses.reach(NativeBosses.WARDEN,"repel")==NativeBosses.offer(NativeBosses.WARDEN,"repel").reach()&&NativeBosses.reach(NativeBosses.WARDEN,"repel")>NativeSkills.range("repel"),"the watcher engages repel over its offered reach");
+        h.assertTrue(NativeBosses.reach(NativeBosses.ELDER,"boss_illusion")==NativeBosses.offer(NativeBosses.ELDER,"boss_illusion").reach()&&NativeBosses.reach(NativeBosses.ELDER,"boss_illusion")>NativeSkills.range("boss_illusion"),"the elder engages boss_illusion over its offered reach");
+        h.assertTrue(NativeBosses.reach(NativeBosses.MUTANT_ZOMBIE,"repel")==NativeSkills.range("repel")&&NativeBosses.reach(NativeBosses.MUTANT_SKELETON,"boss_illusion")==NativeSkills.range("boss_illusion"),"a boss whose offer sits inside the generic reach keeps it");
+        // The two boss illusions used to share the default silhouette, lifetime and burst with every
+        // caster; each now reads its own authored illusion shape. The boss_illusion skill had no direct
+        // assertion, so the two boss phantoms are pinned here. Pure mapping, so no world is needed.
+        h.assertTrue(NativeIllusions.illusionOffset(NativeBosses.MUTANT_SKELETON).z()>0&&NativeIllusions.illusionOffset(NativeBosses.ELDER).x()>NativeIllusions.illusionOffset(NativeBosses.MUTANT_SKELETON).x(),"the bone phantoms fan forward and the elder throws its doubles wide");
+        h.assertTrue(NativeIllusions.illusionLifetime(NativeBosses.ELDER)>NativeIllusions.illusionLifetime(NativeBosses.MUTANT_SKELETON)&&NativeIllusions.illusionLifetime(NativeBosses.MUTANT_SKELETON)!=NativeIllusions.illusionLifetime("minecraft:enderman"),"each boss phantom keeps its own lifetime");
+        h.assertTrue(NativeIllusions.poofBurst(NativeBosses.ELDER)>NativeIllusions.poofBurst(NativeBosses.MUTANT_SKELETON)&&NativeIllusions.poofBurst(NativeBosses.MUTANT_SKELETON)>NativeIllusions.poofBurst("minecraft:evoker"),"the boss doubles burst brighter than the evoker");
+        h.assertTrue(NativeIllusions.poofSpread(NativeBosses.ELDER).x()>NativeIllusions.poofSpread(NativeBosses.MUTANT_SKELETON).x(),"the elder doubles scatter wider than the bone phantoms");
+        h.assertTrue(NativeIllusions.volley(NativeBosses.ELDER).perSide()>NativeIllusions.volley(NativeBosses.MUTANT_SKELETON).perSide(),"the elder throws the widest double fan");
         // Every boss used to re-arm its next skill on one identical 300-tick cooldown, so the tyrant,
         // the bonelord, the watcher and the elder all cycled their kits in lockstep. Each now re-arms on
         // its own window; the elder keeps the baseline. Pure mapping, so the assertions need no world.

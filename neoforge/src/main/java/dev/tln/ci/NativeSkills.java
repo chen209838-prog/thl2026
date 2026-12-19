@@ -517,7 +517,11 @@ public final class NativeSkills {
         };
     }
     private static boolean eligible(Mob source,LivingEntity target,String profile){
-        if(!valid(source,target)||range(profile)<0||source.distanceToSqr(target)>range(profile))return false;
+        // A recognised boss engages a skill over its authored offer reach (see NativeBosses.reach),
+        // so the offer gate in NativeBosses.options and this execute gate agree; every other mob keeps
+        // the generic range(profile).
+        double reach=NativeBosses.recognized(id(source))?NativeBosses.reach(id(source),profile):range(profile);
+        if(!valid(source,target)||reach<0||source.distanceToSqr(target)>reach)return false;
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
         if(profile.equals("boss_illusion"))return NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)||NativeBosses.id(source).equals(NativeBosses.ELDER)&&Boolean.parseBoolean(System.getProperty("tln.ci.elderUtility","true"));
