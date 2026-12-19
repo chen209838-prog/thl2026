@@ -6,7 +6,9 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 193 条）
+## 条目（新 → 旧，共 194 条）
+
+- 亡灵渲染接管软化为可选（`UndeadRigEvents`）：GeckoLib 替换渲染此前既声明**必需依赖**又无条件注册——缺 GeckoLib 时客户端会在事件订阅类加载阶段 `NoClassDefFoundError`，且冲突整合包无从关闭；现于 `neoforge.mods.toml` 声明 `type="optional"` 软依赖，并把订阅类 `UndeadRigEvents` 做到**不含任何 GeckoLib 引用**——先 `ModList.isLoaded("geckolib")` 判断、再调用 `UndeadRenderers.register`，故未装 GeckoLib 时永不解引用其类型，模组照常加载且僵尸/骷髅保留原版模型；另加 `-Dtln.ci.undeadRig=false`（默认开）供冲突整合包单独关闭接管。整条路径为客户端专属，服务端与无头用例数（68）不受影响
 
 - 原版亡灵骨骼动画接管（GeckoLib 替换实体，亡灵双物种打样）：僵尸/骷髅的渲染改由 GeckoLib `GeoReplacedEntity` **接管原版实体**——不新造 body，仅"骑"在原版生物上补一套骨骼与极小状态机，故原生 AI/碰撞箱/掉落/属性全部不变；`movement` 控制器按 `AnimationState.isMoving()` 在 `walk`/`idle` 间切换，`attack` 控制器读 `DataTickets.ENTITY` 的 `LivingEntity.swinging`，复用原生挥动标志以**保持原生攻击时序**；两套骨骼经 `withAltTexture` 复用**字节级原版贴图**（`textures/entity/zombie/zombie.png`、`textures/entity/skeleton/skeleton.png`），资源随 `assets/tln_combat_ci/geo/entity/{zombie,skeleton}.geo.json` 与 `animations/entity/{zombie,skeleton}.animation.json` 交付；接管类为客户端专属（`Dist.CLIENT`），专用服务器与无头 GameTest 服务器从不加载，无头用例数维持 68
 - 施法与命中音效反馈（`NativeCombatFx`）：职业怪此前放技能无声、落点火花共用同一种，现加入**纯映射**的音效/命中层——`castCue`/`castVoice` 为每个施法者挑其自身原版前摇声（亡灵低吼、远程族拉弓、深海 Boss 声呐冲击；而 `medic`/`support`/`ward` 友方角色改为柔和紫水晶音而非战斗声），`releaseCue` 让每个技能落点各带其元素原版音（各领域以其元素声冲刷、控制族闷击、辅助族清鸣），`impact` 在受击身体上散出各元素落点粒子，`arrowFlash` 在确认命中的远程受击者身上闪现其元素；发射器 `cast`/`release`/`impactOn`/`arrowHit` 仅读这些表与实体坐标、并以 `level.players().isEmpty()` 门控（无头服务器不发声），不改伤害/属性/AI/原生权威。同一切片把 **GeckoLib 4.9.2 声明为必需依赖**（Cloudsmith 仓库 + `modId="geckolib" type="required"`），为替换渲染接管铺路，含 GameTest

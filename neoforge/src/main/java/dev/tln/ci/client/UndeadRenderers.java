@@ -6,25 +6,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoReplacedEntityRenderer;
 
 /**
- * Client-only takeover of the vanilla undead renderers. Registering a
- * {@link GeoReplacedEntityRenderer} for {@code minecraft:zombie} / {@code minecraft:skeleton} is all
- * GeckoLib needs, because the replaced animatable is looked up from the live render dispatcher. The
- * whole class is skipped on a dedicated server, so the GameTest server never touches client code.
+ * GeckoLib registration for the vanilla undead replacement rig. This class names GeckoLib types, so
+ * it must only ever be touched once GeckoLib is known to be present: {@link UndeadRigEvents} keeps
+ * its {@code ModList} check in a class that stays free of GeckoLib imports and calls in from there,
+ * so a dedicated server or a GeckoLib-less client never resolves this class and never hits a
+ * {@code NoClassDefFoundError}.
  */
-@EventBusSubscriber(modid=CombatBootstrap.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
-public final class UndeadRenderers {
+final class UndeadRenderers {
     private UndeadRenderers(){}
 
-    @SubscribeEvent
-    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event){
+    static void register(EntityRenderersEvent.RegisterRenderers event){
         event.registerEntityRenderer(EntityType.ZOMBIE,ZombieGeoRenderer::new);
         event.registerEntityRenderer(EntityType.SKELETON,SkeletonGeoRenderer::new);
     }

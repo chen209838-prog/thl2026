@@ -18,12 +18,14 @@ projectile/explosion damage tags so firearms and blasts count, below the profess
 faction retarget refusal, continuous shield guard, and fire control over an ally-occupied corridor.
 This is not part of the 146-role-by-role count below.
 
-Visual/audio layer (alpha.19–alpha.20) runs in parallel: alpha.19 added the pure-mapping
-cast/release/impact audio and landing-feedback layer (`NativeCombatFx`) and declared GeckoLib a
-**required** dependency; alpha.20 takes over the vanilla zombie and skeleton renderers with a
-client-only GeckoLib `GeoReplacedEntity` rig (idle / walk / attack) — the undead sample pair —
-reusing the byte-for-byte vanilla skins. Both slices are client-only and leave the 146-role count
-untouched. Next on this track: accept the rig on a real client and extend it past the undead pair.
+Visual/audio layer (alpha.19–alpha.21) runs in parallel: alpha.19 added the pure-mapping
+cast/release/impact audio and landing-feedback layer (`NativeCombatFx`); alpha.20 takes over the
+vanilla zombie and skeleton renderers with a client-only GeckoLib `GeoReplacedEntity` rig (idle /
+walk / attack) — the undead sample pair — reusing the byte-for-byte vanilla skins; alpha.21 turns
+GeckoLib into a **soft/optional** dependency with a guarded, opt-out registration
+(`-Dtln.ci.undeadRig=false`), so a client without GeckoLib still loads and keeps vanilla models.
+All three slices are client-only and leave the 146-role count untouched. Next on this track: accept
+the rig on a real client and extend it past the undead pair.
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
