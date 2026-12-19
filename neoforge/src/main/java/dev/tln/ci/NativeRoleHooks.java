@@ -42,6 +42,8 @@ public final class NativeRoleHooks {
     private final NativeBanners banners=new NativeBanners();
     private final NativeMutantArrows mutantArrows=new NativeMutantArrows();
     private final NativeHordes hordes=new NativeHordes();
+    private final NativeTerrain terrain=new NativeTerrain();
+    private final NativeGhastVolley volley=new NativeGhastVolley();
     private NativeRoleHooks(RoleRegistry registry){this.registry=registry;}
     public static boolean install(RoleRegistry registry){
         if(ModList.get().isLoaded("kubejs")){
@@ -73,6 +75,7 @@ public final class NativeRoleHooks {
         banners.join(event.getEntity());
         skills.illusions.join(event.getEntity(),event.loadedFromDisk());
         mutantArrows.join(event.getEntity());
+        volley.join(event.getEntity());
         if(!(event.getEntity() instanceof Mob mob))return;
         if(NativeIllusions.illusion(mob))return;
         NativeMutantCompat.identify(mob);
@@ -100,6 +103,7 @@ public final class NativeRoleHooks {
             tier=level.getBiome(mob.blockPosition()).unwrapKey().map(k->registry.biomeTier(k.location().toString())).orElse(1);
         String role=species.get().choose(mob.getRandom().nextInt(100),mob.isBaby()).map(RoleRegistry.Role::id).orElse("");
         new MobState(id,role,CombatWorldData.get(level.getServer()).stage(),tier,Optional.empty(),false).write(n);
+        NativeNames.apply(mob,species.get(),role);
         n.putBoolean(NativeSquads.ELIGIBLE,SQUAD_SPAWNS.contains(reason));
         n.putBoolean("tln_ci_native_pending",true);enqueue(mob);
     }
@@ -164,6 +168,7 @@ public final class NativeRoleHooks {
             String bid=NativeBosses.id(mob);
             if(NativeBrainTactics.supports(bid)&&Math.floorMod(tick+mob.getUUID().hashCode(),NativeBrainTactics.formationEvery(bid))==0)
                 MobState.read(mob.getPersistentData()).filter(MobState::extra).flatMap(s->registry.species(s.species())).ifPresent(s->NativeBrainTactics.formation(mob,s,CombatWorldData.get(level.getServer())));
+            MobState.read(mob.getPersistentData()).ifPresent(s->terrain.tick(level,mob,s,tick));
         }
         if(NativeBosses.recognized(mob))bosses.consider(mob,skills,tick);
     }
@@ -190,6 +195,7 @@ public final class NativeRoleHooks {
         var n=mob.getPersistentData();n.putBoolean("tln_ci_native_pending",false);
         MobState.read(n).ifPresent(s->registry.species(s.species()).ifPresent(species->{
             NativeEquipment.applyOnce(mob,s,species);
+            NativeDifficulty.apply(mob,s);
             if(!Boolean.getBoolean("tln.ci.importLegacy"))NativeSquads.attempt(mob,s,species,data);
         }));
     }

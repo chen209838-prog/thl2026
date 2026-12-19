@@ -6,8 +6,15 @@
 
 共通前提：逐一对照146职业设计验收；通用行为不能算独立技能；真实双持、特殊弹药、尖牙、破障、试炼预算仍缺。
 
-## 条目（新 → 旧，共 178 条）
+## 条目（新 → 旧，共 185 条）
 
+- 随时间难度曲线（`NativeDifficulty`）：生物强度原为定值，现经纯 `level(stage,tier,day)` 把世界阶段 0/2/4、区域层级 0..4 与封顶的游戏日 0..4 折算为单一 0..12 难度级（`health`/`damage`/`speed`/`resistance` 随之攀升：生命 ×1.00→×1.80、伤害 ×1.00→×1.20、速度 ×1.00→×1.24、击退抗性 0→0.40），驱动仅写以模组 id 命名的瞬时 `AttributeModifier`、经单一 `tln_ci_native_difficulty_done` 烙印幂等、一次性把生物抬到新生命上限，绝不覆盖基础属性，含 GameTest
+- 按难度装备附魔（`enchantPower(stage,tier)`）：已掷出的装备原未附魔，现经同一阶段/层级阶梯（0..4）按槽位池附魔——靴 `feather_falling`/`protection`、头盔 `respiration`/`protection`、胸腿 `protection` 族、弓 `power`/`punch`、其余 `sharpness`/`fire_aspect`/`knockback`，并以各附魔自身最高等级封顶，浅层新怪不附魔、深层附魔更多，只作用于已发放的原生装备栈、只加原生 `Enchantments`，含 GameTest
+- 破障与破墙挖掘（`NativeTerrain.breakable/mineable/breacher`）：纯映射标出玻璃/门/活板门/栅栏门（`IMPERMEABLE`/`DOORS`/`TRAPDOORS`/`FENCE_GATES`）为易碎、镐/铲可挖地面为可掘、`breach` 职业为攻坚；驱动砸碎正前方易碎障碍、并仅对攻坚职业额外掘穿镐/铲地面，始终在 `mobGriefing` 之内、复用原生 `destroyBlock(pos,false,mob)` 写入、绝不临时伪造真实方块，含 GameTest
+- 爬梯爬藤（`NativeTerrain.climbs/climbSpeed`）：爬行族攀爬最快（蜘蛛 0.18、亡灵 0.15、其余 0.14，飞行族 0），驱动对 `onClimbable()` 且正在追击上方目标的生物施加向上抬升，仅改自身 delta movement、绝不改生物速度属性，含 GameTest
+- 更快游泳（`NativeTerrain.aquatic/swimFactor`）：深潜族泳速最快（溺尸/守卫者 2.2、水族 1.8、其余 1.25），驱动对水中慢速泳者把水平速度托到泳速下限，静止体永不被抛飞，含 GameTest
+- 恶魂三连火球（`NativeGhastVolley`）：纯 `spread(dir,degrees)` 旋转朝向，驱动把恶魂自身火球扩展为三连扇（原发加 ±14° 两发），复用恶魂自身爆炸威力与原生 `LargeFireball`，同一发经 `tln_ci_ghast_volley` 烙印绝不二次扩展，不改爆炸/地形/伤害权威，含 GameTest
+- 职业怪名字显示（`NativeNames`）：带职业的生成把该职业自身显示名（如 `护卫`）写到生物名上并显示（`setCustomName`/`setCustomNameVisible`，烙印 `tln_ci_native_named`），无职业生物保留原版名，含 GameTest
 - 尸潮波次（`NativeHordes`）：The Hordes 替代品首期——每逢第 10 游戏日起、每 `period()`（默认 10、经 `tln.ci.hordePeriod` 可调）游戏日的午夜窗口（`windowOpen` 18000..23000）在每位主世界玩家周围环形生成一波敌意生物（`spawn`），波次规模（`waveSize` 6→24）与环形半径（`ringRadius` 14→24）随序号增长至上限、阵容（`composition`）由早/中/晚三段扩充（僵尸→尸壳·骷髅→蜘蛛·苦力怕），全部经原生 `EntityType.spawn(EVENT)` 生成并打上 `tln_ci_horde` 烙印、绝不改写基础属性/AI、只在已加载地表落点且绝不强制加载区块；入侵期间（`invading`/`lockBeds`）以原生 `NOT_SAFE` 锁床（`sleep`），被烙印的尸潮亡灵击杀村民时以其职业数据复活为僵尸村民（`death`）；实验室关闭或 KubeJS 在场时整体惰性、可经 `tln.ci.disableHordes` 单独停用，含 GameTest
 - 区域施法射程（`zoneReach(profile)`）：七个领域职业（毒/雾/沙/火/蛛网/霜/虚空）此前共用一个恒定的 100 射程开放领域，烈焰的火焰、女巫的雾与蜘蛛的毒液都必须从完全相同的距离捕捉到猎物——尽管各领域早已各自授权了原生效果（`zoneEffect`）、足迹与寿命（`zoneField`）、溢出（`zoneGather`）、脉动窗口（`zonePulse`）与脉动节拍（`zoneEvery`）；现经单一纯映射按 profile 读取各自施法射程——fire_zone 144 最远、void_zone 121、sand_zone 110、web_zone 90、poison_zone 81、mist_zone 72 最近，frost 与未列名领域保留 100 基准，`range` 读取该表以取代裸 100，同一领域效果/足迹/溢出/脉动与全部资格关闸不变、不写伤害/属性，含 GameTest
 - 充能签名（`charge(profile)`）：苦力怕充能的角色签名此前以裸工厂 `charge()` 恒定返回同一对（`powered` 真、5 格 `armRange`），与紧邻已按 profile 授权的尖牙环同型却唯独未参数化，现经单一纯映射按 profile 读取专属签名——`charge_power` 自充能并以 5 格 arming 距离自武装原生引信、其余技能读取空转签名（false/0 不引信），`power`/`commit` 与 `execute` 读取该签名，仅驱动原生 powered 状态与原生引信方向（`setSwellDir`）、爆炸与 mobGriefing 仍为权威、不写属性/伤害，含 GameTest

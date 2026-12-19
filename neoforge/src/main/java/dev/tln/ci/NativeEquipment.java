@@ -1,11 +1,15 @@
 package dev.tln.ci;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import java.util.*;
 import net.minecraft.util.RandomSource;
 
@@ -67,19 +71,58 @@ public final class NativeEquipment {
     public static Map<EquipmentSlot,ItemStack> plan(Mob mob,RoleRegistry.Role role,MobState state,RandomSource random){
         Map<EquipmentSlot,ItemStack> p=new EnumMap<>(EquipmentSlot.class);
         if(role.armor().equals("none"))return p;
-        int s=state.stage(),t=state.tier();
+        int s=state.stage(),t=state.tier(),power=enchantPower(s,t);
         String main=role.main();
         // Skeleton crossbow AI has not migrated: preserve a working bow rather than equip an inert weapon.
         if(mob instanceof AbstractSkeleton&&main.equals("crossbow"))main="bow";
-        p.put(EquipmentSlot.MAINHAND,item(weapon(main,s,t,random)));
-        p.put(EquipmentSlot.OFFHAND,item(weapon(role.off(),s,t,random)));
+        p.put(EquipmentSlot.MAINHAND,enchanted(mob,item(weapon(main,s,t,random)),power,random));
+        p.put(EquipmentSlot.OFFHAND,enchanted(mob,item(weapon(role.off(),s,t,random)),power,random));
         for(int i=0;i<ARMOR.length;i++){
             ArmorClass ac=armorClass(role.armor());
             double chance=Math.min(1,(PROB[t-1][i]+plating(NativeBosses.id(mob)).bias()+ac.bias())*ac.scale());
             int q=Math.min(EquipmentPolicy.quality(t,random.nextInt(100)),ac.qualityCap());
-            p.put(ARMOR[i],random.nextDouble()<chance?item(ARMOR_MAT[s][q]+"_"+SUFFIX[i]):ItemStack.EMPTY);
+            p.put(ARMOR[i],random.nextDouble()<chance?enchanted(mob,item(ARMOR_MAT[s][q]+"_"+SUFFIX[i]),power,random):ItemStack.EMPTY);
         }
         return p;
+    }
+    // The one-time spawn loadout handed out bare gear: a tier-5 netherite blade and a tier-1 stone one
+    // came out equally plain, so a high-difficulty mob hit no harder than a fresh one for the plate it
+    // wore. The loadout now enchants by the same stage and tier that set the gear, so a deeper, later
+    // world fields enchanted arms and armour. Pure mapping so a test can assert the climb; the driver
+    // only ever calls the vanilla enchant path on the planned stack and writes no attribute of its own.
+    static int enchantPower(int stage,int tier){
+        return Math.min(4,EquipmentPolicy.stage(stage)*2+Math.max(0,EquipmentPolicy.tier(tier)-2)); // 0..4
+    }
+    private static ResourceKey<Enchantment> key(String name){
+        return switch(name){
+            case "sharpness"->Enchantments.SHARPNESS;
+            case "fire_aspect"->Enchantments.FIRE_ASPECT;
+            case "knockback"->Enchantments.KNOCKBACK;
+            case "power"->Enchantments.POWER;
+            case "punch"->Enchantments.PUNCH;
+            case "protection"->Enchantments.PROTECTION;
+            case "fire_protection"->Enchantments.FIRE_PROTECTION;
+            case "blast_protection"->Enchantments.BLAST_PROTECTION;
+            case "projectile_protection"->Enchantments.PROJECTILE_PROTECTION;
+            case "feather_falling"->Enchantments.FEATHER_FALLING;
+            case "respiration"->Enchantments.RESPIRATION;
+            case "thorns"->Enchantments.THORNS;
+            default->Enchantments.UNBREAKING;
+        };
+    }
+    private static ItemStack enchanted(Mob mob,ItemStack stack,int power,RandomSource random){
+        if(stack.isEmpty()||power<=0||!stack.isEnchantable())return stack;
+        String path=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        List<String> pool;
+        if(path.endsWith("_boots"))pool=List.of("feather_falling","protection","unbreaking");
+        else if(path.endsWith("_helmet"))pool=List.of("respiration","protection","unbreaking");
+        else if(path.endsWith("_chestplate")||path.endsWith("_leggings"))pool=List.of("protection","blast_protection","projectile_protection");
+        else if(path.equals("bow"))pool=List.of("power","punch","unbreaking");
+        else pool=List.of("sharpness","fire_aspect","knockback","unbreaking");
+        var registry=mob.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        registry.getHolder(key(pool.get(random.nextInt(pool.size()))))
+            .ifPresent(h->stack.enchant(h,Math.min(power,Math.max(1,h.value().getMaxLevel()))));
+        return stack;
     }
     public static boolean applyOnce(Mob mob,MobState state,RoleRegistry.Species species){
         if(mob.getPersistentData().getBoolean(DONE))return false;
