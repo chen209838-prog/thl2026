@@ -25,7 +25,7 @@ public final class NativeFireControl {
     private static final Set<String> DISCIPLINED=Set.of(
         "minecraft:skeleton","minecraft:stray","minecraft:bogged","minecraft:pillager",
         "minecraft:piglin","minecraft:drowned","minecraft:witch");
-    static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableFireControl");}
+    static boolean enabled(){return NativeConfig.feature("tln.ci.disableFireControl",NativeConfig.FIRE_CONTROL);}
     static boolean disciplined(String species){return DISCIPLINED.contains(species);}
     // The muzzle corridor used to be one identical half-width for every shooter, so a skeleton's tight
     // lane and a witch's wide flask arc swept the exact same band. Each species now reads its own — the

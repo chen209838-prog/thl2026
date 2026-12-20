@@ -89,7 +89,7 @@ public final class NativeRoleHooks {
         if(NativeMutantCompat.noReward(mob))return;
         var n=mob.getPersistentData();
         if(NativeLegacyImport.blocked(n)){
-            if(!Boolean.getBoolean("tln.ci.importLegacy")||!NativeLegacyImport.apply(mob,registry,CombatWorldData.get(level.getServer())))return;
+            if(!NativeConfig.option("tln.ci.importLegacy",false,NativeConfig.IMPORT_LEGACY)||!NativeLegacyImport.apply(mob,registry,CombatWorldData.get(level.getServer())))return;
         }
         var existing=MobState.read(n);
         if(existing.isPresent()){
@@ -217,7 +217,7 @@ public final class NativeRoleHooks {
         MobState.read(n).ifPresent(s->registry.species(s.species()).ifPresent(species->{
             NativeEquipment.applyOnce(mob,s,species);
             NativeDifficulty.apply(mob,s);
-            if(!Boolean.getBoolean("tln.ci.importLegacy"))NativeSquads.attempt(mob,s,species,data);
+            if(!NativeConfig.option("tln.ci.importLegacy",false,NativeConfig.IMPORT_LEGACY))NativeSquads.attempt(mob,s,species,data);
         }));
     }
 }

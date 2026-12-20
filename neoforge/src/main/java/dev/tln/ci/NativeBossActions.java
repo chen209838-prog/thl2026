@@ -273,8 +273,8 @@ public final class NativeBossActions {
         String id=NativeBosses.id(source);
         return switch(profile){
             case "warden_darkness","warden_roar","warden_sniff","warden_dig"->id.equals(NativeBosses.WARDEN);
-            case "elder_pressure","elder_reverse","elder_cage"->id.equals(NativeBosses.ELDER)&&Boolean.parseBoolean(System.getProperty("tln.ci.elderUtility","true"))&&source.isInWater()&&target.isInWater();
-            case "elder_ray"->id.equals(NativeBosses.ELDER)&&Boolean.parseBoolean(System.getProperty("tln.ci.elderUtility","true"));
+            case "elder_pressure","elder_reverse","elder_cage"->id.equals(NativeBosses.ELDER)&&NativeConfig.option("tln.ci.elderUtility",true,NativeConfig.ELDER_UTILITY)&&source.isInWater()&&target.isInWater();
+            case "elder_ray"->id.equals(NativeBosses.ELDER)&&NativeConfig.option("tln.ci.elderUtility",true,NativeConfig.ELDER_UTILITY);
             case "mutant_grab","mutant_guard_call"->id.equals(NativeBosses.MUTANT_ZOMBIE);
             case "mutant_horde"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!NativeMutantCompat.minions(source,musterReach("mutant_horde")).isEmpty();
             case "mutant_consume"->id.equals(NativeBosses.MUTANT_ZOMBIE)&&!source.isOnFire()&&source.getHealth()<source.getMaxHealth()&&!NativeMutantCompat.minions(source,musterReach("mutant_consume")).isEmpty();

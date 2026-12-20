@@ -524,7 +524,7 @@ public final class NativeSkills {
         if(!valid(source,target)||reach<0||source.distanceToSqr(target)>reach)return false;
         if(SUPPORT.contains(profile))return supportTarget(source,target,profile);
         if(NativeBrainTactics.target(source)!=target||!enemy(source,target))return false;
-        if(profile.equals("boss_illusion"))return NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)||NativeBosses.id(source).equals(NativeBosses.ELDER)&&Boolean.parseBoolean(System.getProperty("tln.ci.elderUtility","true"));
+        if(profile.equals("boss_illusion"))return NativeBosses.id(source).equals(NativeBosses.MUTANT_SKELETON)||NativeBosses.id(source).equals(NativeBosses.ELDER)&&NativeConfig.option("tln.ci.elderUtility",true,NativeConfig.ELDER_UTILITY);
         if(NativeBossActions.range(profile)>=0)return NativeBossActions.eligible(source,target,profile);
         if(profile.equals("shield"))return source.getOffhandItem().is(Items.SHIELD)&&!source.isUsingItem();
         if(profile.equals("bone_shield"))return id(source).equals(NativeBosses.MUTANT_SKELETON)&&NativeProjectileDefense.charges(source)==0;

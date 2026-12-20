@@ -42,6 +42,17 @@ listing a band they could never fire in. The `boss_illusion` boss path also gain
 assertions it was missing (previously only the evoker path was covered). No role or `roles.json`
 change; the headless count stays 68.
 
+Config surface (alpha.24, direction E) is done: the hostile half's eleven hot-path switches
+(`bossSkills`, `elderUtility`, `evasion`, `hordes`, `ghastVolley`, `roleNames`, `fireControl`,
+`difficulty`, `demolition`, `mobility`, `importLegacy`) now live in a real NeoForge SERVER config
+(`serverconfig/tln_combat_ci-native-server.toml`, via the new `NativeConfig`), so a pack can see and
+edit them instead of only passing `-Dtln.ci.disableXxx`. A JVM property still wins as a
+highest-precedence override, so existing launch scripts keep working byte-for-byte, and the two
+launch gates that must run before config load (`tln.ci.nativeLab`) or are client-side
+(`tln.ci.undeadRig`) deliberately stay JVM-only. The `nativeRegistry` test gained eight regressions;
+the headless count stays 68. Next on this track: drive real-client/server acceptance so the config
+file is exercised in situ.
+
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
 professions (毒/雾/沙/火/蛛网/霜/虚空) their own profile-authored cast reach instead of one shared

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Mob;
 public final class NativeNames {
     static final String DONE="tln_ci_native_named";
     private NativeNames(){}
-    static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableRoleNames");}
+    static boolean enabled(){return NativeConfig.feature("tln.ci.disableRoleNames",NativeConfig.ROLE_NAMES);}
 
     /** Name a freshly rolled role mob after its trade; a mob with no role keeps its vanilla name. */
     public static void apply(Mob mob,RoleRegistry.Species species,String roleId){

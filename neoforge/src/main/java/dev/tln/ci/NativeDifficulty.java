@@ -20,7 +20,7 @@ public final class NativeDifficulty {
     public static final String DONE="tln_ci_native_difficulty_done";
     private NativeDifficulty(){}
     /** Lab-only by default; {@code tln.ci.disableDifficulty} drops just this slice. */
-    static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableDifficulty");}
+    static boolean enabled(){return NativeConfig.feature("tln.ci.disableDifficulty",NativeConfig.DIFFICULTY);}
 
     // Pure curve. Stage (0..2) and region tier (1..5) set the floor a mob spawns at; the game day adds
     // one further step every five days, so a late, deep world fields far tougher mobs than a fresh one

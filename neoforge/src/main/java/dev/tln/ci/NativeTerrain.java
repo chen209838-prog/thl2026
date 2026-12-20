@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class NativeTerrain {
     private static final double BASE_DRIFT=0.06;
-    static boolean demolition(){return !Boolean.getBoolean("tln.ci.disableDemolition");}
-    static boolean mobility(){return !Boolean.getBoolean("tln.ci.disableMobility");}
+    static boolean demolition(){return NativeConfig.feature("tln.ci.disableDemolition",NativeConfig.DEMOLITION);}
+    static boolean mobility(){return NativeConfig.feature("tln.ci.disableMobility",NativeConfig.MOBILITY);}
 
     // --- pure mappings ---------------------------------------------------------------------------
     /** The brittle blockers a mob may simply smash: glass, doors, trapdoors and fence gates. */

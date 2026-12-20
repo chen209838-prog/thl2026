@@ -19,11 +19,11 @@
 
 | 模块 | 位置 | 形态 | 版本 |
 |---|---|---|---|
-| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.23 |
+| 原生 NeoForge 模组（含傀儡模块） | [`neoforge/`](neoforge/) | 单一 Java 模组 `tln_combat_ci` | native alpha.1 – alpha.24 |
 | KubeJS 脚本 | [`kubejs/`](kubejs/) | 启动/服务器脚本（实验版，历史实现） | alpha.1 – alpha.6 |
 | Guardian Combat AI (已并入) | [`guardian/`](guardian/) | 源码并入 `neoforge/`，此处保留历史与文档 | 1.0.0-alpha.14 |
 
-- **原生版本**：`0.1.0-native-alpha.23`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
+- **原生版本**：`0.1.0-native-alpha.24`（`modId = tln_combat_ci`，displayName：`TLN Combat CI - Native Foundation`）。
 - **可选依赖**：**GeckoLib**（`software.bernie.geckolib:geckolib-neoforge-1.21.1`，≥4.9.2）为**软依赖/可选**。装上时用于原版僵尸/骷髅的骨骼动画替换渲染（alpha.20 起）；**不装也能正常加载**，此时原版亡灵保留原版模型。若某整合包与该接管冲突，可用 `-Dtln.ci.undeadRig=false` 单独关闭。
 - **KubeJS 版本**：alpha.6（历史实现，可独立运行）。
 - **Guardian Combat AI**：原独立仓库 `guardian-combat-ai`（铁傀儡/雪傀儡技能）的源码已并入 `neoforge/src/main/java/dev/tln/guardian/`，与敌怪智能同属 `tln_combat_ci` 一个模组；其数据标签命名空间仍保留 `guardian_combat_ai` 以兼容旧存档。

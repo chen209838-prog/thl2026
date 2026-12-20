@@ -38,7 +38,7 @@ public final class NativeHordes {
     private long lastFiredDay=-1,invasionUntil=-1;
 
     /** Lab-only by default; the {@code tln.ci.disableHordes} switch lets it be dropped without removing the lab. */
-    static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableHordes");}
+    static boolean enabled(){return NativeConfig.feature("tln.ci.disableHordes",NativeConfig.HORDES);}
     static int period(){int p=Integer.getInteger("tln.ci.hordePeriod",10);return p<1?1:p;}
 
     // The whole schedule is pure arithmetic on the raw day time so a GameTest can assert it with no

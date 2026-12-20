@@ -26,6 +26,21 @@ public final class NativeFoundationTests {
         h.assertTrue(EquipmentPolicy.replacement("minecraft:netherite_helmet",1).orElseThrow().equals("minecraft:diamond_helmet"),"Stage cap");
         h.assertTrue(EquipmentPolicy.replacement("minecraft:diamond_sword",1).isEmpty(),"Allowed gear");
         h.assertTrue(EquipmentPolicy.quality(1,60)==0&&EquipmentPolicy.quality(5,60)==2,"Region weight");
+        // The hostile-side switches used to be bare JVM properties only. They are now a real
+        // serverconfig file too, with the property kept as a highest-precedence override. The authored
+        // defaults must keep the mod fully on, and a property that is set must still win so a launch
+        // script keeps working byte-for-byte. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeConfig.feature("tln.ci.disableHordes",NativeConfig.HORDES)&&NativeConfig.feature("tln.ci.disableEvasion",NativeConfig.EVASION),"a switch with no property set reads its config and stays on");
+        h.assertTrue(NativeConfig.option("tln.ci.elderUtility",true,NativeConfig.ELDER_UTILITY)&&!NativeConfig.option("tln.ci.importLegacy",false,NativeConfig.IMPORT_LEGACY),"the elder kit is on and legacy import is off by default");
+        String prevHorde=System.getProperty("tln.ci.disableHordes");
+        System.setProperty("tln.ci.disableHordes","true");
+        h.assertTrue(!NativeConfig.feature("tln.ci.disableHordes",NativeConfig.HORDES),"a JVM property still overrides the config");
+        if(prevHorde==null)System.clearProperty("tln.ci.disableHordes");else System.setProperty("tln.ci.disableHordes",prevHorde);
+        h.assertTrue(NativeConfig.feature("tln.ci.disableHordes",NativeConfig.HORDES),"clearing the property restores the config value");
+        String prevLegacy=System.getProperty("tln.ci.importLegacy");
+        System.setProperty("tln.ci.importLegacy","true");
+        h.assertTrue(NativeConfig.option("tln.ci.importLegacy",false,NativeConfig.IMPORT_LEGACY),"a set property turns legacy import on");
+        if(prevLegacy==null)System.clearProperty("tln.ci.importLegacy");else System.setProperty("tln.ci.importLegacy",prevLegacy);
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeRegistry");
     }
     @GameTest(template="smoke",timeoutTicks=100)

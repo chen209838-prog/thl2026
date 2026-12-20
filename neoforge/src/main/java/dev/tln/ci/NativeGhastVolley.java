@@ -19,7 +19,7 @@ public final class NativeGhastVolley {
     static final String BRAND="tln_ci_ghast_volley";
     /** The half-angle, in degrees, each outer shot is flung off the ghast's aim. */
     static final double SPREAD=14.0;
-    static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableGhastVolley");}
+    static boolean enabled(){return NativeConfig.feature("tln.ci.disableGhastVolley",NativeConfig.GHAST_VOLLEY);}
 
     /** Pure: rotate a projectile heading around the vertical axis by the given degrees. */
     static Vec3 spread(Vec3 dir,double degrees){

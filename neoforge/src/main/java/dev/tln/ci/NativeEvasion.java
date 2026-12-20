@@ -38,7 +38,7 @@ public final class NativeEvasion {
         "minecraft:pillager","minecraft:vindicator","minecraft:wither_skeleton",
         "minecraft:piglin","minecraft:piglin_brute","minecraft:zombified_piglin",
         "minecraft:witch","minecraft:evoker");
-    static boolean enabled(){return !Boolean.getBoolean("tln.ci.disableEvasion");}
+    static boolean enabled(){return NativeConfig.feature("tln.ci.disableEvasion",NativeConfig.EVASION);}
     static boolean dodger(String species){return DODGERS.contains(species);}
     // A direct melee blow lands from a body the attacker is holding against the victim, so its direct
     // entity is the attacker itself; an arrow, a firearm round, a thrown potion or a blast all arrive
