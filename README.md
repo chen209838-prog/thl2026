@@ -323,6 +323,7 @@
 
 - **无头 GameTest（54 个，全部通过）**：nativeSkillCasting / nativeSkillZoneAndSupport / nativeZonePrototypes / nativeZoneRoles / nativeZoneTwinRoles / nativeDuplicateFlankRoles / nativeControlRoles / nativeCurseRoles / nativeCommandRoles / nativeGuardRoles / nativeCaptainRoles / nativeMarkRoles / nativeSupportRoles / nativeMountRoles / nativeProtectRoles / nativeRepelRoles / nativePullRoles / nativeLegacyImport / nativeIllusionLifecycle / nativeIllusionRoles / nativeOrders / nativeManeuver / nativeBrainFamilies / entityPersistence / combatTarget / nativeRegistry / nativePersistence / nativeSquadGoals / nativeEscortSeats / nativeConversion / nativeWaterVolume / nativeAirVolume / nativeMobilityFamilies / nativeBossPhases / nativeBossBar / nativeProjectileDefense / nativeElderRay / nativeWardenStates / nativeChargeAndMount / nativeFangsAndArrow / nativeCreeperRoles / nativeAnchorRoles / nativeMagmaRoles / nativeRavagerRoles / nativePillagerRoles / nativeVindicatorRoles / nativeRangedRoles / nativeZombifiedPiglinRoles / nativeInfantryRoles / nativeSpiderRoles / nativeWitherSkeletonRoles / nativeEquipment / nativeSquad / nativeHostileLoad。
 - **Node 静态/模拟测试（8 个）**：check_registry / check_scheduler / check_policy / check_policy_core / check_tactics / check_safety / check_native_registry_parity / check_kubejs_remaps（后者防 KubeJS JS 方法名映射回归）。
+- **软依赖守卫回归（1 个 bash 检查）**：`tests/check_optional_deps.sh` 钉住「可选依赖 + 守卫 + 开关」范式——GeckoLib 必须声明为 `optional`，客户端入口类 `UndeadRigEvents` 必须同时保留 `-Dtln.ci.undeadRig` 开关与 `ModList` 判定、且**不含任何 GeckoLib 引用**（GeckoLib 类型只许出现在被委派的 `UndeadRenderers`），防止把软依赖悄悄改回硬依赖。
 - CI：GitHub Actions 覆盖静态 Node 检查 + NeoForge 构建 + GameTest（每个测试断言 `TLN_GAMETEST_PASS <name>` 标记）。
 
 ### 13. 预估要实现（规划）
@@ -403,6 +404,7 @@ node tests/check_tactics.js
 node tests/check_safety.js
 node tests/check_native_registry_parity.js
 node tests/check_kubejs_remaps.js
+bash tests/check_optional_deps.sh
 ```
 
 ```bash

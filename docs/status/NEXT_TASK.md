@@ -53,6 +53,13 @@ launch gates that must run before config load (`tln.ci.nativeLab`) or are client
 the headless count stays 68. Next on this track: drive real-client/server acceptance so the config
 file is exercised in situ.
 
+Soft-dependency guard (release-readiness follow-up) is now covered: `tests/check_optional_deps.sh`
+pins the "optional dependency + guard + opt-out switch" pattern (GeckoLib declared optional, the
+client entry free of any GeckoLib import and guarded by the switch and the `ModList` check, the types
+isolated in the delegated `UndeadRenderers`), wired into the CI `policy-regressions` job. It is a
+check-only slice and changes no JAR. The remaining E work — real client/server acceptance, a modpack
+compatibility matrix and legacy-save rollback — still needs a live instance.
+
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
 professions (毒/雾/沙/火/蛛网/霜/虚空) their own profile-authored cast reach instead of one shared

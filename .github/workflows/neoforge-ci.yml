@@ -42,6 +42,7 @@ jobs:
           node tests/check_safety.js
           node tests/check_native_registry_parity.js
           node tests/check_kubejs_remaps.js
+          bash tests/check_optional_deps.sh
 
   neoforge-build:
     runs-on: ubuntu-24.04
