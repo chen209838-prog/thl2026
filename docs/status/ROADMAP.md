@@ -7,7 +7,7 @@
 - 下一步只记在 [NEXT_TASK.md](NEXT_TASK.md)；
 - 逐片历史记在 [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md)（英文）与 [CHANGELOG.md](CHANGELOG.md)（中文）。
 
-当前版本：`0.1.0-native-alpha.24`（MC 1.21.1 / NeoForge 21.1.265 / Java 21）。
+当前版本：`0.1.0-native-alpha.25`（MC 1.21.1 / NeoForge 21.1.265 / Java 21）。
 
 ## 方向总览
 
