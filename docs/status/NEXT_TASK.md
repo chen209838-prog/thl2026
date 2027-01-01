@@ -68,8 +68,16 @@ untestable. Each boss now declares its group as an ordered stage table (`stages(
 `skillSet(species,phase)` returns the group a phase unlocks, and the offer gate is that table
 trimmed to the phases reached and the gates met — so the offer gate and the execute gate read the
 same source (the `NativeBosses.reach` pattern). Offered order and every number are byte-for-byte
-unchanged; the headless count stays 68. Next on the boss track (AGENTS §7 order, slice 4): enhance
-the existing pink staged boss bar with phase visuals/cues, without duplicating the elders' bar.
+unchanged; the headless count stays 68.
+
+Staged boss bar (alpha.27) is done: the bar wore a bare `BossBarOverlay.PROGRESS` for every phase,
+so apart from the `阶段 N/4` label it carried no phase information. A new pure `overlay(phase)` keeps
+the fixed Dragon magenta colour but frays the notch pattern with the phase (`NOTCHED_6` → `NOTCHED_10`
+→ `NOTCHED_12` → `NOTCHED_20`), and the de-duplication rule (never double up on Boss AI Tweaks' elder
+bar) is now one pure mapping `barSource(species, tweaksLoaded, injectedFound)` → `BarSource{OWN,
+REUSE,SKIP}` read by `updateBar`. Behaviour is byte-for-byte unchanged; the headless count stays 68.
+Next on the visual track (AGENTS §7 order, slice 2): the data-driven cast/spell effect layer
+(cast → release → impact pure mapping over vanilla particles/sound, reusing the `NativeCombatFx` style).
 
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
