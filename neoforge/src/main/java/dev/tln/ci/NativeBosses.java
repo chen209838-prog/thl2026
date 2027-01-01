@@ -55,12 +55,25 @@ public final class NativeBosses {
     static float progress(float health,float max){
         return Float.isFinite(health)&&Float.isFinite(max)&&max>0?Math.clamp(health/max,0,1):0;
     }
+    // The bar carried a bare PROGRESS for every stage, so apart from the label nothing about the bar
+    // said which phase the boss was in. The colour stays the fixed Dragon magenta, but the notch pattern
+    // now frays as the boss escalates — its tick count climbing 6→10→12→20 across the four phases — so
+    // the stripped bar reads the escalation at a glance. Pure mapping of the phase, clamped to 1..4.
+    static BossEvent.BossBarOverlay overlay(int phase){
+        return switch(Math.clamp(phase,1,TOTAL_PHASES)){
+            case 1->BossEvent.BossBarOverlay.NOTCHED_6;
+            case 2->BossEvent.BossBarOverlay.NOTCHED_10;
+            case 3->BossEvent.BossBarOverlay.NOTCHED_12;
+            default->BossEvent.BossBarOverlay.NOTCHED_20;
+        };
+    }
     static void style(ServerBossEvent bar,Mob mob,int phase){
         bar.setName(phaseTitle(id(mob),mob.getDisplayName(),phase));
         bar.setProgress(progress(mob.getHealth(),mob.getMaxHealth()));
-        // Dragon-style continuous magenta bar (vanilla enum PINK), fixed for all phases.
+        // Dragon-style constant magenta bar (vanilla enum PINK), fixed for every phase; only the notch
+        // pattern moves with the phase.
         bar.setColor(BossEvent.BossBarColor.PINK);
-        bar.setOverlay(BossEvent.BossBarOverlay.PROGRESS);
+        bar.setOverlay(overlay(phase));
     }
     private int startTick=Integer.MIN_VALUE,starts;
     // Hoisted out of the per-tick hook: building these sets on every call allocated needlessly.
@@ -181,6 +194,18 @@ public final class NativeBosses {
             default->48;               // any unrecognised boss keeps the baseline
         };
     }
+    // A boss bar must never double up on the one Boss AI Tweaks already injects into the elder guardian.
+    // Whether NativeBosses should own a fresh bar, reuse the injected one, or step aside entirely used to
+    // be inferred from three inline checks inside updateBar, so the de-duplication rule was control flow.
+    // It is now one pure mapping a test can read: every non-elder owns its bar; the elder reuses the
+    // injected bar when it is there, steps aside (SKIP) when Boss AI Tweaks owns it but the field was not
+    // found, and otherwise owns one.
+    enum BarSource{OWN,REUSE,SKIP}
+    static BarSource barSource(String species,boolean tweaksLoaded,boolean injectedFound){
+        if(!ELDER.equals(species))return BarSource.OWN;
+        if(injectedFound)return BarSource.REUSE;
+        return tweaksLoaded?BarSource.SKIP:BarSource.OWN;
+    }
     // Each boss's escalation used to live as inline `phase>=2 / >=3 / >=4` conditionals scattered
     // through the offer gate, so the skill group a phase unlocked existed only as control flow and no
     // test could read it. Each boss now declares its group as an ordered stage table — (min phase,
@@ -264,14 +289,15 @@ public final class NativeBosses {
         var bar=bars.get(mob.getUUID());
         if(bar==null){
             if(bars.size()>=32)return;
-            if(id(mob).equals(ELDER)){
-                bar=existingElderBar(mob);
-                if(bar==null&&ModList.get().isLoaded("boss_ai_tweaks")){
+            var injected=existingElderBar(mob);
+            switch(barSource(id(mob),ModList.get().isLoaded("boss_ai_tweaks"),injected!=null)){
+                case REUSE->bar=injected;
+                case SKIP->{
                     if(!elderLookupWarned){elderLookupWarned=true;LOGGER.warn("TLN elder boss bar field not found; retaining original mod bar to prevent duplicates");}
                     return;
                 }
+                default->bar=new ServerBossEvent(phaseTitle(id(mob),mob.getDisplayName(),phase),BossEvent.BossBarColor.PINK,BossEvent.BossBarOverlay.PROGRESS);
             }
-            if(bar==null)bar=new ServerBossEvent(phaseTitle(id(mob),mob.getDisplayName(),phase),BossEvent.BossBarColor.PINK,BossEvent.BossBarOverlay.PROGRESS);
             bars.put(mob.getUUID(),bar);
         }
         style(bar,mob,phase);

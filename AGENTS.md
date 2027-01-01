@@ -10,7 +10,7 @@
 - 下一步：[docs/status/NEXT_TASK.md](docs/status/NEXT_TASK.md)
 - 逐片历史：`docs/status/DEVELOPMENT_STATE.md`（英文）/ `docs/status/CHANGELOG.md`（中文）
 
-当前版本：`0.1.0-native-alpha.26`（MC 1.21.1 / NeoForge 21.1.265 / Java 21）。
+当前版本：`0.1.0-native-alpha.27`（MC 1.21.1 / NeoForge 21.1.265 / Java 21）。
 
 ---
 

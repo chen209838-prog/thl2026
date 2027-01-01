@@ -250,7 +250,7 @@ public final class NativeBossTests {
             int actual=NativeBosses.updatePhase(boss);
             NativeBosses.style(bar,boss,actual);
             h.assertTrue(actual==phase&&bar.getName().getString().equals("深渊守望者 · 阶段 "+phase+"/4"),"correct stage label");
-            h.assertTrue(bar.getColor()==net.minecraft.world.BossEvent.BossBarColor.PINK&&bar.getOverlay()==net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS,"fixed dragon bar style");
+            h.assertTrue(bar.getColor()==net.minecraft.world.BossEvent.BossBarColor.PINK&&bar.getOverlay()==NativeBosses.overlay(phase),"the bar keeps its fixed magenta colour while the notches follow the phase");
             h.assertTrue(Math.abs(bar.getProgress()-(5-phase)/4f)<.001,"actual health progress");
         }
         boss.setHealth(max);NativeBosses.style(bar,boss,NativeBosses.updatePhase(boss));
@@ -264,6 +264,16 @@ public final class NativeBossTests {
         // any unrecognised boss keeps the baseline. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeBosses.barRange(NativeBosses.ELDER)>NativeBosses.barRange(NativeBosses.WARDEN)&&NativeBosses.barRange(NativeBosses.WARDEN)>NativeBosses.barRange(NativeBosses.MUTANT_ZOMBIE)&&NativeBosses.barRange(NativeBosses.MUTANT_ZOMBIE)>NativeBosses.barRange(NativeBosses.MUTANT_SKELETON),"each boss broadcasts its bar over its own ring");
         h.assertTrue(NativeBosses.barRange("minecraft:zombie")==48,"a species without its own bar range keeps the baseline");
+        // The bar's phase visual was a bare PROGRESS for every stage, so nothing about the bar said which
+        // phase the boss was in beyond the label. The notch pattern now frays with the phase while the
+        // magenta colour stays fixed. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.overlay(1)==net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_6&&NativeBosses.overlay(2)==net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10&&NativeBosses.overlay(3)==net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_12&&NativeBosses.overlay(4)==net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_20,"each phase frays the bar into more notches");
+        h.assertTrue(NativeBosses.overlay(0)==NativeBosses.overlay(1)&&NativeBosses.overlay(9)==NativeBosses.overlay(4),"the notch pattern clamps to the phase range");
+        // A boss bar must never double up on the one Boss AI Tweaks injects into the elder guardian.
+        // Whether we own, reuse or step aside used to be inline control flow; it is now one pure mapping.
+        h.assertTrue(NativeBosses.barSource(NativeBosses.ELDER,true,true)==NativeBosses.BarSource.REUSE,"the elder reuses the injected bar instead of duplicating it");
+        h.assertTrue(NativeBosses.barSource(NativeBosses.ELDER,true,false)==NativeBosses.BarSource.SKIP,"a missing elder bar is never replaced while Boss AI Tweaks owns it");
+        h.assertTrue(NativeBosses.barSource(NativeBosses.ELDER,false,false)==NativeBosses.BarSource.OWN&&NativeBosses.barSource(NativeBosses.WARDEN,true,true)==NativeBosses.BarSource.OWN,"without Boss AI Tweaks every boss owns its bar");
         h.succeed();LOGGER.info("TLN_GAMETEST_PASS nativeBossBar");
     }
     @GameTest(template="smoke",timeoutTicks=100)
