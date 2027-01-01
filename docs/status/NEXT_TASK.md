@@ -61,6 +61,16 @@ also bumps the version to `0.1.0-native-alpha.25` (the only source delta over al
 string), so CI rebuilds the release JAR. The remaining E work — real client/server acceptance, a
 modpack compatibility matrix and legacy-save rollback — still needs a live instance.
 
+Boss phase skill groups (alpha.26) are done: the skills each boss phase unlocks used to exist only
+as inline `phase>=N` control flow inside `NativeBosses.options`, so the ladder was unreadable and
+untestable. Each boss now declares its group as an ordered stage table (`stages(species)` →
+`List<Stage>` of `Stage(minPhase, skill, gate)`, gates `RANGE`/`UNSHIELDED`/`ALWAYS`), a new pure
+`skillSet(species,phase)` returns the group a phase unlocks, and the offer gate is that table
+trimmed to the phases reached and the gates met — so the offer gate and the execute gate read the
+same source (the `NativeBosses.reach` pattern). Offered order and every number are byte-for-byte
+unchanged; the headless count stays 68. Next on the boss track (AGENTS §7 order, slice 4): enhance
+the existing pink staged boss bar with phase visuals/cues, without duplicating the elders' bar.
+
 Next: (B2) class-independent behaviour — advance the 146 professions from routing prototypes to
 independent skills. One hundred and sixty-six slices are done; the latest gives the lingering-zone
 professions (毒/雾/沙/火/蛛网/霜/虚空) their own profile-authored cast reach instead of one shared
