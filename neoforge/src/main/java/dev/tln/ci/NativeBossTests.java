@@ -40,6 +40,29 @@ public final class NativeBossTests {
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,2,25,false,false).contains("warden_sniff"),"warden sniff state");
         h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,3,25,false,false).contains("warden_dig"),"warden dig state");
         h.assertTrue(NativeBosses.options(NativeBosses.MUTANT_ZOMBIE,3,25,false,false).contains("mutant_horde"),"mutant horde call");
+        // The escalation ladder used to live as inline `phase>=2/3/4` conditionals scattered through
+        // the offer gate, so the skill group a phase unlocked existed only as control flow. Each boss
+        // now declares that group as an ordered (min phase, skill, gate) stage table; skillSet reads the
+        // group unlocked at a phase and options is just that group trimmed by the engagement gate. Pure
+        // mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,2).contains("mutant_grab")&&!NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,2).contains("mutant_horde"),"the tyrant's opening group carries only the grab");
+        h.assertTrue(NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,3).contains("mutant_horde")&&!NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,3).contains("repel"),"the tyrant's mid group adds the horde and its late group the scatter");
+        h.assertTrue(NativeBosses.skillSet(NativeBosses.MUTANT_SKELETON,2).contains("rally")&&!NativeBosses.skillSet(NativeBosses.MUTANT_SKELETON,2).contains("mark"),"the bonelord's opening group carries only the muster");
+        h.assertTrue(NativeBosses.skillSet(NativeBosses.WARDEN,1).isEmpty()&&NativeBosses.skillSet(NativeBosses.WARDEN,2).contains("warden_sniff")&&!NativeBosses.skillSet(NativeBosses.WARDEN,2).contains("warden_dig"),"the watcher opens its states from the early phase");
+        h.assertTrue(NativeBosses.skillSet(NativeBosses.ELDER,3).contains("elder_reverse")&&!NativeBosses.skillSet(NativeBosses.ELDER,3).contains("elder_cage"),"the elder unlocks its cage last");
+        h.assertTrue(NativeBosses.skillSet("minecraft:zombie",4).isEmpty(),"a species without a stage table fields no group");
+        // The ladder is monotonic: every group contains the one below it, so a later phase never drops a
+        // skill an earlier phase could field. Pure mapping, so the assertions need no world.
+        h.assertTrue(NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,2).stream().allMatch(NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,3)::contains)&&NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,3).stream().allMatch(NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,4)::contains),"the tyrant's ladder never drops a skill");
+        h.assertTrue(NativeBosses.skillSet(NativeBosses.WARDEN,2).stream().allMatch(NativeBosses.skillSet(NativeBosses.WARDEN,3)::contains)&&NativeBosses.skillSet(NativeBosses.WARDEN,3).stream().allMatch(NativeBosses.skillSet(NativeBosses.WARDEN,4)::contains),"the watcher's ladder never drops a skill");
+        // The offer gate and the skill group must read the same source: at point blank with no shield up
+        // the offered set for each boss is exactly its phase group, a skill leaves that set the moment its
+        // distance gate fails, and a raised shield drops the bone shield from it. Pure mapping, no world.
+        h.assertTrue(NativeBosses.options(NativeBosses.MUTANT_ZOMBIE,4,0,true,false).equals(NativeBosses.skillSet(NativeBosses.MUTANT_ZOMBIE,4)),"the tyrant offers exactly its group at point blank");
+        h.assertTrue(NativeBosses.options(NativeBosses.WARDEN,4,0,true,false).equals(NativeBosses.skillSet(NativeBosses.WARDEN,4)),"the watcher offers exactly its group at point blank");
+        h.assertTrue(NativeBosses.options(NativeBosses.ELDER,4,0,true,false).equals(NativeBosses.skillSet(NativeBosses.ELDER,4)),"the elder offers exactly its group at point blank");
+        h.assertTrue(NativeBosses.options(NativeBosses.MUTANT_SKELETON,4,0,true,true).equals(NativeBosses.skillSet(NativeBosses.MUTANT_SKELETON,4).stream().filter(s->!s.equals("bone_shield")).toList()),"a raised shield drops the bone shield from the offered group");
+        h.assertTrue(NativeBosses.options(NativeBosses.MUTANT_SKELETON,4,256,true,false).equals(NativeBosses.skillSet(NativeBosses.MUTANT_SKELETON,4).stream().filter(s->s.equals("rally")||s.equals("bone_shield")).toList()),"a skill leaves the offered group once its distance gate fails");
         // The watcher's four skills and the elder's four used to share one identical engagement reach
         // (100). Each skill now owns its own reach. Pure mapping, so the assertions need no world.
         h.assertTrue(NativeBossActions.range("warden_sniff")>NativeBossActions.range("warden_darkness")&&NativeBossActions.range("warden_darkness")>NativeBossActions.range("warden_dig")&&NativeBossActions.range("warden_dig")>NativeBossActions.range("warden_roar"),"the watcher's skills each carry their own reach");

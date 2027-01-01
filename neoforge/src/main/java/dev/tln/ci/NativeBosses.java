@@ -181,45 +181,57 @@ public final class NativeBosses {
             default->48;               // any unrecognised boss keeps the baseline
         };
     }
+    // Each boss's escalation used to live as inline `phase>=2 / >=3 / >=4` conditionals scattered
+    // through the offer gate, so the skill group a phase unlocked existed only as control flow and no
+    // test could read it. Each boss now declares its group as an ordered stage table — (min phase,
+    // skill, engagement gate) rows — and the offer gate is just that table trimmed to the phases
+    // reached and the gates met. Pure data mapping, so a test can assert the ladder directly.
+    //   RANGE      — offered only within the skill's authored engagement reach
+    //   UNSHIELDED — offered only while the shield it raises is not already up (no distance gate)
+    //   ALWAYS     — offered whenever the phase is reached (the captain rally)
+    enum Gate{RANGE,UNSHIELDED,ALWAYS}
+    record Stage(int phase,String skill,Gate gate){}
+    static List<Stage> stages(String species){
+        return switch(species){
+            case MUTANT_ZOMBIE->List.of(
+                new Stage(2,"mutant_grab",Gate.RANGE),new Stage(3,"mutant_guard_call",Gate.RANGE),
+                new Stage(3,"mutant_horde",Gate.RANGE),new Stage(4,"mutant_consume",Gate.RANGE),
+                new Stage(4,"repel",Gate.RANGE),new Stage(2,"rally",Gate.ALWAYS));
+            case MUTANT_SKELETON->List.of(
+                new Stage(3,"mark",Gate.RANGE),new Stage(4,"frost_zone",Gate.RANGE),
+                new Stage(3,"bone_shield",Gate.UNSHIELDED),new Stage(4,"boss_illusion",Gate.RANGE),
+                new Stage(2,"rally",Gate.ALWAYS));
+            case WARDEN->List.of(
+                new Stage(2,"warden_darkness",Gate.RANGE),new Stage(2,"warden_sniff",Gate.RANGE),
+                new Stage(3,"warden_roar",Gate.RANGE),new Stage(3,"warden_dig",Gate.RANGE),
+                new Stage(4,"repel",Gate.RANGE));
+            case ELDER->List.of(
+                new Stage(2,"elder_pressure",Gate.RANGE),new Stage(2,"elder_ray",Gate.RANGE),
+                new Stage(3,"elder_reverse",Gate.RANGE),new Stage(4,"boss_illusion",Gate.RANGE),
+                new Stage(4,"elder_cage",Gate.RANGE),new Stage(2,"rally",Gate.ALWAYS));
+            default->List.of();
+        };
+    }
+    /** The whole skill group a phase unlocks: every stage whose minimum phase has been reached. */
+    static List<String> skillSet(String species,int phase){
+        List<String> group=new ArrayList<>();
+        for(var stage:stages(species))if(stage.phase()<=phase)group.add(stage.skill());
+        return List.copyOf(group);
+    }
+    /** The phase's skill group trimmed to the stages whose engagement gate passes at distance d. */
     static List<String> options(String id,int phase,double d,boolean elder,boolean shield){
         if(phase<2||!Double.isFinite(d)||d<0||d>256)return List.of();
+        if(ELDER.equals(id)&&!elder)return List.of();
         List<String> choices=new ArrayList<>();
-        switch(id){
-            case MUTANT_ZOMBIE->{
-                if(phase>=2&&d<=offer(id,"mutant_grab").reach())choices.add("mutant_grab");
-                if(phase>=3&&d<=offer(id,"mutant_guard_call").reach())choices.add("mutant_guard_call");
-                if(phase>=3&&d<=offer(id,"mutant_horde").reach())choices.add("mutant_horde");
-                if(phase>=4&&d<=offer(id,"mutant_consume").reach())choices.add("mutant_consume");
-                if(phase>=4&&d<=offer(id,"repel").reach())choices.add("repel");
-                choices.add("rally");
-            }
-            case MUTANT_SKELETON->{
-                if(phase>=3&&d<=offer(id,"mark").reach())choices.add("mark");
-                if(phase>=4&&d<=offer(id,"frost_zone").reach())choices.add("frost_zone");
-                if(phase>=3&&!shield)choices.add("bone_shield");
-                if(phase>=4&&d<=offer(id,"boss_illusion").reach())choices.add("boss_illusion");
-                choices.add("rally");
-            }
-            case WARDEN->{
-                if(phase>=2&&d<=offer(id,"warden_darkness").reach())choices.add("warden_darkness");
-                if(phase>=2&&d<=offer(id,"warden_sniff").reach())choices.add("warden_sniff");
-                if(phase>=3&&d<=offer(id,"warden_roar").reach())choices.add("warden_roar");
-                if(phase>=3&&d<=offer(id,"warden_dig").reach())choices.add("warden_dig");
-                if(phase>=4&&d<=offer(id,"repel").reach())choices.add("repel");
-            }
-            case ELDER->{
-                if(elder){
-                    if(phase>=2&&d<=offer(id,"elder_pressure").reach())choices.add("elder_pressure");
-                    if(phase>=2&&d<=offer(id,"elder_ray").reach())choices.add("elder_ray");
-                    if(phase>=3&&d<=offer(id,"elder_reverse").reach())choices.add("elder_reverse");
-                    if(phase>=4&&d<=offer(id,"boss_illusion").reach())choices.add("boss_illusion");
-                    if(phase>=4&&d<=offer(id,"elder_cage").reach())choices.add("elder_cage");
-                    choices.add("rally");
-                }
-            }
-            default->{}
-        }
+        for(var stage:stages(id))if(stage.phase()<=phase&&passes(id,stage,d,shield))choices.add(stage.skill());
         return List.copyOf(choices);
+    }
+    private static boolean passes(String species,Stage stage,double d,boolean shield){
+        return switch(stage.gate()){
+            case RANGE->d<=offer(species,stage.skill()).reach();
+            case UNSHIELDED->!shield;
+            case ALWAYS->true;
+        };
     }
     static String rotate(List<String> choices,String last){
         return choices.isEmpty()?"":choices.get((choices.indexOf(last)+1)%choices.size());
